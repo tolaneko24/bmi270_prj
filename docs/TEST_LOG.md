@@ -206,3 +206,19 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Sau hỏi đáp: chuẩn bị nối hướng nhiều node vào3D bằngSYNTHETIC cónhãn;
   realcurve cần đủnode/mount/heading/khoảngcách thật. Hệcuối8SPI giữ nguyên.
 
+
+## B4.7.1 — orientation8 → curve,08/12/2026
+
+- Nhánh feat/b4-7-curve-pipeline từ8cdfaac, giữ B4.6/main nguyên.
+- Phục hồi nguyên curve_geometry.py và14bài toánB5; thêm12bài pipeline+1NodeVM.
+  Tổng88tests/0skip. Sửa đổi không chạm acquisition/firmware/Bosch/dependency.
+-12scene/174frameSYNTHETIC,167OK/7reject cóchủđích. Truth giải tích tách khỏi
+ tíchphân; qWB/qSCnoncommuting đúngthứtự; dữliệu cũ/thiếunode/epoch/mixedsource
+ không vẽcurve. Gásai cócờready vẫncóthểvẽsai: không chứng minh physicalcalibration.
+- Dùng6filelive_crc_01 đãaudit đểkiểm mộtframecuốiMEASURED: thiếuN1…N7/points0.
+  Không nhân bảnN0, không cấp7khoảngcách hoặcheadinggágiả.
+- NodeVM DOM/canvasstub kiểm174synthetic+1measured rendergate; không browser thật.
+- [Biên bản](validation/B4_7_PIPELINE_VALIDATION.json).
+- Bước user: RUN_CURVE8_PIPELINE.md, mởpreviewSYNTHETIC vàone-node, gửisummary/ảnh
+  nếu khácmongmuốn. Chưa đánh dấu userGUIBrowserPASS/8SPIphysicalPASS.
+

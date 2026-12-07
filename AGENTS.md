@@ -59,8 +59,18 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 
 main giữ mốc có mức kiểm rõ ràng; sửa tính năng trên feat/... hoặc fix/....
 B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa trên319b897.
-Không đẩy B4.6 vào PR#1 hoặc merge/forcepush khi chưa được giao. SPI có nhánh riêng.
+B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac, không thayB4.6/PR#1/main.
+Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.
 Chỉ commit/merge trong phạm vi được giao và mô tả đúng phần đã kiểm.
+
+
+## Mốc B4.7 hiện hành
+
+curve_geometry.py phục hồi nguyên baselineB5; curve_pipeline.py kiểm hợpđồnghướng
+vàđổi q_WB*q_BS*q_SC trước dựng hình. Chưa có8AHRS/SPI hoặccalibrationthật.
+12scene/174frameSYNTHETIC, kiểm NodeVM; mộtN0 đãaudit phảiINSUFFICIENT_NODES,
+points=[] thiếuN1…N7. Không gán kíchthước/gá/heading giả vàoMEASURED.
+88hosttests đạt; browserthật chờ user mởHTML. Xem RUN_CURVE8_PIPELINE.md.
 

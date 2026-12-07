@@ -1,0 +1,31 @@
+{
+  "status": "PASS_HOST_SYNTHETIC_AND_ONE_NODE_GUARD",
+  "tests": 88,
+  "skipped": 0,
+  "old_tests": 61,
+  "restored_geometry_tests": 14,
+  "new_pipeline_and_preview_tests": 13,
+  "synthetic_scenes": 12,
+  "synthetic_frames": 174,
+  "synthetic_accepted": 167,
+  "synthetic_rejected": 7,
+  "measured_one_node_result": "INSUFFICIENT_NODES",
+  "measured_missing_nodes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "measured_points": 0,
+  "js_check": "Node VM DOM/canvas stubs: all174synthetic+1measured frames obey render gate",
+  "geometry_baseline": "Restored from earlier B5; trapezoidal tangent integration unchanged",
+  "limits": [
+    "No physical eight-node capture, SPI, multi-node AHRS or actual calibration implemented",
+    "No real browser layout/interaction test in this environment",
+    "Time guards are example engineering assumptions; read-time skew is not ADC/sample synchronization",
+    "Readiness flags cannot certify physical mounting or common heading"
+  ]
+}

@@ -31,7 +31,8 @@ Tệp đo và báo cáo chi tiết giữ riêng; Git chỉ lưu tổng hợp và
 ## Repo và việc kế
 
 Repo tolaneko24/bmi270_prj. B4.5 ở feat/b4-5-recovery/PR#1draft;
-B4.6 ở feat/b4-6-attitude-crc, dựa trên319b897, chưa merge main.
+B4.6 ở feat/b4-6-attitude-crc. B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac,
+chưa merge main; không đẩy B4.7 vào nhánh B4.6 hoặcPR#1.
 Main vẫn giữ baseline b081b186ecf203fc6f3d8fda277822be86ee975c tại lúc chốt kiểm.
 B4.6.1 thêm offline Python; B4.6.2 thêm viewerPC và optionalobserver/stop trong
 capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi ởB4.6.2.
@@ -68,10 +69,15 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
   Các kết quả góc trên file người dùng giữ riêng, không đưa đồ thị/raw/hash đo mới lên Git.
 
 
-## Bước kế sau hỏi đáp
+## B4.7.1 — đã có code, chờ user xem preview trên Windows
 
-Đề xuất nối đầu ra hướng nhiều node với bộdựnghình3D đã mô phỏng; dùngSYNTHETIC
-có nhãn để chuẩn bị pipeline8SPI khi hàng chưa về. Dữ liệu thật hiện chỉN0 phải
-báo thiếu node, không dựng curve thật bằng cách nhân bảnN0. Hệtrục/gá/heading
-chung và7khoảngcách thật còn phải xác nhận khi có phầncứng; không hỏi H/L bài cũ.
+Phục hồi baseline toánB5, thêm hợpđồngorientation8 vàq_WB*q_BS*q_SC.
+Gate nguồn/ID/epoch/độmới/readskew/calibration/distance; lỗi trảpoints=[] khônggiữcurve.
+12scene/174frameSYNTHETIC,167OK/7từchối cóchủđích; NodeVMđạt, chưabrowserthật.
+Check-one dùng đủ6filelive_crc_01 đãaudit, chọnframecuối, trảthiếuN1…N7,points0;
+MEASUREDkhôngđượcmặcdịnh35cm hoặcheading/gáidentity.88hosttests khôngskip.
+Chưa có8rawAHRS/SPI/calibration thật. Schemaframehướng không thayprotocolRAW8.
+User làm theo RUN_CURVE8_PIPELINE.md, mở haiHTML/summary, không cầnmạch/nạp/đo thêm.
+Sau xácnhậnpreview, tiếp chuẩn bịgá/hệchung vàadapter8SPI khi cómodule/pinout.
+7khoảngcách thật còn phải đo theo gá thực tế; không dùng H/L bài kê cũ.
 

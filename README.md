@@ -13,6 +13,7 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
+| Nối hướng8node vào đường cong, guardthiếunode | [B4.7](docs/RUN_CURVE8_PIPELINE.md) |
 | Xem hướng trực tiếp qua CRC | [B4.6.2](docs/RUN_LIVE_ATTITUDE_CRC.md) |
 | Tính hướng offline từ bộ file CRC | [B4.6.1](docs/RUN_ATTITUDE_CRC.md) |
 | Chạy một BMI270 I²C | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
@@ -43,7 +44,7 @@ py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
 
 Kiểm phần mềm tùy chọn: cài `requirements_attitude.txt`, rồi
 `py -m unittest discover -s tests -v`.
-61 tests có cả g++ host; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+88 tests có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.
@@ -60,4 +61,9 @@ Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype
 
 Bosch library giữ nguyên giấy phép và source snapshot trong `lib/BoschBMI270SensorAPI/`.
 Gói khởi đầu này chưa tự tạo remote GitHub hoặc lịch sử commit thay cho người dùng.
+
+
+**Bước hiện tại B4.7:** feat/b4-7-curve-pipeline, 12sceneSYNTHETIC và guardmộtN0.
+Chạy [hướng dẫn](docs/RUN_CURVE8_PIPELINE.md), không cầnCOM/nạpfirmware/đo lại.
+Nhánh này dựng từ tám hướng đã cung cấp vàlayoutđãkhaibáo, chưa có8sensor thật.
 

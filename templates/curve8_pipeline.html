@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tung — B4.7 orientation → curve</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#17323b;background:#edf3f4}body{max-width:1280px;margin:24px auto;padding:0 18px}h1{font-size:25px;margin:6px 0}p{line-height:1.55}header,.panel{background:white;border:1px solid #d5e2e5;border-radius:12px;padding:20px;margin-bottom:14px}.badge{display:inline-block;background:#fff0c5;color:#684900;padding:7px 11px;border-radius:8px;font-weight:750}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}select,button{font:inherit;padding:9px;border:1px solid #b6cdd3;border-radius:7px;background:#fff}button{cursor:pointer}input[type=range]{flex:1;min-width:140px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px}canvas{width:100%;height:470px;border:1px solid #d9e6e9;border-radius:8px;background:#fbfdfe;touch-action:none}.status{font-size:17px;font-weight:750;margin:10px 0}.ok{color:#087e6b}.bad{color:#a92929}.legend{font-size:13px;color:#4e6973}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#eef5f7;padding:12px;border-radius:8px}.small{font-size:13px;color:#4d6871}@media(max-width:850px){.layout{grid-template-columns:1fr}canvas{height:390px}body{margin-top:10px}}
+</style></head><body>
+<header><div id="mode" class="badge"></div><h1>Hướng các node → đường cong 3D</h1>
+<p>8 vị trí cảm biến · 7 khoảng nối · gốc node đầu được neo theo quy ước. Kết quả này chưa chứng minh hình dạng cơ thể hoặc độ chính xác của hệ tám cảm biến thật.</p>
+<div class="controls"><label for="scene">Trường hợp</label><select id="scene"></select><button id="play">Phát các frame</button><button id="reset">Đặt lại góc nhìn</button></div>
+<div class="controls"><span id="frameLabel"></span><input id="frame" type="range" min="0" value="0" step="1"></div></header>
+<section class="panel"><div id="status" class="status"></div><div class="layout"><div><canvas id="canvas"></canvas>
+<p class="legend">Đường xanh: dựng từ hướng đã qua kiểm. Nét đứt xám: tham chiếu giải tích, chỉ có trong SYNTHETIC. Kéo chuột để xoay, cuộn để phóng; góc nhìn không đổi dữ liệu.</p></div>
+<aside><h3>Kiểm đầu vào</h3><p id="note" class="small"></p><pre id="details"></pre><p id="metric"></p>
+<p class="small">Sai lệch mm của demo là sai lệch tích phân hình học với hướng lý tưởng, không phải độ chính xác BMI270. Các cờ hướng gắn/heading là khai báo cấu hình, chưa tự chứng minh hiệu chuẩn vật lý.</p></aside></div></section>
+<section class="panel small">Bản xem offline. Không truy cập COM, không nạp ESP32, không lấy dữ liệu mạng. Bộ dữ liệu chỉ một N0 phải báo thiếu node và để trống đường dựng.</section>
+<script>
+'use strict';
+const DATA=__CURVE8_DATA__;
+const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
+let sceneIndex=DATA.scenes.length>1?1:0,index=0,playing=false,yaw=.65,pitch=.55,zoom=1,drag=null,bounds=null;
+function current(){return DATA.scenes[sceneIndex]}
+function recalcBounds(){
+ const points=current().results.flatMap(r=>[...(r.points_m||[]),...(r.truth_curve_m||[])]);
+ if(!points.length){bounds={center:[0,0,0],span:1};return}
+ const lo=[0,1,2].map(j=>Math.min(...points.map(p=>p[j]))),hi=[0,1,2].map(j=>Math.max(...points.map(p=>p[j])));
+ bounds={center:lo.map((v,j)=>(v+hi[j])/2),span:Math.max(...hi.map((v,j)=>v-lo[j]),.01)};
+}
+function projection(p){
+ const d=p.map((v,j)=>v-bounds.center[j]),a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),s=Math.sin(pitch);
+ const x=a*d[0]-b*d[1],y=b*d[0]+a*d[1],scale=.75*Math.min(canvas.clientWidth,canvas.clientHeight)*zoom/bounds.span;
+ return [canvas.clientWidth/2+scale*x,canvas.clientHeight/2-scale*(c*d[2]-s*y)];
+}
+function line(points,color,dash=[]){
+ if(!points.length)return;ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);
+ points.forEach((p,i)=>{const xy=projection(p);if(i)ctx.lineTo(...xy);else ctx.moveTo(...xy)});ctx.stroke();ctx.setLineDash([]);
+}
+function render(){
+ const scene=current(),r=scene.results[index],dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(canvas.clientWidth*dpr);canvas.height=Math.round(canvas.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+ $('frameLabel').textContent=`Frame ${index+1}/${scene.results.length} · seq ${r.frame_seq}`;
+ $('frame').value=String(index);$('note').textContent=scene.note||'';
+ $('mode').textContent=scene.mode==='SYNTHETIC'?'SYNTHETIC — toàn bộ là dữ liệu mô phỏng':'MEASURED — kiểm bộ hướng đã đo; chưa xác nhận hình học tám node';
+ $('status').className='status '+(r.status==='OK'?'ok':'bad');
+ $('status').textContent=r.status==='OK'?'ĐỦ ĐẦU VÀO KHAI BÁO — đã dựng 8 điểm':r.status+' — đường dựng để trống';
+ $('details').textContent=JSON.stringify({status:r.status,detail:r.detail,node_order:r.node_order,unavailable_nodes:r.unavailable_nodes,read_span_us:r.read_span_us,points:r.points_m.length},null,2);
+ const m=r.synthetic_metrics;
+ $('metric').textContent=m?`SYNTHETIC · Max node ${m.node_max_error_mm.toFixed(4)} mm · RMSE ${m.node_rmse_mm.toFixed(4)} mm`:'Không có sai số so với chuẩn độc lập để báo cáo.';
+ if(scene.mode==='SYNTHETIC')line(r.truth_curve_m||[],'#87959d',[5,5]);
+ if(r.status==='OK'){
+  line(r.points_m,'#087e8b');ctx.font='12px system-ui';ctx.fillStyle='#075c66';
+  r.points_m.forEach((p,i)=>{const xy=projection(p);ctx.beginPath();ctx.arc(...xy,4,0,2*Math.PI);ctx.fill();ctx.fillText('N'+r.node_order[i],xy[0]+6,xy[1]-7)});
+ }else{
+  ctx.fillStyle='#9e3333';ctx.font='15px system-ui';ctx.fillText('Chưa có đường dựng hợp lệ',18,28);
+ }
+}
+function setScene(i){sceneIndex=i;index=Math.floor(current().results.length/2);playing=false;$('play').textContent='Phát các frame';$('scene').value=String(i);$('frame').max=String(current().results.length-1);recalcBounds();render()}
+DATA.scenes.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=s.name;$('scene').add(o)});
+$('scene').onchange=()=>setScene(Number($('scene').value));$('frame').oninput=()=>{index=Number($('frame').value);render()};
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Tạm dừng':'Phát các frame'};
+$('reset').onclick=()=>{yaw=.65;pitch=.55;zoom=1;render()};
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerup=()=>drag=null;canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];render()};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.3,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));render()},{passive:false});
+window.addEventListener('resize',render);setInterval(()=>{if(playing){index=(index+1)%current().results.length;render()}},120);
+window.Curve8View={setScene,setIndex:i=>{index=i;render()},payload:DATA};setScene(sceneIndex);
+</script></body></html>

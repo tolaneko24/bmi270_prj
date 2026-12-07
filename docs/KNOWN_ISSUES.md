@@ -39,3 +39,9 @@ REVIEW-001 đã sửa: reviewer cũ không chấp nhận oldlabelpreOPEN và cou
 Chỉ cho phép oldlabel ởready/idle/info trướcOPEN; sauOPEN vẫn chặtsession.
 Modulo chỉ cho sensorcounter, không dùng để che lỗi MCUtimestamp/boot/sequence.
 
+
+B4.7 pipelinehướng đã có; source/calibrationready là khai báo, không xác thực.
+5msreadskew/20msage là vídụengineering, chưa chốt bằng8SPIbench.
+Bộ8MEASURED chưa có7khoảngcách/mount/headingthật nên chưa dựngcurve thật.
+UI kiểmNodeVM, chờ Windowsbrowser. Chưa8AHRS/SPI/EKF/anglecurveaccuracy.
+
