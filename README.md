@@ -43,12 +43,11 @@ Kiểm phần mềm tùy chọn: `py -m unittest discover -s tests -v`.
 36 tests có cả g++ host; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
-**B4.5.1 Ctrl+C đã đạt kiểm lưu phần dữ liệu nhận được:** recovery_cancel_01,
-271 N0/2168 CSV, status cancelled,0CRCởgóihoànchỉnh,98byteEOFfragment.
-Chưa xác nhận firmware STOPack. **B4.5.2 reset đã đạt phát hiện boot mới và giữ
-2379frame/19032CSV, không ghép boot. B4.5.3 mấtUSB đạt xử lý serialexception,
-5742frame/45936CSV và64byteEOFfragment. Bước tiếp: B4.5.4 phiên mới sau cắm lại**,
-hướng dẫn trong docs/RUN_RECOVERY.md. Không thay firmware V2 cho bước này.
+**B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.
+Resume5933N0/60s, CRC/read/tx0; giữ ranh giới boot/phiên. Không phải auto-reconnect
+hoặc reliability dài hạn. **Bước tiếp:** [reviewPR](docs/B4_5_REVIEW.md), rồi đưa
+baseline attitude một node vào dữliệuCRC (offline trước/live sau), chưa cần đo thêm.
+Xem [hướng dẫn](docs/RUN_RECOVERY.md) và [trạng thái](docs/STATUS.md).
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.
 

@@ -9,7 +9,7 @@ lại chỉ vì cập nhật docs/phân tích. COM5 nếu Windows vẫn nhận �
 - [x] B4.5.1 recovery_cancel_01: Ctrl+C, đủ4fileđãkiểm, lưu271N0/2,72884s.
 - [x] B4.5.2 recovery_reset_01: phát hiện boot mới, lưu2379N0/24,052859s, không ghépCSV.
 - [x] B4.5.3 mấtUSB trongrecording: giữ5742N0/58,059849s, failed serialexception.
-- [ ] B4.5.4 kết nối lại, bias/verifymới và phiênthườngđạt — bước tiếp bên dưới.
+- [x] B4.5.4 mở phiên mới sau cắm lại:5933N0/60s, duration và mọi gateQCđạt.
 
 Không làm nhiều tình huống trong cùng lượt; giữ cả file thất bại. Không tự reconnect
 để ghép dữ liệu hai boot. Không cần gá, H/L hoặc nghiêng cảm biến.
@@ -96,7 +96,7 @@ failed; không báo complete hoặc tự ghép hai phiên. Dùng nguyên firmwar
 Không yêu cầu đủ6000record cho phiên bị ngắt. Đánh giá nguyên nhân dừng, dữ liệu
 được giữ và biên gián đoạn; không nới QC60s để biến một phiên bị ngắt thành complete.
 
-## B4.5.4 — phiên mới sau khi cắm lại (bước tiếp, chưa thực hiện)
+## B4.5.4 — phiên mới sau khi cắm lại (đã kiểm, giữ quy trình để tái lập)
 
 Mục đích: xác nhận sau lần mất USB, có thể mở một phiên mới, lấy bias và verify
 mới rồi ghi60giây hoàn chỉnh. Đây là khôi phục do người dùng cắm lại/chạy lại;
@@ -126,3 +126,11 @@ logger không tự nối và ghép các phiên.
 
 Nếu kết nối thành công nhưng bias/verifyfail, đó là một phiên chưađạt; giữ board
 yên và xem lý do trước khi chạy lượt mới. Không tái dùng bias cũ để bỏ qua kiểm.
+
+## Chốt bốn tình huống đã chọn — 08/12/2026
+
+Đủ4bộ được đối chiếu; xem [tổng kết](evidence/B4_5_RESUME_01_REPORT.md).
+Manualresume đạt, không có auto-reconnect. STOPack/stale-timeoutphầncứng/fsync và
+reliability dài hạn vẫn chưakiểm; không nâng phạmviPASS.
+Không cần lặp X/Y hoặc đo thêm chỉ để chốtGit. Bước kế [reviewPR](B4_5_REVIEW.md),
+rồi B4.6 attitudeoffline trên bộrawCRCđãcó, trước khi thayfirmwarehoặcghéplive.

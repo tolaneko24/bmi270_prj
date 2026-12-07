@@ -1,5 +1,5 @@
 """Independent RAW8/event/CSV evidence review; no project decoder import.
-Usage: python analyze_crc_run.py --input-dir DIR --output-dir DIR [--plot]
+Usage: python analyze_crc_run.py --input-dir DIR --output-dir DIR [--prefix NAME] [--plot]
 """
 import argparse
 from collections import Counter
@@ -57,9 +57,8 @@ def decode(block):
                 synthetic=bool(flags),nodes=sorted(nodes,key=lambda n:n['node_id']))
 
 
-def analyze(source,out,plot=False):
+def analyze(source,out,plot=False,prefix='crc_i2c_02'):
     out.mkdir(parents=True,exist_ok=True)
-    prefix='crc_i2c_02'
     paths={suffix:source/(prefix+'.'+suffix) for suffix in ('serial.bin','csv','events.jsonl','metadata.json')}
     hashes={name:dict(bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for name,p in paths.items()}
     metadata=json.loads(paths['metadata.json'].read_text(encoding='utf-8'))
@@ -78,7 +77,9 @@ def analyze(source,out,plot=False):
     events=[p for p in packets if p['kind']=='event']
     assert raw and events and not trailing
     assert all(not p['synthetic'] and p['boot_id']==metadata['boot_id'] for p in packets)
-    assert [p['seq'] for p in events]==list(range(len(events)))
+    # Opening the port can miss pre-handshake READY. Check the observed sequence
+    # from its first event, rather than requiring the first logged event to be 0.
+    assert [p['seq'] for p in events]==list(range(events[0]['seq'],events[0]['seq']+len(events)))
     assert len({p['data']['session_id'] for p in events if p['data']['session_id']})==1
     assert all(p['data']['session_id'] in ('',metadata['session_id']) for p in events)
     by_name={p['data']['event']:p for p in events if p['data']['event'] not in ('progress',)}
@@ -91,6 +92,7 @@ def analyze(source,out,plot=False):
         assert metadata[field]==by_name[name]['data'],field
     config=metadata['configuration']
     expected=dict(firmware='bmi270_crc_i2c_one_v2',bus='I2C',sensor_ready=True,config_ok=True,
+                  sensorapi_commit='41129fcfe39c583ee5462d79195741945d51c1fe',
                   chip_id=36,internal_status=1,i2c_hz=100000,sda=8,scl=9,address=104,
                   odr_hz=100,accel_range_g=4,gyro_range_dps=500,accel_counts_per_g=8192,
                   gyro_counts_per_dps=65.536,transport_baud=460800,raw_before_app_bias=True,
@@ -107,6 +109,15 @@ def analyze(source,out,plot=False):
     bias=metadata['bias_dps']
     assert bias==metadata['bias_measurement']['bias_dps']==metadata['independent_verification']['bias_dps']
     assert metadata['bias_measurement']['pass'] is True and metadata['independent_verification']['pass'] is True
+    assert len(bias)==3 and all(math.isfinite(v) for v in bias)
+    for name in ('bias_measurement','independent_verification'):
+        summary=metadata[name]
+        assert summary['duration_s']==60 and summary['count']>=4800 and summary['stillness_gate'] is True
+        assert len(summary['gyro_std_dps'])==3 and all(0<=v<.1 for v in summary['gyro_std_dps'])
+        assert .97<summary['acc_norm_mean_g']<1.03 and 0<=summary['acc_norm_std_g']<.01
+    residual=metadata['independent_verification']['residual_dps']
+    assert len(residual)==3 and all(abs(v)<.05 for v in residual)
+    assert metadata['run_start']['bias_dps']==bias and metadata['run_start']['requested_seconds']==metadata['requested_seconds']
     statuses=Counter();max_unit_diff=0.0;pc_times=[]
     raw_axes=[];read_t=[];frame_t=[];sensor_t=[]
     for i,p in enumerate(raw):
@@ -196,15 +207,15 @@ def analyze(source,out,plot=False):
                 recomputed_run_gates=gates,
                 evidence_checks=['Independent COBS/struct/zlib decode; all accepted raw/event CRCs checked',
                  'Every measurement/status/counter/time field in CSV matches binary',
-                 'All 134 event payloads and headers match JSONL; metadata matches corresponding events',
+                 f'All {len(events)} event payloads and headers match JSONL; metadata matches corresponding events',
                  'All unit conversions independently recomputed using range and session bias',
                  'Firmware run_end counts, status table, read spans/rate/norm and all pilot gates recomputed'],
-                limits=['One successful 60-second recording only; not reset/unplug/reconnect or long-term reliability validation',
+                limits=['This review checks one successful 60-second recording; earlier reset/unplug or user-directed reconnect require separate evidence',
                  'MCU read times and raw sensor counter are not certified ADC timestamps; sequences do not establish internal sample completeness',
                  'PC receipt times are not encoded in binary; only their file-internal monotonic/group consistency was checked',
                  'Bias/verify raw samples are not included; only CRC-protected summaries and independent verification metadata can be checked',
                  'No angle truth, AHRS/EKF, 8-node SPI timing/synchronization or curve accuracy validated'])
-    (out/'crc_i2c_02_independent_review.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+    (out/(prefix+'_independent_review.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2))
     if plot:
         import matplotlib
         matplotlib.use('Agg')
@@ -218,8 +229,8 @@ def analyze(source,out,plot=False):
         axes[2].axhline(0,color='#777',ls='--');axes[2].set_ylabel('Bias-corrected\ngyro (deg/s)');axes[2].legend(ncol=3,loc='upper right')
         axes[3].plot(times[1:],[v/1000 for v in dt],color='#975e1f',lw=.6);axes[3].set_ylabel('Read interval (ms)');axes[3].set_xlabel('MCU read time relative to first N0 record (s)')
         for ax in axes:ax.grid(alpha=.2)
-        fig.suptitle(f'crc_i2c_02 | Physical-run data supplied by user | V2 / one I2C node\n{len(raw)} frames, {hz:.3f} reads/s; recording CRC errors = 0',fontsize=13)
-        fig.savefig(out/'crc_i2c_02_review.png',dpi=150);plt.close(fig)
+        fig.suptitle(f'{prefix} | Physical-run data supplied by user | V2 / one I2C node\n{len(raw)} frames, {hz:.3f} reads/s; recording CRC errors = 0',fontsize=13)
+        fig.savefig(out/(prefix+'_review.png'),dpi=150);plt.close(fig)
     console={k:result[k] for k in ('status','raw_frames','csv_rows','offline_rows','event_packets','rejected_before_first_ready',
                                   'rejected_during_recording','run_duration_s','observed_n0_span_s','mcu_read_hz',
                                   'read_interval_us','accel_norm_g','gyro_corrected_dps','max_csv_unit_difference')}
@@ -229,5 +240,6 @@ def analyze(source,out,plot=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input-dir',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True)
-    p.add_argument('--plot',action='store_true');args=p.parse_args()
-    analyze(args.input_dir,args.output_dir,args.plot)
+    p.add_argument('--plot',action='store_true');p.add_argument('--prefix',default='crc_i2c_02');args=p.parse_args()
+    analyze(args.input_dir,args.output_dir,args.plot,args.prefix)
+

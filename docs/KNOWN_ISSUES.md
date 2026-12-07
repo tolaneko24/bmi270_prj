@@ -3,7 +3,7 @@
 | ID | Trạng thái | Nội dung / xử lý |
 |---|---|---|
 | FW-001 | Đã sửa trongV2 | V1uint64timeout sau1gói; dùng post-I/O time+guard, có regression. [Chi tiết](archive/V2_TIMEOUT_FIX.md) |
-| TIM-001 | Còn mở | SDreadinterval≈320µs, chưa<200µs; không quy hết cho dây/bo trắng nếu chưa đo nguồn jitter |
+| TIM-001 | Còn mở | SDreadinterval≈319…320µs, chưa<200µs; không quy hết cho dây/bo trắng nếu chưa đo nguồn jitter |
 | SRC-001 | Đã phân loại ở02 | 93blockCOBSreject trướcREADY;0trongrun. Giữ raw, chưa xác định chính xác nguồn byteboot |
 | CTRL-001 | Giới hạn thiết kế | ESP→PCpacket CRC; commandASCII PC→ESP chưaCRC hai chiều |
 | META-001 | Giới hạn | Boot/source flags không phải UID/xác thực; config/session/boot phải khớp trước chuyển đơn vị |
@@ -19,6 +19,7 @@ Không nới gate để ép PASS. Không làm lại phép đo cũ chỉ vì mộ
 B4.5.1 Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2 reset đạt phát hiện boot mới,
 không ghép CSV. 93 COBSreject của lượt reset nằm ở biên khởi động lại; không là
 lỗiCRCtrongprefixđo. B4.5.3 mấtUSB đạt xử lýserialexception/lưu prefix,64byteEOFfragment;
-chưa xác nhận stale-timeout thực hoặc phiên chạy lại thànhcông. ChuỗiPermissionError
-không tự xác định vấnđềquyềnadmin/GitHub. Xem RUN_RECOVERY.md và TEST_LOG.md.
+B4.5.4 phiênmớisaucắmlại đã đạt; vẫn chưa xác nhận stale-timeout thực. ChuỗiPermissionError
+không tự xác định vấnđềquyềnadmin/GitHub. Bốn tìnhhuống đãchọn đạt không thay
+kiểm auto-reconnect/reliabilitydàihạn hoặc ADC/8SPI. Xem RUN_RECOVERY.md và TEST_LOG.md.
 

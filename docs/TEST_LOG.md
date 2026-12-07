@@ -58,7 +58,7 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 - [x] B4.5.1 Ctrl+C/lưu prefix, recovery_cancel_01, reviewed hardware capture.
 - [x] B4.5.2 reset: phát hiện boot mới, giữ prefix, không ghép boot vào CSV.
 - [x] B4.5.3 mấtUSB: serialexception/lưu prefix trong lượt thử ngắtUSB.
-- [ ] B4.5.4 phiên chạy lại thường trên bo.
+- [x] B4.5.4 phiên mới sau cắm lại:5933N0/60s, duration/transportQCđạt.
 - [ ] SPI1→2→8, nguồn/dây/CS/mapping và thông lượng thực.
 - [ ] Heading/gá chung,7khoảng cách, curve thật có chuẩn đối chiếu.
 - [ ] EKF offline so baseline trên cùng raw và chuẩn, tách tuning/test.
@@ -128,3 +128,21 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
   không fullstream/latency/fsync/autoreconnect/ADCcompleteness/8SPIclaim.
 - [Báo cáo tổng hợp](evidence/B4_5_UNPLUG_01_REPORT.md).
 - Bước kế B4.5.4 recovery_resume_01, freshbias/verify và ghi60s khônggiánđoạn.
+
+## B4.5.4 — phiên mới sau cắm lại, review08/12/2026
+
+- Mục đích: mở phiên mới sau ngắtUSB, freshbias/verify và ghi60s bình thường.
+- V2/configI²Cgiữ nguyên; repo trước cập nhật7ec539c, không có buildcommit nhúngtrongcapture.
+- Đủ4file:5933N0/47464CSV/133event/6066góihoànchỉnh. Session/bootkhác lượtUSB,
+  bias summarykhác, createdtime sau; không dùng lại phiên/biascũ.
+- Duration60,005948s, readspan59,996838s,98,871877reads/s; SD318,613µs.
+- Mọi raw/status/counter/time/unit CSV, eventJSONL/meta/decoder/run_endcounts khớp
+  binary. Tính lại mọi gateQCđạt. 0CRC/read/tx/reject/EOFfragment; N1…N7OFFLINE.
+- Eventlog bắtđầu1 thayvì0, không giảđịnh READYđầuđãđượclog; sequence quan sát
+  liên tục. Côngcụ thêm --prefix, defaultcrc02giữ. Tăng kiểm summariesbias/verify.
+- Baselinecrc02/cancel/reset/unplug vẫn qua. Ba bản sao sửa run_endcount/CSVunit/
+  binarybyte bịtừchối, tệp gốcgiữnguyên.
+- PASS manualresume. Bốn bàiB4.5đãchọnđềuđạt; không nâng thành auto-reconnect,
+  stale-timeoutphầncứng/reliabilitydàihạn/ADC/8SPIaccuracyclaim.
+- [Tổng kết](evidence/B4_5_RESUME_01_REPORT.md). Báo cáo chi tiết giữ riêng.
+- Bước kế [reviewPR](B4_5_REVIEW.md), rồi B4.6 attitudeoffline trên rawCRC cósẵn.

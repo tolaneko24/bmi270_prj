@@ -1,85 +1,55 @@
-# Trạng thái hiện tại — 07/12/2026
+# Trạng thái hiện tại — 08/12/2026
 
 ## Đích và phần cứng
 
-- Đã chốt với giảng viên: **8 node thật**, đã chốt **SPI** cho bản cuối.
-- Hiện thực tế: 1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8; chưa nhận hàng SPI.
-- Lịch nhận được người dùng báo khoảng một tuần sau 07/12, chưa là cam kết giao hàng.
-- Nộp cuối12/2026, bảo vệ giữa01/2027; chưa xác nhận ngày chính thức.
+- Đã chốt với giảng viên: **8 BMI270 thật qua SPI**, demo đường cong 3D bề mặt.
+- Hiện có 1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8; hàng SPI chưa có cập nhật nhận.
+- Dự kiến nộp cuối12/2026, bảo vệ giữa01/2027; ngày chính thức chưa xác nhận.
+- Không tự dùng lại H/L của gá chữ nhật cho bài góc mới; CRC/recovery không cần gá.
 
-## Mốc hiện hành
+## Mốc đã kiểm: B4.4 và bốn tình huống B4.5 đã chọn
 
-**B4.4 V2 đạt kiểm truyền một node trong phiên thường crc_i2c_02.**
+| Bài | Kết quả | Phạm vi |
+|---|---|---|
+| B4.4 crc_i2c_02 | PASS 5933N0/60s, CRC/read/tx0 trongrun | Phiên thường một I²C |
+| B4.5.1 Ctrl+C | PASS giữ271N0/2,72884s, cancelled | 98byteEOFfragment; chưa STOPack |
+| B4.5.2 reset | PASS giữ2379N0/24,052859s, phát hiện boot mới | CSV không ghépboot;93COBSreject ởbiênreset |
+| B4.5.3 rútUSB | PASS giữ5742N0/58,059849s, serialexception | 64byteEOFfragment; không đi đường stale-timeout |
+| B4.5.4 mở phiên mới | PASS 5933N0/60,005948s, duration | Session/boot khác lượtUSB, bias/verify mới, không tựreconnect |
 
-| Bằng chứng | Kết quả |
-|---|---|
-| Cấu hình | I²C GPIO8/9,0x68,100kHz;ODR100Hz;±4g/±500dps |
-| Firmware | bmi270_crc_i2c_one_v2 |
-| Liên kết PC | Serial cấu hình460800; upload115200 |
-| Phiên đã kiểm | 5933N0,47464CSV,134events; CRC/read/tx lỗi0trongrun |
-| Thời gian | run60,000962s; readspan59,991852s;98,880095reads/s |
-| Các node còn lại | N1…N7 OFFLINE, không dùng giá trị giả |
-| Lỗi V1 | Timeout uint64 tràn, đã sửa V2 và thêm timing regression |
+B4.5.4 readspan59,996838s,98,871877reads/s;47464CSV/133event/6066góihoànchỉnh.
+0CRC/read/tx/reject/EOFfragment ở toàn bộ bộ file hiện có. CSV/raw/event/metadata/
+unit và mọi gateQC được tính/đối chiếu độc lập. N0thật, N1…N7OFFLINE.
 
-Đối chiếu đủ4file độc lập bằng COBS/struct/zlib, CSV/metadata/events/units khớp.
-Chi tiết: [báo cáo](evidence/B4_4_CRC_I2C_02_REPORT.md),
-[kết quả máy đọc](evidence/crc_i2c_02_independent_review.json).
+Báo cáo: [B4.4](evidence/B4_4_CRC_I2C_02_REPORT.md),
+[Ctrl+C](evidence/B4_5_CANCEL_01_REPORT.md),
+[reset](evidence/B4_5_RESET_01_REPORT.md),
+[USB](evidence/B4_5_UNPLUG_01_REPORT.md),
+[resume và tổng kếtB4.5](evidence/B4_5_RESUME_01_REPORT.md).
+Tệp đo và báo cáo chi tiết giữ riêng; Git chỉ lưu tổng hợp và công cụ.
 
-## B4.5.1 — Ctrl+C đã kiểm trên dữ liệu bo
+## Repo và việc kế
 
-`recovery_cancel_01`: đủ4file, status cancelled/error operator_interrupt đúng.
-271frame N0/2168CSV, readspan2,72884s, frame0…270/read1…271 liên tục.
-403góihoànchỉnh(132event) đềuCRCđạt; CSV/event/metadata/unitkhớp binary.
-Cuối raw còn98byte không có delimiter: metadata truncated_eof=1 khớp;
-không đưa phần này thành số đo hoặc khẳng định CRC của phần chưa đủ.
-Đạt kiểm hủy và lưu phần dữ liệu đã nhận, không phải phiên60s complete.
-Không có run_end/STOPack nên chưa chứng minh firmware đã vềIDLE.
-Xem [báo cáo](evidence/B4_5_CANCEL_01_REPORT.md).
+Repo tolaneko24/bmi270_prj, nhánh feat/b4-5-recovery.
+Main vẫn giữ baseline b081b186ecf203fc6f3d8fda277822be86ee975c tại lúc chốt kiểm.
+Cập nhật này chỉ docs/công cụ phân tích; không đổi firmware/logger/Bosch/config.
 
-## B4.5.2 — reset đã kiểm đủ bốn file
+1. Chốt review nhánh bằng Pull Request vào main, xem docs/B4_5_REVIEW.md.
+   Chưa merge thay cho người dùng. Không cần phép đo mới để tạo PR.
+2. B4.6: đưa baseline ước lượng hướng một node trở lại chuỗi dữ liệuCRC.
+   Bắt đầu offline trên raw đã lưu, xác nhận hệtrục/quaternion/timestamp và bias,
+   sau đó mới live. Code quaternion/viewer cũ ở source bundle trước repo, chưa
+   được đưa vào repo này; không tuyên bố đã có EKF hoặc liveorientation từCRC.
+3. Khi SPI về, kiểm1SPI→2SPI→8SPI theo pinout thật; bias/gá/heading chung và đo7khoảngcách.
+   Chưa có cập nhật hàng hoặc pinout/GPIO; không tự chuyển firmware hiện tại sangSPI.
 
-Status failed/device reset-source change đúng với bài chủ động reset.
-2379N0/19032CSV, readspan24,052859s;2512góihoànchỉnhCRCđạt gồm133event.
-Có READY với boot mới, eventseq0 và MCUclock bắtđầu lại. CSV chỉ giữ boot cũ.
-93COBSreject đều sau rawcũcuối và trướcREADYmới, không nằm trong prefixđo;
-không tự quy từngbyte cho nguồn cụ thể. Không có CRCerror hoặc EOFfragment.
-Xem [báo cáo tổng hợp](evidence/B4_5_RESET_01_REPORT.md).
+## Giới hạn giữ mở
 
-## B4.5.3 — mấtUSB đã kiểm đủ bốn file
-
-Status failed/GetOverlappedResult-PermissionError trong recording; đã giữ5742N0/
-45936CSV, readspan58,059849s. 5874góihoànchỉnh gồm132event khớpCSV/JSONL/meta,
-0CRCerror/rejectedcompletedblock;64byteEOFfragment, truncated_eof=1 khớp.
-Đạt xử lý serialexception và giữ prefix trong bài ngắtUSB; không suy stale-timeout
-đã chạy hoặc quyềnGitHub/administrator bị thiếu từ tênPermissionError.
-Xem [báo cáo tổng hợp](evidence/B4_5_UNPLUG_01_REPORT.md).
-
-## Bước tiếp: B4.5.4 — mở phiên mới sau khi cắm lại
-
-1. Theo [hướng dẫn recovery](RUN_RECOVERY.md), dùng recovery_resume_01.
-2. Sau SAVED mới cắm lại, xác định COM thực tế; không cần nạp lại V2.
-3. OPEN/session/bias/verify mới; ghi60s không giánđoạn, gửi đủ4file để kiểm.
-4. Sau thử lỗi và chạy lại thường, ghép lại phần ước lượng hướng với transport.
-5. Khi SPI về, kiểm1SPI→2SPI→8SPI; căn heading/gá/bias riêng, đo timing và curve.
-
-## Repo đã kết nối
-
-Đã đọc trực tiếp tolaneko24/bmi270_prj; main và feat/b4-5-recovery cùng ở baseline
-b081b186ecf203fc6f3d8fda277822be86ee975c trước cập nhật kết quả này.
-Làm việc tiếp trên feat/b4-5-recovery. Chỉ bổ sung phân tích/docs/evidence,
-không đổi firmware/logger/Bosch/config; không cần nạp lại vì cập nhật tài liệu.
-Raw không commit; giữ ở data/ và nguồn đính kèm ghi trong báo cáo.
-
-## Chưa đạt / không được bỏ qua
-
-- Phiên chạy lại sau cắmUSB, STOPack sauCtrl+C, stale-timeout phầncứng,
-  reliability dài hạn, 8nodeSPI chưa kiểm.
-- Read-intervalSD≈320,233µs chưa đạt mốc<200µs; chưa quy nguồn jitter.
-- Không suy ADC completeness, yaw tuyệt đối, synchronization8 hoặc độ đúng curve từ CRC PASS.
-- X/Y chỉ pilot bằng gá tự làm; chưa scale/misalignment/temp calibration định lượng.
-- EKF offline comparison chưa triển khai; chưa chứng minh bộ lọc sửa được xô dịch da/gá.
-- Chưa chuẩn heading/mounting chung và chưa đo7khoảng cách cho mô hình8node.
-
-Raw và source ZIP cũ có thể truy từ bản bàn giao archive và nguồn evidence. README/STATUS
-không tự cấp quyền đọc các liên kết private bên ngoài cho agent khác; cần người dùng cấp nguồn.
-
+- B4.5 chỉ bốn tình huống một lần mỗi bài. Không phải kiểm mọi lỗi/reliability dài hạn.
+- Không có auto-reconnect; user cắm lại rồi chạy script mở phiên mới.
+- STOPack sauCtrl+C, stale-timeout phầncứng và fsync/powerlossdurability chưa kiểm.
+- ReadintervalSD≈318,613µs ởresume, mốc<200µs chưa đạt; chưa quy nguồnjitter.
+- Không suy ADCcompleteness, yaw tuyệtđối, đồngbộ8 hoặc độđúngcurve từCRC PASS.
+- Bias/verify chỉ có summaryCRC, không có raw để độc lập fit lại. Chưa hiệu chuẩn
+  accel scale/misalignment/temp đầy đủ. X/Y trước đây chỉ pilot gá tựlàm.
+- EKFoffline chưa triển khai; Kalman không tự giải quyết xôdịch da/gá.
