@@ -13,6 +13,9 @@
 | HW-001 | Chưa làm | 8SPI/CS/pinout thật chưa có; không dùng1I²C thành8node giả |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |
+| CANCEL-001 | Giới hạn V2 đã thấy | Ctrl+C gửi STOP rồi đóng, không chờ run_end/ack. recovery_cancel_01 giữ271frame và98byteEOFfragment; chưa chứng minh firmwareIDLE. Không tính fragment thànhCRCfailuregóihoànchỉnh hoặc số đo |
 
 Không nới gate để ép PASS. Không làm lại phép đo cũ chỉ vì một issue chưa liên quan bài đó.
-B4.5sẽkiểm khả năng báo lỗi/giữ file khi dừng/reset/mấtluồng, chưa được đánh dấu đạt.
+B4.5.1Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2reset/ngắt/kết nối lại
+vẫn chưa được đánh dấu đạt. Xem RUN_RECOVERY.md và TEST_LOG.md.
+

@@ -14,6 +14,7 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
 | Chạy một BMI270 I²C | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
+| Kiểm dừng/reset/kết nối lại | [B4.5 recovery](docs/RUN_RECOVERY.md) |
 | Đưa bản này lên GitHub / dùng nhánh | [Git từng bước](docs/GIT_GUIDE.md) |
 | Format dữ liệu | [Giao thức](docs/PROTOCOL.md) |
 | Lộ trình dài và lịch sử trước repo | [Bản bàn giao lưu trữ](docs/archive/LO_TRINH_TUNG_CHECKLIST_v1_32.md) |
@@ -42,9 +43,13 @@ Kiểm phần mềm tùy chọn: `py -m unittest discover -s tests -v`.
 36 tests có cả g++ host; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
-**Bước tiếp:** B4.5 kiểm dừng/reset/mất kết nối bằng phiên riêng, chưa có kết quả phần cứng.
+**B4.5.1 Ctrl+C đã đạt kiểm lưu phần dữ liệu nhận được:** recovery_cancel_01,
+271 N0/2168 CSV, status cancelled,0CRCởgóihoànchỉnh,98byteEOFfragment.
+Chưa xác nhận firmware STOPack. **Bước tiếp: B4.5.2 reset ESP32 khi đang ghi**,
+hướng dẫn trong docs/RUN_RECOVERY.md. Không thay firmware V2 cho bước này.
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.
 
 Bosch library giữ nguyên giấy phép và source snapshot trong `lib/BoschBMI270SensorAPI/`.
 Gói khởi đầu này chưa tự tạo remote GitHub hoặc lịch sử commit thay cho người dùng.
+

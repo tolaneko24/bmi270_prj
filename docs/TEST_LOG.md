@@ -55,10 +55,37 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 
 ## Chờ thực hiện
 
-- [ ] B4.5 dừng/reset/ngắt/kết nối lại trên bo.
+- [x] B4.5.1 Ctrl+C/lưu prefix, recovery_cancel_01, reviewed hardware capture.
+- [ ] B4.5.2 reset / B4.5.3 mấtUSB / B4.5.4 phiên chạy lại thường trên bo.
 - [ ] SPI1→2→8, nguồn/dây/CS/mapping và thông lượng thực.
 - [ ] Heading/gá chung,7khoảng cách, curve thật có chuẩn đối chiếu.
 - [ ] EKF offline so baseline trên cùng raw và chuẩn, tách tuning/test.
 
 Sau mỗi lần thử thêm mục có: mục đích → cấu hình/commit → thao tác → dữ liệu/hash →
 kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thiếu bằng chứng.
+
+## B4.5.1 — recovery_cancel_01, 07/12/2026
+
+- Mục đích: Ctrl+C trong recording phải giữ dữ liệu đã nhận, không báo complete.
+- Baseline repo đọc trực tiếp b081b186ecf203fc6f3d8fda277822be86ee975c,
+  firmware markerV2/configI²CnhưB4.4. File capture không nhúng buildcommit;
+  không coi marker là chứng cứ nhị phân firmware khớp tuyệt đối sourcecommit.
+- Thao tác: filename/notes và operator_interrupt phù hợp bài chủ động hủy;
+  đủ4file gốc. Không có video/thời điểm bấm phím để khẳng định walltime.
+- Đối chiếu độc lập COBS/struct/zlib bằng tools/analyze_cancel_run.py,
+  dùng independent decoder tools/analyze_crc_run.py, không import live logger/decoder.
+- 271N0,1897OFFLINE,2168CSV,132event,403completedpacketsCRCđạt;
+  frame0…270/read1…271; không ghép boot hoặc phiên khác.
+- Readspan2,72884s/98,94314reads/s; SD323,929µs. Không cần lặp bài vì ngắn hơn
+  hướng dẫn chờ khoảng10s: đã có dữ liệu trong recording và hủy đúng.
+- CSVraw/status/counter/time/unit và132event JSONL khớp binary; metadata config,
+  bias/verify/run_start/partial_capture/decoder totals khớp. Không railraw.
+- Bias và verify được kiểm qua các summary có CRC; không công bố số đo từng trục ở repo.
+- PASS lưu prefix và phân biệt cancelled/operator_interrupt. Không run_end/QCcomplete.
+  EOFfragment98byte được giữ ởserial.bin, truncated_eof=1, không làCRCerrorgóihoànchỉnh.
+- Giới hạn: không xác nhận STOPack, mọi framephátrađềuđượclưu, fsync/powerlossdurability,
+  reset/ngắt/reconnect/ADCcompleteness/8node. phase=recording là pha cuối trướchủy.
+- [Báo cáo tổng hợp](evidence/B4_5_CANCEL_01_REPORT.md). Báo cáo chi tiết, hash và
+  nguồn dữ liệu giữ riêng; không đưa liên kết riêng tư hoặc tệp đo lên GitHub.
+- Bước tiếp: B4.5.2 recovery_reset_01 theo [hướng dẫn](RUN_RECOVERY.md).
+

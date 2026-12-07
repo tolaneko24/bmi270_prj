@@ -25,21 +25,36 @@
 Chi tiết: [báo cáo](evidence/B4_4_CRC_I2C_02_REPORT.md),
 [kết quả máy đọc](evidence/crc_i2c_02_independent_review.json).
 
-## Bước tiếp: B4.5 — chưa thực hiện trên bo
+## B4.5.1 — Ctrl+C đã kiểm trên dữ liệu bo
 
-1. Thống nhất cách thử dừng/reset/mất luồng, mỗi tình huống là phiên riêng.
-2. Dùng V2 hiện tại khi phù hợp; nếu cần logger mới, giữ mốc V2 và sửa trên nhánh.
-3. Kiểm trạng thái cuối, lưu file lỗi, timeout, phiên/boot không bị ghép sai.
+`recovery_cancel_01`: đủ4file, status cancelled/error operator_interrupt đúng.
+271frame N0/2168CSV, readspan2,72884s, frame0…270/read1…271 liên tục.
+403góihoànchỉnh(132event) đềuCRCđạt; CSV/event/metadata/unitkhớp binary.
+Cuối raw còn98byte không có delimiter: metadata truncated_eof=1 khớp;
+không đưa phần này thành số đo hoặc khẳng định CRC của phần chưa đủ.
+Đạt kiểm hủy và lưu phần dữ liệu đã nhận, không phải phiên60s complete.
+Không có run_end/STOPack nên chưa chứng minh firmware đã vềIDLE.
+Xem [báo cáo](evidence/B4_5_CANCEL_01_REPORT.md).
+
+## Bước tiếp: B4.5.2 — reset ESP32 trong lúc RECORDING
+
+1. Theo [hướng dẫn recovery](RUN_RECOVERY.md), dùng recovery_reset_01, một lần nhấn RST/EN.
+2. Không Ctrl+C hoặc rút cáp cùng lượt reset. Logger phải tự báo gián đoạn và giữ file.
+3. Sau khi kiểm bộ file reset, thử mấtUSB rồi phiên kết nối lại bình thường riêng.
 4. Sau thử lỗi và chạy lại thường, ghép lại phần ước lượng hướng với transport.
 5. Khi SPI về, kiểm1SPI→2SPI→8SPI; căn heading/gá/bias riêng, đo timing và curve.
 
-**Việc chuyển vào repo hiện tại chỉ là sắp xếp và bàn giao, không tự là một phép đo mới.**
-Người dùng đã có Git và GitHub; chưa cung cấp URL repo/remote trong lúc tạo starter.
-Không có commit/remote GitHub hoặc branch được tạo thay cho tài khoản người dùng.
+## Repo đã kết nối
+
+Đã đọc trực tiếp tolaneko24/bmi270_prj; main và feat/b4-5-recovery cùng ở baseline
+b081b186ecf203fc6f3d8fda277822be86ee975c trước cập nhật kết quả này.
+Làm việc tiếp trên feat/b4-5-recovery. Chỉ bổ sung phân tích/docs/evidence,
+không đổi firmware/logger/Bosch/config; không cần nạp lại vì cập nhật tài liệu.
+Raw không commit; giữ ở data/ và nguồn đính kèm ghi trong báo cáo.
 
 ## Chưa đạt / không được bỏ qua
 
-- Recovery/ngắt/reset phần cứng, reliability dài hạn, 8nodeSPI chưa kiểm.
+- Reset/ngắt/kết nối lại, STOPack sauCtrl+C, reliability dài hạn, 8nodeSPI chưa kiểm.
 - Read-intervalSD≈320,233µs chưa đạt mốc<200µs; chưa quy nguồn jitter.
 - Không suy ADC completeness, yaw tuyệt đối, synchronization8 hoặc độ đúng curve từ CRC PASS.
 - X/Y chỉ pilot bằng gá tự làm; chưa scale/misalignment/temp calibration định lượng.
@@ -48,3 +63,4 @@ Không có commit/remote GitHub hoặc branch được tạo thay cho tài kho�
 
 Raw và source ZIP cũ có thể truy từ bản bàn giao archive và nguồn evidence. README/STATUS
 không tự cấp quyền đọc các liên kết private bên ngoài cho agent khác; cần người dùng cấp nguồn.
+
