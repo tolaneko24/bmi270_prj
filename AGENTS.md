@@ -15,7 +15,9 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
   Resume5933N0/60s,CRC/read/tx0, session/boot/bias mới; chỉ manualreconnect.
   STOPackCtrl+C/stale-timeout thực/reliability dài hạn chưa kiểm. Xem docs/STATUS.md.
   PR #1 là draft B4.5. B4.6.1 offline CRC đã có trên feat/b4-6-attitude-crc;
-  xem docs/RUN_ATTITUDE_CRC.md. Runtime acquisition/firmware V2 chưa thay.
+  Offline đã có ảnh từ PC người dùng. B4.6.2 liveCRC đã có code/56hosttests,
+  còn chờ bộ live_crc_01 thật. Xem docs/RUN_LIVE_ATTITUDE_CRC.md.
+  Firmware V2 không đổi; capturePC chỉ thêm observerhooks/stop tùy chọn.
 - Quaternions baseline Hamilton[w,x,y,z], sensor→world; W+Z lên. Sensor orientation
   không tự cho vị trí; cần heading/mounting/common frame và khoảng cách.
 - Bo gá hình chữ nhật: khi bài đo cần H/L, hỏi lại H, L, trục quay và mốc kê thực tế.
@@ -33,7 +35,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
   platform, config hoặc format cần có lý do và ghi vào docs.
 - Chưa có EKF. Baseline toán đã chuyển từ bundle BMI270_AngleReference_XY vào
   attitude_core.py, bitwise parity đã kiểm. attitude_crc.py là offlineadapter;
-  viewer cũ vẫn ngoài repo, chưa có liveCRCviewer. Không nhầm offline với live.
+  live_attitude_crc.py/attitude_live.py là viewerCRC mới; host/headless đãkiểm,
+  Windowslive thật chưa kiểm. Không nhầm code cósẵn với hardwarePASS.
 
 ## Thực hiện và báo kết quả
 

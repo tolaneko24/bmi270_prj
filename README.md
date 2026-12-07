@@ -13,6 +13,7 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
+| Xem hướng trực tiếp qua CRC | [B4.6.2](docs/RUN_LIVE_ATTITUDE_CRC.md) |
 | Tính hướng offline từ bộ file CRC | [B4.6.1](docs/RUN_ATTITUDE_CRC.md) |
 | Chạy một BMI270 I²C | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
 | Kiểm dừng/reset/kết nối lại | [B4.5 recovery](docs/RUN_RECOVERY.md) |
@@ -48,8 +49,9 @@ Host/mocks không thay kiểm bo thật.
 Resume5933N0/60s, CRC/read/tx0; giữ ranh giới boot/phiên. Không phải auto-reconnect
 hoặc reliability dài hạn. PR#1 là draft B4.5. **B4.6.1 đã có trên feat/b4-6-attitude-crc:**
 attitude_core.py giữ baseline; attitude_crc.py kiểm đủ4file rồi xuất góc/đồthịoffline.
-45hosttestsđạt, bitwiseparityđãkiểm; chưa có viewerliveCRC hoặcEKF.
-Bạn chạy theo [hướng dẫn](docs/RUN_ATTITUDE_CRC.md), không cần đo hoặc nạp thêm.
+Offline đã được user chạy và gửiảnh. **B4.6.2 có viewerCRC live**,56hosttestsđạt,
+nhưng chưa kiểm Windowslive/phầncứng. Chạy [hướng dẫn](docs/RUN_LIVE_ATTITUDE_CRC.md)
+để lấy live_crc_01; không cần nạp lại firmware. Chưa có EKF.
 Xem [hướng dẫn](docs/RUN_RECOVERY.md) và [trạng thái](docs/STATUS.md).
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.

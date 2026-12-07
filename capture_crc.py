@@ -1,5 +1,6 @@
 """B4.4 live CRC capture: one I2C BMI270, seven OFFLINE slots. Separate firmware required."""
 import argparse
+import copy
 from collections import Counter, deque
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -14,6 +15,10 @@ from protocol8 import Frame, Status
 
 FW = 'bmi270_crc_i2c_one_v2'
 API_REV = '41129fcfe39c583ee5462d79195741945d51c1fe'
+
+
+class CaptureCancelled(Exception):
+    """Explicit cooperative stop from a viewer, distinct from transport failure."""
 
 
 def finite3(values):
@@ -54,13 +59,14 @@ def validate_bias(bias_event, verify_event):
 
 
 class Reader:
-    def __init__(self, serial, raw, events, clock=time.monotonic):
+    def __init__(self, serial, raw, events, clock=time.monotonic, stop_event=None, on_progress=None):
         self.serial, self.raw, self.events, self.clock = serial, raw, events, clock
         self.parser = PacketDecoder()
         self.queue = deque()
         self.last_packet = clock()
         self.current_snapshot = dict(self.parser.stats)
         self.progress = {}
+        self.stop_event, self.on_progress = stop_event, on_progress
 
     def send(self, text):
         data = (text+'\n').encode('ascii')
@@ -69,6 +75,8 @@ class Reader:
 
     def next(self, limit, silence=3.0):
         while True:
+            if self.stop_event is not None and self.stop_event.is_set():
+                raise CaptureCancelled()
             if self.queue:
                 packet, received, snapshot = self.queue.popleft()
                 self.current_snapshot = snapshot
@@ -102,6 +110,8 @@ class Reader:
                     raise ValueError('session mismatch')
             if isinstance(packet, Event):
                 if packet.data['event'] == 'progress':
+                    if self.on_progress is not None:
+                        self.on_progress(copy.deepcopy(packet.data))
                     kind, count = packet.data.get('kind'), packet.data.get('count', 0)
                     bucket = count//1000
                     if bucket > self.progress.get(kind, 0):
@@ -187,7 +197,13 @@ class RunSink:
                     interpretation='Pilot transport gates, not angle accuracy/ADC completeness/8-node synchronization. N1..N7 OFFLINE is expected. 80..120 Hz is a provisional engineering check, not a manufacturer specification.')
 
 
-def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotonic):
+def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotonic,
+            *, on_state=None, on_frame=None, stop_event=None):
+    """Callbacks observe validated state/frames; defaults preserve standalone capture.
+
+    on_frame runs after RunSink validation and CSV writes. Callback failure fails
+    the capture and retains evidence. UI drawing must not run in these callbacks.
+    """
     if type(seconds) is not int or not 1 <= seconds <= 600:
         raise ValueError('seconds must be integer 1..600')
     session = session or uuid.uuid4().hex
@@ -206,12 +222,17 @@ def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotoni
                     H_cm=None, L_cm=None, angle_reference_used=False)
     reader = None
     sink = None
+    def notify(phase, **values):
+        if on_state is not None:
+            on_state(copy.deepcopy(dict(phase=phase, **values)))
     try:
         # Exclusive creation; do not overwrite data from an earlier attempt.
         for index, path in enumerate(paths):
             files.append(path.open('xb') if index == 1 else path.open('x', encoding='utf-8', newline=''))
         csv_file, raw, events, meta_file = files
-        reader = Reader(serial, raw, events, clock)
+        reader = Reader(serial, raw, events, clock, stop_event,
+                        lambda data: notify('progress', kind=data.get('kind'), count=data.get('count',0)))
+        notify('opening')
         reader.send('STOP')
         reader.send('HELLO')
         info = reader.wait_event('info', 20)
@@ -226,6 +247,7 @@ def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotoni
         validate_info(opened.data)
         metadata['configuration'] = opened.data
         metadata['phase'] = 'bias'
+        notify('bias')
         print('Giu board yen: BIAS 60 s, sau do VERIFY 60 s. Moi giai doan cho 3 s.')
         reader.send('BIAS')
         bias = reader.wait_event('bias_updated', 75, session, boot)
@@ -234,6 +256,7 @@ def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotoni
         metadata['bias_measurement'] = bias.data
         print('Bias [deg/s]:', bias.data.get('bias_dps'))
         metadata['phase'] = 'verify'
+        notify('verify')
         reader.send('VERIFY')
         verified = reader.wait_event('bias_verified', 75, session, boot)
         metadata['independent_verification'] = verified.data
@@ -245,6 +268,8 @@ def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotoni
         if start.data.get('requested_seconds') != seconds or finite3(start.data.get('bias_dps')) != bias_values:
             raise ValueError('run_start metadata mismatch')
         metadata['run_start'] = start.data
+        notify('recording', configuration=metadata['configuration'], bias_dps=bias_values,
+               boot_id=boot, session_id=session, requested_seconds=seconds)
         print(f'RECORDING {seconds} s: N0 that, N1..N7 OFFLINE. Cho thong bao SAVED.')
         baseline = dict(reader.current_snapshot)
         sink = RunSink(csv.writer(csv_file), boot, bias_values)
@@ -255,6 +280,8 @@ def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotoni
                 raise ValueError('device reset/source change during recording')
             if isinstance(packet, Frame):
                 sink.ingest(packet, received)
+                if on_frame is not None:
+                    on_frame(packet, received)
             else:
                 if packet.data.get('session_id') != session:
                     raise ValueError('event session changed during recording')
@@ -268,6 +295,8 @@ def capture(serial, out, seconds=60, notes='', session=None, clock=time.monotoni
         metadata['qc'] = sink.finish(metadata['run_end'], seconds, delta)
         metadata['status'] = 'complete' if metadata['qc']['pass_transport_pilot'] else 'qc_failed'
         metadata['phase'] = 'ended'
+    except CaptureCancelled:
+        metadata.update(status='cancelled', error='operator_stop')
     except KeyboardInterrupt:
         metadata.update(status='cancelled', error='operator_interrupt')
     except Exception as error:

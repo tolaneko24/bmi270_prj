@@ -109,5 +109,7 @@ Bản pilot này không triển khai toàn bộ observer của bài báo; chưa 
 Kiểm tùy chọn: py -m unittest discover -s tests -v. Không cóg++ thì một số bài
 mockC++ sẽ skip; không cần cài compiler chỉ để chạy phân tích offline.
 
-Bước kế sau khi bạn xem kết quả: B4.6.2 nối cùng xử lý vào receiverCRC live.
-Chưa có viewerliveCRC ở bước này. Hàng SPI về sẽ kiểm bus riêng theo pinout thật.
+Cập nhật: người dùng đã chạy offline và gửiảnh. B4.6.2 codeviewerCRC đã có,
+xem [hướng dẫn live](RUN_LIVE_ATTITUDE_CRC.md); host/headless đãkiểm, livevậtlý
+còn chờ. Firmware không đổi; capturePC có optionalhooks/stop phục vụviewer.
+Hàng SPI về sẽ kiểm bus riêng theo pinout thật.

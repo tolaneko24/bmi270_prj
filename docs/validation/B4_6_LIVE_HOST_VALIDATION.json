@@ -1,0 +1,21 @@
+{
+  "status": "PASS_HOST_ONLY",
+  "tests": 56,
+  "skipped": 0,
+  "resource_warnings": [],
+  "checks": [
+    "Incremental quaternion/Euler matches offline including yaw unwrap",
+    "Existing 45 tests still pass with optional callbacks disabled",
+    "Validated phase callbacks, deep-copy metadata and full raw byte preservation",
+    "Operator stop during bias/recording is cancelled; six files retained",
+    "CRC/reset/stale failure keeps prefix and does not report complete",
+    "6000 derived rows saved with display mailbox limited to 3000",
+    "Worker complete and simulated USB-read/open failures close serial and save summary",
+    "Headless GUI phase/cue/stale-freeze rendering"
+  ],
+  "limitations": [
+    "No ESP32 flash or physical live run in this environment",
+    "Headless GUI render does not verify Windows interactive backend or display latency",
+    "One I2C N0 only; no EKF or eight-node hardware"
+  ]
+}

@@ -166,3 +166,25 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
 - Chưa Windows GUI/liveCRC/EKF/newhardware/independent angleaccuracy.
 - Bước kế user chạy theo [hướng dẫn](RUN_ATTITUDE_CRC.md), xem PNG rồi B4.6.2live.
 
+
+## B4.6.1 — người dùng xác nhận PC đã xuất ảnh
+
+User gửi ảnh đồ thị đúng bố cục và xu hướng baseline. Ghi reportedPCrun/ảnh,
+không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC user.
+
+## B4.6.2 — code liveCRC và kiểmhost,08/12/2026
+
+- Trên cùng feat/b4-6-attitude-crc, basecf71ac4. Không đổi firmware/driver/bus/config,
+  packetlayout/QCgate/dependency. capturePC thêm callbacksauvalidation và stop_event.
+- Worker ghi raw/filter/derived, GUI mainthread chỉ vẽ snapshot cógiớihạn;
+ 6000framefixture vẫn được lưu đủ khi mailbox chỉgiữ3000điểm.
+- Progressbias/verify, counterLIVE/cuesX-Y, khối3D/đồthị, stale>1s giữ hìnhcuối.
+- Operatorstop/close là cancelled, không complete; reset/CRC/stale/IOerror vẫnfail.
+- Tracker vs offline trên resume đãcó: qdiff≤2,3e-16, Eulerdiff≤5,1e-13deg.
+  Đây là numericparity, không angleaccuracy.
+- 56 host tests, 0 skip, 0 ResourceWarning; 45 cũ + 11 mới. Có end-to-end worker với
+ serialfixturecomplete/readerror/openerror, không là USB thật.
+- HeadlessGUIrender/cuestest đạt, chưa GUIWindows hoặc physicallive.
+- [Biên bản](validation/B4_6_LIVE_HOST_VALIDATION.json).
+- Chờ user [chạy live_crc_01](RUN_LIVE_ATTITUDE_CRC.md), gửi sáu file vàconsole.
+

@@ -33,16 +33,19 @@ Tệp đo và báo cáo chi tiết giữ riêng; Git chỉ lưu tổng hợp và
 Repo tolaneko24/bmi270_prj. B4.5 ở feat/b4-5-recovery/PR#1draft;
 B4.6 ở feat/b4-6-attitude-crc, dựa trên319b897, chưa merge main.
 Main vẫn giữ baseline b081b186ecf203fc6f3d8fda277822be86ee975c tại lúc chốt kiểm.
-B4.6 chỉ thêm offline Python/dependency phân tích PC; không đổi firmware,
-logger acquisition, Bosch/config hoặc requirements.txt.
+B4.6.1 thêm offline Python; B4.6.2 thêm viewerPC và optionalobserver/stop trong
+capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi ởB4.6.2.
 
 1. PR#1 draft đã mở để review B4.5; chưa merge thay cho người dùng.
 2. B4.6.1 đã triển khai: core giữ nguyên baseline toán cũ, adapter kiểm đủ4fileCRC,
    xử lý N0/raw/bias đúng một lần, dùng MCUreadtime, không nối gap/refit/recenter.
    45hosttests khôngskip; parity với5933mẫugyro cũ bitwise, resumeCSV/summary
    chạy lại giống từngbyte. PNGđãrender headless. Xem docs/RUN_ATTITUDE_CRC.md.
-   Người dùng chạy offline trên bộresumeđãcó, không cần mạch hoặc phép đo mới.
-   Sau xem kết quả, tiếp B4.6.2 liveCRCviewer, hiện chưa triển khai.
+   Người dùng đã chạy offline và gửiảnh phùhợp; đây là reportedPCrun/ảnh,
+   không phải đối chiếu hashCSV mới trên máy người dùng.
+   B4.6.2 code viewerCRC live đã có,56hosttests khôngskip và headlessGUIđạt;
+   tracker khớp offline. Chờ user chạy live_crc_01 thật theo RUN_LIVE_ATTITUDE_CRC.md,
+   giữ yênbias/verify rồi nghiêngchậmX/Y theo cue. Không cần H/L hoặc nạpfirmware.
    requirements_attitude.txt riêng cho NumPy/Matplotlib. Chưa có EKF.
 3. Khi SPI về, kiểm1SPI→2SPI→8SPI theo pinout thật; bias/gá/heading chung và đo7khoảngcách.
    Chưa có cập nhật hàng hoặc pinout/GPIO; không tự chuyển firmware hiện tại sangSPI.
@@ -56,7 +59,8 @@ logger acquisition, Bosch/config hoặc requirements.txt.
 - Không suy ADCcompleteness, yaw tuyệtđối, đồngbộ8 hoặc độđúngcurve từCRC PASS.
 - Bias/verify chỉ có summaryCRC, không có raw để độc lập fit lại. Chưa hiệu chuẩn
   accel scale/misalignment/temp đầy đủ. X/Y trước đây chỉ pilot gá tựlàm.
-- EKFoffline/liveCRCviewer chưa triển khai; Kalman không tự giải quyết xôdịch da/gá.
+- EKFoffline chưa triển khai; viewerCRC live mới kiểmhost, chưa Windows/physicalPASS.
+  Kalman không tự giải quyết xôdịch da/gá.
 - B4.6 đạt tích hợp/tái lập, chưa có angletruth hoặc chứng nhận accuracygóc.
   Các kết quả góc trên file người dùng giữ riêng, không đưa đồ thị/raw/hash đo mới lên Git.
 
