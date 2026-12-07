@@ -1,0 +1,255 @@
+{
+  "status": "PASS_INDEPENDENT_ONE_NODE_TRANSPORT_REVIEW",
+  "files": {
+    "serial.bin": {
+      "bytes": 1716202,
+      "sha256": "ea03b07e386dea0cf4e8bcbbead98934d659b56d90d1cea2f35291bc25b8844f"
+    },
+    "csv": {
+      "bytes": 4507969,
+      "sha256": "7082db43f5582e7579a2d5f8e035879a3929f9ff25cc211d3dd6875508c32a4a"
+    },
+    "events.jsonl": {
+      "bytes": 34318,
+      "sha256": "cab7f1ea0479a474ed6fdc42d4d96713a2be124ec1f0dc8d330d797aa1225e51"
+    },
+    "metadata.json": {
+      "bytes": 4560,
+      "sha256": "9e852bc8bd5a4482f12bf5c4ce768dcda908c2a160e02e03eab2152402bee879"
+    }
+  },
+  "firmware": "bmi270_crc_i2c_one_v2",
+  "session_id": "c2dd39103fe8473a8e9c7748fc21dae5",
+  "boot_id": 3683172633,
+  "raw_frames": 5933,
+  "csv_rows": 47464,
+  "offline_rows": 41531,
+  "event_packets": 134,
+  "crc_accepted_packets": 6067,
+  "rejected_blocks_total": 93,
+  "rejected_before_first_ready": 93,
+  "rejected_during_recording": 0,
+  "rejected_reasons": {
+    "COBS": 93
+  },
+  "trailing_bytes": 0,
+  "source_synthetic_packets": 0,
+  "run_duration_s": 60.000962,
+  "observed_n0_span_s": 59.991852,
+  "mcu_read_hz": 98.88009458351111,
+  "read_interval_us": {
+    "count": 5932,
+    "mean": 10113.258934592042,
+    "std_sample": 320.23293670526704,
+    "median": 10000.0,
+    "min": 8875,
+    "max": 11000
+  },
+  "sensor_counter_delta_ticks": {
+    "count": 5932,
+    "mean": 255.9711732973702,
+    "std_sample": 8.106150320093118,
+    "median": 253.0,
+    "min": 225,
+    "max": 279
+  },
+  "sensor_counter_delta_us": {
+    "count": 5932,
+    "mean": 9998.873956928523,
+    "std_sample": 316.64649687863744,
+    "median": 9882.8125,
+    "min": 8789.0625,
+    "max": 10898.4375
+  },
+  "intervals_over_15ms": 0,
+  "accel_axes_g": [
+    {
+      "count": 5933,
+      "mean": -0.01057047018529833,
+      "std_sample": 0.00127774832621199,
+      "median": -0.0106201171875,
+      "min": -0.03076171875,
+      "max": 0.0048828125
+    },
+    {
+      "count": 5933,
+      "mean": -0.01656107128560593,
+      "std_sample": 0.001245155444818216,
+      "median": -0.0166015625,
+      "min": -0.0296630859375,
+      "max": -0.004150390625
+    },
+    {
+      "count": 5933,
+      "mean": 1.0086060084682602,
+      "std_sample": 0.0016637237526041734,
+      "median": 1.0086669921875,
+      "min": 0.984130859375,
+      "max": 1.0318603515625
+    }
+  ],
+  "accel_norm_g": {
+    "count": 5933,
+    "mean": 1.0087989204208512,
+    "std_sample": 0.0016652002843348904,
+    "median": 1.0088314405700087,
+    "min": 0.9843147577289788,
+    "max": 1.032071819273278
+  },
+  "gyro_corrected_dps": [
+    {
+      "count": 5933,
+      "mean": -0.003158232320832633,
+      "std_sample": 0.04549967717607623,
+      "median": 0.003088792562499998,
+      "min": -0.4851924574375,
+      "max": 0.6439579331875
+    },
+    {
+      "count": 5933,
+      "mean": -0.007118882356796731,
+      "std_sample": 0.04221967087632362,
+      "median": -0.010503437625,
+      "min": -0.315679218875,
+      "max": 0.3404487108125
+    },
+    {
+      "count": 5933,
+      "mean": 0.0011779075848853781,
+      "std_sample": 0.04596675025077225,
+      "median": -0.0021012018125000087,
+      "min": -0.1546890924375,
+      "max": 0.348850946625
+    }
+  ],
+  "raw_saturated_values": 0,
+  "max_csv_unit_difference": 0.0,
+  "read_begin_minus_frame_begin_us": {
+    "count": 5933,
+    "mean": 462.01769762346197,
+    "std_sample": 1.143389761447965,
+    "median": 462,
+    "min": 462,
+    "max": 548
+  },
+  "event_mcu_times_increasing": true,
+  "verify_residual_dps": [
+    -0.002024046,
+    -0.004441586,
+    0.003430849
+  ],
+  "configuration": {
+    "session_id": "c2dd39103fe8473a8e9c7748fc21dae5",
+    "event": "session",
+    "firmware": "bmi270_crc_i2c_one_v2",
+    "sensorapi_commit": "41129fcfe39c583ee5462d79195741945d51c1fe",
+    "sensor_ready": true,
+    "config_ok": true,
+    "chip_id": 36,
+    "internal_status": 1,
+    "transport_baud": 460800,
+    "bus": "I2C",
+    "i2c_hz": 100000,
+    "sda": 8,
+    "scl": 9,
+    "address": 104,
+    "odr_hz": 100,
+    "accel_range_g": 4,
+    "gyro_range_dps": 500,
+    "accel_counts_per_g": 8192,
+    "gyro_counts_per_dps": 65.536,
+    "active_nodes": [
+      0
+    ],
+    "offline_nodes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "raw_before_app_bias": true,
+    "timestamp_kind": "mcu_read_begin_us_not_adc"
+  },
+  "bias_measurement": {
+    "session_id": "c2dd39103fe8473a8e9c7748fc21dae5",
+    "event": "bias_updated",
+    "pass": true,
+    "count": 5933,
+    "duration_s": 60,
+    "stillness_gate": true,
+    "bias_dps": [
+      -0.109900316,
+      -0.386225078,
+      -0.196263056
+    ],
+    "residual_dps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gyro_std_dps": [
+      0.040414632,
+      0.039492602,
+      0.043426053
+    ],
+    "acc_norm_mean_g": 1.008819715,
+    "acc_norm_std_g": 0.001208417,
+    "target_dps": 0.05
+  },
+  "independent_verification": {
+    "session_id": "c2dd39103fe8473a8e9c7748fc21dae5",
+    "event": "bias_verified",
+    "pass": true,
+    "count": 5933,
+    "duration_s": 60,
+    "stillness_gate": true,
+    "bias_dps": [
+      -0.109900316,
+      -0.386225078,
+      -0.196263056
+    ],
+    "residual_dps": [
+      -0.002024046,
+      -0.004441586,
+      0.003430849
+    ],
+    "gyro_std_dps": [
+      0.040805096,
+      0.040857373,
+      0.048147138
+    ],
+    "acc_norm_mean_g": 1.008839471,
+    "acc_norm_std_g": 0.001928285,
+    "target_dps": 0.05
+  },
+  "recomputed_run_gates": {
+    "end_reason_duration": true,
+    "frame_count_matches": true,
+    "valid_count_matches": true,
+    "firmware_read_errors_zero": true,
+    "firmware_tx_errors_zero": true,
+    "parser_errors_zero": true,
+    "n0_all_records_valid": true,
+    "no_raw_rail_values": true,
+    "sufficient_record_span": true,
+    "provisional_read_rate_80_to_120_hz": true,
+    "sufficient_valid_count": true
+  },
+  "evidence_checks": [
+    "Independent COBS/struct/zlib decode; all accepted raw/event CRCs checked",
+    "Every measurement/status/counter/time field in CSV matches binary",
+    "All 134 event payloads and headers match JSONL; metadata matches corresponding events",
+    "All unit conversions independently recomputed using range and session bias",
+    "Firmware run_end counts, status table, read spans/rate/norm and all pilot gates recomputed"
+  ],
+  "limits": [
+    "One successful 60-second recording only; not reset/unplug/reconnect or long-term reliability validation",
+    "MCU read times and raw sensor counter are not certified ADC timestamps; sequences do not establish internal sample completeness",
+    "PC receipt times are not encoded in binary; only their file-internal monotonic/group consistency was checked",
+    "Bias/verify raw samples are not included; only CRC-protected summaries and independent verification metadata can be checked",
+    "No angle truth, AHRS/EKF, 8-node SPI timing/synchronization or curve accuracy validated"
+  ]
+}

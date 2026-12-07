@@ -1,0 +1,50 @@
+# Tung — ESP32-S3 / BMI270
+
+Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
+**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**; hàng SPI chưa nhận theo cập nhật 07/12/2026.
+
+**Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60s, 98,88 reads/s,
+không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8 node thật.
+
+## Đọc theo nhu cầu
+
+| Cần làm gì? | Đọc |
+|---|---|
+| Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
+| Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
+| Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
+| Chạy một BMI270 I²C | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
+| Đưa bản này lên GitHub / dùng nhánh | [Git từng bước](docs/GIT_GUIDE.md) |
+| Format dữ liệu | [Giao thức](docs/PROTOCOL.md) |
+| Lộ trình dài và lịch sử trước repo | [Bản bàn giao lưu trữ](docs/archive/LO_TRINH_TUNG_CHECKLIST_v1_32.md) |
+
+## Bố cục
+
+`src/`, `include/`, `lib/`: firmware và Bosch SensorAPI.
+`capture_crc.py`, `packet_stream.py`, `protocol8.py`: logger/decoder PC.
+`tests/`: kiểm host/mocks. `tools/`: demo giao thức và phân tích offline.
+`docs/`: bàn giao và bằng chứng nhỏ; raw data đặt riêng trong `data/` (Git bỏ qua).
+
+## Chạy khi có phép đo mới
+
+Mở thư mục này bằng PlatformIO; giữ I²C SDA8/SCL9, 0x68, 100kHz.
+Firmware marker `bmi270_crc_i2c_one_v2`, data Serial460800, upload115200.
+
+```powershell
+py -m pip install -r requirements.txt
+py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
+```
+
+Đóng Serial Monitor, giữ yên cho bias60s+verify60s+ghi60s. Không ghi đè phiên cũ.
+**Việc tổ chức repo không yêu cầu nạp lại hoặc đo lại phiên02 đã đạt.**
+
+Kiểm phần mềm tùy chọn: `py -m unittest discover -s tests -v`.
+36 tests có cả g++ host; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+Host/mocks không thay kiểm bo thật.
+
+**Bước tiếp:** B4.5 kiểm dừng/reset/mất kết nối bằng phiên riêng, chưa có kết quả phần cứng.
+Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
+đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.
+
+Bosch library giữ nguyên giấy phép và source snapshot trong `lib/BoschBMI270SensorAPI/`.
+Gói khởi đầu này chưa tự tạo remote GitHub hoặc lịch sử commit thay cho người dùng.

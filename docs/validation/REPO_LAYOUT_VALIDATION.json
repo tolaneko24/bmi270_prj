@@ -1,0 +1,49 @@
+{
+  "date_local": "2026-12-07",
+  "status": "PASS_LAYOUT_AND_HOST_TESTS",
+  "host_tests_run": 36,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_command": "py -m unittest discover -s tests -v",
+  "runtime_sha256_byte_identical_to_validated_v2": {
+    "src/main.cpp": "b1ea22ce4bc7e9439ce3745a46f8aa9db3c8658a19e02275338178d3177913ef",
+    "capture_crc.py": "55bf5f234f859b24574ea5bcacf7a746a9347ce4a2345a96e26e3039bd65bbb0",
+    "packet_stream.py": "13d0f223ac9743de754e59c421087e4e15015a0c2d873e339c9b6635903299d8",
+    "protocol8.py": "6de37f9463e3dab0fcf53ac4c4afe728130579e548b090960422e114b13a241d",
+    "platformio.ini": "bd14ec2f45af2ecd584c899f4ccb7bfd66cef29994181177101f4ee484ab853d",
+    "requirements.txt": "a4f65b742fe9fcf72c5231047a0955602c7d7a4020a9dadbadeb818eb97122b5",
+    "include/event_encoder.h": "d45434771e86640ed857018800289d60538cb18479d5a0c188f7a2a6c27b8daf",
+    "include/protocol8_encoder.h": "ed8c53051866b2f617e51d3ee69cd5601f2e403562470a0fb8f621037d67018b"
+  },
+  "third_party_sha256_byte_identical": {
+    "lib/BoschBMI270SensorAPI/library.json": "208bf0b5c0fb2914cce7fabb4dc19c1f445c14d70763f701f91d20d16e4ddfd0",
+    "lib/BoschBMI270SensorAPI/LICENSE": "56df116398e0b72a12ae353d93002d29175583590283ced2c2510e3d8075546f",
+    "lib/BoschBMI270SensorAPI/README.md": "9907fd19ff99306055c9c05952c15c3e83091be983808a7cc2a1da3d4bb20075",
+    "lib/BoschBMI270SensorAPI/SOURCE_SNAPSHOT.json": "7a8fb4b35e9b7cfae20d24a06afbdcfbd584375dad84ae97d41d7faa216d5a7c",
+    "lib/BoschBMI270SensorAPI/src/bmi270.c": "f6446867378bbcc90ea97ef6593555de8767ca20b799355c1b37c2cabb7b7b41",
+    "lib/BoschBMI270SensorAPI/src/bmi2.h": "a86c53c480974a0c56e24d9d4e736445c61ebc07addec6d3eaceddb8a2c97cd3",
+    "lib/BoschBMI270SensorAPI/src/bmi2_defs.h": "39c2cf19bfbf735cb0ed209efd975a731be50dff71b432b24a6a2625b2b14304",
+    "lib/BoschBMI270SensorAPI/src/bmi2.c": "8d42ba3281b8448f674a4df616a7e176a259ad3c38c53b6d2c49bfdbdb0a82db",
+    "lib/BoschBMI270SensorAPI/src/bmi270.h": "7979ec4c943e2825351bd9d3d267b63abc6f8314c1f13f1c37e95cabc3fc82c8"
+  },
+  "test_demo_moves": "Demo/offline B4.3 in tools/protocol_demo; protocol test/fixture under tests; only Python import paths and test C++ include path adapted.",
+  "protocol_demo_after_move": "PASS same synthetic expected counts",
+  "gitignore_verified": [
+    "data/crc_i2c_02.csv",
+    "data/crc_i2c_02.serial.bin",
+    ".pio/build/firmware.elf",
+    "__pycache__/capture_crc.pyc",
+    "tools/protocol_demo/demo_output/demo_report.json"
+  ],
+  "source_and_data_readme_remain_eligible": true,
+  "relative_links_checked": "README and current docs/*.md local links resolve; historical archive retains source breadcrumbs.",
+  "remote_created": false,
+  "github_push_performed": false,
+  "user_branch_created": false,
+  "zip_includes_git_database": false,
+  "raw_measurements_in_zip": false,
+  "physical_measurement_repeated": false,
+  "platformio_build_after_layout_tested_here": false,
+  "hardware_evidence_reference": "Existing independent crc_i2c_02 review; same firmware/runtime bytes. No new hardware/8-SPI or recovery claim."
+}

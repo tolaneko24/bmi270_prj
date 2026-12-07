@@ -1,0 +1,56 @@
+{
+  "firmware": "bmi270_crc_i2c_one_v2",
+  "status": "PASS_HOST_REGRESSION_HARDWARE_RETRY_PENDING",
+  "date_local": "2026-12-07",
+  "python": "3.12.16",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "tests": {
+    "raw_protocol": 18,
+    "session_firmware_mock_live": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "fix": "Post-I/O current time plus ordering guard for no_data timeout; prevent uint64 underflow using loop-start timestamp older than last_fresh.",
+  "v1_reproduction_with_i2c_time": {
+    "frames": 1,
+    "reason": "no_data",
+    "scope": "host mock only"
+  },
+  "v2_regression_with_i2c_time": {
+    "requested_seconds": 60,
+    "frames": 6000,
+    "observed_span_s": 59.9902,
+    "reason": "duration",
+    "scope": "host mock only"
+  },
+  "genuine_no_data_test": "Mock stops producing fresh data after 50 valid records; V2 still ends no_data >1s and <1.1s after last fresh read.",
+  "mock_i2c_duration_us": {
+    "status": 150,
+    "data": 750
+  },
+  "user_report_v1": {
+    "frames": 1,
+    "reason": "no_data",
+    "reported_run_start_us": 128828612,
+    "reported_run_end_us": 128837016,
+    "reported_elapsed_us": 8404,
+    "evidence_scope": "Console and run_end text supplied by user, not independent full raw-file verification."
+  },
+  "driver_files_byte_identical_to_baseline": {
+    "lib/BoschBMI270SensorAPI/library.json": "208bf0b5c0fb2914cce7fabb4dc19c1f445c14d70763f701f91d20d16e4ddfd0",
+    "lib/BoschBMI270SensorAPI/LICENSE": "56df116398e0b72a12ae353d93002d29175583590283ced2c2510e3d8075546f",
+    "lib/BoschBMI270SensorAPI/README.md": "9907fd19ff99306055c9c05952c15c3e83091be983808a7cc2a1da3d4bb20075",
+    "lib/BoschBMI270SensorAPI/SOURCE_SNAPSHOT.json": "7a8fb4b35e9b7cfae20d24a06afbdcfbd584375dad84ae97d41d7faa216d5a7c",
+    "lib/BoschBMI270SensorAPI/src/bmi270.c": "f6446867378bbcc90ea97ef6593555de8767ca20b799355c1b37c2cabb7b7b41",
+    "lib/BoschBMI270SensorAPI/src/bmi2.h": "a86c53c480974a0c56e24d9d4e736445c61ebc07addec6d3eaceddb8a2c97cd3",
+    "lib/BoschBMI270SensorAPI/src/bmi2_defs.h": "39c2cf19bfbf735cb0ed209efd975a731be50dff71b432b24a6a2625b2b14304",
+    "lib/BoschBMI270SensorAPI/src/bmi2.c": "8d42ba3281b8448f674a4df616a7e176a259ad3c38c53b6d2c49bfdbdb0a82db",
+    "lib/BoschBMI270SensorAPI/src/bmi270.h": "7979ec4c943e2825351bd9d3d267b63abc6f8314c1f13f1c37e95cabc3fc82c8"
+  },
+  "qc_thresholds_changed": false,
+  "wire_layout_changed": false,
+  "physical_v2_tested": false,
+  "platformio_v2_build_tested_here": false,
+  "limitations": "Actual main.cpp compiled and executed against real Bosch headers with mocked Arduino/Wire/Bosch/clock. No physical I2C/ADC/serial benchmark or ESP32 toolchain build here."
+}

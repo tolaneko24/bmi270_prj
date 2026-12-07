@@ -1,0 +1,22 @@
+# Local acquisition evidence: keep the small placement guide only.
+/data/*
+!/data/README.md
+**/demo_output/
+*.serial.bin
+
+# Build/runtime/editor outputs.
+.pio/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+.env
+.env.*
+*.log
+*.exe
+*.o
+*.elf
+*.map
+.DS_Store
+Thumbs.db

@@ -1,0 +1,19 @@
+{
+  "name": "BoschBMI270SensorAPI",
+  "description": "BMI270 base SensorAPI snapshot supplied by the user; upstream source unchanged.",
+  "license": "BSD-3-Clause",
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src",
+    "srcFilter": [
+      "+<bmi2.c>",
+      "+<bmi270.c>"
+    ]
+  }
+}
