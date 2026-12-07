@@ -13,6 +13,7 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
+| Chạy 8 bộ lọc từ dữ liệu thô mô phỏng khi chờ SPI | [B4.7.2](docs/RUN_SYNTHETIC_AHRS8.md) |
 | Nối hướng8node vào đường cong, guardthiếunode | [B4.7](docs/RUN_CURVE8_PIPELINE.md) |
 | Xem hướng trực tiếp qua CRC | [B4.6.2](docs/RUN_LIVE_ATTITUDE_CRC.md) |
 | Tính hướng offline từ bộ file CRC | [B4.6.1](docs/RUN_ATTITUDE_CRC.md) |
@@ -44,7 +45,7 @@ py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
 
 Kiểm phần mềm tùy chọn: cài `requirements_attitude.txt`, rồi
 `py -m unittest discover -s tests -v`.
-88 tests có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+104 tests có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.
@@ -68,4 +69,12 @@ Người dùng đã xem hết giao diện và gửi hai summary khớp tham chi�
 ở phạm vi phần mềm và kiểm tra thiếu node. Chưa kiểm chứng hệ 8 cảm biến thật.
 [Bước kế: chuẩn bị SPI](docs/NEXT_SPI_CHECKLIST.md) cần link/mã/pinout module đã chọn;
 không cần đo lại hoặc nạp firmware hiện tại.
+
+**B4.7.2 trong lúc chờ SPI:** thêm `attitude8.py` và `simulate_attitude8.py`.
+Raw 6 trục mô phỏng đi qua CRC, 8 bộ lọc độc lập, rồi bộ dựng hình hiện có.
+104 host tests đạt, không skip; chưa chạy phần cứng 8 SPI hoặc Kalman/EKF.
+Chạy `py simulate_attitude8.py --out data/ahrs8_synthetic_01`, rồi mở HTML trong
+folder đó. Xem [hướng dẫn và kết quả mong muốn](docs/RUN_SYNTHETIC_AHRS8.md).
+Code một I²C, firmware, Bosch và dependencies giữ nguyên. Giao diện B4.7.2 mới chờ
+người dùng mở; xác nhận B4.7.1 không tự áp dụng cho bản mới.
 

@@ -78,10 +78,37 @@ Người dùng đã xem hết giao diện và xác nhận ổn; cả hai summary
 Giao diện do người dùng xác nhận; chưa kiểm render tự động trong trình duyệt hoặc hệ 8 node thật.
 Check-one dùng đủ6filelive_crc_01 đãaudit, chọnframecuối, trảthiếuN1…N7,points0;
 MEASUREDkhôngđượcmặcdịnh35cm hoặcheading/gáidentity.88hosttests khôngskip.
-Chưa có8rawAHRS/SPI/calibration thật. Schemaframehướng không thayprotocolRAW8.
+Chưa có 8 SPI/calibration thật. Schema frame hướng không thay protocol RAW8.
 B4.7.1 hoàn tất ở phạm vi phần mềm, kiểm tra thiếu node và xác nhận giao diện; không cần lặp lại.
 Bước kế: [chuẩn bị SPI](NEXT_SPI_CHECKLIST.md). Cần link/mã/pinout module đã chọn
 để chốt nguồn, GPIO và CS, rồi triển khai lần lượt 1 → 2 → 8 node.
 Hướng gắn, hệ tham chiếu chung và 7 khoảng cách phải xác lập theo gá thực tế;
 không dùng H/L bài kê cũ.
+
+## B4.7.2 — xử lý 8 bộ raw mô phỏng trong lúc chờ SPI
+
+Người dùng xác nhận hiện vẫn chỉ có một BMI270 I²C + ESP32-S3 và yêu cầu làm phần
+phần mềm trước. Đã thêm bộ lọc host độc lập cho 8 node, dùng lại toán baseline,
+không sửa đường chạy I²C thật. Chỉ nhận SYNTHETIC; chưa có adapter dữ liệu 8 SPI thật.
+
+- [x] Raw counts mô phỏng → gói CRC → decode → 8 bộ lọc → curve.
+- [x] Bias và verify bằng hai đoạn raw riêng cho từng node; lưu đủ raw mô phỏng.
+- [x] Kiểm mất N4, gián đoạn read sequence N2, restart với căn chỉnh cũ bị từ chối.
+- [x] Kiểm khôi phục với epoch mới và căn chỉnh ngoài đã biết trong mô phỏng.
+- [x] Kiểm đổi nguồn/boot/session/frame sequence/time chặn toàn bank.
+- [x] 104 host tests đạt, không skip; 16 bài mới gồm parity từng node với batch,
+  quỹ đạo góc giải tích, CRC loss, epoch và NodeVM render gate.
+- [ ] Người dùng chạy B4.7.2, mở 5 trường hợp và gửi summary.
+- [ ] Hàng SPI/pinout, bus thật, hiệu chuẩn/gá chung và đo 7 khoảng cách thật.
+
+Output tham chiếu: 725 raw frame / 5.800 raw node record, 695 frame hướng để xem;
+542 OK, 102 INSUFFICIENT_NODES, 51 CALIBRATION_EPOCH_MISMATCH đúng chủ đích.
+30 raw frame đầu của trường hợp căn chỉnh lại được giữ làm prefix thiết lập bộ lọc,
+không đưa vào 51 frame preview của trường hợp đó.
+
+Tiếp theo trên PC: [RUN_SYNTHETIC_AHRS8.md](RUN_SYNTHETIC_AHRS8.md).
+Mốc phần mềm chưa chứng minh thông lượng SPI, đồng bộ ADC, độ đúng góc/curve thật
+hoặc hiệu chuẩn cơ thể. Chưa Kalman/EKF; giao diện mới chỉ kiểm tự động bằng NodeVM.
+Hai cửa sổ bias 6 s của mô phỏng không thay quy trình phần cứng 60 s + 60 s.
+Firmware/Bosch/capture/live một node/dependencies không đổi.
 

@@ -1,0 +1,206 @@
+{
+  "stage": "B4.7.2",
+  "date": "2026-12-08",
+  "evidence_kind": "host_synthetic_only",
+  "base_commit": "0d5708f45dcb582ae3786c6fed3cd5495116df5e",
+  "host_tests": {
+    "total": 104,
+    "new": 16,
+    "prior": 88,
+    "failed": 0,
+    "skipped": 0,
+    "targeted_16_rerun_after_preview_caption_update": "PASS"
+  },
+  "cli_entrypoint": "PASS",
+  "cli_existing_output_refused": true,
+  "node_vm": {
+    "status": "PASS_NODE_VM_ONLY",
+    "mode": "SYNTHETIC",
+    "scenes": 5,
+    "accepted": 542,
+    "rejected": 153,
+    "limitation": "DOM/canvas stubs; real browser layout and interactivity not verified"
+  },
+  "reference_summary": {
+    "stage": "B4.7.2",
+    "mode": "SYNTHETIC",
+    "pass_synthetic_pipeline": true,
+    "gates": {
+      "independent_bias_verify": true,
+      "clean_all_frames_valid": true,
+      "synthetic_orientation_error_under_0_5_deg": true,
+      "synthetic_discrete_curve_error_under_3_mm": true,
+      "node_faults_clear_curve_and_latch": true,
+      "explicit_synthetic_recalibration_restores_curve": true,
+      "global_faults_block_stream": true
+    },
+    "scenes": {
+      "clean": {
+        "mode": "SYNTHETIC",
+        "frames": 401,
+        "raw_frames": 401,
+        "raw_node_records": 3208,
+        "status_counts": {
+          "OK": 401
+        },
+        "max_orientation_error_deg": 0.05691069670672884,
+        "max_node_error_mm": 0.03486720186228287,
+        "decoder": {
+          "accepted": 401,
+          "rejected": 0,
+          "crc_errors": 0,
+          "oversized": 0,
+          "empty_delimiters": 0,
+          "truncated_eof": 0
+        }
+      },
+      "missing_node": {
+        "mode": "SYNTHETIC",
+        "frames": 81,
+        "raw_frames": 81,
+        "raw_node_records": 648,
+        "status_counts": {
+          "OK": 30,
+          "INSUFFICIENT_NODES": 51
+        },
+        "max_orientation_error_deg": 0.05691069670672884,
+        "max_node_error_mm": 0.03486720186228287,
+        "decoder": {
+          "accepted": 81,
+          "rejected": 0,
+          "crc_errors": 0,
+          "oversized": 0,
+          "empty_delimiters": 0,
+          "truncated_eof": 0
+        }
+      },
+      "node_read_gap": {
+        "mode": "SYNTHETIC",
+        "frames": 81,
+        "raw_frames": 81,
+        "raw_node_records": 648,
+        "status_counts": {
+          "OK": 30,
+          "INSUFFICIENT_NODES": 51
+        },
+        "max_orientation_error_deg": 0.05691069670672884,
+        "max_node_error_mm": 0.03486720186228287,
+        "decoder": {
+          "accepted": 81,
+          "rejected": 0,
+          "crc_errors": 0,
+          "oversized": 0,
+          "empty_delimiters": 0,
+          "truncated_eof": 0
+        }
+      },
+      "restart_old_heading": {
+        "mode": "SYNTHETIC",
+        "frames": 81,
+        "raw_frames": 81,
+        "raw_node_records": 648,
+        "status_counts": {
+          "OK": 30,
+          "CALIBRATION_EPOCH_MISMATCH": 51
+        },
+        "max_orientation_error_deg": 0.05691069670672884,
+        "max_node_error_mm": 0.03486720186228287,
+        "decoder": {
+          "accepted": 81,
+          "rejected": 0,
+          "crc_errors": 0,
+          "oversized": 0,
+          "empty_delimiters": 0,
+          "truncated_eof": 0
+        }
+      },
+      "recalibrated_restart": {
+        "mode": "SYNTHETIC",
+        "frames": 51,
+        "raw_frames": 81,
+        "raw_node_records": 648,
+        "status_counts": {
+          "OK": 51
+        },
+        "max_orientation_error_deg": 0.047070369137895536,
+        "max_node_error_mm": 0.030482869042471935,
+        "decoder": {
+          "accepted": 81,
+          "rejected": 0,
+          "crc_errors": 0,
+          "oversized": 0,
+          "empty_delimiters": 0,
+          "truncated_eof": 0
+        }
+      }
+    },
+    "global_fault_checks": {
+      "measured_source": {
+        "rejected": true,
+        "reason": "SYNTHETIC_ONLY: measured frames require a future validated adapter",
+        "remains_blocked": true
+      },
+      "boot_change": {
+        "rejected": true,
+        "reason": "BOOT_OR_SESSION_CHANGE",
+        "remains_blocked": true
+      },
+      "session_change": {
+        "rejected": true,
+        "reason": "BOOT_OR_SESSION_CHANGE",
+        "remains_blocked": true
+      },
+      "frame_gap": {
+        "rejected": true,
+        "reason": "FRAME_SEQUENCE_GAP",
+        "remains_blocked": true
+      },
+      "time_reversal": {
+        "rejected": true,
+        "reason": "NONINCREASING_FRAME_TIME",
+        "remains_blocked": true
+      }
+    },
+    "hardware_eight_node_validated": false,
+    "spi_tested": false,
+    "kalman_implemented": false,
+    "simulated_bias_window_s": 6.0,
+    "physical_bias_protocol_changed": false,
+    "error_scope": "Known analytic attitude and discrete trapezoidal curve in an idealized simulation only",
+    "limitations": [
+      "No translational acceleration, tissue slip or temperature model",
+      "Common heading and mounting supplied by known synthetic external reference",
+      "Read times are simulated; no ADC synchronization or bus-throughput evidence",
+      "Node restart requires a new epoch and explicit external heading recalibration"
+    ],
+    "scene_count": 5,
+    "frames": 695,
+    "status_counts": {
+      "OK": 542,
+      "INSUFFICIENT_NODES": 102,
+      "CALIBRATION_EPOCH_MISMATCH": 51
+    },
+    "raw_frames_processed": 725,
+    "raw_node_records_processed": 5800
+  },
+  "physical_hardware": "unchanged: one I2C BMI270 and ESP32-S3 N16R8",
+  "firmware_or_spi_tested": false,
+  "windows_preview_user_confirmed": false,
+  "unchanged_paths_scope": [
+    "src/",
+    "include/",
+    "lib/",
+    "platformio.ini",
+    "requirements*.txt",
+    "capture_crc.py",
+    "attitude_core.py",
+    "attitude_live.py",
+    "live_attitude_crc.py",
+    "protocol8.py",
+    "packet_stream.py",
+    "curve_geometry.py",
+    "curve_pipeline.py",
+    "curve8.py",
+    "templates/curve8_pipeline.html"
+  ]
+}

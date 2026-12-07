@@ -69,11 +69,19 @@ Chỉ commit/merge trong phạm vi được giao và mô tả đúng phần đã
 ## Mốc B4.7 hiện hành
 
 curve_geometry.py phục hồi nguyên baselineB5; curve_pipeline.py kiểm hợpđồnghướng
-vàđổi q_WB*q_BS*q_SC trước dựng hình. Chưa có8AHRS/SPI hoặccalibrationthật.
+vàđổi q_WB*q_BS*q_SC trước dựng hình. Chưa có 8 SPI hoặc calibration thật.
 12scene/174frameSYNTHETIC, kiểm NodeVM; mộtN0 đãaudit phảiINSUFFICIENT_NODES,
 points=[] thiếuN1…N7. Không gán kíchthước/gá/heading giả vàoMEASURED.
 88 host tests đạt; người dùng đã xem hết HTML và xác nhận ổn, hai summary khớp tham chiếu.
 Đây là xác nhận giao diện từ người dùng và đối chiếu summary; chưa kiểm chứng 8 node thật.
-Bước kế: cần link/mã/pinout module SPI đã chọn trước khi chốt GPIO và nguồn.
-Xem docs/NEXT_SPI_CHECKLIST.md.
+B4.7.2 đã thêm attitude8.py + simulate_attitude8.py, cùng nhánh B4.7, chỉ SYNTHETIC.
+Mỗi node có bias/quaternion/read-clock riêng; dùng lại attitude_core không sửa.
+Mất mẫu chặn node; restart cần epoch mới và căn chỉnh ngoài mới. Đổi nguồn/boot/
+session/frame sequence/time chặn toàn bank; không tự nối dữ liệu qua khoảng mất mẫu.
+104 host tests đạt, không skip. Bản preview B4.7.2 mới chờ người dùng xác nhận.
+Xem docs/RUN_SYNTHETIC_AHRS8.md. Không chuyển dữ liệu một I²C thật thành 8 node.
+Các ngưỡng 0,5°/3 mm chỉ là kiểm hồi quy mô phỏng. Mô hình rời rạc, không có
+gia tốc tịnh tiến/nhiệt/xô dịch da. Chưa có Kalman/EKF hoặc adapter 8 SPI thật.
+Khi chuẩn bị SPI vẫn cần link/mã/pinout trước khi chốt GPIO/nguồn;
+xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
 

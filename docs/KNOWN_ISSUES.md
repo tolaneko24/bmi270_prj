@@ -48,3 +48,20 @@ chưa kiểm render tự động trong trình duyệt.
 Chưa kiểm chứng 8 AHRS/SPI, EKF hoặc độ đúng góc/đường cong.
 Hai summary khớp không thay việc kiểm toàn bộ bundle và hình học thực tế.
 
+## B4.7.2 — giới hạn của bộ xử lý 8 node mô phỏng
+
+- `attitude8.py` chỉ nhận SYNTHETIC. Chưa có adapter/capture/QC đa node thật;
+  validator một I²C hiện tại không thể dùng nguyên trạng cho 8 node active.
+- Dùng complementary baseline; chưa Kalman/EKF, nhiệt, xô dịch gá hoặc mô hình
+  gia tốc tịnh tiến. Norm accel gần 1 g không chứng minh đứng yên.
+- Căn chỉnh chung trong demo lấy từ mốc ngoài đã biết của mô phỏng. Không suy ra
+  heading tuyệt đối bằng 6 trục và không tự đặt ready flags cho đo thật.
+- Mất mẫu chặn node cho tới restart tường minh; đổi nguồn/boot/session hoặc lỗi
+  thứ tự frame chặn toàn bank. Chưa có tự phục hồi hoặc chính sách bỏ qua mất mẫu.
+- Restart chỉ đổi trạng thái bộ lọc; vẫn cần cập nhật epoch và căn chỉnh chung bên
+  ngoài. Demo khôi phục dùng tham chiếu mô phỏng đã biết, chưa là quy trình hiệu chuẩn thật.
+- Ngưỡng lỗi 0,5°/3 mm áp dụng riêng mô phỏng lý tưởng và hình học rời rạc.
+  Chưa đánh giá bộ lọc khi có gia tốc tịnh tiến mạnh hoặc sai số đường cong liên tục.
+- Giao diện B4.7.2 đã kiểm NodeVM, chưa được người dùng xác nhận trên Windows.
+  Bias 6 s + verify 6 s chỉ là thời lượng mô phỏng, không đổi các bài phần cứng 60 s.
+

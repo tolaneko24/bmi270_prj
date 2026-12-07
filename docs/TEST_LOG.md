@@ -233,3 +233,26 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - [Biên bản](evidence/B4_7_USER_PREVIEW_CONFIRMATION.md).
 - Bước kế: [chuẩn bị SPI](NEXT_SPI_CHECKLIST.md), chờ link/mã/pinout để chốt GPIO và nguồn.
 
+## B4.7.2 — raw mô phỏng → 8 bộ lọc độc lập → curve, 08/12/2026
+
+- Thêm attitude8.py, simulate_attitude8.py và hướng dẫn trong cùng nhánh B4.7.
+  Không sửa firmware, Bosch, capture/live một node, math core hoặc dependencies.
+- Dùng quỹ đạo RPY giải tích; body rates kiểm độc lập qua R^T dR/dt.
+  Gia tốc chỉ chứa trọng lực cộng nhiễu/lượng tử hóa; không mô phỏng tịnh tiến/nhiệt/da.
+- Fit/verify bias độc lập trên 600 + 600 mẫu/node; lưu raw cả hai cửa sổ.
+  Đây là 6 s + 6 s mô phỏng, không đổi quy trình phần cứng 60 s + 60 s.
+- 725 raw frame / 5.800 raw node record qua codec CRC; 695 frame hướng được xuất.
+  Trường hợp căn chỉnh lại giữ 30 raw frame prefix để thiết lập trạng thái bộ lọc.
+- Năm trường hợp: clean 401 OK; mất N4 và gap N2 mỗi loại 30 OK + 51 bị chặn;
+  restart/căn chỉnh cũ 30 OK + 51 epoch mismatch; căn chỉnh mới 51 OK.
+  Tổng 542 OK / 102 INSUFFICIENT_NODES / 51 CALIBRATION_EPOCH_MISMATCH.
+- Node lỗi bị chặn riêng, node khác vẫn cập nhật; restart phải đổi epoch. Đổi nguồn,
+  boot, session, frame sequence hoặc thời gian chặn toàn bank, không tự nối khoảng mất.
+- 104 host tests đạt, 0 skip: 88 bài cũ + 16 bài mới. Sau cập nhật chú thích preview,
+  chạy lại đủ 16 bài mới đạt. NodeVM kiểm toàn bộ 695 frame với canvas giả lập.
+- Chưa kiểm 8 SPI thật, ADC synchronization, angle/curve accuracy, Kalman/EKF hoặc
+  giao diện mới trên máy người dùng. Phần cứng hiện vẫn 1 BMI270 I²C + ESP32-S3 N16R8.
+- [Biên bản tự động](validation/B4_7_2_AHRS8_VALIDATION.json).
+- Việc tiếp: người dùng chạy [RUN_SYNTHETIC_AHRS8.md](RUN_SYNTHETIC_AHRS8.md),
+  xem 5 trường hợp và gửi summary; không nạp firmware hoặc đo lại X/Y.
+

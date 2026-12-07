@@ -40,6 +40,10 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 
 ## Trong lúc chờ hàng
 
+Đã bổ sung [B4.7.2 — 8 bộ lọc trên raw mô phỏng](RUN_SYNTHETIC_AHRS8.md).
+Code/host tests đã có; bước hiện tại là mở preview mới và gửi summary để xác nhận.
+Chưa dùng bộ xử lý này cho dữ liệu thật và chưa thay driver I²C bằng SPI.
+
 Có thể chuẩn bị nhãn N0…N7 và bản vẽ chiều A→B trên giấy, giữ bộ dữ liệu và source
 đã kiểm. Không cần lặp bài X/Y hoặc thu lại một node khi chưa có thay đổi/câu hỏi mới.
 Hệ 6 trục vẫn cần mốc/gá để xác lập hướng tham chiếu chung; chưa có heading tuyệt đối hoặc EKF.
