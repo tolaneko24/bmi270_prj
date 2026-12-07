@@ -18,5 +18,7 @@
 Không nới gate để ép PASS. Không làm lại phép đo cũ chỉ vì một issue chưa liên quan bài đó.
 B4.5.1 Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2 reset đạt phát hiện boot mới,
 không ghép CSV. 93 COBSreject của lượt reset nằm ở biên khởi động lại; không là
-lỗiCRCtrongprefixđo. MấtUSB/kết nối lại vẫn chưa kiểm. Xem RUN_RECOVERY.md và TEST_LOG.md.
+lỗiCRCtrongprefixđo. B4.5.3 mấtUSB đạt xử lýserialexception/lưu prefix,64byteEOFfragment;
+chưa xác nhận stale-timeout thực hoặc phiên chạy lại thànhcông. ChuỗiPermissionError
+không tự xác định vấnđềquyềnadmin/GitHub. Xem RUN_RECOVERY.md và TEST_LOG.md.
 

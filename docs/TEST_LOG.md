@@ -57,7 +57,8 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 
 - [x] B4.5.1 Ctrl+C/lưu prefix, recovery_cancel_01, reviewed hardware capture.
 - [x] B4.5.2 reset: phát hiện boot mới, giữ prefix, không ghép boot vào CSV.
-- [ ] B4.5.3 mấtUSB / B4.5.4 phiên chạy lại thường trên bo.
+- [x] B4.5.3 mấtUSB: serialexception/lưu prefix trong lượt thử ngắtUSB.
+- [ ] B4.5.4 phiên chạy lại thường trên bo.
 - [ ] SPI1→2→8, nguồn/dây/CS/mapping và thông lượng thực.
 - [ ] Heading/gá chung,7khoảng cách, curve thật có chuẩn đối chiếu.
 - [ ] EKF offline so baseline trên cùng raw và chuẩn, tách tuning/test.
@@ -109,3 +110,21 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
   bản sao giảcomplete, sửaCSVboot và sửabytebinary; hashnguồngiữnguyên.
 - [Báo cáo tổng hợp](evidence/B4_5_RESET_01_REPORT.md); chi tiết/hash giữ riêng.
 - Bước tiếp B4.5.3 recovery_unplug_01, sau đó B4.5.4 phiênmớithànhcông.
+
+## B4.5.3 — serial disconnect trong bài rútUSB, 07/12/2026
+
+- Baseline repo trước cập nhật 1ce13ca, V2/logger/config giữ nguyên.
+- Đủ4file và console failed/GetOverlappedResult-PermissionError, phase recording.
+- Đối chiếu độc lập5742N0/45936CSV, readspan58,059849s,98,88073reads/s.
+  5874góihoànchỉnh gồm132event,0CRCerror/rejectedblock;64byteEOFfragment.
+- CSVraw/status/counter/time/unit vàJSONL/meta/config/biasverify/partial_capture
+  khớp. Mộtboot, frame/readseq liên tục, không run_end/falsecomplete.
+- PASS xử lý serialexception và giữ prefix trong bài ngắtUSB đãhướngdẫn;
+  chuỗi lỗi không tự chứng minh duy nhất rútUSB hoặc thiếuquyềnadmin.
+- tools/analyze_cancel_run.py thêm --kind unplug, defaultcancel không đổi.
+  Hai bộcancel/reset cũ vẫn đạt; ba bản sao giảcomplete/sửaCSVunit/sửabytebinary
+  bị từchối. Tệp gốc giữ nguyên. Chi tiết/hash giữ riêng.
+- Giới hạn: không chấm timeoutstale thực vì lượt này đi đườngserialexception,
+  không fullstream/latency/fsync/autoreconnect/ADCcompleteness/8SPIclaim.
+- [Báo cáo tổng hợp](evidence/B4_5_UNPLUG_01_REPORT.md).
+- Bước kế B4.5.4 recovery_resume_01, freshbias/verify và ghi60s khônggiánđoạn.

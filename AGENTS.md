@@ -14,8 +14,9 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 - B4.4 V2 phiên thường đã được kiểm độc lập. B4.5.1 Ctrl+C đã kiểm đủ4file:
   cancelled/operator_interrupt,271frame/2,72884s,98byte EOFfragment được giữ riêng.
   B4.5.2 reset đã kiểm: giữ2379frame/24,052859s, phát hiện READY/boot mới,
-  CSVkhôngghépboot;93COBSreject ởbiênreset. STOPackCtrl+C/mấtUSB/phiênchạylại
-  chưa kiểm. Bước kế B4.5.3 theo docs/RUN_RECOVERY.md.
+  CSVkhôngghépboot;93COBSreject ởbiênreset. B4.5.3 mấtUSB đã kiểm: serialexception,
+  giữ5742frame/58,059849s,64byteEOFfragment. Phiên chạy lại B4.5.4 là bước kế;
+  STOPackCtrl+C/stale-timeout thực/reliability dài hạn vẫn chưa kiểm.
 - Quaternions baseline Hamilton[w,x,y,z], sensor→world; W+Z lên. Sensor orientation
   không tự cho vị trí; cần heading/mounting/common frame và khoảng cách.
 - Bo gá hình chữ nhật: khi bài đo cần H/L, hỏi lại H, L, trục quay và mốc kê thực tế.

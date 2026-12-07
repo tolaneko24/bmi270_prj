@@ -45,11 +45,20 @@ Có READY với boot mới, eventseq0 và MCUclock bắtđầu lại. CSV chỉ 
 không tự quy từngbyte cho nguồn cụ thể. Không có CRCerror hoặc EOFfragment.
 Xem [báo cáo tổng hợp](evidence/B4_5_RESET_01_REPORT.md).
 
-## Bước tiếp: B4.5.3 — mất USB trong lúc RECORDING
+## B4.5.3 — mấtUSB đã kiểm đủ bốn file
 
-1. Theo [hướng dẫn recovery](RUN_RECOVERY.md), dùng recovery_unplug_01.
-2. Chỉ rút cáp serialUSB sau khi RECORDING; không reset/Ctrl+C cùng lượt.
-3. Sau khi kiểm file mấtUSB, chạy riêng phiên kết nối lại bình thường B4.5.4.
+Status failed/GetOverlappedResult-PermissionError trong recording; đã giữ5742N0/
+45936CSV, readspan58,059849s. 5874góihoànchỉnh gồm132event khớpCSV/JSONL/meta,
+0CRCerror/rejectedcompletedblock;64byteEOFfragment, truncated_eof=1 khớp.
+Đạt xử lý serialexception và giữ prefix trong bài ngắtUSB; không suy stale-timeout
+đã chạy hoặc quyềnGitHub/administrator bị thiếu từ tênPermissionError.
+Xem [báo cáo tổng hợp](evidence/B4_5_UNPLUG_01_REPORT.md).
+
+## Bước tiếp: B4.5.4 — mở phiên mới sau khi cắm lại
+
+1. Theo [hướng dẫn recovery](RUN_RECOVERY.md), dùng recovery_resume_01.
+2. Sau SAVED mới cắm lại, xác định COM thực tế; không cần nạp lại V2.
+3. OPEN/session/bias/verify mới; ghi60s không giánđoạn, gửi đủ4file để kiểm.
 4. Sau thử lỗi và chạy lại thường, ghép lại phần ước lượng hướng với transport.
 5. Khi SPI về, kiểm1SPI→2SPI→8SPI; căn heading/gá/bias riêng, đo timing và curve.
 
@@ -63,7 +72,8 @@ Raw không commit; giữ ở data/ và nguồn đính kèm ghi trong báo cáo.
 
 ## Chưa đạt / không được bỏ qua
 
-- MấtUSB/kết nối lại thànhcông, STOPack sauCtrl+C, reliability dài hạn, 8nodeSPI chưa kiểm.
+- Phiên chạy lại sau cắmUSB, STOPack sauCtrl+C, stale-timeout phầncứng,
+  reliability dài hạn, 8nodeSPI chưa kiểm.
 - Read-intervalSD≈320,233µs chưa đạt mốc<200µs; chưa quy nguồn jitter.
 - Không suy ADC completeness, yaw tuyệt đối, synchronization8 hoặc độ đúng curve từ CRC PASS.
 - X/Y chỉ pilot bằng gá tự làm; chưa scale/misalignment/temp calibration định lượng.

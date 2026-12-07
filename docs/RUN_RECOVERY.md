@@ -8,8 +8,8 @@ lại chỉ vì cập nhật docs/phân tích. COM5 nếu Windows vẫn nhận �
 
 - [x] B4.5.1 recovery_cancel_01: Ctrl+C, đủ4fileđãkiểm, lưu271N0/2,72884s.
 - [x] B4.5.2 recovery_reset_01: phát hiện boot mới, lưu2379N0/24,052859s, không ghépCSV.
-- [ ] B4.5.3 mấtUSB trongrecording — bước tiếp theo hướng dẫn bên dưới.
-- [ ] B4.5.4 kết nối lại, bias/verifymới và phiênthườngđạt — sau cáclượtthửlỗi.
+- [x] B4.5.3 mấtUSB trongrecording: giữ5742N0/58,059849s, failed serialexception.
+- [ ] B4.5.4 kết nối lại, bias/verifymới và phiênthườngđạt — bước tiếp bên dưới.
 
 Không làm nhiều tình huống trong cùng lượt; giữ cả file thất bại. Không tự reconnect
 để ghép dữ liệu hai boot. Không cần gá, H/L hoặc nghiêng cảm biến.
@@ -67,7 +67,7 @@ V2 bắt KeyboardInterrupt: metadata cancelled/operator_interrupt, gửiSTOP r�
 Đã đạt lưu dữliệunhậnđược; không có bằngchứng STOPack/firmwareIDLE.
 Xem [báo cáo](evidence/B4_5_CANCEL_01_REPORT.md) vàKNOWN_ISSUES/CANCEL-001.
 
-## B4.5.3 — mất USB trong lúc ghi (bước tiếp, chưa thực hiện)
+## B4.5.3 — mất USB trong lúc ghi (đã kiểm, giữ quy trình để tái lập)
 
 Mục đích: PC phải phát hiện mất kết nối hoặc luồng im, giữ prefix đã nhận và báo
 failed; không báo complete hoặc tự ghép hai phiên. Dùng nguyên firmware/logger V2.
@@ -95,3 +95,34 @@ failed; không báo complete hoặc tự ghép hai phiên. Dùng nguyên firmwar
 
 Không yêu cầu đủ6000record cho phiên bị ngắt. Đánh giá nguyên nhân dừng, dữ liệu
 được giữ và biên gián đoạn; không nới QC60s để biến một phiên bị ngắt thành complete.
+
+## B4.5.4 — phiên mới sau khi cắm lại (bước tiếp, chưa thực hiện)
+
+Mục đích: xác nhận sau lần mất USB, có thể mở một phiên mới, lấy bias và verify
+mới rồi ghi60giây hoàn chỉnh. Đây là khôi phục do người dùng cắm lại/chạy lại;
+logger không tự nối và ghép các phiên.
+
+1. Chỉ cắm USB lại sau khi lượt unplug đã SAVED và terminal trở về.
+2. Chờ Windows nhận cổng. COM5 nếu vẫn là COM5; nếu đổi thì thay --port theo cổng
+   thực tế (xem PlatformIO Devices/Device Manager, hoặc py -m serial.tools.list_ports).
+   Không cần đợi một thời gian ổn nhiệt cố định chưa được kiểm chứng; giữ board yên,
+   để script xác nhận firmware và thực hiện bias/verify theo phiên.
+3. Đóng Serial Monitor. Không cần nạp lại firmware V2 vì repo chỉ đổi docs/tools.
+4. Chạy:
+
+   ```powershell
+   py capture_crc.py --port COM5 --seconds 60 --out data/recovery_resume_01.csv --notes "B4.5.4 new session after USB reconnect; fresh bias and verify; uninterrupted 60 s recording"
+   ```
+
+5. Giữ board/dây yên qua BIAS60s + VERIFY60s + RECORDING60s. Không reset, rút USB
+   hoặc Ctrl+C trong lượt này. Script dùng OPEN/session mới và lấy bias mới.
+6. Mong muốn status complete, run_end_reason duration và pass_transport_pilot true;
+   không cần đúng6000frame. Chờ SAVED và dấu nhắc terminal.
+7. Gửi đủ recovery_resume_01.csv/.serial.bin/.events.jsonl/.metadata.json và
+   consolecuối. Nếu fail, giữ file và gửi đúng lỗi; không ghi đè hoặc nới QC.
+8. Sau khi đối chiếu độc lập đủ bộ mới đánh dấu B4.5.4 đạt và xem xét PR/merge.
+   Các giới hạn STOPack, stale-path chưa đo, fsync, reliability dài hạn và8SPI vẫn
+   phải được ghi rõ; bốn tình huống không chứng minh tất cả đường lỗi có thể xảy ra.
+
+Nếu kết nối thành công nhưng bias/verifyfail, đó là một phiên chưađạt; giữ board
+yên và xem lý do trước khi chạy lượt mới. Không tái dùng bias cũ để bỏ qua kiểm.

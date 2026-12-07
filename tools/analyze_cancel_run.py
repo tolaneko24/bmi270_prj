@@ -1,10 +1,12 @@
-"""Review a Ctrl+C capture using the independent decoder, without live logger imports.
+"""Review a Ctrl+C or recorded Windows USB-disconnect fixture independently.
 
 Run from the repo root:
   py tools/analyze_cancel_run.py --input-dir data --prefix recovery_cancel_01 \
       --output docs/evidence/recovery_cancel_01_review.json
 Only completed packets are checked by CRC. A final unterminated block is kept
 as incomplete evidence; cancellation cannot prove receipt of firmware STOP.
+Use --kind unplug for the recorded GetOverlappedResult/PermissionError fixture.
+That exception text alone does not prove physical unplugging or an ACL problem.
 """
 import argparse
 from collections import Counter
@@ -22,7 +24,8 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def analyze(source, prefix):
+def analyze(source, prefix, kind='cancel'):
+    require(kind in ('cancel', 'unplug'), 'unsupported interruption kind')
     paths = {s: source / (prefix + '.' + s)
              for s in ('csv', 'serial.bin', 'events.jsonl', 'metadata.json')}
     hashes = {s: {'bytes': p.stat().st_size,
@@ -48,9 +51,14 @@ def analyze(source, prefix):
     events = [p for p in packets if p['kind'] == 'event']
     require(raw and events, 'missing data/events')
     require(not rejected, 'completed block rejected')
-    require(meta['status'] == 'cancelled' and meta['error'] == 'operator_interrupt',
-            'not an operator cancellation')
-    require(meta['phase'] == 'recording', 'not cancelled during recording')
+    if kind == 'cancel':
+        require(meta['status'] == 'cancelled' and meta['error'] == 'operator_interrupt',
+                'not an operator cancellation')
+    else:
+        require(meta['status'] == 'failed' and isinstance(meta.get('error'), str)
+                and meta['error'].startswith('GetOverlappedResult failed (PermissionError('),
+                'not the recorded Windows serial-disconnect fixture')
+    require(meta['phase'] == 'recording', 'not interrupted during recording')
     require('run_end' not in meta and 'qc' not in meta, 'unexpected completion claim')
     require(all(not p['synthetic'] and p['boot_id'] == meta['boot_id'] for p in packets),
             'source or boot changed')
@@ -147,7 +155,8 @@ def analyze(source, prefix):
     require(meta['decoder_total_including_handshake'] == expected_decoder, 'decoder totals mismatch')
     dt = [b-a for a, b in zip(read_times, read_times[1:])]
     span = (read_times[-1]-read_times[0])/1e6
-    return dict(status='PASS_OPERATOR_CANCEL_CAPTURE_REVIEW', prefix=prefix, files=hashes,
+    status = 'PASS_OPERATOR_CANCEL_CAPTURE_REVIEW' if kind == 'cancel' else 'PASS_SERIAL_DISCONNECT_PREFIX_REVIEW'
+    return dict(status=status, interruption_kind=kind, prefix=prefix, files=hashes,
                 source_commit='b081b186ecf203fc6f3d8fda277822be86ee975c',
                 source_commit_scope='repo baseline inspected; the capture does not embed a build commit hash',
                 firmware=config['firmware'], session_id=meta['session_id'], boot_id=meta['boot_id'],
@@ -165,11 +174,13 @@ def analyze(source, prefix):
                         'All CSV raw, status, counters, timestamps and converted units match binary',
                         'All event payloads and headers match JSONL; metadata summaries match CRC-protected events',
                         'Single boot/session, continuous frame/read/event sequences and preserved partial_capture',
-                        'Cancelled recording is not labelled complete; EOF fragment counted separately'],
-                limits=['Ctrl+C handling and preservation of the received prefix only; not reset/unplug/reconnect validation',
+                        'Interrupted recording is not labelled complete; EOF fragment counted separately'],
+                limits=[('Ctrl+C handling and preservation of the received prefix only; not reset/unplug/reconnect validation'
+                         if kind == 'cancel' else
+                         'Recorded serial exception during user-directed USB-unplug test; not a unique physical-unplug detector or reconnect validation'),
                         'No run_end/STOP acknowledgment was captured; firmware becoming idle is not established',
                         'An unterminated final block cannot be CRC-validated and is not included as a measurement',
-                        'No claim of all emitted frames saved, exact cancel wall time, fsync durability, ADC completeness or 8-node sync',
+                        'No claim of all emitted frames saved, exact interruption wall time, fsync durability, ADC completeness or 8-node sync',
                         'Bias/verify raw samples are absent; only their CRC-protected summaries are checked'])
 
 
@@ -177,9 +188,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input-dir', type=Path, required=True)
     parser.add_argument('--prefix', default='recovery_cancel_01')
+    parser.add_argument('--kind', choices=('cancel', 'unplug'), default='cancel')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    result = analyze(args.input_dir, args.prefix)
+    result = analyze(args.input_dir, args.prefix, args.kind)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x', encoding='utf-8') as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2, allow_nan=False)
