@@ -45,7 +45,8 @@ Host/mocks không thay kiểm bo thật.
 
 **B4.5.1 Ctrl+C đã đạt kiểm lưu phần dữ liệu nhận được:** recovery_cancel_01,
 271 N0/2168 CSV, status cancelled,0CRCởgóihoànchỉnh,98byteEOFfragment.
-Chưa xác nhận firmware STOPack. **Bước tiếp: B4.5.2 reset ESP32 khi đang ghi**,
+Chưa xác nhận firmware STOPack. **B4.5.2 reset đã đạt phát hiện boot mới và giữ
+2379frame/19032CSV, không ghép boot. Bước tiếp: B4.5.3 mất USB khi đang ghi**,
 hướng dẫn trong docs/RUN_RECOVERY.md. Không thay firmware V2 cho bước này.
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.

@@ -13,7 +13,9 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 - Hiện có một I²C N0, bảy OFFLINE. Chưa phần cứng SPI, pinout/GPIO SPI chưa chốt.
 - B4.4 V2 phiên thường đã được kiểm độc lập. B4.5.1 Ctrl+C đã kiểm đủ4file:
   cancelled/operator_interrupt,271frame/2,72884s,98byte EOFfragment được giữ riêng.
-  Chưa có STOPack; reset/ngắt/kết nối lại chưa kiểm. Xem docs/RUN_RECOVERY.md.
+  B4.5.2 reset đã kiểm: giữ2379frame/24,052859s, phát hiện READY/boot mới,
+  CSVkhôngghépboot;93COBSreject ởbiênreset. STOPackCtrl+C/mấtUSB/phiênchạylại
+  chưa kiểm. Bước kế B4.5.3 theo docs/RUN_RECOVERY.md.
 - Quaternions baseline Hamilton[w,x,y,z], sensor→world; W+Z lên. Sensor orientation
   không tự cho vị trí; cần heading/mounting/common frame và khoảng cách.
 - Bo gá hình chữ nhật: khi bài đo cần H/L, hỏi lại H, L, trục quay và mốc kê thực tế.

@@ -56,7 +56,8 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 ## Chờ thực hiện
 
 - [x] B4.5.1 Ctrl+C/lưu prefix, recovery_cancel_01, reviewed hardware capture.
-- [ ] B4.5.2 reset / B4.5.3 mấtUSB / B4.5.4 phiên chạy lại thường trên bo.
+- [x] B4.5.2 reset: phát hiện boot mới, giữ prefix, không ghép boot vào CSV.
+- [ ] B4.5.3 mấtUSB / B4.5.4 phiên chạy lại thường trên bo.
 - [ ] SPI1→2→8, nguồn/dây/CS/mapping và thông lượng thực.
 - [ ] Heading/gá chung,7khoảng cách, curve thật có chuẩn đối chiếu.
 - [ ] EKF offline so baseline trên cùng raw và chuẩn, tách tuning/test.
@@ -89,3 +90,22 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
   nguồn dữ liệu giữ riêng; không đưa liên kết riêng tư hoặc tệp đo lên GitHub.
 - Bước tiếp: B4.5.2 recovery_reset_01 theo [hướng dẫn](RUN_RECOVERY.md).
 
+
+## B4.5.2 — reset trong recording, 07/12/2026
+
+- Mục đích: phát hiện ESP32 reset và không ghép boot mới vào CSV phiên cũ.
+- V2/config I²C giữ nguyên. Repo trước cập nhật ở eabec5a; capture không nhúng buildcommit.
+- Đủ4file và console failed/device reset-source change trongrecording.
+- Đối chiếu độc lập:2379N0/19032CSV;2512góihoànchỉnh(133event),0CRCerror.
+- Frame/readseq liên tục, CSVraw/status/counter/time/unit khớpbinary; metadata và
+  toàn bộJSONLevent khớp. READY mới có bootkhác, seq0, MCUclockkhởiđộnglại;
+  không có bản ghi bootmới trongCSV.
+- 93COBSreject đều ởbiên sauframecũcuối và trướcREADYmới;0reject trongprefixđo,
+  EOFfragment0. Không coi chúng là93mẫuADCmất hoặc93CRCerror.
+- Giữ24,052859s dữliệu; không phải phiên60scomplete, chưa chứng minh mọiframephát
+  đãnhậnđủ hoặc latency từnhấnnútđếnpháthiện. Summarybias/verifyđạt, rawhaiđoạnkhônglog.
+- PASS phát hiện reset/lưu prefix/boot isolation. Không nâng thành mấtUSB/reconnectPASS.
+- Công cụ tools/analyze_reset_run.py dùng independent decode/require. Từ chối ba
+  bản sao giảcomplete, sửaCSVboot và sửabytebinary; hashnguồngiữnguyên.
+- [Báo cáo tổng hợp](evidence/B4_5_RESET_01_REPORT.md); chi tiết/hash giữ riêng.
+- Bước tiếp B4.5.3 recovery_unplug_01, sau đó B4.5.4 phiênmớithànhcông.

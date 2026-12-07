@@ -36,11 +36,20 @@ không đưa phần này thành số đo hoặc khẳng định CRC của phần
 Không có run_end/STOPack nên chưa chứng minh firmware đã vềIDLE.
 Xem [báo cáo](evidence/B4_5_CANCEL_01_REPORT.md).
 
-## Bước tiếp: B4.5.2 — reset ESP32 trong lúc RECORDING
+## B4.5.2 — reset đã kiểm đủ bốn file
 
-1. Theo [hướng dẫn recovery](RUN_RECOVERY.md), dùng recovery_reset_01, một lần nhấn RST/EN.
-2. Không Ctrl+C hoặc rút cáp cùng lượt reset. Logger phải tự báo gián đoạn và giữ file.
-3. Sau khi kiểm bộ file reset, thử mấtUSB rồi phiên kết nối lại bình thường riêng.
+Status failed/device reset-source change đúng với bài chủ động reset.
+2379N0/19032CSV, readspan24,052859s;2512góihoànchỉnhCRCđạt gồm133event.
+Có READY với boot mới, eventseq0 và MCUclock bắtđầu lại. CSV chỉ giữ boot cũ.
+93COBSreject đều sau rawcũcuối và trướcREADYmới, không nằm trong prefixđo;
+không tự quy từngbyte cho nguồn cụ thể. Không có CRCerror hoặc EOFfragment.
+Xem [báo cáo tổng hợp](evidence/B4_5_RESET_01_REPORT.md).
+
+## Bước tiếp: B4.5.3 — mất USB trong lúc RECORDING
+
+1. Theo [hướng dẫn recovery](RUN_RECOVERY.md), dùng recovery_unplug_01.
+2. Chỉ rút cáp serialUSB sau khi RECORDING; không reset/Ctrl+C cùng lượt.
+3. Sau khi kiểm file mấtUSB, chạy riêng phiên kết nối lại bình thường B4.5.4.
 4. Sau thử lỗi và chạy lại thường, ghép lại phần ước lượng hướng với transport.
 5. Khi SPI về, kiểm1SPI→2SPI→8SPI; căn heading/gá/bias riêng, đo timing và curve.
 
@@ -54,7 +63,7 @@ Raw không commit; giữ ở data/ và nguồn đính kèm ghi trong báo cáo.
 
 ## Chưa đạt / không được bỏ qua
 
-- Reset/ngắt/kết nối lại, STOPack sauCtrl+C, reliability dài hạn, 8nodeSPI chưa kiểm.
+- MấtUSB/kết nối lại thànhcông, STOPack sauCtrl+C, reliability dài hạn, 8nodeSPI chưa kiểm.
 - Read-intervalSD≈320,233µs chưa đạt mốc<200µs; chưa quy nguồn jitter.
 - Không suy ADC completeness, yaw tuyệt đối, synchronization8 hoặc độ đúng curve từ CRC PASS.
 - X/Y chỉ pilot bằng gá tự làm; chưa scale/misalignment/temp calibration định lượng.

@@ -16,6 +16,7 @@
 | CANCEL-001 | Giới hạn V2 đã thấy | Ctrl+C gửi STOP rồi đóng, không chờ run_end/ack. recovery_cancel_01 giữ271frame và98byteEOFfragment; chưa chứng minh firmwareIDLE. Không tính fragment thànhCRCfailuregóihoànchỉnh hoặc số đo |
 
 Không nới gate để ép PASS. Không làm lại phép đo cũ chỉ vì một issue chưa liên quan bài đó.
-B4.5.1Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2reset/ngắt/kết nối lại
-vẫn chưa được đánh dấu đạt. Xem RUN_RECOVERY.md và TEST_LOG.md.
+B4.5.1 Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2 reset đạt phát hiện boot mới,
+không ghép CSV. 93 COBSreject của lượt reset nằm ở biên khởi động lại; không là
+lỗiCRCtrongprefixđo. MấtUSB/kết nối lại vẫn chưa kiểm. Xem RUN_RECOVERY.md và TEST_LOG.md.
 
