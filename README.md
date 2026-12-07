@@ -63,7 +63,9 @@ Bosch library giữ nguyên giấy phép và source snapshot trong `lib/BoschBMI
 Gói khởi đầu này chưa tự tạo remote GitHub hoặc lịch sử commit thay cho người dùng.
 
 
-**Bước hiện tại B4.7:** feat/b4-7-curve-pipeline, 12sceneSYNTHETIC và guardmộtN0.
-Chạy [hướng dẫn](docs/RUN_CURVE8_PIPELINE.md), không cầnCOM/nạpfirmware/đo lại.
-Nhánh này dựng từ tám hướng đã cung cấp vàlayoutđãkhaibáo, chưa có8sensor thật.
+**Bước hiện tại B4.7:** nhánh feat/b4-7-curve-pipeline, 12 scene SYNTHETIC và kiểm tra chặn dựng khi chỉ có N0.
+Người dùng đã xem hết giao diện và gửi hai summary khớp tham chiếu; B4.7.1 hoàn tất
+ở phạm vi phần mềm và kiểm tra thiếu node. Chưa kiểm chứng hệ 8 cảm biến thật.
+[Bước kế: chuẩn bị SPI](docs/NEXT_SPI_CHECKLIST.md) cần link/mã/pinout module đã chọn;
+không cần đo lại hoặc nạp firmware hiện tại.
 

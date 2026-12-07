@@ -222,3 +222,14 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Bước user: RUN_CURVE8_PIPELINE.md, mởpreviewSYNTHETIC vàone-node, gửisummary/ảnh
   nếu khácmongmuốn. Chưa đánh dấu userGUIBrowserPASS/8SPIphysicalPASS.
 
+
+## B4.7.1 — người dùng xác nhận giao diện, 08/12/2026
+
+- Đọc hai summary và so sánh toàn bộ trường với tham chiếu: khớp.
+- SYNTHETIC: 12 scene / 174 frame, 167 OK và 7 lần từ chối có chủ đích đúng số lượng.
+- MEASURED một node: 1 frame được chọn, INSUFFICIENT_NODES đúng; hardware_eight_node_validated=false.
+- Người dùng xác nhận đã xem hết và ổn. Đây là xác nhận từ người dùng, chưa kiểm render tự động trong trình duyệt.
+- Hoàn tất phạm vi phần mềm và kiểm tra thiếu node; chưa kiểm chứng 8 SPI, hiệu chuẩn hoặc độ đúng đường cong.
+- [Biên bản](evidence/B4_7_USER_PREVIEW_CONFIRMATION.md).
+- Bước kế: [chuẩn bị SPI](NEXT_SPI_CHECKLIST.md), chờ link/mã/pinout để chốt GPIO và nguồn.
+

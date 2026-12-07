@@ -72,5 +72,8 @@ curve_geometry.py phục hồi nguyên baselineB5; curve_pipeline.py kiểm hợ
 vàđổi q_WB*q_BS*q_SC trước dựng hình. Chưa có8AHRS/SPI hoặccalibrationthật.
 12scene/174frameSYNTHETIC, kiểm NodeVM; mộtN0 đãaudit phảiINSUFFICIENT_NODES,
 points=[] thiếuN1…N7. Không gán kíchthước/gá/heading giả vàoMEASURED.
-88hosttests đạt; browserthật chờ user mởHTML. Xem RUN_CURVE8_PIPELINE.md.
+88 host tests đạt; người dùng đã xem hết HTML và xác nhận ổn, hai summary khớp tham chiếu.
+Đây là xác nhận giao diện từ người dùng và đối chiếu summary; chưa kiểm chứng 8 node thật.
+Bước kế: cần link/mã/pinout module SPI đã chọn trước khi chốt GPIO và nguồn.
+Xem docs/NEXT_SPI_CHECKLIST.md.
 

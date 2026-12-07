@@ -1,0 +1,46 @@
+# Bước kế — chuẩn bị tích hợp 8 BMI270 SPI
+
+## Mục đích và kết quả mong muốn
+
+Chốt module, pinout và cách ánh xạ N0…N7 trước khi viết/nạp lớp giao tiếp SPI.
+Kết quả mong muốn: sơ đồ có thể đối chiếu và thử lần lượt 1 → 2 → 8 node,
+dùng lại phần truyền CRC, lấy bias, kiểm chứng bias và viewer đã kiểm.
+Chưa kiểm chứng phần cứng SPI, nguồn, gá hoặc nhịp đọc 100 Hz/node.
+
+Hiện đã chốt ESP32-S3 DevKitC-1 N16R8 và hệ cuối gồm 8 BMI270 SPI.
+Mạch đang chạy vẫn là 1 BMI270 I²C.
+Không đổi mạch hoặc firmware hiện tại chỉ vì bước chuẩn bị này.
+
+## Thông tin còn thiếu cần người dùng cung cấp
+
+- Link hoặc mã đầy đủ của module BMI270 SPI đã chọn/đặt.
+- Nếu không có link: chép đúng tên các chân in trên module và thông tin nguồn của hãng/người bán.
+- Thông tin này dùng để kiểm board có đủ SPI 4 dây, mức nguồn/logic và các chân lựa chọn bus.
+  Chưa tự gán điện áp hoặc GPIO khi chưa có thông tin này.
+
+SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn bị bus.
+
+## Trình tự triển khai sau khi có pinout
+
+- [x] Chốt ESP32-S3 DevKitC-1 N16R8, hệ cuối 8 node SPI.
+- [x] Có bản 1 I²C: CRC, quản lý phiên đo, phục hồi, xử lý offline/live và chặn dựng khi thiếu node.
+- [ ] Đối chiếu module SPI, nguồn/logic và nhãn chân với tài liệu.
+- [ ] Lập bảng: NodeID logic → vị trí gá → chân CS. Chọn GPIO cho bus và CS
+  tránh xung đột với các chức năng đang dùng; đối chiếu sơ đồ chính thức của board.
+- [ ] Một SPI: thay lớp bus của Bosch SensorAPI đang dùng; kiểm khởi tạo, config,
+  dữ liệu thô 6 trục, đơn vị, bias, verify và truyền CRC trên module thật.
+- [ ] Hai SPI: chọn CS độc lập, đối chiếu node/nhãn và kiểm không đọc nhầm hoặc
+  sao chép dữ liệu giữa hai node. Chip ID giống nhau không xác định được vị trí node.
+- [ ] Tám SPI: đo nhịp đọc, thông lượng, độ lệch thời điểm đọc và lỗi; lấy bias từng node.
+  Cập nhật metadata/capture cho 8 node hoạt động; sửa kiểm tra đang cố định cho 1 I²C.
+- [ ] Gá mô hình: dán N0…N7, xác định trục tiếp tuyến, đo 7 khoảng dọc vật liệu,
+  xác nhận hướng gắn và hướng tham chiếu chung theo mốc biết trước.
+- [ ] Đưa tám hướng hợp lệ vào curve_pipeline, kiểm bằng hình tham chiếu thật.
+  Chỉ đặt cờ hiệu chuẩn sẵn sàng khi đã thực hiện và kiểm tra hiệu chuẩn tương ứng.
+
+## Trong lúc chờ hàng
+
+Có thể chuẩn bị nhãn N0…N7 và bản vẽ chiều A→B trên giấy, giữ bộ dữ liệu và source
+đã kiểm. Không cần lặp bài X/Y hoặc thu lại một node khi chưa có thay đổi/câu hỏi mới.
+Hệ 6 trục vẫn cần mốc/gá để xác lập hướng tham chiếu chung; chưa có heading tuyệt đối hoặc EKF.
+Bộ SYNTHETIC B4.7 chỉ kiểm phần mềm, không thay các phép đo 8 node thật.

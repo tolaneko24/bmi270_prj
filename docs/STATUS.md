@@ -69,15 +69,19 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
   Các kết quả góc trên file người dùng giữ riêng, không đưa đồ thị/raw/hash đo mới lên Git.
 
 
-## B4.7.1 — đã có code, chờ user xem preview trên Windows
+## B4.7.1 — summary đã đối chiếu, user xác nhận giao diện hoạt động
 
 Phục hồi baseline toánB5, thêm hợpđồngorientation8 vàq_WB*q_BS*q_SC.
 Gate nguồn/ID/epoch/độmới/readskew/calibration/distance; lỗi trảpoints=[] khônggiữcurve.
-12scene/174frameSYNTHETIC,167OK/7từchối cóchủđích; NodeVMđạt, chưabrowserthật.
+12scene/174frameSYNTHETIC,167OK/7từchối cóchủđích; NodeVMđạt.
+Người dùng đã xem hết giao diện và xác nhận ổn; cả hai summary khớp từng trường với tham chiếu.
+Giao diện do người dùng xác nhận; chưa kiểm render tự động trong trình duyệt hoặc hệ 8 node thật.
 Check-one dùng đủ6filelive_crc_01 đãaudit, chọnframecuối, trảthiếuN1…N7,points0;
 MEASUREDkhôngđượcmặcdịnh35cm hoặcheading/gáidentity.88hosttests khôngskip.
 Chưa có8rawAHRS/SPI/calibration thật. Schemaframehướng không thayprotocolRAW8.
-User làm theo RUN_CURVE8_PIPELINE.md, mở haiHTML/summary, không cầnmạch/nạp/đo thêm.
-Sau xácnhậnpreview, tiếp chuẩn bịgá/hệchung vàadapter8SPI khi cómodule/pinout.
-7khoảngcách thật còn phải đo theo gá thực tế; không dùng H/L bài kê cũ.
+B4.7.1 hoàn tất ở phạm vi phần mềm, kiểm tra thiếu node và xác nhận giao diện; không cần lặp lại.
+Bước kế: [chuẩn bị SPI](NEXT_SPI_CHECKLIST.md). Cần link/mã/pinout module đã chọn
+để chốt nguồn, GPIO và CS, rồi triển khai lần lượt 1 → 2 → 8 node.
+Hướng gắn, hệ tham chiếu chung và 7 khoảng cách phải xác lập theo gá thực tế;
+không dùng H/L bài kê cũ.
 

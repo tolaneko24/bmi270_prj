@@ -86,7 +86,8 @@ Không cần gửi lại6file đo cũ y hệt.
 
 88hosttests khôngskip:61cũ+14toánhìnhhọcB5+13pipeline/preview.
 NodeVM kiểm174frameSYNTHETIC và1frameđothật trên DOM/canvas giả lập:
-frame lỗi không vẽ đường xanh. Chưa kiểm render/layout/interactivity ở trìnhduyệt thật.
+frame lỗi không vẽ đường xanh. Cập nhật 08/12/2026: người dùng đã xem hết giao diện
+và xác nhận ổn, hai summary khớp tham chiếu; chưa kiểm render tự động trong trình duyệt.
 Bộđothật đã được audit đủ6file, chỉ dùng để kiểm thiếu node, không dựng curve thật.
 
 Readtimeguard5ms vàage20ms chỉ là vídụkỹthuật tronglayout; chưa chốt cho8SPI,
@@ -94,5 +95,6 @@ không phải proofADCsync. Readinessflag là khaibáo, cần bằngchứngcalib
 Chưa cóSPI/multi-nodeAHRS/EKF, đo7khoảngcách hoặc độđúngcurve.
 
 Chi tiết schema/quyước: [CURVE8_CONTRACT.md](CURVE8_CONTRACT.md).
-Sau khi bạn xác nhận giao diện/guard, sẽ chốt việc chuẩn bị gá và đưa nguồn8SPI
-thật vào hợp đồng này khi module về. Không tự gán GPIO khi chưa biết pinout.
+Giao diện/guard đã có user xác nhận, không cần chạy lại. Bước kế:
+[NEXT_SPI_CHECKLIST.md](NEXT_SPI_CHECKLIST.md), chốt module/pinout/nguồn/CS trước
+khi triển khai lần lượt 1 → 2 → 8 SPI. Chỉ xác nhận hiệu chuẩn sẵn sàng khi đã thực hiện và kiểm chứng.

@@ -43,5 +43,8 @@ Modulo chỉ cho sensorcounter, không dùng để che lỗi MCUtimestamp/boot/s
 B4.7 pipelinehướng đã có; source/calibrationready là khai báo, không xác thực.
 5msreadskew/20msage là vídụengineering, chưa chốt bằng8SPIbench.
 Bộ8MEASURED chưa có7khoảngcách/mount/headingthật nên chưa dựngcurve thật.
-UI kiểmNodeVM, chờ Windowsbrowser. Chưa8AHRS/SPI/EKF/anglecurveaccuracy.
+Giao diện đã kiểm bằng NodeVM và được người dùng xác nhận xem hết, hoạt động ổn;
+chưa kiểm render tự động trong trình duyệt.
+Chưa kiểm chứng 8 AHRS/SPI, EKF hoặc độ đúng góc/đường cong.
+Hai summary khớp không thay việc kiểm toàn bộ bundle và hình học thực tế.
 
