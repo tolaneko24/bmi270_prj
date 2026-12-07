@@ -1,0 +1,4 @@
+-r requirements.txt
+# Offline B4.6 analysis only; acquisition keeps its existing dependency file.
+numpy>=1.26,<3
+matplotlib>=3.8,<4

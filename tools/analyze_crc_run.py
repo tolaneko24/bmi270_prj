@@ -104,7 +104,8 @@ def analyze(source,out,plot=False,prefix='crc_i2c_02'):
         exp={key:p[key] for key in ('seq','boot_id','time_us','synthetic','data')}
         assert observed['packet']==exp
     assert all(a['host_receive_monotonic_s']<=b['host_receive_monotonic_s'] for a,b in zip(event_rows,event_rows[1:]))
-    rows=list(csv.DictReader(paths['csv'].open(newline='',encoding='utf-8')))
+    with paths['csv'].open(newline='',encoding='utf-8') as csv_stream:
+        rows=list(csv.DictReader(csv_stream))
     assert len(rows)==len(raw)*8
     bias=metadata['bias_dps']
     assert bias==metadata['bias_measurement']['bias_dps']==metadata['independent_verification']['bias_dps']

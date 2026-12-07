@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "host_tests_run": 45,
+  "host_test_skips": 0,
+  "source": "host logic and analytic oracles, not ESP32 build/flash or angle ground truth",
+  "legacy_gyro_rotation_parity": {
+    "records": 5933,
+    "quaternion_bitwise_equal": true,
+    "euler_bitwise_equal": true
+  },
+  "resume_repeat_csv_and_summary_bitwise_equal": true,
+  "resource_warnings": [],
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "limits": [
+    "No ESP32 build/flash or new physical experiment",
+    "No live CRC attitude viewer or EKF",
+    "No independent angle truth"
+  ]
+}

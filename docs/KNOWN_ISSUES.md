@@ -9,7 +9,7 @@
 | META-001 | Giới hạn | Boot/source flags không phải UID/xác thực; config/session/boot phải khớp trước chuyển đơn vị |
 | TIME-001 | Giới hạn | t_read là read-begin, sensor counter chưa chứng minh ADCtimestamp hay đồng bộ8node |
 | CAL-001 | Chưa làm | Accel scale/misalignment/temp chưa hiệu chuẩn đầy đủ; bias theo phiên không loại hết drift |
-| AHRS-001 | Chưa làm | EKF offline chưa triển khai, yaw sáu trục chưa chuẩn tuyệt đối |
+| AHRS-001 | Một phần | Complementary baseline offlineCRC đã có; EKF/liveCRCviewer chưa có, yaw sáu trục chưa chuẩn tuyệt đối |
 | HW-001 | Chưa làm | 8SPI/CS/pinout thật chưa có; không dùng1I²C thành8node giả |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |
@@ -22,4 +22,9 @@ lỗiCRCtrongprefixđo. B4.5.3 mấtUSB đạt xử lýserialexception/lưu pref
 B4.5.4 phiênmớisaucắmlại đã đạt; vẫn chưa xác nhận stale-timeout thực. ChuỗiPermissionError
 không tự xác định vấnđềquyềnadmin/GitHub. Bốn tìnhhuống đãchọn đạt không thay
 kiểm auto-reconnect/reliabilitydàihạn hoặc ADC/8SPI. Xem RUN_RECOVERY.md và TEST_LOG.md.
+
+
+B4.6.1 chỉ nhận complete/duration với đủ4file và từ chối Python -O.
+Normgate0,9…1,1g không chứng minh đứngyên; chưa có angletruth.
+Không biến repeatability hoặc analytic/mockPASS thành accuracy thật.
 

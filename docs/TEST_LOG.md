@@ -146,3 +146,23 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
   stale-timeoutphầncứng/reliabilitydàihạn/ADC/8SPIaccuracyclaim.
 - [Tổng kết](evidence/B4_5_RESUME_01_REPORT.md). Báo cáo chi tiết giữ riêng.
 - Bước kế [reviewPR](B4_5_REVIEW.md), rồi B4.6 attitudeoffline trên rawCRC cósẵn.
+
+## B4.6.1 — baseline attitude offline trên CRC, 08/12/2026
+
+- Nhánh feat/b4-6-attitude-crc từ319b897, tách khỏi PR#1 B4.5.
+- Trích nguyên các hàm multiply/from_euler/up_in_body/advance/to_euler/estimate
+  từ BMI270_AngleReference_XY/estimate_attitude.py; bỏ CLI/loaderASCII cũ.
+  PipelineCRC mới kiểm đủ4file và chỉ lấy N0 raw, trừ sessionbias đúngmộtlần.
+- MCU read time là nguồn dt; không refit bias/recenter/yaw reset/resample/gap bridge.
+- Kiểm bitwise q/Euler với5933mẫugyro-nghiêng cũ; không yêu cầu đo mới.
+- Chạy resume5933mẫu; quaternion chuẩn hóa, PNGrender headless; cùngCSV/summary
+  lặp lại giốngtừngbyte. Kết quả góc/hash đo/đồthị giữ riêng, không commit.
+- 45 host tests qua, 0 skip: 36 cũ + 9 mới. Oracle analytic cho roll/pitch có dấu, quaternion
+  exponential khi dt không đều, unwrapyaw450°, gravityfeedback, input lỗi;
+  adapter thử trên fixture actualmain-mock, doublebias/determinism/integrityguards.
+- Sửa đónghandleCSV trong independentreviewer để tránh ResourceWarning/Windowslock;
+  không thay gate hoặc runtime acquisition.
+- [Biên bản kiểm](validation/B4_6_OFFLINE_VALIDATION.json).
+- Chưa Windows GUI/liveCRC/EKF/newhardware/independent angleaccuracy.
+- Bước kế user chạy theo [hướng dẫn](RUN_ATTITUDE_CRC.md), xem PNG rồi B4.6.2live.
+

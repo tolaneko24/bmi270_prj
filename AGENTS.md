@@ -14,7 +14,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 - B4.4V2 và bốn tình huống B4.5 đã kiểm đủfile: Ctrl+C/reset/rútUSB/chạy phiên mới.
   Resume5933N0/60s,CRC/read/tx0, session/boot/bias mới; chỉ manualreconnect.
   STOPackCtrl+C/stale-timeout thực/reliability dài hạn chưa kiểm. Xem docs/STATUS.md.
-  Bước kế chốt PR, rồi B4.6 attitudeoffline trênCRC; runtimeV2 chưa thay.
+  PR #1 là draft B4.5. B4.6.1 offline CRC đã có trên feat/b4-6-attitude-crc;
+  xem docs/RUN_ATTITUDE_CRC.md. Runtime acquisition/firmware V2 chưa thay.
 - Quaternions baseline Hamilton[w,x,y,z], sensor→world; W+Z lên. Sensor orientation
   không tự cho vị trí; cần heading/mounting/common frame và khoảng cách.
 - Bo gá hình chữ nhật: khi bài đo cần H/L, hỏi lại H, L, trục quay và mốc kê thực tế.
@@ -30,8 +31,9 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
   hash và vị trí bằng chứng. Không đưa dữ liệu lớn vào Git bằng git add -f để bỏ qua ignore.
 - Source Bosch trong lib giữ nguyên cùng giấy phép/hash. Mọi thay đổi dependency,
   platform, config hoặc format cần có lý do và ghi vào docs.
-- Chưa có EKF; baseline quaternion và viewer nằm ở lịch sử nguồn trước. Nếu cần đưa
-  chúng vào repo, truy lại source bundle được ghi trong archive, không tuyên bố đã có sẵn.
+- Chưa có EKF. Baseline toán đã chuyển từ bundle BMI270_AngleReference_XY vào
+  attitude_core.py, bitwise parity đã kiểm. attitude_crc.py là offlineadapter;
+  viewer cũ vẫn ngoài repo, chưa có liveCRCviewer. Không nhầm offline với live.
 
 ## Thực hiện và báo kết quả
 
@@ -49,7 +51,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 ## Git
 
 main giữ mốc có mức kiểm rõ ràng; sửa tính năng trên feat/... hoặc fix/....
-Bước kế đề xuất feat/b4-5-recovery; SPI có nhánh riêng khi bắt đầu phần đó.
+B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa trên319b897.
+Không đẩy B4.6 vào PR#1 hoặc merge/forcepush khi chưa được giao. SPI có nhánh riêng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.
 Chỉ commit/merge trong phạm vi được giao và mô tả đúng phần đã kiểm.
