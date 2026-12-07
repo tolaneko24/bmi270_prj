@@ -16,7 +16,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
   STOPackCtrl+C/stale-timeout thực/reliability dài hạn chưa kiểm. Xem docs/STATUS.md.
   PR #1 là draft B4.5. B4.6.1 offline CRC đã có trên feat/b4-6-attitude-crc;
   Offline đã có ảnh từ PC người dùng. B4.6.2 liveCRC đã có code/56hosttests,
-  còn chờ bộ live_crc_01 thật. Xem docs/RUN_LIVE_ATTITUDE_CRC.md.
+  live_crc_01 thật đã kiểm đủ6file:5933N0,0CRC/read/tx,live-batchkhớp;
+  user xác nhậnGUIcậpnhật/lưuxong. Xem docs/evidence/B4_6_LIVE_CRC_01_REPORT.md.
   Firmware V2 không đổi; capturePC chỉ thêm observerhooks/stop tùy chọn.
 - Quaternions baseline Hamilton[w,x,y,z], sensor→world; W+Z lên. Sensor orientation
   không tự cho vị trí; cần heading/mounting/common frame và khoảng cách.
@@ -28,6 +29,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 - Phân biệt reported / host-mock / dữ liệu thật đã kiểm độc lập; không biến simulation
   hoặc một sensor nhân bản thành hệ8thật. Không khẳng định internal ADC loss bằng seq.
 - Bias lấy theo node/phiên, verify bằng đoạn mới, không fit lại trên đoạn chấm để ép0.
+- Review chỉ cho phép nhãn cũ ở ready/idle/info trước OPEN; sau OPEN phải đúngsession.
+  Sensorcounter24bit tính delta modulo, t_read/boot/sequence vẫn kiểm riêng.
 - Không thay metadata/kích thước của bản ghi cũ để làm kết quả gần chuẩn hơn.
 - Giữ raw binary và các tệp gốc bất biến. Lưu raw ở data/hoặc nguồn ngoài; commit báo cáo,
   hash và vị trí bằng chứng. Không đưa dữ liệu lớn vào Git bằng git add -f để bỏ qua ignore.
@@ -36,7 +39,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 - Chưa có EKF. Baseline toán đã chuyển từ bundle BMI270_AngleReference_XY vào
   attitude_core.py, bitwise parity đã kiểm. attitude_crc.py là offlineadapter;
   live_attitude_crc.py/attitude_live.py là viewerCRC mới; host/headless đãkiểm,
-  Windowslive thật chưa kiểm. Không nhầm code cósẵn với hardwarePASS.
+  Windowscapture+math đãđối chiếu; GUI là userreported, chưa latencychuẩn.
+  Không nâng mộtrunPASS thành angleaccuracy/8SPI.
 
 ## Thực hiện và báo kết quả
 

@@ -41,17 +41,19 @@ py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
 Đóng Serial Monitor, giữ yên cho bias60s+verify60s+ghi60s. Không ghi đè phiên cũ.
 **Việc tổ chức repo không yêu cầu nạp lại hoặc đo lại phiên02 đã đạt.**
 
-Kiểm phần mềm tùy chọn: `py -m unittest discover -s tests -v`.
-36 tests có cả g++ host; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+Kiểm phần mềm tùy chọn: cài `requirements_attitude.txt`, rồi
+`py -m unittest discover -s tests -v`.
+61 tests có cả g++ host; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.
 Resume5933N0/60s, CRC/read/tx0; giữ ranh giới boot/phiên. Không phải auto-reconnect
 hoặc reliability dài hạn. PR#1 là draft B4.5. **B4.6.1 đã có trên feat/b4-6-attitude-crc:**
 attitude_core.py giữ baseline; attitude_crc.py kiểm đủ4file rồi xuất góc/đồthịoffline.
-Offline đã được user chạy và gửiảnh. **B4.6.2 có viewerCRC live**,56hosttestsđạt,
-nhưng chưa kiểm Windowslive/phầncứng. Chạy [hướng dẫn](docs/RUN_LIVE_ATTITUDE_CRC.md)
-để lấy live_crc_01; không cần nạp lại firmware. Chưa có EKF.
+Offline đã được user chạy và gửiảnh. **B4.6.2 live_crc_01 đã kiểm đủ6file:**
+5933N0/60s,0CRC/read/tx,live/batchkhớp; user xác nhậnGUIcậpnhật/lưuxong.
+61hosttestsđạt. Xem [báo cáo](docs/evidence/B4_6_LIVE_CRC_01_REPORT.md).
+Không cần đo lại hoặc nạpfirmware. Chưa có angletruth/EKF/8SPI.
 Xem [hướng dẫn](docs/RUN_RECOVERY.md) và [trạng thái](docs/STATUS.md).
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.

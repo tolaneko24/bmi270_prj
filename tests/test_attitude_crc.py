@@ -5,6 +5,7 @@ hardware wire flag only to exercise the validator. It is NOT physical evidence.
 """
 import contextlib
 import csv
+from dataclasses import replace
 import io
 import json
 from pathlib import Path
@@ -21,6 +22,8 @@ sys.path.insert(0,str(ROOT))
 from attitude_core import estimate
 from attitude_crc import process
 from capture_crc import capture
+from packet_stream import Event,decode_packet,encode_event
+from protocol8 import Frame,encode
 
 
 class AnalyticAttitudeTests(unittest.TestCase):
@@ -138,6 +141,45 @@ class CRCAdapterTests(unittest.TestCase):
         path.with_suffix('.events.jsonl').unlink()
         with self.assertRaises(FileNotFoundError):process(path,root/'missing',plot=False)
         self.assertFalse((root/'missing').exists())
+
+    def test_pre_open_previous_label_and_sensor_counter_wrap(self):
+        root,path=self.copied_fixture()
+        # Generate a fresh host-only capture with legitimate pre-OPEN old labels
+        # and a 24-bit counter crossing. No original physical files are modified.
+        for p in root.glob('fixture.*'):p.unlink()
+        packets=[decode_packet(b) for b in self.csv.with_suffix('.serial.bin').read_bytes().split(b'\0') if b]
+        changed=[]
+        for p in packets:
+            if isinstance(p,Event) and p.data['event'] in ('idle','info'):
+                p=replace(p,data={**p.data,'session_id':'f'*32})
+            if isinstance(p,Frame):
+                n=replace(p.nodes[0],sensor_time=(2**24-100+p.frame_seq*256)&0xffffff)
+                p=replace(p,nodes=(n,)+p.nodes[1:])
+            changed.append(p)
+        wire=b''.join(encode_event(p) if isinstance(p,Event) else encode(p) for p in changed)
+        serial=FixtureSerial(wire)
+        with contextlib.redirect_stdout(io.StringIO()):
+            meta=capture(serial,path,2,'HOST MOCK WRAP',session='0123456789abcdef0123456789abcdef',clock=serial.clock)
+        self.assertEqual(meta['status'],'complete')
+        process(path,root/'wrap',plot=False)
+        report=json.loads((root/'wrap/transport_review.json').read_text())
+        self.assertEqual(report['sensor_counter_wraps'],1)
+        self.assertEqual(report['sensor_counter_delta_ticks']['mean'],256)
+
+    def test_old_session_after_open_is_rejected_even_if_exports_agree(self):
+        root,path=self.copied_fixture()
+        packets=[decode_packet(b) for b in path.with_suffix('.serial.bin').read_bytes().split(b'\0') if b]
+        changed=[replace(p,data={**p.data,'session_id':'f'*32})
+                 if isinstance(p,Event) and p.data['event']=='run_start' else p for p in packets]
+        path.with_suffix('.serial.bin').write_bytes(b''.join(encode_event(p) if isinstance(p,Event) else encode(p) for p in changed))
+        meta_path=path.with_suffix('.metadata.json');meta=json.loads(meta_path.read_text());meta['run_start']['session_id']='f'*32
+        meta_path.write_text(json.dumps(meta))
+        events_path=path.with_suffix('.events.jsonl');events=[json.loads(line) for line in events_path.read_text().splitlines()]
+        for e in events:
+            if e['packet']['data']['event']=='run_start':e['packet']['data']['session_id']='f'*32
+        events_path.write_text(''.join(json.dumps(e)+'\n' for e in events))
+        with self.assertRaises(ValueError):process(path,root/'wrong_session',plot=False)
+        self.assertFalse((root/'wrong_session').exists())
 
 
 if __name__=='__main__':unittest.main()

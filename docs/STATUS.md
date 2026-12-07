@@ -43,9 +43,11 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
    chạy lại giống từngbyte. PNGđãrender headless. Xem docs/RUN_ATTITUDE_CRC.md.
    Người dùng đã chạy offline và gửiảnh phùhợp; đây là reportedPCrun/ảnh,
    không phải đối chiếu hashCSV mới trên máy người dùng.
-   B4.6.2 code viewerCRC live đã có,56hosttests khôngskip và headlessGUIđạt;
-   tracker khớp offline. Chờ user chạy live_crc_01 thật theo RUN_LIVE_ATTITUDE_CRC.md,
-   giữ yênbias/verify rồi nghiêngchậmX/Y theo cue. Không cần H/L hoặc nạpfirmware.
+   B4.6.2 live_crc_01 đã kiểm đủ6file:5933N0/47464rawCSV/5933derived, duration
+   60,005967s,0CRC/read/tx/reject/fragment. Live/batch nhấtquán tới precisionCSV.
+   User xác nhậnGUIcậpnhật và lưuxong. Counter24bitwrap1, handshakepreOPENcònnhãn
+   cũ được phânloại đúng, mọi postOPENevent khớp. 61hosttests khôngskip.
+   Không cần đo lại hoặc nạpfirmware. Xem evidence/B4_6_LIVE_CRC_01_REPORT.md.
    requirements_attitude.txt riêng cho NumPy/Matplotlib. Chưa có EKF.
 3. Khi SPI về, kiểm1SPI→2SPI→8SPI theo pinout thật; bias/gá/heading chung và đo7khoảngcách.
    Chưa có cập nhật hàng hoặc pinout/GPIO; không tự chuyển firmware hiện tại sangSPI.
@@ -55,12 +57,21 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
 - B4.5 chỉ bốn tình huống một lần mỗi bài. Không phải kiểm mọi lỗi/reliability dài hạn.
 - Không có auto-reconnect; user cắm lại rồi chạy script mở phiên mới.
 - STOPack sauCtrl+C, stale-timeout phầncứng và fsync/powerlossdurability chưa kiểm.
-- ReadintervalSD≈318,613µs ởresume, mốc<200µs chưa đạt; chưa quy nguồnjitter.
+- ReadintervalSD≈318,462µs ởlive (resume318,613µs), mốc<200µs chưa đạt; chưa quy nguồnjitter.
 - Không suy ADCcompleteness, yaw tuyệtđối, đồngbộ8 hoặc độđúngcurve từCRC PASS.
 - Bias/verify chỉ có summaryCRC, không có raw để độc lập fit lại. Chưa hiệu chuẩn
   accel scale/misalignment/temp đầy đủ. X/Y trước đây chỉ pilot gá tựlàm.
-- EKFoffline chưa triển khai; viewerCRC live mới kiểmhost, chưa Windows/physicalPASS.
+- EKFoffline chưa triển khai; livecapture/math đãkiểm trênfile thật,
+  GUIWindows do user xác nhận, chưa có đo latency độc lập.
   Kalman không tự giải quyết xôdịch da/gá.
 - B4.6 đạt tích hợp/tái lập, chưa có angletruth hoặc chứng nhận accuracygóc.
   Các kết quả góc trên file người dùng giữ riêng, không đưa đồ thị/raw/hash đo mới lên Git.
+
+
+## Bước kế sau hỏi đáp
+
+Đề xuất nối đầu ra hướng nhiều node với bộdựnghình3D đã mô phỏng; dùngSYNTHETIC
+có nhãn để chuẩn bị pipeline8SPI khi hàng chưa về. Dữ liệu thật hiện chỉN0 phải
+báo thiếu node, không dựng curve thật bằng cách nhân bảnN0. Hệtrục/gá/heading
+chung và7khoảngcách thật còn phải xác nhận khi có phầncứng; không hỏi H/L bài cũ.
 

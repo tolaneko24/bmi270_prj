@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "host_tests": 61,
+  "skipped": 0,
+  "new_checks": [
+    "Prior labels allowed only in pre-OPEN handshake",
+    "Post-OPEN wrong session rejected even with matching binary/JSONL/metadata",
+    "24-bit sensor counter wrap with modulo256 ticks",
+    "Six-file live/batch audit",
+    "Angle tampering rejected even after updating CSV hash",
+    "Bad live counts/final-angle summary rejected"
+  ],
+  "scope": "Host mocks/analytic and evidence consistency only, not angle ground truth"
+}

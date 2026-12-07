@@ -10,7 +10,8 @@ Hiện chỉ N0 thật, N1…N7OFFLINE. Khối có tâm cố định, chỉ bi�
 tính chuyển vị hoặc đường cong8node. Đây là bài chức năng, không đo accuracygóc.
 
 B4.6.1 offline đã được người dùng chạy và gửi ảnh phù hợp kết quả dự kiến.
-B4.6.2 đã kiểm host/headless; **chưa kiểm live vật lý hoặc GUI Windows ở lúc giao**.
+Cập nhật: live_crc_01 đã kiểm đủ6file, capture/mathPASS; người dùng xác nhận
+GUIWindows cậpnhật vàlưuxong. Chưa có latency hoặc angletruth độc lập.
 
 ## Cập nhật và chạy trên máy
 
@@ -106,5 +107,12 @@ rawbytes, dừng trongbias/recording, CRC/reset/stale, workerIO,6000dòngkhôngd
 headlessGUI/cues/stalefreeze. Kiểm chưa thay một lần live thật/Windows GUI.
 Xem docs/validation/B4_6_LIVE_HOST_VALIDATION.json.
 
-Sau khi bộlive đầu được kiểm, mới đánh dấu B4.6.2hardwarePASS và quyết định bước
-kế; không nạp/đổiSPI cho đến khi nhận module và xác nhận pinout.
+Bộlive đầu đã được kiểm, xem [báo cáo](evidence/B4_6_LIVE_CRC_01_REPORT.md).
+Kiểm lại offline sáu file khi cần:
+
+```powershell
+py tools/review_live_attitude.py --input-dir data --prefix live_crc_01 --out data/live_crc_review_01 --plot
+```
+
+61hosttestsđạt, gồm kiểm preOPEN/counterwrap. Không cần thu lại file chỉ vì sửa
+bộ kiểm offline; không nạp/đổiSPI cho đến khi nhận module và xác nhận pinout.

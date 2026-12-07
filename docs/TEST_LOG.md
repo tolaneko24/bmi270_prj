@@ -188,3 +188,21 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - [Biên bản](validation/B4_6_LIVE_HOST_VALIDATION.json).
 - Chờ user [chạy live_crc_01](RUN_LIVE_ATTITUDE_CRC.md), gửi sáu file vàconsole.
 
+
+## B4.6.2 — live_crc_01 reviewed hardware capture,08/12/2026
+
+- Đủ6file user cung cấp; user xác nhận GUI cậpnhật khi nghiêngX/Y và lưuxong.
+- 5933 N0/47464 raw CSV/5933 derived,133 event/6066 packet; duration60,005967s,
+ readspan59,996862s,98,871838reads/s.0CRC/read/tx/reject/fragment.
+- Đối chiếu độc lập binary/CSV/events/meta/units/QC, derivedhash/count/IDs/times.
+  Batch từ raw+fixedbias khớp mọi quaternion/Euler/norm/gyro-only đãlưu tới precisionCSV.
+- TrướcOPEN có2eventidle/info nhãn cũ; sauOPENtấtcảkhớp phiênmới.
+  Rawcounter24bitwrap1; sửa reviewer, không sửa measurement/meta hoặcgate.
+- 61 host tests,0 skip:56 cũ+5 mới cho wrap/preOPEN/postOPENfail và audit6file.
+- File có chuyểnđộng/gia tốcđộng, không dùng đánhnoise tĩnh hoặc angleaccuracy.
+  Yaw thayđổi không có mốc ngoài, không tự gọi toàn bộ làdrift.
+- [Báo cáo](evidence/B4_6_LIVE_CRC_01_REPORT.md). Hash/đồthị/chi tiết giữ riêng.
+- Chốt chức năng capture/live math một node; GUI là reporteduser, chưa latencychuẩn.
+- Sau hỏi đáp: chuẩn bị nối hướng nhiều node vào3D bằngSYNTHETIC cónhãn;
+  realcurve cần đủnode/mount/heading/khoảngcách thật. Hệcuối8SPI giữ nguyên.
+

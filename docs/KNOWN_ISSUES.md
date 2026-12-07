@@ -9,7 +9,7 @@
 | META-001 | Giới hạn | Boot/source flags không phải UID/xác thực; config/session/boot phải khớp trước chuyển đơn vị |
 | TIME-001 | Giới hạn | t_read là read-begin, sensor counter chưa chứng minh ADCtimestamp hay đồng bộ8node |
 | CAL-001 | Chưa làm | Accel scale/misalignment/temp chưa hiệu chuẩn đầy đủ; bias theo phiên không loại hết drift |
-| AHRS-001 | Một phần | Complementary baseline offlineCRC đã có; EKF chưa có; liveCRCviewer chờ Windows/physicalrun, yaw sáu trục chưa chuẩn tuyệt đối |
+| AHRS-001 | Một phần | Complementary baseline offlineCRC đã có; EKF chưa có; liveCRCcapture/math đã kiểm, GUI user xác nhận, chưa latency/angletruth, yaw sáu trục chưa chuẩn tuyệt đối |
 | HW-001 | Chưa làm | 8SPI/CS/pinout thật chưa có; không dùng1I²C thành8node giả |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |
@@ -29,8 +29,13 @@ Normgate0,9…1,1g không chứng minh đứngyên; chưa có angletruth.
 Không biến repeatability hoặc analytic/mockPASS thành accuracy thật.
 
 
-B4.6.2 callback/worker/GUI mới kiểmhost/headless. Chưa đo latencyGUI hoặc độ
-bền trên PCWindows; không đổi nhịp100Hz thành20Hz chỉ vì dashboardrefresh20Hz.
+B4.6.2 live_crc_01 đã kiểm đủ6file thật,GUI user xác nhận; chưa đo latencyGUI hoặc
+độbềnWindows dài hạn. Không đổi nhịp100Hz thành20Hz vì dashboardrefresh20Hz.
 Dừng sớm có thể để lại parserqueue chưa thànhCSV; kiểm partial_capture riêng.
 Nguồn gốc thật vẫn cần đối chiếu thiết bị; nonsyntheticflag không là xác thực.
+
+
+REVIEW-001 đã sửa: reviewer cũ không chấp nhận oldlabelpreOPEN và counter24bitwrap.
+Chỉ cho phép oldlabel ởready/idle/info trướcOPEN; sauOPEN vẫn chặtsession.
+Modulo chỉ cho sensorcounter, không dùng để che lỗi MCUtimestamp/boot/sequence.
 

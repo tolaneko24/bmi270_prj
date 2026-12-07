@@ -80,8 +80,15 @@ def analyze(source,out,plot=False,prefix='crc_i2c_02'):
     # Opening the port can miss pre-handshake READY. Check the observed sequence
     # from its first event, rather than requiring the first logged event to be 0.
     assert [p['seq'] for p in events]==list(range(events[0]['seq'],events[0]['seq']+len(events)))
-    assert len({p['data']['session_id'] for p in events if p['data']['session_id']})==1
-    assert all(p['data']['session_id'] in ('',metadata['session_id']) for p in events)
+    opened=[p for p in events if p['data']['event']=='session']
+    assert len(opened)==1 and opened[0]['data']['session_id']==metadata['session_id']
+    open_offset=opened[0]['offset']
+    pre_open=[p for p in events if p['offset']<open_offset]
+    # STOP/HELLO are sent before OPEN, so their idle/info replies may retain the
+    # prior session label on a device that has not rebooted. No samples or
+    # calibration events from that prior session may enter the new run.
+    assert all(p['data']['event'] in ('ready','idle','info') for p in pre_open)
+    assert all(p['data']['session_id']==metadata['session_id'] for p in events if p['offset']>=open_offset)
     by_name={p['data']['event']:p for p in events if p['data']['event'] not in ('progress',)}
     run_start,run_end=by_name['run_start'],by_name['run_end']
     in_run_rejected=[p for p in rejected if run_start['offset']<p['offset']<run_end['end_offset']]
@@ -152,12 +159,13 @@ def analyze(source,out,plot=False,prefix='crc_i2c_02'):
     assert all(a<=b for a,b in zip(pc_times,pc_times[1:]))
     assert all(a<b for a,b in zip(read_t,read_t[1:]))
     assert all(a<b for a,b in zip(frame_t,frame_t[1:]))
-    assert all(a<b for a,b in zip(sensor_t,sensor_t[1:])) # no wrap in this captured minute
+    sensor_wraps=sum(b<a for a,b in zip(sensor_t,sensor_t[1:]))
     accel=[[a[j]/8192 for a in raw_axes] for j in range(3)]
     gyro=[[a[j+3]/65.536-bias[j] for a in raw_axes] for j in range(3)]
     norms=[math.sqrt(sum(accel[j][i]**2 for j in range(3))) for i in range(len(raw))]
     dt=[b-a for a,b in zip(read_t,read_t[1:])]
-    ticks=[b-a for a,b in zip(sensor_t,sensor_t[1:])]
+    ticks=[(b-a)&0xffffff for a,b in zip(sensor_t,sensor_t[1:])]
+    assert all(v>0 for v in ticks)
     span=(read_t[-1]-read_t[0])/1e6
     hz=(len(raw)-1)/span
     saturation=sum(v in (-32768,32767) for values in raw_axes for v in values)
@@ -197,6 +205,8 @@ def analyze(source,out,plot=False,prefix='crc_i2c_02'):
                 trailing_bytes=trailing,source_synthetic_packets=sum(p['synthetic'] for p in packets),
                 run_duration_s=(end['end_us']-end['start_us'])/1e6,observed_n0_span_s=span,mcu_read_hz=hz,
                 read_interval_us=describe(dt),sensor_counter_delta_ticks=describe(ticks),
+                sensor_counter_wraps=sensor_wraps,pre_open_event_count=len(pre_open),
+                session_validation='Prior label allowed only in ready/idle/info before OPEN; all post-OPEN events match current session',
                 sensor_counter_delta_us=describe([v*39.0625 for v in ticks]),
                 intervals_over_15ms=sum(v>15000 for v in dt),
                 accel_axes_g=[describe(v) for v in accel],accel_norm_g=describe(norms),
