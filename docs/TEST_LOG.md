@@ -256,3 +256,12 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Việc tiếp: người dùng chạy [RUN_SYNTHETIC_AHRS8.md](RUN_SYNTHETIC_AHRS8.md),
   xem 5 trường hợp và gửi summary; không nạp firmware hoặc đo lại X/Y.
 
+
+## Chốt yêu cầu triển khai EKF — 09/12/2026
+
+- Người dùng yêu cầu đồ án có Kalman; chốt triển khai và đánh giá EKF sáu trục.
+- Đây là cập nhật yêu cầu/lộ trình, chưa thay thuật toán hoặc firmware.
+- Giữ complementary baseline; EKF làm trên PC trước, kiểm offline rồi đa node.
+- Chưa có kết quả EKF. 104 host tests thuộc bản trước, không phải kiểm EKF.
+- Chỉ sửa tài liệu trong lần cập nhật này; không chạy lại kiểm thử runtime.
+- [Kế hoạch và điều kiện hoàn tất](PLAN_EKF.md).

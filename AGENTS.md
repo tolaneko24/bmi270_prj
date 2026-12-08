@@ -85,3 +85,11 @@ gia tốc tịnh tiến/nhiệt/xô dịch da. Chưa có Kalman/EKF hoặc adapt
 Khi chuẩn bị SPI vẫn cần link/mã/pinout trước khi chốt GPIO/nguồn;
 xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
 
+
+## Yêu cầu EKF đã chốt — 09/12/2026
+
+Người dùng yêu cầu có Kalman trong đồ án. Triển khai và đánh giá EKF sáu trục
+là hạng mục bắt buộc; không tự đổi lại thành tùy chọn. Hiện chưa có mã EKF.
+Giữ complementary làm baseline để so sánh; EKF triển khai trên PC trước, không
+mặc định chuyển tính toán lên ESP32. Đọc docs/PLAN_EKF.md trước bước bộ lọc.
+Không ghi EKF đã hoàn thành chỉ từ kế hoạch hoặc 104 tests của baseline cũ.

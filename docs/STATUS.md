@@ -112,3 +112,12 @@ hoặc hiệu chuẩn cơ thể. Chưa Kalman/EKF; giao diện mới chỉ kiể
 Hai cửa sổ bias 6 s của mô phỏng không thay quy trình phần cứng 60 s + 60 s.
 Firmware/Bosch/capture/live một node/dependencies không đổi.
 
+
+## Chốt phạm vi EKF — 09/12/2026
+
+Theo yêu cầu người dùng, triển khai và đánh giá EKF sáu trục là hạng mục bắt buộc
+của đồ án. Trạng thái: **đã chốt yêu cầu, chưa triển khai, chưa kiểm chứng**.
+Giữ bộ complementary hiện có để đối chiếu trên cùng đầu vào. Làm offline trên PC
+với mô phỏng có chuẩn và dữ liệu một I²C đã lưu, sau đó kiểm tích hợp nhiều node.
+B4.7.2 vẫn chờ summary/xác nhận giao diện từ người dùng; chưa tự đánh dấu đạt.
+Xem [kế hoạch EKF](PLAN_EKF.md). Không cần đợi hàng SPI để bắt đầu phần EKF.

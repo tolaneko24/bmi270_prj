@@ -65,3 +65,11 @@ Hai summary khớp không thay việc kiểm toàn bộ bundle và hình học t
 - Giao diện B4.7.2 đã kiểm NodeVM, chưa được người dùng xác nhận trên Windows.
   Bias 6 s + verify 6 s chỉ là thời lượng mô phỏng, không đổi các bài phần cứng 60 s.
 
+
+## Yêu cầu EKF — 09/12/2026
+
+EKF là hạng mục bắt buộc đã chốt với người dùng; vẫn chưa có mã hoặc kết quả.
+Các câu “chưa Kalman/EKF” phía trên mô tả tình trạng triển khai, không có nghĩa
+bỏ hạng mục này. 104 tests hiện tại chưa kiểm EKF. Xem [PLAN_EKF.md](PLAN_EKF.md).
+Không mặc định EKF sẽ tốt hơn trong mọi tình huống; cần đối chiếu cùng dữ liệu,
+không tuyên bố hết trôi yaw hoặc bù được xô dịch da/gá chỉ nhờ Kalman.
