@@ -11,12 +11,17 @@ Hiện đã chốt ESP32-S3 DevKitC-1 N16R8 và hệ cuối gồm 8 BMI270 SPI.
 Mạch đang chạy vẫn là 1 BMI270 I²C.
 Không đổi mạch hoặc firmware hiện tại chỉ vì bước chuẩn bị này.
 
-## Thông tin còn thiếu cần người dùng cung cấp
+## Thông tin đã có và phần còn kiểm
 
-- Link hoặc mã đầy đủ của module BMI270 SPI đã chọn/đặt.
-- Nếu không có link: chép đúng tên các chân in trên module và thông tin nguồn của hãng/người bán.
-- Thông tin này dùng để kiểm board có đủ SPI 4 dây, mức nguồn/logic và các chân lựa chọn bus.
-  Chưa tự gán điện áp hoặc GPIO khi chưa có thông tin này.
+Đã nhận link sản phẩm và ảnh bo **BMI270 V1.3** từ người dùng; hàng chính có VCC,
+GND, MISO, SDA/MOSI, SCL/SCLK, CS, INT1; hàng phụ SCX/SDX/INT2 chưa dùng trong bước đầu.
+Không hỏi lại link hoặc yêu cầu chốt chiều dài ngay; người dùng muốn tính chiều dài sau.
+Xem [BOM và pinout quan sát](HARDWARE_BOM.md).
+
+Đã chọn nguồn mục tiêu **3,3 V từ chân 3V3 của DevKit**; dây 26 AWG đỏ/đen, 28 AWG
+vàng/trắng, Dupont/header dự kiến 2,54 mm. Chưa có kiểm đủ tải, schematic của module,
+đo VDDIO hoặc xác nhận bước chân cơ khí. Cần làm các việc đó và chốt GPIO/CS trước khi
+lắp đủ tám node. Không suy khả năng chịu tín hiệu 5 V từ mô tả VCC của shop.
 
 SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn bị bus.
 
@@ -24,7 +29,10 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 
 - [x] Chốt ESP32-S3 DevKitC-1 N16R8, hệ cuối 8 node SPI.
 - [x] Có bản 1 I²C: CRC, quản lý phiên đo, phục hồi, xử lý offline/live và chặn dựng khi thiếu node.
-- [ ] Đối chiếu module SPI, nguồn/logic và nhãn chân với tài liệu.
+- [x] Nhận link/ảnh module BMI270 V1.3, đối chiếu nhóm nhãn chân SPI chính.
+- [x] Chốt phương án dây hai màu tín hiệu, nguồn mục tiêu 3V3 từ DevKit; xem BOM.
+- [ ] Kiểm module thật: bước chân, nguồn/VDDIO, dòng tải và phần ổn áp/chuyển mức.
+- [ ] Kiểm nguồn khi tăng 1 → 2 → 8; không coi lựa chọn 3V3 là đã kiểm đủ tải.
 - [ ] Lập bảng: NodeID logic → vị trí gá → chân CS. Chọn GPIO cho bus và CS
   tránh xung đột với các chức năng đang dùng; đối chiếu sơ đồ chính thức của board.
 - [ ] Một SPI: thay lớp bus của Bosch SensorAPI đang dùng; kiểm khởi tạo, config,

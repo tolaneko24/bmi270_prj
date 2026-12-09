@@ -265,3 +265,18 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Chưa có kết quả EKF. 104 host tests thuộc bản trước, không phải kiểm EKF.
 - Chỉ sửa tài liệu trong lần cập nhật này; không chạy lại kiểm thử runtime.
 - [Kế hoạch và điều kiện hoàn tất](PLAN_EKF.md).
+
+## Tổng hợp BOM và bàn giao báo cáo — 09/12/2026
+
+- Người dùng cung cấp link/ảnh bo ghi BMI270 V1.3, hàng chính 7 chân và hàng phụ 3 chân;
+  chưa có xác nhận nhận hàng hoặc kiểm điện. Pinout quan sát đủ nhóm SPI chính.
+- Chốt dây 26 AWG đỏ/đen, 28 AWG vàng/trắng; nhãn hai đầu, CS0…CS7 riêng.
+  Chiều dài để sau theo yêu cầu, không hỏi lại link sản phẩm đã có.
+- Chọn nguồn mục tiêu 3V3 từ DevKit, cần kiểm từng bước 1 → 2 → 8 và điện áp nội bộ;
+  chưa xác nhận đủ tải. Header/Dupont dự kiến 2,54 mm cần đo bo thật.
+- Thêm [HARDWARE_BOM](HARDWARE_BOM.md), [REPORT_HANDOFF](REPORT_HANDOFF.md)
+  và [REPORT_EVIDENCE_MATRIX](REPORT_EVIDENCE_MATRIX.md); cập nhật các điểm vào README/AGENTS/STATUS.
+- Chỉ sửa tài liệu; không đo mới, không đổi code/tests/firmware/raw. Không gán 104 tests cũ
+  thành kiểm BOM, EKF hoặc 8 SPI. Kiểm đường dẫn nội bộ và phạm vi thay đổi tài liệu.
+- B4.7.2 vẫn chờ user summary/GUI; EKF bắt buộc chưa triển khai; mẫu LaTeX chưa nhận.
+

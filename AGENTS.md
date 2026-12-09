@@ -4,13 +4,19 @@
 
 Đọc README.md → docs/STATUS.md → docs/KNOWN_ISSUES.md → các mục liên quan trong
 docs/TEST_LOG.md. Chỉ mở docs/archive khi cần chi tiết lịch sử.
+Agent báo cáo đọc thêm docs/REPORT_HANDOFF.md và docs/REPORT_EVIDENCE_MATRIX.md;
+BOM hiện hành ở docs/HARDWARE_BOM.md. Báo cáo làm trong report/ trên nhánh riêng,
+không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 
 ## Phạm vi đã chốt
 
 - Hệ cuối: 8 BMI270 thật qua SPI + ESP32-S3 N16R8, đường cong3D bề mặt.
-- Hiện có một I²C N0, bảy OFFLINE. Chưa phần cứng SPI, pinout/GPIO SPI chưa chốt.
+- Hiện có một I²C N0, bảy OFFLINE. Đã có link/ảnh bo đặt mua BMI270 V1.3,
+  thấy đủ chân SPI chính; chưa xác nhận nhận hàng, kiểm điện hoặc GPIO/CS cuối.
+  Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG vàng/trắng.
+  Chiều dài để sau theo yêu cầu người dùng; không hỏi lại link hoặc ép chốt chiều dài ngay.
 - B4.4V2 và bốn tình huống B4.5 đã kiểm đủfile: Ctrl+C/reset/rútUSB/chạy phiên mới.
   Resume5933N0/60s,CRC/read/tx0, session/boot/bias mới; chỉ manualreconnect.
   STOPackCtrl+C/stale-timeout thực/reliability dài hạn chưa kiểm. Xem docs/STATUS.md.
@@ -82,8 +88,9 @@ session/frame sequence/time chặn toàn bank; không tự nối dữ liệu qua
 Xem docs/RUN_SYNTHETIC_AHRS8.md. Không chuyển dữ liệu một I²C thật thành 8 node.
 Các ngưỡng 0,5°/3 mm chỉ là kiểm hồi quy mô phỏng. Mô hình rời rạc, không có
 gia tốc tịnh tiến/nhiệt/xô dịch da. Chưa có Kalman/EKF hoặc adapter 8 SPI thật.
-Khi chuẩn bị SPI vẫn cần link/mã/pinout trước khi chốt GPIO/nguồn;
-xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
+Khi chuẩn bị SPI, dùng pinout quan sát trong docs/HARDWARE_BOM.md; còn cần kiểm
+bước chân, nguồn/VDDIO thật, ngân sách tải và GPIO/CS trước khi lắp đủ tám node.
+Xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
 
 
 ## Yêu cầu EKF đã chốt — 09/12/2026
@@ -93,3 +100,4 @@ là hạng mục bắt buộc; không tự đổi lại thành tùy chọn. Hi�
 Giữ complementary làm baseline để so sánh; EKF triển khai trên PC trước, không
 mặc định chuyển tính toán lên ESP32. Đọc docs/PLAN_EKF.md trước bước bộ lọc.
 Không ghi EKF đã hoàn thành chỉ từ kế hoạch hoặc 104 tests của baseline cũ.
+

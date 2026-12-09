@@ -1,7 +1,8 @@
 # Tung — ESP32-S3 / BMI270
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
-**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**; hàng SPI chưa nhận theo cập nhật 07/12/2026.
+**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**. Người dùng đã đặt bo BMI270 V1.3
+cho hệ SPI và cung cấp ảnh; chưa có xác nhận nhận hàng/kiểm phần cứng.
 
 **Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60s, 98,88 reads/s,
 không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8 node thật.
@@ -11,6 +12,9 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 | Cần làm gì? | Đọc |
 |---|---|
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
+| Agent viết báo cáo LaTeX | [Bàn giao báo cáo](docs/REPORT_HANDOFF.md), [ma trận bằng chứng](docs/REPORT_EVIDENCE_MATRIX.md) |
+| Mua dây, header và vật tư | [BOM đã thống nhất](docs/HARDWARE_BOM.md) |
+| Kế hoạch Kalman bắt buộc | [EKF — chưa triển khai](docs/PLAN_EKF.md) |
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
 | Chạy 8 bộ lọc từ dữ liệu thô mô phỏng khi chờ SPI | [B4.7.2](docs/RUN_SYNTHETIC_AHRS8.md) |
@@ -61,14 +65,15 @@ Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.
 
 Bosch library giữ nguyên giấy phép và source snapshot trong `lib/BoschBMI270SensorAPI/`.
-Gói khởi đầu này chưa tự tạo remote GitHub hoặc lịch sử commit thay cho người dùng.
+Repo đã có remote GitHub và lịch sử commit. Tài liệu archive giữ bối cảnh cũ;
+trạng thái hiện hành nằm ở STATUS và ma trận bằng chứng.
 
 
 **Bước hiện tại B4.7:** nhánh feat/b4-7-curve-pipeline, 12 scene SYNTHETIC và kiểm tra chặn dựng khi chỉ có N0.
 Người dùng đã xem hết giao diện và gửi hai summary khớp tham chiếu; B4.7.1 hoàn tất
 ở phạm vi phần mềm và kiểm tra thiếu node. Chưa kiểm chứng hệ 8 cảm biến thật.
-[Bước kế: chuẩn bị SPI](docs/NEXT_SPI_CHECKLIST.md) cần link/mã/pinout module đã chọn;
-không cần đo lại hoặc nạp firmware hiện tại.
+[Bước kế: chuẩn bị SPI](docs/NEXT_SPI_CHECKLIST.md) đã có link/ảnh module; cần kiểm
+nguồn/bước chân thật và chốt GPIO/CS. Không cần đo lại hoặc nạp firmware hiện tại.
 
 **B4.7.2 trong lúc chờ SPI:** thêm `attitude8.py` và `simulate_attitude8.py`.
 Raw 6 trục mô phỏng đi qua CRC, 8 bộ lọc độc lập, rồi bộ dựng hình hiện có.
@@ -77,4 +82,16 @@ Chạy `py simulate_attitude8.py --out data/ahrs8_synthetic_01`, rồi mở HTML
 folder đó. Xem [hướng dẫn và kết quả mong muốn](docs/RUN_SYNTHETIC_AHRS8.md).
 Code một I²C, firmware, Bosch và dependencies giữ nguyên. Giao diện B4.7.2 mới chờ
 người dùng mở; xác nhận B4.7.1 không tự áp dụng cho bản mới.
+
+
+## Bàn giao báo cáo và BOM — 09/12/2026
+
+BOM chốt 26 AWG đỏ/đen cho nguồn, 28 AWG vàng/trắng cho tín hiệu; dùng nhãn
+CLK/MISO/MOSI/CS0…CS7. Nguồn mục tiêu 3,3 V từ DevKit chưa kiểm đủ tải;
+chiều dài và gá để sau. Header/Dupont dự kiến 2,54 mm, cần đối chiếu bo thật.
+[BOM](docs/HARDWARE_BOM.md) phân biệt thử trên bàn, đuôi bấm sẵn và tự bấm cos để tránh mua trùng.
+
+Agent LaTeX bắt đầu ở [REPORT_HANDOFF](docs/REPORT_HANDOFF.md). Đã có phần một node
+thật và mô phỏng để viết; EKF bắt buộc nhưng chưa có mã/kết quả, 8 SPI thật chưa chạy,
+B4.7.2 mới vẫn chờ xác nhận preview. Báo cáo cần mẫu LaTeX từ người dùng.
 

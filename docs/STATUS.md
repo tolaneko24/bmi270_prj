@@ -1,9 +1,12 @@
-# Trạng thái hiện tại — 08/12/2026
+# Trạng thái hiện tại — 09/12/2026
 
 ## Đích và phần cứng
 
 - Đã chốt với giảng viên: **8 BMI270 thật qua SPI**, demo đường cong 3D bề mặt.
-- Hiện có 1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8; hàng SPI chưa có cập nhật nhận.
+- Hiện có 1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8; người dùng đã đặt bo BMI270 V1.3
+  cho hệ SPI, cung cấp link và ảnh nhãn chân. Chưa xác nhận nhận hàng/kiểm điện.
+- [BOM](HARDWARE_BOM.md): nguồn mục tiêu 3,3 V từ DevKit; chưa kiểm đủ tải.
+  Dây 26 AWG đỏ/đen, 28 AWG vàng/trắng; chiều dài để sau, GPIO/CS chưa chốt.
 - Dự kiến nộp cuối12/2026, bảo vệ giữa01/2027; ngày chính thức chưa xác nhận.
 - Không tự dùng lại H/L của gá chữ nhật cho bài góc mới; CRC/recovery không cần gá.
 
@@ -51,7 +54,8 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
    Không cần đo lại hoặc nạpfirmware. Xem evidence/B4_6_LIVE_CRC_01_REPORT.md.
    requirements_attitude.txt riêng cho NumPy/Matplotlib. Chưa có EKF.
 3. Khi SPI về, kiểm1SPI→2SPI→8SPI theo pinout thật; bias/gá/heading chung và đo7khoảngcách.
-   Chưa có cập nhật hàng hoặc pinout/GPIO; không tự chuyển firmware hiện tại sangSPI.
+   Đã có link/ảnh nhãn chân bo đặt mua; chưa nhận/kiểm điện, bước chân và GPIO/CS.
+   Không tự chuyển firmware hiện tại sang SPI.
 
 ## Giới hạn giữ mở
 
@@ -80,8 +84,8 @@ Check-one dùng đủ6filelive_crc_01 đãaudit, chọnframecuối, trảthiếu
 MEASUREDkhôngđượcmặcdịnh35cm hoặcheading/gáidentity.88hosttests khôngskip.
 Chưa có 8 SPI/calibration thật. Schema frame hướng không thay protocol RAW8.
 B4.7.1 hoàn tất ở phạm vi phần mềm, kiểm tra thiếu node và xác nhận giao diện; không cần lặp lại.
-Bước kế: [chuẩn bị SPI](NEXT_SPI_CHECKLIST.md). Cần link/mã/pinout module đã chọn
-để chốt nguồn, GPIO và CS, rồi triển khai lần lượt 1 → 2 → 8 node.
+Bước kế: [chuẩn bị SPI](NEXT_SPI_CHECKLIST.md). Đã có link/ảnh module; cần kiểm
+nguồn, bước chân thật và chốt GPIO/CS, rồi triển khai lần lượt 1 → 2 → 8 node.
 Hướng gắn, hệ tham chiếu chung và 7 khoảng cách phải xác lập theo gá thực tế;
 không dùng H/L bài kê cũ.
 
@@ -121,3 +125,19 @@ Giữ bộ complementary hiện có để đối chiếu trên cùng đầu vào
 với mô phỏng có chuẩn và dữ liệu một I²C đã lưu, sau đó kiểm tích hợp nhiều node.
 B4.7.2 vẫn chờ summary/xác nhận giao diện từ người dùng; chưa tự đánh dấu đạt.
 Xem [kế hoạch EKF](PLAN_EKF.md). Không cần đợi hàng SPI để bắt đầu phần EKF.
+
+## BOM và bàn giao agent báo cáo — 09/12/2026
+
+- [x] Tổng hợp loại dây/màu, đầu cắm, phương án cấp 3V3, vật tư và các mục chưa chốt
+  trong [HARDWARE_BOM.md](HARDWARE_BOM.md). Không ghi vật tư đã mua hoặc nguồn đã đạt khi chưa có bằng chứng.
+- [x] Nhận diện pinout từ ảnh BMI270 V1.3: hàng chính VCC/GND/MISO/MOSI/SCLK/CS/INT1;
+  đây là quan sát ảnh, không phải schematic/kiểm điện trên bo thật.
+- [x] Thêm [REPORT_HANDOFF.md](REPORT_HANDOFF.md) và [REPORT_EVIDENCE_MATRIX.md](REPORT_EVIDENCE_MATRIX.md)
+  để agent LaTeX biết phần đã đủ căn cứ, mức bằng chứng và phần phải chờ.
+- [ ] Nhận bộ mẫu LaTeX, khởi tạo/tiếp tục nhánh báo cáo và biên dịch bản đầu.
+- [ ] Hoàn thành EKF theo kế hoạch bắt buộc; chưa có mã/kết quả.
+- [ ] Kiểm nguồn, bước chân, SPI thật và gá sau khi nhận module.
+
+Lần cập nhật này chỉ sửa tài liệu, không chạy phép đo mới, không đổi code/firmware
+và không tăng số tests. B4.7.2 vẫn chờ summary và xác nhận GUI từ người dùng.
+

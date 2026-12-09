@@ -10,7 +10,7 @@
 | TIME-001 | Giới hạn | t_read là read-begin, sensor counter chưa chứng minh ADCtimestamp hay đồng bộ8node |
 | CAL-001 | Chưa làm | Accel scale/misalignment/temp chưa hiệu chuẩn đầy đủ; bias theo phiên không loại hết drift |
 | AHRS-001 | Một phần | Complementary baseline offlineCRC đã có; EKF chưa có; liveCRCcapture/math đã kiểm, GUI user xác nhận, chưa latency/angletruth, yaw sáu trục chưa chuẩn tuyệt đối |
-| HW-001 | Chưa làm | 8SPI/CS/pinout thật chưa có; không dùng1I²C thành8node giả |
+| HW-001 | Chưa kiểm phần cứng | Đã có ảnh/link bo BMI270 V1.3 và nhãn SPI; chưa nhận/kiểm điện, bước chân, GPIO/CS hoặc hệ 8 SPI thật |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |
 | CANCEL-001 | Giới hạn V2 đã thấy | Ctrl+C gửi STOP rồi đóng, không chờ run_end/ack. recovery_cancel_01 giữ271frame và98byteEOFfragment; chưa chứng minh firmwareIDLE. Không tính fragment thànhCRCfailuregóihoànchỉnh hoặc số đo |
@@ -73,3 +73,16 @@ Các câu “chưa Kalman/EKF” phía trên mô tả tình trạng triển khai
 bỏ hạng mục này. 104 tests hiện tại chưa kiểm EKF. Xem [PLAN_EKF.md](PLAN_EKF.md).
 Không mặc định EKF sẽ tốt hơn trong mọi tình huống; cần đối chiếu cùng dữ liệu,
 không tuyên bố hết trôi yaw hoặc bù được xô dịch da/gá chỉ nhờ Kalman.
+
+## BOM/nguồn và báo cáo — 09/12/2026
+
+- Nguồn 3,3 V từ DevKit là phương án đã chọn, chưa phải phép thử đủ tải. Dòng chip
+  theo datasheet không bằng dòng module; cần kiểm bo DevKit/module thực và nguồn VDDIO.
+- Header/Dupont 2,54 mm là dự kiến; chưa có kích thước cơ khí chuẩn. Không mua trùng
+  nhóm đầu đã bấm sẵn và cả bộ tự bấm nếu không cần. Chưa chốt chiều dài dây/gá.
+- Mô tả shop “VCC 3,3/5 V” không chứng minh chân tín hiệu chịu 5 V. Không có schematic
+  hoặc xác nhận bộ chuyển mức của bo V1.3 chỉ từ ảnh.
+- Chưa nhận mẫu LaTeX hoặc biên dịch báo cáo. Agent báo cáo phải phân biệt mã đã có,
+  host/mô phỏng, dữ liệu một node đã review, GUI do user xác nhận và kế hoạch.
+  Xem [BOM](HARDWARE_BOM.md), [bàn giao](REPORT_HANDOFF.md), [ma trận](REPORT_EVIDENCE_MATRIX.md).
+
