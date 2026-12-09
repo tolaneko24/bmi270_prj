@@ -1,9 +1,9 @@
 # Ma trận bằng chứng để viết báo cáo
 
-Cập nhật 09/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
-Các nguồn kỹ thuật/bằng chứng dưới đây đã được đọc ở ref
-`4a1f79a4183d96bc0c2250cbc3138b5c5a4bcb6d`; BOM và bàn giao mới được bổ sung trong
-lần cập nhật tài liệu này. Agent viết báo cáo phải ghi commit thực tế đã đọc và
+Cập nhật 10/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
+B4.8 trên nhánh `feat/b4-8-ekf`, từ base `e6f6c87`; thêm mã/validation EKF offline.
+Các mục E01–E14 giữ phạm vi/mốc bằng chứng trước B4.8, không nâng lại mức kiểm.
+Agent viết báo cáo phải ghi commit thực tế đã đọc và
 cập nhật ma trận riêng khi có thêm dữ liệu, không coi bảng này tự đồng bộ mãi mãi.
 
 ## Loại bằng chứng
@@ -27,13 +27,14 @@ cập nhật ma trận riêng khi có thêm dữ liệu, không coi bảng này 
 | E05 | Reset ESP32 | REVIEWED ONE-NODE, phát hiện boot mới, giữ 2.379 N0 cũ, không ghép boot vào CSV | [reset](evidence/B4_5_RESET_01_REPORT.md) | Không dùng các block bị loại ở biên reset để suy ra số mẫu ADC mất; chưa đo latency phát hiện |
 | E06 | Mất USB | REVIEWED ONE-NODE, nhận lỗi serial, giữ 5.742 N0 prefix | [unplug](evidence/B4_5_UNPLUG_01_REPORT.md) | Có fragment cuối; không phải phiên complete, chưa kiểm đường stale-timeout thực |
 | E07 | Mở phiên mới sau cắm lại | REVIEWED ONE-NODE, 5.933 N0, duration, bias/verify mới; chốt bốn tình huống B4.5 đã chọn | [resume](evidence/B4_5_RESUME_01_REPORT.md), [RUN_RECOVERY](RUN_RECOVERY.md) | Người dùng cắm lại và chạy script mới; không phải tự reconnect hoặc độ bền dài hạn |
-| E08 | Tính hướng offline, complementary baseline | IMPLEMENTED + HOST; giữ baseline toán cũ, raw/bias trừ một lần | [attitude_core.py](../attitude_core.py), [attitude_crc.py](../attitude_crc.py), [offline validation](validation/B4_6_OFFLINE_VALIDATION.json), [RUN_ATTITUDE_CRC](RUN_ATTITUDE_CRC.md) | Chưa EKF; kết quả trên dữ liệu thiếu chuẩn ngoài không phải sai số góc tuyệt đối |
+| E08 | Tính hướng offline, complementary baseline | IMPLEMENTED + HOST; giữ baseline toán cũ, raw/bias trừ một lần | [attitude_core.py](../attitude_core.py), [attitude_crc.py](../attitude_crc.py), [offline validation](validation/B4_6_OFFLINE_VALIDATION.json), [RUN_ATTITUDE_CRC](RUN_ATTITUDE_CRC.md) | Baseline B4.6 không phải EKF; kết quả thiếu chuẩn ngoài không là sai số góc tuyệt đối. EKF mới ở E15 |
 | E09 | Live một node và parity offline | REVIEWED ONE-NODE, live_crc_01 có 5.933 N0 và 5.933 hàng derived; không CRC/read/tx/reject/fragment; live/batch khớp tới precision CSV | [B4.6.2](evidence/B4_6_LIVE_CRC_01_REPORT.md), [attitude_live.py](../attitude_live.py), [live_attitude_crc.py](../live_attitude_crc.py) | Numeric parity là tính nhất quán phần mềm, không phải độ chính xác góc. GUI cập nhật/lưu xong là USER-REPORTED, chưa đo latency |
 | E10 | Dựng curve từ 8 hướng và chặn dữ liệu thiếu điều kiện | HOST/SYNTHETIC, 12 scene/174 frame: 167 OK, 7 từ chối có chủ đích; một N0 thật trả INSUFFICIENT_NODES và 0 điểm | [pipeline validation](validation/B4_7_PIPELINE_VALIDATION.json), [curve_pipeline.py](../curve_pipeline.py), [CURVE8_CONTRACT](CURVE8_CONTRACT.md) | Mỗi cảnh có thể giả định gá/hệ chung đã biết; cờ ready không chứng minh hiệu chuẩn thật; guard read time không chứng minh ADC sync |
 | E11 | Giao diện B4.7.1 | Hai summary khớp toàn bộ trường, người dùng xác nhận đã xem hết và ổn | [user preview confirmation](evidence/B4_7_USER_PREVIEW_CONFIRMATION.md) | Tách summary, NodeVM và USER-REPORTED GUI; không gọi là kiểm 8 node vật lý |
 | E12 | Raw mô phỏng → 8 bộ lọc → curve B4.7.2 | IMPLEMENTED + HOST/SYNTHETIC: 725 raw frame/5.800 raw node record; 695 frame hướng, gồm 542 OK, 102 thiếu node, 51 epoch mismatch đúng chủ đích | [AHRS8 validation](validation/B4_7_2_AHRS8_VALIDATION.json), [attitude8.py](../attitude8.py), [simulate_attitude8.py](../simulate_attitude8.py), [hướng dẫn](RUN_SYNTHETIC_AHRS8.md) | 30 raw frame prefix không xuất thành frame hướng trong cảnh căn chỉnh lại. Bias 6 s + 6 s chỉ là mô phỏng. Chưa GUI user-confirmed, SPI thật, gia tốc tịnh tiến/nhiệt/da hoặc angle/curve accuracy thật |
 | E13 | Số bài kiểm thử phần mềm | 104 host tests đạt, 0 skip ở mốc mã B4.7.2; gồm 88 bài trước + 16 mới | [AHRS8 validation](validation/B4_7_2_AHRS8_VALIDATION.json), [tests](../tests), [TEST_LOG](TEST_LOG.md) | 45/56/61/88/104 là các tổng ở mốc khác nhau, không cộng thành tổng mới; chưa kiểm EKF hoặc flash mới |
 | E14 | Kiểm trục/góc X-Y trước repo | Pilot đã được ghi nhận trong nhật ký; chỉ viết dưới mức pilot/historical evidence | [TEST_LOG](TEST_LOG.md), archive được trỏ từ đó | Gá tự làm, có lượt rơi/chạm đã được ghi nhận; không đổi thành hiệu chuẩn đầy đủ hoặc độ đúng 3D. Cần raw/ngữ cảnh gốc nếu phân tích lại |
+| E15 | EKF offline B4.8 và so sánh cùng input | IMPLEMENTED + HOST/SYNTHETIC: constrained MEKF6, 129 tests/0 skip (104 cũ + 25 mới); sáu ca ×2.001 mẫu, bank8 121 frame OK và mất N3 chặn curve. Hai bộ một I²C cũ ×5.933 N0 qua reviewer/adapter, originals không đổi | [core](../attitude_ekf.py), [bank](../attitude8_ekf.py), [CLI](../compare_filters.py), [model](EKF_MODEL.md), [validation](validation/B4_8_EKF_VALIDATION.json) | Có ca false-gravity EKF kém complementary; gain constraint riêng, không phải bộ lọc định vị đầy đủ của Solà. Development/regression, chưa test mù/phase lag/covariance consistency/live/8 SPI thật; đo thật thiếu angletruth nên không có accuracy/RMSE góc |
 
 ## Phần đã chốt yêu cầu hoặc thiết kế, chưa đủ để viết kết quả hoàn thành
 
@@ -41,7 +42,7 @@ cập nhật ma trận riêng khi có thêm dữ liệu, không coi bảng này 
 |---|---|---|---|---|
 | P01 | Hệ cuối 8 BMI270 SPI | Đã chốt mục tiêu, người dùng báo đã đặt; chưa nhận/kiểm | Kiến trúc mục tiêu, kế hoạch 1 → 2 → 8, chọn bus | Module thật, mapping/GPIO, driver, nguồn, thông lượng và capture/QC đa node |
 | P02 | Bo BMI270 V1.3 và BOM | USER-REPORTED qua ảnh/mô tả; xem [BOM](HARDWARE_BOM.md) | Nhãn bo/pinout quan sát, vật tư và phương án nguồn dự kiến | Schematic/kiểm điện, bước chân, nguồn đủ tải và kích thước gá; không viết đã lắp xong |
-| P03 | EKF/Kalman | Bắt buộc triển khai/đánh giá, **chưa có mã/kết quả** | Cơ sở lý thuyết có nguồn và kế hoạch trong [PLAN_EKF](PLAN_EKF.md) | Mô hình, mã, kiểm thử, đối chiếu baseline trên cùng dữ liệu; không gọi 104 tests là kiểm EKF |
+| P03 | EKF/Kalman | Bắt buộc, offline B4.8 đã có mã/kết quả (E15), phần còn lại đang làm | Mô hình, mã offline, so sánh có chuẩn mô phỏng và cả ca thất bại | Phase lag/nhiễu/consistency, live và SPI thật; không gọi 104 tests cũ là kiểm EKF hoặc temporal SD là accuracy |
 | P04 | Heading chung, hướng gá, 7 khoảng cách | Chưa hiệu chuẩn/đo cho gá thật | Mô hình và phương pháp dự kiến theo [contract](CURVE8_CONTRACT.md) | Gá thực tế, đo vật liệu, căn chỉnh và kiểm lại sau reset; không dùng kích thước demo hoặc bài kê cũ |
 | P05 | Sai lệch đường cong trên mô hình/cơ thể | Chưa có hệ 8 node thật và chuẩn hình dạng | Thiết kế thực nghiệm, chỉ số dự kiến và giới hạn | Dữ liệu tham chiếu độc lập, số lượt lặp, kết quả đầy đủ; không tự tạo RMSE/độ chính xác lâm sàng |
 | P06 | Báo cáo LaTeX | Task đã được giao dưới dạng hướng dẫn, chưa nhận mẫu trong repo | Đề cương, phần đủ căn cứ ở bảng trên | ZIP mẫu, thông tin bìa, quy cách trường, kiểm biên dịch PDF |

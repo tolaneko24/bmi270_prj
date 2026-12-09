@@ -7,6 +7,10 @@ cho hệ SPI và cung cấp ảnh; chưa có xác nhận nhận hàng/kiểm ph�
 **Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60s, 98,88 reads/s,
 không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8 node thật.
 
+**Nhánh hiện hành B4.8: `feat/b4-8-ekf`.** Đã có EKF sáu trục offline và so sánh
+gyro/complementary/EKF; firmware và viewer live cũ giữ nguyên. 129 host tests đạt,
+0 skip; mô phỏng có cả ca EKF kém hơn. [Chạy bước mới](docs/RUN_EKF_COMPARISON.md).
+
 ## Đọc theo nhu cầu
 
 | Cần làm gì? | Đọc |
@@ -14,7 +18,7 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
 | Agent viết báo cáo LaTeX | [Bàn giao báo cáo](docs/REPORT_HANDOFF.md), [ma trận bằng chứng](docs/REPORT_EVIDENCE_MATRIX.md) |
 | Mua dây, header và vật tư | [BOM đã thống nhất](docs/HARDWARE_BOM.md) |
-| Kế hoạch Kalman bắt buộc | [EKF — chưa triển khai](docs/PLAN_EKF.md) |
+| Chạy và hiểu EKF trên PC | [So sánh EKF](docs/RUN_EKF_COMPARISON.md), [mô hình](docs/EKF_MODEL.md), [checklist](docs/PLAN_EKF.md) |
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
 | Chạy 8 bộ lọc từ dữ liệu thô mô phỏng khi chờ SPI | [B4.7.2](docs/RUN_SYNTHETIC_AHRS8.md) |
@@ -49,7 +53,7 @@ py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
 
 Kiểm phần mềm tùy chọn: cài `requirements_attitude.txt`, rồi
 `py -m unittest discover -s tests -v`.
-104 tests có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+129 tests có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.
@@ -59,7 +63,7 @@ attitude_core.py giữ baseline; attitude_crc.py kiểm đủ4file rồi xuất 
 Offline đã được user chạy và gửiảnh. **B4.6.2 live_crc_01 đã kiểm đủ6file:**
 5933N0/60s,0CRC/read/tx,live/batchkhớp; user xác nhậnGUIcậpnhật/lưuxong.
 61hosttestsđạt. Xem [báo cáo](docs/evidence/B4_6_LIVE_CRC_01_REPORT.md).
-Không cần đo lại hoặc nạpfirmware. Chưa có angletruth/EKF/8SPI.
+Không cần đo lại hoặc nạpfirmware. B4.8 thêm EKF offline; chưa angletruth/8SPI thật hoặc live EKF.
 Xem [hướng dẫn](docs/RUN_RECOVERY.md) và [trạng thái](docs/STATUS.md).
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.

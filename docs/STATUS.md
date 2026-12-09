@@ -1,4 +1,32 @@
-# Trạng thái hiện tại — 09/12/2026
+# Trạng thái hiện tại — 10/12/2026
+
+## Việc vừa hoàn thành và việc đang chờ — B4.8
+
+Nhánh hiện hành `feat/b4-8-ekf`, base `e6f6c87` của B4.7. Các mốc cũ bên dưới
+giữ phạm vi bằng chứng riêng; cập nhật này thay các dòng “chưa EKF” của snapshot cũ.
+
+- [x] EKF sai số nhân quaternion sáu trục trên PC, bias còn dư nhân quả và P riêng.
+  Gain trọng lực có ràng buộc; [mô hình/công thức](EKF_MODEL.md) ghi đầy đủ.
+- [x] Giữ complementary/gyro-only cũ để đối chiếu cùng input/dt/khởi tạo.
+- [x] Sáu ca giải tích, mỗi ca 2.001 mẫu/20 s: bias, noise, quay 3D/dt không đều,
+  xung gia tốc, false-gravity chậm và bias yaw. Có cả ca EKF kém hơn baseline.
+- [x] Tám EKF SYNTHETIC độc lập → guarded curve: 121 frame OK; mất N3 từ chối/0 điểm.
+- [x] Hai bộ CRC cũ, mỗi bộ 5.933 N0, đủ bốn file qua reviewer độc lập và adapter;
+  không sửa originals, không fit lại bias batch, không tạo chuẩn góc giả.
+- [x] 129 host tests đạt, 0 skip: 104 cũ + 25 mới; Jacobian/transition/reset,
+  Q/covariance, causal prefix, giới hạn yaw/false-gravity, context và atomic output.
+- [x] CLI xuất HTML/PNG/CSV/JSON, cấu hình/backend, bảo vệ ghi đè;
+  PNG đã render headless và xem ảnh tham chiếu. [Cách chạy](RUN_EKF_COMPARISON.md).
+- [ ] Người dùng chạy/xem so sánh B4.8 trên Windows. Chưa cần cắm COM/nạp firmware.
+- [ ] B4.7.2 preview cũ: vẫn chờ summary/xác nhận của người dùng, không tự đánh dấu.
+- [ ] Định lượng latency/phase lag, mô hình nhiễu/covariance consistency và live EKF.
+- [ ] SPI 1 → 2 → 8 thật, nguồn/GPIO/gá/heading/khoảng cách và kiểm chuẩn đường cong.
+
+[Validation B4.8](validation/B4_8_EKF_VALIDATION.json). Gain không ràng buộc thử đầu
+có thể kéo yaw qua covariance; đã thêm projection và regression. Ca phát triển/hồi quy
+không phải đánh giá mù. EKF không giải yaw tuyệt đối/gia tốc tùy ý/xô dịch da.
+Trên dữ liệu động thật, yaw có thể khác baseline; không có chuẩn ngoài để chấm accuracy.
+Không thay firmware/Bosch/protocol/thu dữ liệu/QC/dependencies hoặc branch cũ.
 
 ## Đích và phần cứng
 
@@ -52,7 +80,8 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
    User xác nhậnGUIcậpnhật và lưuxong. Counter24bitwrap1, handshakepreOPENcònnhãn
    cũ được phânloại đúng, mọi postOPENevent khớp. 61hosttests khôngskip.
    Không cần đo lại hoặc nạpfirmware. Xem evidence/B4_6_LIVE_CRC_01_REPORT.md.
-   requirements_attitude.txt riêng cho NumPy/Matplotlib. Chưa có EKF.
+   requirements_attitude.txt riêng cho NumPy/Matplotlib. Baseline B4.6 không phải EKF;
+   backend EKF riêng được bổ sung ở B4.8.
 3. Khi SPI về, kiểm1SPI→2SPI→8SPI theo pinout thật; bias/gá/heading chung và đo7khoảngcách.
    Đã có link/ảnh nhãn chân bo đặt mua; chưa nhận/kiểm điện, bước chân và GPIO/CS.
    Không tự chuyển firmware hiện tại sang SPI.
@@ -66,7 +95,7 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
 - Không suy ADCcompleteness, yaw tuyệtđối, đồngbộ8 hoặc độđúngcurve từCRC PASS.
 - Bias/verify chỉ có summaryCRC, không có raw để độc lập fit lại. Chưa hiệu chuẩn
   accel scale/misalignment/temp đầy đủ. X/Y trước đây chỉ pilot gá tựlàm.
-- EKFoffline chưa triển khai; livecapture/math đãkiểm trênfile thật,
+- EKFoffline đã có ở B4.8, còn live EKF/latency; livecapture/math baseline đãkiểm trênfile thật,
   GUIWindows do user xác nhận, chưa có đo latency độc lập.
   Kalman không tự giải quyết xôdịch da/gá.
 - B4.6 đạt tích hợp/tái lập, chưa có angletruth hoặc chứng nhận accuracygóc.
@@ -112,7 +141,8 @@ không đưa vào 51 frame preview của trường hợp đó.
 
 Tiếp theo trên PC: [RUN_SYNTHETIC_AHRS8.md](RUN_SYNTHETIC_AHRS8.md).
 Mốc phần mềm chưa chứng minh thông lượng SPI, đồng bộ ADC, độ đúng góc/curve thật
-hoặc hiệu chuẩn cơ thể. Chưa Kalman/EKF; giao diện mới chỉ kiểm tự động bằng NodeVM.
+hoặc hiệu chuẩn cơ thể. Baseline B4.7.2 không có EKF (backend mới ở B4.8);
+giao diện B4.7.2 mới chỉ kiểm tự động bằng NodeVM.
 Hai cửa sổ bias 6 s của mô phỏng không thay quy trình phần cứng 60 s + 60 s.
 Firmware/Bosch/capture/live một node/dependencies không đổi.
 
@@ -120,7 +150,8 @@ Firmware/Bosch/capture/live một node/dependencies không đổi.
 ## Chốt phạm vi EKF — 09/12/2026
 
 Theo yêu cầu người dùng, triển khai và đánh giá EKF sáu trục là hạng mục bắt buộc
-của đồ án. Trạng thái: **đã chốt yêu cầu, chưa triển khai, chưa kiểm chứng**.
+của đồ án. Lúc chốt 09/12 chưa có mã; B4.8 ngày 10/12 đã triển khai/kiểm offline
+theo mục hiện hành đầu file. Tích hợp SPI thật và đánh giá latency vẫn chưa xong.
 Giữ bộ complementary hiện có để đối chiếu trên cùng đầu vào. Làm offline trên PC
 với mô phỏng có chuẩn và dữ liệu một I²C đã lưu, sau đó kiểm tích hợp nhiều node.
 B4.7.2 vẫn chờ summary/xác nhận giao diện từ người dùng; chưa tự đánh dấu đạt.
@@ -135,7 +166,7 @@ Xem [kế hoạch EKF](PLAN_EKF.md). Không cần đợi hàng SPI để bắt �
 - [x] Thêm [REPORT_HANDOFF.md](REPORT_HANDOFF.md) và [REPORT_EVIDENCE_MATRIX.md](REPORT_EVIDENCE_MATRIX.md)
   để agent LaTeX biết phần đã đủ căn cứ, mức bằng chứng và phần phải chờ.
 - [ ] Nhận bộ mẫu LaTeX, khởi tạo/tiếp tục nhánh báo cáo và biên dịch bản đầu.
-- [ ] Hoàn thành EKF theo kế hoạch bắt buộc; chưa có mã/kết quả.
+- [x] Triển khai/đánh giá EKF offline B4.8; phần live/SPI thật còn mở theo checklist đầu file.
 - [ ] Kiểm nguồn, bước chân, SPI thật và gá sau khi nhận module.
 
 Lần cập nhật này chỉ sửa tài liệu, không chạy phép đo mới, không đổi code/firmware

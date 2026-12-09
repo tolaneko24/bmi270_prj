@@ -42,7 +42,11 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
   hash và vị trí bằng chứng. Không đưa dữ liệu lớn vào Git bằng git add -f để bỏ qua ignore.
 - Source Bosch trong lib giữ nguyên cùng giấy phép/hash. Mọi thay đổi dependency,
   platform, config hoặc format cần có lý do và ghi vào docs.
-- Chưa có EKF. Baseline toán đã chuyển từ bundle BMI270_AngleReference_XY vào
+- EKF offline B4.8 đã có ở feat/b4-8-ekf; đọc docs/EKF_MODEL.md và
+  docs/RUN_EKF_COMPARISON.md. Constrained MEKF sáu trục, không phải ba Kalman góc.
+  Gain chiếu vào hướng quan sát được; causal residual bias không phải refit cả đoạn.
+  Dữ liệu thật chưa có angletruth, không mặc định EKF cải thiện yaw.
+  Baseline toán đã chuyển từ bundle BMI270_AngleReference_XY vào
   attitude_core.py, bitwise parity đã kiểm. attitude_crc.py là offlineadapter;
   live_attitude_crc.py/attitude_live.py là viewerCRC mới; host/headless đãkiểm,
   Windowscapture+math đãđối chiếu; GUI là userreported, chưa latencychuẩn.
@@ -66,6 +70,7 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 main giữ mốc có mức kiểm rõ ràng; sửa tính năng trên feat/... hoặc fix/....
 B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa trên319b897.
 B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac, không thayB4.6/PR#1/main.
+B4.8 ở feat/b4-8-ekf từe6f6c87; đã có BOM/bàn giao trước đó, không đổi nhánh cũ.
 Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.
@@ -87,7 +92,8 @@ session/frame sequence/time chặn toàn bank; không tự nối dữ liệu qua
 104 host tests đạt, không skip. Bản preview B4.7.2 mới chờ người dùng xác nhận.
 Xem docs/RUN_SYNTHETIC_AHRS8.md. Không chuyển dữ liệu một I²C thật thành 8 node.
 Các ngưỡng 0,5°/3 mm chỉ là kiểm hồi quy mô phỏng. Mô hình rời rạc, không có
-gia tốc tịnh tiến/nhiệt/xô dịch da. Chưa có Kalman/EKF hoặc adapter 8 SPI thật.
+gia tốc tịnh tiến/nhiệt/xô dịch da. Baseline B4.7.2 không có EKF;
+EKF offline/bank SYNTHETIC riêng đã có ở B4.8. Chưa adapter 8 SPI thật.
 Khi chuẩn bị SPI, dùng pinout quan sát trong docs/HARDWARE_BOM.md; còn cần kiểm
 bước chân, nguồn/VDDIO thật, ngân sách tải và GPIO/CS trước khi lắp đủ tám node.
 Xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
@@ -96,7 +102,12 @@ Xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
 ## Yêu cầu EKF đã chốt — 09/12/2026
 
 Người dùng yêu cầu có Kalman trong đồ án. Triển khai và đánh giá EKF sáu trục
-là hạng mục bắt buộc; không tự đổi lại thành tùy chọn. Hiện chưa có mã EKF.
+là hạng mục bắt buộc; không tự đổi lại thành tùy chọn. Mã offline đã có từ B4.8,
+129 host tests đạt (104 cũ + 25 mới), không skip. Sáu ca giải tích 2.001 mẫu/ca,
+121 frame raw8 qua codec/EKF/curve; mất node chặn curve. Hai bộ một I²C cũ
+đã chạy qua adapter đủ file, mỗi bộ 5.933 N0, originals bất biến. Không đưa góc/
+bias/hash hoặc raw đo riêng mới lên Git. Đây là hồi quy/phân tích offline, chưa
+live EKF, latency, covariance consistency hoặc 8 SPI thật; không gọi đồ án hoàn tất.
 Giữ complementary làm baseline để so sánh; EKF triển khai trên PC trước, không
 mặc định chuyển tính toán lên ESP32. Đọc docs/PLAN_EKF.md trước bước bộ lọc.
 Không ghi EKF đã hoàn thành chỉ từ kế hoạch hoặc 104 tests của baseline cũ.

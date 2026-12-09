@@ -9,7 +9,10 @@
 | META-001 | Giới hạn | Boot/source flags không phải UID/xác thực; config/session/boot phải khớp trước chuyển đơn vị |
 | TIME-001 | Giới hạn | t_read là read-begin, sensor counter chưa chứng minh ADCtimestamp hay đồng bộ8node |
 | CAL-001 | Chưa làm | Accel scale/misalignment/temp chưa hiệu chuẩn đầy đủ; bias theo phiên không loại hết drift |
-| AHRS-001 | Một phần | Complementary baseline offlineCRC đã có; EKF chưa có; liveCRCcapture/math đã kiểm, GUI user xác nhận, chưa latency/angletruth, yaw sáu trục chưa chuẩn tuyệt đối |
+| AHRS-001 | Một phần | Complementary/live CRC giữ nguyên; EKF offline B4.8 đã có. Chưa live EKF/latency/angletruth, yaw sáu trục chưa chuẩn tuyệt đối |
+| EKF-001 | Giới hạn mô hình | False gravity thay đổi chậm dù norm=1 g có thể qua mọi gate; EKF kém complementary trong ca mô phỏng này |
+| EKF-002 | Một phần | Gain chiếu để tránh hiệu chỉnh trực tiếp quanh trọng lực; chưa chứng minh covariance consistency/observability đầy đủ hoặc yaw tốt hơn baseline trên chuyển động thật |
+| EKF-003 | Chưa kiểm | Noise defaults chưa hiệu chuẩn/Allan, phase lag định lượng/live EKF/8 SPI thật chưa kiểm; covariance không phải confidence interval đã xác nhận |
 | HW-001 | Chưa kiểm phần cứng | Đã có ảnh/link bo BMI270 V1.3 và nhãn SPI; chưa nhận/kiểm điện, bước chân, GPIO/CS hoặc hệ 8 SPI thật |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |
@@ -45,7 +48,7 @@ B4.7 pipelinehướng đã có; source/calibrationready là khai báo, không x�
 Bộ8MEASURED chưa có7khoảngcách/mount/headingthật nên chưa dựngcurve thật.
 Giao diện đã kiểm bằng NodeVM và được người dùng xác nhận xem hết, hoạt động ổn;
 chưa kiểm render tự động trong trình duyệt.
-Chưa kiểm chứng 8 AHRS/SPI, EKF hoặc độ đúng góc/đường cong.
+Chưa kiểm chứng 8 AHRS/SPI thật hoặc độ đúng góc/đường cong; EKF offline được bổ sung ở B4.8.
 Hai summary khớp không thay việc kiểm toàn bộ bundle và hình học thực tế.
 
 ## B4.7.2 — giới hạn của bộ xử lý 8 node mô phỏng
@@ -68,9 +71,10 @@ Hai summary khớp không thay việc kiểm toàn bộ bundle và hình học t
 
 ## Yêu cầu EKF — 09/12/2026
 
-EKF là hạng mục bắt buộc đã chốt với người dùng; vẫn chưa có mã hoặc kết quả.
-Các câu “chưa Kalman/EKF” phía trên mô tả tình trạng triển khai, không có nghĩa
-bỏ hạng mục này. 104 tests hiện tại chưa kiểm EKF. Xem [PLAN_EKF.md](PLAN_EKF.md).
+EKF là hạng mục bắt buộc đã chốt với người dùng; từ B4.8 đã có mã/so sánh offline,
+129 host tests đạt, 0 skip. Xem [mô hình](EKF_MODEL.md) và [validation](validation/B4_8_EKF_VALIDATION.json).
+Các câu “chưa Kalman/EKF” ở mục B4.7.2 mô tả baseline trước B4.8, không có nghĩa
+bỏ hạng mục này. 104 tests là mốc baseline cũ; 25 bài B4.8 kiểm phần mới. Xem [PLAN_EKF.md](PLAN_EKF.md).
 Không mặc định EKF sẽ tốt hơn trong mọi tình huống; cần đối chiếu cùng dữ liệu,
 không tuyên bố hết trôi yaw hoặc bù được xô dịch da/gá chỉ nhờ Kalman.
 

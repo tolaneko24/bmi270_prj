@@ -1,8 +1,10 @@
-# EKF sáu trục — yêu cầu bắt buộc, chưa triển khai
+# EKF sáu trục — offline đã triển khai, tiếp tục tích hợp/đánh giá
 
 Chốt với người dùng ngày 09/12/2026. Đồ án phải có phần triển khai và đánh giá
 EKF (Extended Kalman Filter), giữ complementary hiện có để so sánh. Không chỉ
-nhắc Kalman trong báo cáo mà chưa có mã và kết quả. Hiện chưa có EKF trong repo.
+nhắc Kalman trong báo cáo mà chưa có mã và kết quả. B4.8 ngày 10/12/2026 đã có
+core/adapter/bank SYNTHETIC, 129 tests đạt và kết quả offline. Xem
+[mô hình](EKF_MODEL.md), [chạy](RUN_EKF_COMPARISON.md), [validation](validation/B4_8_EKF_VALIDATION.json).
 
 ## Mục tiêu và phạm vi
 
@@ -17,19 +19,23 @@ Không đổi firmware/config/range/ODR chỉ vì thêm bộ lọc trên PC.
 
 ## Trình tự và kết quả cần có
 
-- [ ] Thiết kế mô hình trạng thái, nhiễu quá trình/đo, khởi tạo covariance và quy ước.
-- [ ] Triển khai EKF có bias theo từng node/phiên; tránh bù cùng bias hai lần.
-- [ ] Xử lý accel không phù hợp mô hình trọng lực; norm gần 1 g không chứng minh đứng yên.
-- [ ] Kiểm công thức/Jacobian, tính hữu hạn, chuẩn hóa quaternion, covariance đối xứng
+- [x] Thiết kế mô hình trạng thái, nhiễu quá trình/đo, khởi tạo covariance và quy ước.
+- [x] Triển khai EKF có bias theo từng node/phiên; tránh bù cùng bias hai lần.
+- [x] Xử lý accel không phù hợp mô hình trọng lực bằng gates, kèm ca vẫn bị đánh lừa;
+  norm gần 1 g không chứng minh đứng yên, không bảo đảm loại hết tịnh tiến.
+- [x] Kiểm công thức/Jacobian, tính hữu hạn, chuẩn hóa quaternion, covariance đối xứng
   và không âm trong giới hạn sai số số học; có bài quỹ đạo quay biết trước.
-- [ ] So sánh gyro-only, complementary và EKF trên cùng dữ liệu, thời gian và điều kiện
+- [x] So sánh gyro-only, complementary và EKF trên cùng dữ liệu, thời gian và điều kiện
   khởi tạo. Không fit/tune trên đoạn chấm để ép bias hoặc góc về 0.
-- [ ] Dùng mô phỏng có chuẩn cho sai lệch góc/độ trễ; dữ liệu thật thiếu chuẩn chỉ báo
+- [x] Dùng mô phỏng có chuẩn cho sai lệch góc; dữ liệu thật thiếu chuẩn chỉ báo
   những đại lượng có thể kiểm như độ phân tán, biến đổi theo thời gian và tính tái lập.
-- [ ] Kiểm chuyển động, nhiễu, bias và gia tốc tịnh tiến; báo cả trường hợp EKF kém hơn.
-- [ ] Kiểm mất mẫu/boot/session/epoch; giữ nguyên nguyên tắc không nối qua khoảng mất.
-- [ ] Mở rộng mỗi node một trạng thái/covariance; kiểm độc lập trước khi nối bộ dựng curve.
-- [ ] Lưu nhãn backend/cấu hình và số liệu so sánh; cập nhật hướng dẫn, báo cáo, trạng thái.
+- [x] Kiểm chuyển động, nhiễu, bias và gia tốc tịnh tiến; báo cả trường hợp EKF kém hơn.
+- [x] Kiểm mất mẫu/boot/session/epoch; giữ nguyên nguyên tắc không nối qua khoảng mất.
+- [x] Mở rộng mỗi node một trạng thái/covariance; kiểm độc lập trước khi nối bộ dựng curve.
+- [x] Lưu nhãn backend/cấu hình và số liệu so sánh; cập nhật hướng dẫn, báo cáo, trạng thái.
+- [ ] Đánh giá phase lag/latency định lượng; hiện chỉ đồ thị trên cùng timebase.
+- [ ] Hiệu chuẩn nhiễu/covariance consistency và đánh giá rộng hơn các ca phát triển.
+- [ ] Tích hợp EKF vào viewer live sau khi chốt đánh giá offline, giữ baseline để đối chiếu.
 - [ ] Kiểm tích hợp với dữ liệu SPI thật sau khi phần cứng hoạt động.
 
 Hoàn tất phần EKF khi có mã chạy được, kiểm thử phù hợp, kết quả so sánh tái lập
@@ -48,6 +54,6 @@ không thay trạng thái phép thử đó và không yêu cầu lặp bài X/Y 
 
 ## Ghi chú cho agent báo cáo
 
-Có thể viết cơ sở lý thuyết và phương pháp EKF với nguồn kiểm chứng. Phần triển khai/
-thực nghiệm ghi đang thực hiện cho tới khi có mã và kết quả được bàn giao.
+Có thể viết cơ sở lý thuyết, triển khai offline và kết quả mô phỏng B4.8 theo validation.
+Phần live/SPI/độ đúng thật vẫn đang thực hiện; không nâng mô phỏng thành thực nghiệm 8 node.
 Phân biệt dự kiến, mô phỏng và dữ liệu phần cứng; không tự điền số liệu.

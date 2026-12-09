@@ -1,0 +1,513 @@
+{
+  "stage": "B4.8",
+  "date": "2026-12-10",
+  "branch": "feat/b4-8-ekf",
+  "base_commit": "e6f6c87f61189ff4f6e4b3a31129efdf57af55b3",
+  "backend": "mekf6_gravity_constrained_v1",
+  "host_tests": {
+    "total": 129,
+    "prior": 104,
+    "new": 25,
+    "failed": 0,
+    "skipped": 0,
+    "command": "python -m unittest discover -s tests -v",
+    "scope": "host, mathematical derivatives/oracles, mocked firmware, NodeVM; not physical SPI or flash"
+  },
+  "ekf_config": {
+    "gyro_noise_dps_per_sqrt_hz": 0.02,
+    "bias_walk_dps_per_sqrt_s": 0.003,
+    "accel_direction_sigma": 0.01,
+    "initial_tilt_std_deg": 2.0,
+    "initial_heading_std_deg": 45.0,
+    "initial_residual_bias_std_dps": 0.2,
+    "accel_norm_tolerance_g": 0.1,
+    "max_innovation_deg": 25.0,
+    "nis_limit": 9.21
+  },
+  "same_inputs_and_initialization": true,
+  "parameter_optimization": false,
+  "evaluation_scope": "Development/regression cases, not blinded held-out assessment. Unconstrained-gain yaw leakage found in diagnostics; final constrained gain documented in EKF_MODEL.md.",
+  "synthetic_cases": {
+    "static_residual_bias": {
+      "records": 2001,
+      "span_s": 20.0,
+      "metrics": {
+        "gyro_only": {
+          "final_minus_initial_euler_deg": [
+            3.9659893250489806,
+            -2.0677834378814968,
+            1.9294140555903312
+          ],
+          "temporal_euler_std_deg": [
+            1.1454293231356893,
+            0.5972953020229711,
+            0.5572986511862881
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 2.8287806560422126,
+          "rotation_max_deg": 4.898979485565967,
+          "tilt_rmse_deg": 2.582232891685569,
+          "tilt_max_deg": 4.4719087716383985
+        },
+        "complementary": {
+          "final_minus_initial_euler_deg": [
+            0.09995637946089403,
+            -0.05008723486446264,
+            1.9999599284598417
+          ],
+          "temporal_euler_std_deg": [
+            0.010945438149203344,
+            0.005490205374648201,
+            0.5776372955869478
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 1.1600448321293306,
+          "rotation_max_deg": 2.003125860286648,
+          "tilt_rmse_deg": 0.10969534063165941,
+          "tilt_max_deg": 0.11180342725655923
+        },
+        "ekf": {
+          "final_minus_initial_euler_deg": [
+            0.00018490326278573598,
+            -9.318642238403426e-05,
+            2.0000018766071332
+          ],
+          "temporal_euler_std_deg": [
+            0.011271737997069441,
+            0.005643465556838038,
+            0.5776404936284116
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 1.1549323876602202,
+          "rotation_max_deg": 2.0000018874745558,
+          "tilt_rmse_deg": 0.014131571353074584,
+          "tilt_max_deg": 0.057890381439828546
+        }
+      },
+      "ekf_update_reasons": {
+        "INITIALIZED_FROM_ACCEL": 1,
+        "GRAVITY_UPDATED": 2000
+      },
+      "final_causal_residual_bias_dps": [
+        0.19994169675175788,
+        -0.09997110157779639,
+        -9.76626670696127e-08
+      ],
+      "covariance_diagonal_min": 2.5350340124847152e-08,
+      "covariance_diagonal_max": 0.6217486610139463,
+      "angle_truth_available": true,
+      "note": "Residual AFTER an independent fixed calibration; no truth bias fed to EKF."
+    },
+    "static_noise": {
+      "records": 2001,
+      "span_s": 20.0,
+      "metrics": {
+        "gyro_only": {
+          "final_minus_initial_euler_deg": [
+            -0.017458251071319,
+            -0.011093659294598419,
+            0.017070778188568857
+          ],
+          "temporal_euler_std_deg": [
+            0.007192323830151523,
+            0.004370145388623208,
+            0.005822478367125503
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 0.08794126168993412,
+          "rotation_max_deg": 0.10734694751636933,
+          "tilt_rmse_deg": 0.08696032196229261,
+          "tilt_max_deg": 0.10733418448700277
+        },
+        "complementary": {
+          "final_minus_initial_euler_deg": [
+            -0.09045379984845467,
+            -0.017579534085911872,
+            0.0170729198194919
+          ],
+          "temporal_euler_std_deg": [
+            0.017728610293286283,
+            0.01063279587893111,
+            0.005821668816417801
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 0.025007749485873792,
+          "rotation_max_deg": 0.10185088586290837,
+          "tilt_rmse_deg": 0.02130823731578275,
+          "tilt_max_deg": 0.101850885811597
+        },
+        "ekf": {
+          "final_minus_initial_euler_deg": [
+            -0.09733672116892178,
+            -0.011042832894584268,
+            0.0171353821359747
+          ],
+          "temporal_euler_std_deg": [
+            0.01043488621739363,
+            0.012593088988693619,
+            0.005887170395513832
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 0.021807967706155507,
+          "rotation_max_deg": 0.20426623653002196,
+          "tilt_rmse_deg": 0.01748557162999642,
+          "tilt_max_deg": 0.20426596352824106
+        }
+      },
+      "ekf_update_reasons": {
+        "INITIALIZED_FROM_ACCEL": 1,
+        "GRAVITY_UPDATED": 2000
+      },
+      "final_causal_residual_bias_dps": [
+        -0.0008568562243492798,
+        -0.0005197500639032088,
+        -1.5893056213960267e-05
+      ],
+      "covariance_diagonal_min": 2.5327780508685087e-08,
+      "covariance_diagonal_max": 0.6217311613625393,
+      "angle_truth_available": true,
+      "note": "Independent seeded white noise, not a measured BMI270 noise model."
+    },
+    "smooth_rotation_irregular_dt": {
+      "records": 2001,
+      "span_s": 19.999999999999662,
+      "metrics": {
+        "gyro_only": {
+          "final_minus_initial_euler_deg": [
+            26.460789090839995,
+            -4.939714956487577,
+            -22.358215013149444
+          ],
+          "temporal_euler_std_deg": [
+            17.403282584671697,
+            12.961514469033528,
+            15.527875838320515
+          ],
+          "quaternion_norm_max_error": 2.220446049250313e-16,
+          "rotation_rmse_deg": 1.1511399679965495,
+          "rotation_max_deg": 1.8926294915389674,
+          "tilt_rmse_deg": 1.1252720205404132,
+          "tilt_max_deg": 1.8241017428522186
+        },
+        "complementary": {
+          "final_minus_initial_euler_deg": [
+            24.68714411985602,
+            -5.07648224061633,
+            -22.201159630354926
+          ],
+          "temporal_euler_std_deg": [
+            17.472911812498378,
+            12.999866335837762,
+            15.360662163783028
+          ],
+          "quaternion_norm_max_error": 2.220446049250313e-16,
+          "rotation_rmse_deg": 0.2485861582864085,
+          "rotation_max_deg": 0.5125294380937998,
+          "tilt_rmse_deg": 0.052942277867451384,
+          "tilt_max_deg": 0.10221614076956684
+        },
+        "ekf": {
+          "final_minus_initial_euler_deg": [
+            24.64323507381626,
+            -5.045477627611017,
+            -22.58995878577316
+          ],
+          "temporal_euler_std_deg": [
+            17.472696922956032,
+            13.001110758904188,
+            15.506897655450778
+          ],
+          "quaternion_norm_max_error": 2.220446049250313e-16,
+          "rotation_rmse_deg": 0.08902393281215795,
+          "rotation_max_deg": 0.2043114628965284,
+          "tilt_rmse_deg": 0.020424426750122,
+          "tilt_max_deg": 0.2043114528361609
+        }
+      },
+      "ekf_update_reasons": {
+        "INITIALIZED_FROM_ACCEL": 1,
+        "GRAVITY_UPDATED": 2000
+      },
+      "final_causal_residual_bias_dps": [
+        0.07644684278075715,
+        -0.0493233884422187,
+        0.027322354426013225
+      ],
+      "covariance_diagonal_min": 1.0536273392972713e-07,
+      "covariance_diagonal_max": 0.616848329685842,
+      "angle_truth_available": true,
+      "note": "Analytic 3D orientation/body rate; alternating 8/12 ms reads."
+    },
+    "horizontal_acceleration_pulse": {
+      "records": 2001,
+      "span_s": 20.0,
+      "metrics": {
+        "gyro_only": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_norm_max_error": 0.0,
+          "rotation_rmse_deg": 0.0,
+          "rotation_max_deg": 0.0,
+          "tilt_rmse_deg": 0.0,
+          "tilt_max_deg": 0.0
+        },
+        "complementary": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            -5.661696894641177e-10,
+            0.0
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            4.939787472492192,
+            0.0
+          ],
+          "quaternion_norm_max_error": 2.220446049250313e-16,
+          "rotation_rmse_deg": 5.302660438722771,
+          "rotation_max_deg": 18.947433671779237,
+          "tilt_rmse_deg": 5.30266043872284,
+          "tilt_max_deg": 18.94743367177924
+        },
+        "ekf": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_norm_max_error": 0.0,
+          "rotation_rmse_deg": 0.0,
+          "rotation_max_deg": 0.0,
+          "tilt_rmse_deg": 0.0,
+          "tilt_max_deg": 0.0
+        }
+      },
+      "ekf_update_reasons": {
+        "INITIALIZED_FROM_ACCEL": 1,
+        "GRAVITY_UPDATED": 1800,
+        "ACCEL_NIS_REJECTED": 200
+      },
+      "final_causal_residual_bias_dps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "covariance_diagonal_min": 2.5357440526305773e-08,
+      "covariance_diagonal_max": 0.6217339015420126,
+      "angle_truth_available": true,
+      "note": "Stationary attitude, 0.35 g translation; norm remains inside 0.9..1.1 g."
+    },
+    "slow_false_gravity": {
+      "records": 2001,
+      "span_s": 20.0,
+      "metrics": {
+        "gyro_only": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_norm_max_error": 0.0,
+          "rotation_rmse_deg": 0.0,
+          "rotation_max_deg": 0.0,
+          "tilt_rmse_deg": 0.0,
+          "tilt_max_deg": 0.0
+        },
+        "complementary": {
+          "final_minus_initial_euler_deg": [
+            7.999999999326807,
+            0.0,
+            0.0
+          ],
+          "temporal_euler_std_deg": [
+            2.7125811962429722,
+            0.0,
+            0.0
+          ],
+          "quaternion_norm_max_error": 2.220446049250313e-16,
+          "rotation_rmse_deg": 6.402159427688026,
+          "rotation_max_deg": 7.999999999326551,
+          "tilt_rmse_deg": 6.402159427688138,
+          "tilt_max_deg": 7.999999999326817
+        },
+        "ekf": {
+          "final_minus_initial_euler_deg": [
+            8.70932408965067,
+            0.0,
+            0.0
+          ],
+          "temporal_euler_std_deg": [
+            2.9873048162502656,
+            0.0,
+            0.0
+          ],
+          "quaternion_norm_max_error": 2.220446049250313e-16,
+          "rotation_rmse_deg": 7.088951336706289,
+          "rotation_max_deg": 9.13637730891158,
+          "tilt_rmse_deg": 7.088951336706386,
+          "tilt_max_deg": 9.136377308911651
+        }
+      },
+      "ekf_update_reasons": {
+        "INITIALIZED_FROM_ACCEL": 1,
+        "GRAVITY_UPDATED": 2000
+      },
+      "final_causal_residual_bias_dps": [
+        -0.2529387587694789,
+        0.0,
+        0.0
+      ],
+      "covariance_diagonal_min": 2.52915494390251e-08,
+      "covariance_diagonal_max": 0.6168502750680849,
+      "angle_truth_available": true,
+      "note": "Adversarial translation f=h_false-h_true; exactly 1 g norm, stationary attitude. Slow false gravity may be accepted and EKF can be worse than complementary."
+    },
+    "yaw_bias_unobservable": {
+      "records": 2001,
+      "span_s": 20.0,
+      "metrics": {
+        "gyro_only": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            0.0,
+            3.0000000000000537
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            0.0,
+            0.8664583082872641
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 1.7322673003895976,
+          "rotation_max_deg": 3.0000000000000884,
+          "tilt_rmse_deg": 0.0,
+          "tilt_max_deg": 0.0
+        },
+        "complementary": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            0.0,
+            3.0000000000000537
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            0.0,
+            0.8664583082872641
+          ],
+          "quaternion_norm_max_error": 1.1102230246251565e-16,
+          "rotation_rmse_deg": 1.7322673003895976,
+          "rotation_max_deg": 3.0000000000000884,
+          "tilt_rmse_deg": 0.0,
+          "tilt_max_deg": 0.0
+        },
+        "ekf": {
+          "final_minus_initial_euler_deg": [
+            0.0,
+            0.0,
+            3.0000000000000537
+          ],
+          "temporal_euler_std_deg": [
+            0.0,
+            0.0,
+            0.8664583082872642
+          ],
+          "quaternion_norm_max_error": 0.0,
+          "rotation_rmse_deg": 1.732267300389591,
+          "rotation_max_deg": 3.0000000000000884,
+          "tilt_rmse_deg": 0.0,
+          "tilt_max_deg": 0.0
+        }
+      },
+      "ekf_update_reasons": {
+        "INITIALIZED_FROM_ACCEL": 1,
+        "GRAVITY_UPDATED": 2000
+      },
+      "final_causal_residual_bias_dps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "covariance_diagonal_min": 2.5291887544836847e-08,
+      "covariance_diagonal_max": 0.6217339015420126,
+      "angle_truth_available": true,
+      "note": "Stationary, residual bias parallel to gravity; no absolute yaw observation."
+    }
+  },
+  "synthetic_eight_node_pipeline": {
+    "mode": "SYNTHETIC",
+    "backend": "mekf6_gravity_constrained_v1",
+    "valid_curve_status_counts": {
+      "OK": 121
+    },
+    "decoder": {
+      "accepted": 121,
+      "rejected": 0,
+      "crc_errors": 0,
+      "oversized": 0,
+      "empty_delimiters": 0,
+      "truncated_eof": 0
+    },
+    "max_discrete_node_rmse_mm": 0.04543519345479127,
+    "dropout_status": "INSUFFICIENT_NODES",
+    "dropout_points": 0,
+    "note": "Known synthetic mounting/common heading, 7 x 5 cm. Not physical geometry, skin, ADC sync or 8 SPI."
+  },
+  "real_one_node_offline_reprocessing": {
+    "captures": 2,
+    "n0_records_each": [
+      5933,
+      5933
+    ],
+    "original_files_checked": 8,
+    "originals_unchanged_before_after": true,
+    "independent_four_file_review_pass_each": true,
+    "finite_results_each": true,
+    "angular_truth": false,
+    "angular_rmse_reported": false,
+    "private_measurement_values_or_identities_uploaded": false,
+    "scope": "Existing closed complete CRC captures; no new acquisition or hardware change."
+  },
+  "cli": {
+    "demo_with_plots": "PASS",
+    "capture_with_plots_each": "PASS",
+    "atomic_and_no_overwrite": "PASS_HOST_TESTS",
+    "capture_refuses_optimized_python": "PASS_HOST_TEST",
+    "html": "standalone embedded PNG and summary, not live, not user-confirmed",
+    "png": "headless render and reference image inspected"
+  },
+  "unchanged": [
+    "firmware src/include",
+    "Bosch SensorAPI and license",
+    "platformio.ini",
+    "capture/logger/protocol/QC",
+    "attitude_core.py",
+    "existing complementary/live viewer",
+    "dependencies"
+  ],
+  "not_established": [
+    "Absolute heading or pose/skin-slip correction",
+    "Physical eight-SPI operation, ADC synchronization or throughput",
+    "Real angular/curve accuracy",
+    "Covariance consistency or calibrated confidence intervals",
+    "Quantitative phase lag/latency or live EKF",
+    "Thermal/scale/misalignment calibration",
+    "User confirmation of B4.7.2 or B4.8 GUI"
+  ]
+}

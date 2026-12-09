@@ -280,3 +280,34 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
   thành kiểm BOM, EKF hoặc 8 SPI. Kiểm đường dẫn nội bộ và phạm vi thay đổi tài liệu.
 - B4.7.2 vẫn chờ user summary/GUI; EKF bắt buộc chưa triển khai; mẫu LaTeX chưa nhận.
 
+## B4.8 — constrained MEKF sáu trục offline, 10/12/2026
+
+- Nhánh mới feat/b4-8-ekf, từ e6f6c87 của B4.7 (gồm BOM/bàn giao báo cáo).
+- Thêm attitude_ekf.py: quaternion danh định + bias còn dư, covariance lỗi 6×6;
+  Phi frozen-rate, Qd tích phân có cross term, residual trọng lực 2D, norm/angle/NIS
+  gates, gain projection, Joseph/reset và latch dữ liệu/time không hợp lệ.
+- Chẩn đoán gain không ràng buộc thấy yaw bị kéo qua covariance. Bản cuối chiếu
+  hiệu chỉnh quay/bias vào mặt phẳng vuông góc h. Đây là quyết định thiết kế sau
+  chẩn đoán; không tune fixed bias/cấu hình theo raw. Chưa chứng minh consistency.
+- Giữ complementary/gyro-only nguyên trạng. compare_filters.py dùng cùng t/input/
+  khởi tạo; xuất CSV/PNG/HTML/JSON nguyên tử, từ chối ghi đè và -O với capture.
+- Sáu ca giải tích mỗi ca 2.001 mẫu/20 s, seed cố định; có bias, noise, quay 3D,
+  dt 8/12 ms, xung tịnh tiến, false-gravity chậm và yaw unobservable.
+  Ca false-gravity: RMSE nghiêng EKF khoảng 7,089°, complementary 6,402° — EKF kém.
+  Chỉ là số mô phỏng; không phải threshold/sai số thật. Không định lượng phase lag.
+- Tám EKF/P/bias/clock riêng trong attitude8_ekf.py; synthetic raw qua codec → bank →
+  curve: 121 OK, mất N3 trả INSUFFICIENT_NODES/0 điểm. Calibration/heading/gá mô phỏng
+  được biết trước; không chứng minh hiệu chuẩn hoặc dựng curve thật.
+- Hai bộ một node CRC trước đó, mỗi bộ 5.933 N0, được reviewer độc lập kiểm lại đủ
+  bốn file rồi chạy ba backend. Tám originals hash trước/sau khớp, không sửa dữ liệu.
+  Không có góc chuẩn ngoài; không báo RMSE/accuracy thật. Chi tiết số góc/bias/hash
+  và hình đo riêng không đưa lên Git. Không khẳng định yaw EKF luôn tốt hơn baseline.
+- Full suite: 129 tests đạt, 0 fail/skip (104 cũ +25 mới), g++/Node có sẵn trên host.
+  Kiểm sai phân H/Phi/Jr reset, Q nghiệm đóng/tích phân, covariance PSD, causal prefix,
+  guard mô hình/yaw, bias trừ một lần, node/global faults, raw tamper và output atomic.
+- PNG render headless đã xem; HTML chứa ảnh nhúng/summary, chưa user-confirmed Windows.
+  B4.7.2 preview cũ vẫn chờ. Không nạp firmware, không COM, không đổi firmware/Bosch/
+  capture/QC/protocol/dependencies. Chưa kiểm live EKF/8 SPI/nhiệt/da/độ đúng thật.
+- [Mô hình](EKF_MODEL.md), [hướng dẫn](RUN_EKF_COMPARISON.md),
+  [validation](validation/B4_8_EKF_VALIDATION.json).
+

@@ -1,6 +1,6 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-Cập nhật 09/12/2026 theo yêu cầu người dùng. Đây là điểm bắt đầu dành cho agent
+Cập nhật 10/12/2026 theo yêu cầu người dùng. Đây là điểm bắt đầu dành cho agent
 viết báo cáo; chưa phải báo cáo LaTeX hoàn chỉnh và chưa có mẫu LaTeX trong repo
 tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tài khoản hoặc đoán bìa.
 
@@ -13,8 +13,10 @@ tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tà
    rồi code của phần đang mô tả. Không chỉ đọc README hoặc thư mục archive.
 4. [HARDWARE_BOM.md](HARDWARE_BOM.md) và [PLAN_EKF.md](PLAN_EKF.md).
 
-Nhánh kỹ thuật hiện hành: `feat/b4-7-curve-pipeline`; không dùng riêng main làm
-trạng thái mới nhất. Mốc mã B4.7.2: `8fc4a1903e87246763736f6188cd2263bb00700f`.
+Nhánh kỹ thuật hiện hành: `feat/b4-8-ekf`, từ B4.7 head
+`e6f6c87f61189ff4f6e4b3a31129efdf57af55b3`; không dùng riêng main làm trạng thái
+mới nhất. B4.8 thêm EKF offline, không đổi firmware. Đọc model/run/validation B4.8.
+Mốc mã B4.7.2: `8fc4a1903e87246763736f6188cd2263bb00700f`.
 Mốc chốt yêu cầu EKF: `4a1f79a4183d96bc0c2250cbc3138b5c5a4bcb6d`.
 Tài liệu BOM/bàn giao có thể mới hơn hai mốc đó. Khi bắt đầu và sau mỗi lần cập nhật,
 ghi SHA **thực tế đã đọc** vào tài liệu báo cáo; không ghi một SHA chưa kiểm.
@@ -25,11 +27,11 @@ Mốc source của repo không tự chứng minh firmware đã nạp trên bo kh
 | Phần báo cáo | Có thể viết bây giờ | Phần phải để chờ |
 |---|---|---|
 | Tổng quan, mục tiêu/phạm vi | Demo đường cong 3D bề mặt, đích 8 BMI270 SPI + ESP32-S3 N16R8 | Tên đề tài/bìa chính thức nếu mẫu chưa có; không tự thêm tuyên bố chẩn đoán |
-| Cơ sở lý thuyết | IMU, gyro bias, quaternion, complementary, CRC, phép dựng đường từ tiếp tuyến | EKF có thể viết lý thuyết với nguồn kiểm chứng; chưa viết là thuật toán đã triển khai |
+| Cơ sở lý thuyết | IMU, gyro bias, quaternion, complementary, EKF sai số nhân có ràng buộc, CRC, dựng đường từ tiếp tuyến | Trích nguồn gốc đã kiểm; không gán gain constraint riêng cho paper Solà |
 | Thiết kế hệ thống | Tách firmware thu/truyền và Python/HTML xử lý; kiến trúc mục tiêu 8 SPI; BOM | GPIO/CS cuối, nguồn đủ tải, kích thước gá và sơ đồ module chưa được xác nhận |
-| Triển khai đã có | Firmware I²C V2, logger/codec/session, offline/live một node, curve và bank mô phỏng | Driver/capture nhiều node SPI thật, EKF và giao diện EKF chưa có |
+| Triển khai đã có | Firmware I²C V2, logger/codec/session, offline/live baseline một node, curve/bank mô phỏng, EKF offline B4.8 | Driver/capture nhiều node SPI thật, live EKF, nhiễu/latency/covariance consistency |
 | Thực nghiệm một node thật | B4.4, bốn tình huống B4.5, B4.6.2 theo biên bản; giới hạn rõ | Không biến độ nhất quán live/batch thành độ chính xác góc |
-| Thực nghiệm phần mềm/mô phỏng | B4.7.1 và B4.7.2, tách khỏi đo phần cứng | B4.7.2 mới chưa có summary/xác nhận GUI từ người dùng |
+| Thực nghiệm phần mềm/mô phỏng | B4.7.1/B4.7.2/B4.8 tách khỏi đo phần cứng; B4.8 có sáu ca giải tích và bank8 smoke | B4.7.2 và B4.8 chưa có xác nhận GUI người dùng; ca phát triển không phải test mù |
 | Thảo luận/kết luận giai đoạn | Kết quả đã kiểm, các giới hạn và việc còn thiếu | Không kết luận hoàn tất hệ 8 SPI hoặc đạt độ đúng đường cong thật |
 
 Không bắt đầu lại các bài X/Y hoặc yêu cầu đo mới chỉ để có hình đẹp cho báo cáo.
@@ -52,8 +54,13 @@ những phần đã đủ căn cứ, tạo cấu trúc chờ cho phần chưa th
 4. Mỗi hình/bảng/kết luận kết quả phải ghi nguồn, phiên đo/mô phỏng và source commit.
    Dùng các loại bằng chứng trong ma trận. Có thể trích dẫn nguồn hãng/paper gốc cho
    lý thuyết nhưng phải kiểm nguồn; không bịa bib/DOI hoặc dùng repo làm nguồn lý thuyết duy nhất.
-5. Phần EKF là yêu cầu bắt buộc nhưng **chưa triển khai**. Dùng thì tương lai/phần đang
-   thực hiện cho triển khai và kết quả; không điền biểu đồ hoặc số liệu giả.
+5. Phần EKF là yêu cầu bắt buộc, **offline đã triển khai/kiểm B4.8**. Đọc
+   [EKF_MODEL](EKF_MODEL.md), [RUN_EKF_COMPARISON](RUN_EKF_COMPARISON.md) và
+   [validation](validation/B4_8_EKF_VALIDATION.json). Viết đúng constrained MEKF,
+   causal residual bias, units/gates/reset và ca false-gravity EKF kém baseline.
+   Không ghi covariance đã được kiểm định, hết trôi yaw hoặc live/8 SPI đã có.
+   Hai bộ một node cũ chạy lại được chỉ là tích hợp/biến thiên, không có RMSE góc thật.
+   Không lấy số góc/bias/hash riêng mới từ chat để đưa lên Git.
 6. Biên dịch PDF, kiểm lỗi LaTeX, trích dẫn/nhãn/hình/bảng thiếu và xem bố cục đầu ra.
    Nếu chưa thể biên dịch, ghi rõ nguyên nhân và phần chưa kiểm; không gọi PDF đã đạt.
 7. Khi bên kỹ thuật có mốc mới: đọc lại STATUS/TEST_LOG và bằng chứng, cập nhật các
