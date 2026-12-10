@@ -10,6 +10,8 @@ không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8
 **Nhánh hiện hành B4.8: `feat/b4-8-ekf`.** Đã có EKF sáu trục offline và so sánh
 gyro/complementary/EKF; firmware và viewer live cũ giữ nguyên. 129 host tests đạt,
 0 skip; mô phỏng có cả ca EKF kém hơn. [Chạy bước mới](docs/RUN_EKF_COMPARISON.md).
+HTML/biểu đồ EKF đã có tiếng Việt, kèm bảng và giải thích từng bài. Pull mã rồi
+chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật toán không thay đổi.
 
 ## Đọc theo nhu cầu
 

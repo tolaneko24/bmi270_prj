@@ -28,6 +28,29 @@ Mở `data/ekf_demo_01/comparison.html` bằng trình duyệt. HTML chứa ảnh
 cần server/CDN/COM; lưu trong data, không phải %TEMP%. Không dùng thư mục đã tồn tại;
 lượt sau đổi thành `ekf_demo_02` để giữ kết quả cũ.
 
+### Cập nhật bản tiếng Việt
+
+Theo yêu cầu người dùng, HTML và chữ trên biểu đồ EKF mặc định dùng tiếng Việt:
+tên bài thử, mục đích/cần quan sát, chú giải, đơn vị, bảng kết quả, lý do bỏ accel,
+bias còn dư, cấu hình và giới hạn. Thuật ngữ roll/pitch/yaw/Complementary/EKF vẫn
+được kèm bên cạnh lời giải thích. Số liệu và tên trường CSV/JSON không đổi.
+
+HTML/PNG đã sinh trước đó không tự thay khi pull Git. Nếu đã ở nhánh EKF, cập nhật
+và sinh bản mới bằng cùng dữ liệu mô phỏng (không cần đo lại):
+
+```powershell
+git switch feat/b4-8-ekf
+git pull --ff-only
+py compare_filters.py demo --out data/ekf_demo_vi_01
+```
+
+Mở `data/ekf_demo_vi_01/comparison.html`. Nếu thư mục đó đã có thì đổi hậu tố 02;
+không xóa/ghi đè kết quả cũ. Khi Git báo có thay đổi local hoặc xung đột, giữ nguyên
+công việc và xử lý trước khi pull, không dùng reset --hard.
+
+Với bản ghi thật, chạy lại lệnh capture ở mục 3 với bộ bốn file cũ và một thư mục
+đầu ra mới, ví dụ `data/ekf_live_vi_01`; không cần kết nối mạch.
+
 ## 2. Xem gì và mong đợi gì?
 
 | Ca | Đầu vào/mục đích | Mong đợi trong bản tham chiếu |
@@ -67,7 +90,8 @@ chuyển động; chưa có chuẩn ngoài để chấm độ đúng. Giữ comp
 
 ## File đầu ra
 
-- `comparison.html`: mở xem tại máy, ảnh nhúng sẵn, summary/cấu hình/giới hạn bên dưới.
+- `comparison.html`: trang tiếng Việt, ảnh nhúng sẵn, bảng số liệu và giải thích;
+  có các mục mở rộng cho lý do gate, bias còn dư và cấu hình. JSON gốc tải bằng liên kết riêng.
 - `summary.json`: mode/backend/tham số/metrics/reasons; capture giữ danh tính file
   đầu vào để truy vết riêng, không đẩy lên Git bản summary có dữ liệu đo riêng.
 - Mỗi ca demo có CSV + PNG; capture có `filter_comparison.csv/.png` và

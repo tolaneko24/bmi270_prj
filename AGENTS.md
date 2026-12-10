@@ -55,6 +55,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 ## Thực hiện và báo kết quả
 
 - Giải thích mục đích, thao tác, kết quả mong muốn trước bước đo; cuối bước giải đáp.
+- HTML và chữ trên biểu đồ EKF mặc định tiếng Việt theo yêu cầu người dùng;
+  dùng ekf_report_vi.py cho trình bày, giữ tên trường CSV/JSON và toán/QC ổn định.
 - Nếu giao code sửa cho người dùng, giao full project/chỉ rõ branch và commit dùng,
   không yêu cầu chắp vài dòng vào nhiều ZIP không rõ nguồn.
 - Không yêu cầu đo lại X/Y đã đạt sơ bộ nếu không có thay đổi hoặc câu hỏi kiểm chứng mới.

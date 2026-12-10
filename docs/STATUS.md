@@ -17,7 +17,12 @@ giữ phạm vi bằng chứng riêng; cập nhật này thay các dòng “chư
   Q/covariance, causal prefix, giới hạn yaw/false-gravity, context và atomic output.
 - [x] CLI xuất HTML/PNG/CSV/JSON, cấu hình/backend, bảo vệ ghi đè;
   PNG đã render headless và xem ảnh tham chiếu. [Cách chạy](RUN_EKF_COMPARISON.md).
-- [ ] Người dùng chạy/xem so sánh B4.8 trên Windows. Chưa cần cắm COM/nạp firmware.
+- [x] Người dùng cho biết đã mở HTML EKF, yêu cầu chuyển phần đọc sang tiếng Việt.
+  Đã Việt hóa HTML/PNG, thêm bảng/mục đích/cần quan sát và hướng dẫn sinh lại bản mới.
+  So sánh demo và hai capture cũ: toàn bộ CSV/summary JSON/review giữ nguyên từng byte;
+  chạy lại 25 tests EKF liên quan đạt, 0 skip. Chưa kiểm render HTML bằng browser
+  trong môi trường này vì thiếu binary Chromium; đã kiểm cấu trúc/ảnh nhúng và xem PNG.
+- [ ] Chờ người dùng xác nhận bản tiếng Việt và gửi summary; chưa chấm đủ lượt chạy Windows.
 - [ ] B4.7.2 preview cũ: vẫn chờ summary/xác nhận của người dùng, không tự đánh dấu.
 - [ ] Định lượng latency/phase lag, mô hình nhiễu/covariance consistency và live EKF.
 - [ ] SPI 1 → 2 → 8 thật, nguồn/GPIO/gá/heading/khoảng cách và kiểm chuẩn đường cong.

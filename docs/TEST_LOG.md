@@ -311,3 +311,22 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - [Mô hình](EKF_MODEL.md), [hướng dẫn](RUN_EKF_COMPARISON.md),
   [validation](validation/B4_8_EKF_VALIDATION.json).
 
+## B4.8 — Việt hóa HTML/biểu đồ EKF, 10/12/2026
+
+- Người dùng đã mở HTML EKF và yêu cầu bản tiếng Việt để đọc nhanh hơn.
+- Thêm ekf_report_vi.py: tên/mục đích bài thử, bảng so sánh ba bộ lọc, giải thích
+  RMSE, bias/gate/NIS, cấu hình và giới hạn. Trang lang=vi, chữ UTF-8, ảnh nhúng,
+  không yêu cầu mạng. Bản ghi thật không có bảng RMSE/góc chuẩn giả.
+- compare_filters.py đổi tiêu đề/chú giải/nhãn trục PNG và thông báo mở kết quả;
+  core, tham số, raw, schema/tên trường và cách tính số liệu giữ nguyên.
+- Chạy lại 25 bài EKF hiện có: PASS, 0 skip; không thêm test chỉ để khớp lời dịch.
+  Tổng suite trước vẫn 129, không ghi là đã chạy lại cả 129 trong lần giao diện này.
+- Sinh sáu PNG/demo HTML và hai capture cũ. So với bản trước: summary.json,
+  CSV của sáu ca và summary/CSV/review hai capture khớp từng byte.
+- Kiểm HTML bằng parser: lang, liên kết nội trang/tệp, ảnh PNG base64 hợp lệ,
+  phân biệt mô phỏng/thiếu góc chuẩn và trường hợp --no-plot. Đã xem PNG tiếng Việt.
+  Thử Chromium headless nhưng binary không có; chưa xác nhận layout trong browser
+  hoặc Windows. Không dùng kiểm parser/PNG thay bằng chứng tương tác trình duyệt.
+- Cập nhật hướng dẫn pull/sinh lại thư mục mới. HTML cũ không tự đổi theo Git;
+  không cần nạp firmware, cắm COM hoặc đo lại. Giữ các nhánh cũ/main nguyên trạng.
+

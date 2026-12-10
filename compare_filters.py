@@ -8,7 +8,6 @@ from collections import Counter
 from dataclasses import asdict
 import base64
 import csv
-import html
 import json
 import math
 from pathlib import Path
@@ -18,6 +17,7 @@ import numpy as np
 
 from attitude_core import estimate, up_in_body
 from attitude_ekf import BACKEND, EKFConfig, estimate_ekf
+from ekf_report_vi import CASES, render_report
 
 
 def synthetic_case(name):
@@ -128,17 +128,17 @@ def save_plot(path, t, baseline, ekf, title, truth=None):
     import matplotlib.pyplot as plt
     from attitude_core import to_euler
     fig, axes = plt.subplots(4, 1, figsize=(11, 10), sharex=True, layout='constrained')
-    for i, name in enumerate(('Roll', 'Pitch', 'Yaw relative')):
-        for label, values in [('Gyro only',baseline['euler_gyro']),
-                              ('Complementary',baseline['euler']), ('EKF',ekf['euler'])]:
+    for i, name in enumerate(('Góc quanh X (roll)', 'Góc quanh Y (pitch)', 'Góc hướng tương đối (yaw)')):
+        for label, values in [('Chỉ tích phân gyro',baseline['euler_gyro']),
+                              ('Bộ lọc bù (Complementary)',baseline['euler']), ('Bộ lọc Kalman mở rộng (EKF)',ekf['euler'])]:
             axes[i].plot(t, values[:, i], lw=.9, label=label)
         if truth is not None:
-            axes[i].plot(t, to_euler(truth)[:, i], 'k--', lw=1, label='SYNTHETIC truth')
-        axes[i].set_ylabel(name+' (deg)');axes[i].grid(alpha=.25)
+            axes[i].plot(t, to_euler(truth)[:, i], 'k--', lw=1, label='Góc chuẩn mô phỏng')
+        axes[i].set_ylabel(name+' (°)');axes[i].grid(alpha=.25)
     for i, name in enumerate(('x','y','z')):
-        axes[3].plot(t, ekf['residual_bias_dps'][:,i], label='Residual bias '+name)
+        axes[3].plot(t, ekf['residual_bias_dps'][:,i], label='Bias còn dư — trục '+name.upper())
     axes[0].legend(fontsize=8);axes[3].legend(fontsize=8)
-    axes[3].set_ylabel('deg/s');axes[3].set_xlabel('MCU/synthetic read time (s)')
+    axes[3].set_ylabel('Bias còn dư (°/s)');axes[3].set_xlabel('Thời gian đọc trên MCU / mô phỏng (s)')
     axes[3].grid(alpha=.25);fig.suptitle(title,fontsize=11)
     fig.savefig(path,dpi=130);plt.close(fig)
 
@@ -183,16 +183,11 @@ def write_result(out, build):
         stage=Path(tmp)/'result';stage.mkdir()
         summary=build(stage)
         (stage/'summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf-8')
-        sections=[]
+        plots={}
         for path in sorted(stage.glob('*.png')):
             encoded=base64.b64encode(path.read_bytes()).decode('ascii')
-            sections.append('<h2>'+html.escape(path.stem)+'</h2><img style="width:100%;max-width:1100px" src="data:image/png;base64,'+encoded+'">')
-        (stage/'comparison.html').write_text('<!doctype html><meta charset="utf-8"><title>B4.8 EKF comparison</title>'
-            '<body style="font-family:system-ui;margin:24px"><h1>B4.8 / '+html.escape(summary['mode'])+'</h1>'
-            '<p>PC offline. Six axes: no absolute yaw; no independent angle truth for captures. '
-            'Temporal variation is not accuracy. All filters use identical inputs and initialization.</p>'
-            +''.join(sections)+'<details><summary>Summary / settings / limitations</summary><pre style="white-space:pre-wrap">'
-            +html.escape(json.dumps(summary,indent=2,ensure_ascii=False))+'</pre></details></body>',encoding='utf-8')
+            plots[path.stem]=encoded
+        (stage/'comparison.html').write_text(render_report(summary,plots),encoding='utf-8')
         if out.exists():raise FileExistsError('Output appeared during processing')
         stage.rename(out)
     return summary
@@ -220,7 +215,7 @@ def demo(out, plot=True):
             case,baseline,ekf=compare(t,acc,gyro,truth);case['note']=note
             summary['cases'][name]=case
             save_csv(stage/(name+'.csv'),t,baseline,ekf)
-            if plot:save_plot(stage/(name+'.png'),t,baseline,ekf,'SYNTHETIC / '+name,truth)
+            if plot:save_plot(stage/(name+'.png'),t,baseline,ekf,'MÔ PHỎNG — '+CASES[name][0],truth)
         summary['eight_node_pipeline']=bank_smoke()
         return summary
     return write_result(out,build)
@@ -239,7 +234,7 @@ def capture(csv_path,out,plot=True):
                        interpretation='Temporal std/change describe this record; not noise unless static, not angular error/RMSE.')
         (stage/'transport_review.json').write_text(json.dumps(review,indent=2,allow_nan=False)+'\n',encoding='utf-8')
         save_csv(stage/'filter_comparison.csv',t,baseline,ekf)
-        if plot:save_plot(stage/'filter_comparison.png',t,baseline,ekf,'ONE I2C N0 / no independent angle truth')
+        if plot:save_plot(stage/'filter_comparison.png',t,baseline,ekf,'MỘT CẢM BIẾN I²C N0 — chưa có góc chuẩn độc lập')
         return summary
     return write_result(out,build)
 
@@ -258,8 +253,8 @@ def main():
     except (OSError,ValueError,KeyError,AssertionError) as error:
         parser.exit(1,'ERROR: '+str(error)+'\n')
     print(json.dumps(dict(status=summary['status'],mode=summary['mode'],backend=BACKEND),indent=2))
-    print('SAVED:',args.out)
-    print('Open comparison.html. No COM connection or firmware upload was performed.')
+    print('ĐÃ LƯU (SAVED):',args.out)
+    print('Mở comparison.html để xem giải thích bằng tiếng Việt. Không kết nối COM hoặc nạp firmware.')
 
 
 if __name__=='__main__':main()
