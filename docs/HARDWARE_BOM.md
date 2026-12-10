@@ -1,6 +1,6 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 09/12/2026. Đây là BOM chuẩn bị mua/lắp, **không phải xác nhận hệ 8 node đã chạy**.
+Cập nhật 10/12/2026. Đây là BOM chuẩn bị mua/lắp, **không phải xác nhận hệ 8 node đã chạy**.
 Chiều dài dây và dải gá để chốt sau theo yêu cầu người dùng; không lấy 7×5 cm trong
 mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 
@@ -9,8 +9,12 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 - Hiện có 1 BMI270 I²C + 1 ESP32-S3 DevKitC-1 N16R8 đang dùng.
 - Người dùng đã đặt module cho hệ 8 SPI; chưa có xác nhận nhận hàng hoặc kiểm điện.
 - Ảnh sản phẩm cho thấy bo xanh ghi **BMI270 V1.3**, hàng chính 7 chân và hàng phụ 3 chân.
-- Chọn dây nguồn 26 AWG đỏ/đen; dây tín hiệu 28 AWG chỉ cần **2 màu vàng/trắng**.
+- Chọn dây nguồn 26 AWG đỏ/đen; người dùng đổi dây tín hiệu sang **28 AWG một màu trắng**,
+  dùng giấy màu/băng màu và chữ ở cả hai đầu. Quy ước hai màu trước đây được thay thế.
   Đây là quy ước của dự án, không phải chuẩn màu bắt buộc của SPI.
+- Đế module: đề xuất đế nhựa nhỏ, cách điện, chống xoay, giảm kéo dây; làm thử 1 đế
+  trước khi nhân đủ tám. Miếng dán y tế không gel là phương án người dùng đang cân nhắc,
+  chưa có mã/link để kiểm vật liệu, số mặt keo hoặc xác nhận thật sự không gel.
 - Chọn phương án cấp **3,3 V từ chân 3V3 của DevKit**, khi DevKit được cấp USB như hiện tại.
   Phải kiểm nguồn thực tế khi tăng 1 → 2 → 8 module; chưa coi là đã kiểm đủ tải.
 - Header/Dupont dự kiến chuẩn 2,54 mm; cần đối chiếu bước chân thực tế trước khi đặt
@@ -22,20 +26,23 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 |---|---|---|---|---|
 | W01 | Dây nguồn | Silicone mềm, lõi đồng nhiều sợi, 26 AWG, đỏ | 1 lô/cuộn nhỏ | Chốt loại; số mét để sau |
 | W02 | Dây GND | Silicone mềm, lõi đồng nhiều sợi, 26 AWG, đen | 1 lô/cuộn nhỏ | Chốt loại; số mét để sau |
-| W03 | Dây tín hiệu | Silicone mềm, lõi đồng nhiều sợi, 28 AWG, vàng | 1 lô/cuộn nhỏ | SCK và MISO, bắt buộc nhãn phân biệt |
-| W04 | Dây tín hiệu | Silicone mềm, lõi đồng nhiều sợi, 28 AWG, trắng | 1 lô/cuộn nhỏ | MOSI và CS0…CS7, bắt buộc nhãn phân biệt |
+| W03 | Toàn bộ dây tín hiệu SPI | Silicone mềm, lõi đồng nhiều sợi, 28 AWG, trắng | 1 lô/cuộn nhỏ | SCK/MISO/MOSI/CS0…CS7; giấy màu + nhãn chữ hai đầu; số mét để sau |
+| W04 | Dây vàng trong phương án cũ | Không cần mua thêm | 0 | Giữ ID để truy vết BOM, thay bằng W03 một màu trắng |
 | P01 | Bo hàn phân phối | Bo đục lỗ hai mặt khoảng 7×9 cm | 1–2 bo | Dự trù; bố trí cụ thể chưa chốt |
 | P02 | Ống co nhiệt | Bộ cỡ nhỏ khoảng 1,5–4 mm | 1 bộ | Cách điện từng mối hàn; chọn theo đường kính thực |
 | P03 | Băng cách điện | Loại thường hoặc Kapton | 1 cuộn nếu chưa có | Che mặt dưới bo/chân hở |
 | P04 | Dây rút nhỏ | Khoảng 2,5×100 mm | 1 túi nhỏ | Giữ dây, giảm lực kéo lên đầu cắm/mối hàn |
-| P05 | Nhãn + bút không phai | Nhãn nhỏ hoặc co nhiệt có đánh dấu | 1 bộ | Tên tín hiệu ở hai đầu, NodeID, phía VCC |
-| P06 | Velcro | Bề rộng khoảng 15–20 mm | Khoảng 1 m, dự trù | Tháo lắp gá/dây; chưa xác nhận độ chắc khi chuyển động |
-| P07 | Đế gá module + dải nền uốn được, ít giãn | Theo kích thước module và mô hình thật | 8 đế + 1 dải | Chưa chốt kích thước; chưa cần đặt trước |
+| P05 | Giấy/băng màu + bút không phai + băng trong | Nhãn ngắn có chữ, bọc ngoài để chống bong | 1 bộ | CLK/MISO/MOSI/CSi và Ni ở hai đầu; không chỉ nhận diện bằng màu |
+| P06 | Velcro | Bề rộng khoảng 15–20 mm | Tận dụng; mua ít nếu cần cho mô hình | Tùy chọn tháo lắp trên mô hình/đai hoặc giữ bó dây; không bắt buộc mua 1 m để dán da |
+| P07 | Đế gá nhựa riêng cho module | PETG in 3D, nền khoảng 1,5 mm là đề xuất thử, có kê cách điện/chống xoay | Thử 1, sau đó đủ 8 dùng + 2 dự phòng | Đo PCB/chân cắm trước khi chốt CAD, kích thước và độ dày cuối |
 | P08 | Cáp USB có truyền dữ liệu | Đúng cổng DevKit hiện có | 1 sợi | Tận dụng cáp đang chạy ổn |
+| P09 | Miếng/băng dán y tế không gel để cố định thiết bị | Chỉ định tiếp xúc da nguyên vẹn; kiểm rõ một/hai mặt keo | 1 gói/cuộn nhỏ thử trước | Không mặc định điện cực ECG/EMS là loại phù hợp; mã sản phẩm chưa chốt |
+| P10 | Bộ giữ PCB cách điện | Kê/ốc nylon theo lỗ bo thật, hoặc ngàm hai điểm trên đế | 1 bộ thử trước; số lượng theo thiết kế đã khớp | Không mua sẵn M2/M2,5 khi chưa đo lỗ/khoảng trống linh kiện |
+| P11 | Dải nền cho mô hình | Uốn được, ít giãn, theo mô hình sẽ thử | 1 dải nếu dùng | Tùy chọn cho mô hình; không mặc định nối cứng tám đế trên da |
 
 Độ dài một lô bán hàng 5 m/20 m không phải độ dài đường SPI được phép triển khai.
-Chưa có số mét mua cuối cùng hoặc chiều dài bus đã được kiểm. Không cần mua thêm
-hai màu tín hiệu chỉ để phân biệt chức năng; đánh nhãn ở cả hai đầu là bắt buộc.
+Chưa có số mét mua cuối cùng hoặc chiều dài bus đã được kiểm. Một màu trắng dùng
+được; không cần đặt thêm màu vàng chỉ để phân biệt chức năng.
 
 ## Quy ước màu và kết nối
 
@@ -43,8 +50,8 @@ hai màu tín hiệu chỉ để phân biệt chức năng; đánh nhãn ở c�
 |---|---|---|
 | 3,3 V | Đỏ, 26 AWG | 3V3 |
 | GND | Đen, 26 AWG | GND |
-| SCK | Vàng, 28 AWG | CLK |
-| MISO | Vàng, 28 AWG | MISO |
+| SCK | Trắng, 28 AWG | CLK |
+| MISO | Trắng, 28 AWG | MISO |
 | MOSI | Trắng, 28 AWG | MOSI |
 | CS riêng từng module | Trắng, 28 AWG | CS0…CS7 |
 
@@ -52,6 +59,73 @@ Mỗi đường điện vẫn là một sợi dẫn riêng. Với cách chọn n
 có 3 đường SPI dùng chung (SCK/MOSI/MISO) và 8 đường CS riêng, không nối chung CS.
 Bó dây thành cặp chỉ để sắp xếp gọn, không thay việc đánh nhãn hoặc kiểm chất lượng
 tín hiệu. Quy hoạch GND, nhánh bus và tốc độ SPI sẽ chốt khi thiết kế harness.
+
+Làm nhãn dạng cờ nhỏ hoặc quấn giấy có chữ, bọc băng trong để chống mồ hôi/bong.
+Ở nhánh từng node ghi ví dụ `N3-CLK`, `N3-MISO`, `N3-MOSI`, `N3-CS`;
+ở đầu DevKit/bo phân phối, dây CS ghi `CS3`. Ghi tên ở cả hai đầu **trước khi bó dây**,
+kiểm thông mạch rồi mới cấp nguồn. Màu giấy chỉ hỗ trợ nhìn nhanh; chữ mới định danh.
+
+## Đế gá module — phương án đề xuất, chưa có CAD đã kiểm
+
+Đế là chi tiết nhỏ giữ **một PCB BMI270**; khác với dải nền dài hoặc bộ giá kê góc.
+Mỗi module cần một đế, thấp và nhẹ; không đặt cả breadboard/ESP32 lên cùng miếng dán.
+
+| Hạng mục | Yêu cầu cho mẫu thử |
+|---|---|
+| Vật liệu | Đề xuất PETG in 3D, nền khoảng 1,5 mm; đây là lựa chọn chế tạo thử, không là chứng nhận tiếp xúc da |
+| Mặt bằng | Theo PCB thật, chừa khoảng 2–3 mm mỗi bên làm mép/cánh giữ; chưa chốt dài×rộng bằng mm |
+| Mặt dưới | Phẳng, bo góc/mài nhẵn; lớp tiếp xúc da là vật liệu dán đúng chỉ định, không để chân hàn chạm da |
+| Giữ PCB | Kê cách điện và cố định ít nhất hai điểm chống xoay; đo lỗ rồi mới chọn ốc nylon, hoặc dùng ngàm đúng PCB |
+| Khoảng hở | Cao hơn phần chân hàn/đầu cắm nhô xuống; 1,5 mm là độ dày nền, không phải tổng chiều cao đế |
+| Đầu dây | Chừa chỗ rút đầu cái 1×7; có tai/khe giữ dây để lực kéo không dồn vào PCB hoặc miếng dán |
+| Căn trục | Có nhãn N0…N7, dấu X+/Y+ và một cạnh định hướng rõ để không lắp ngược |
+| Cách gắn | Cánh đế để miếng dán phủ xuống da/mô hình; Velcro có thể dùng ở phương án mô hình tháo lắp |
+
+Không tự lấy ảnh bo xoay hoặc bước chân 2,54 mm để suy kích thước toàn PCB.
+Chỉ cần báo bên in: **đế PETG thấp, 1 PCB, có hai điểm giữ chống xoay, tai giữ dây,
+mặt dưới phẳng và bo góc**; bổ sung kích thước sau khi đo bo/chân cắm thật.
+Làm một mẫu, thử cắm/rút và kéo dây nhẹ trên bàn/mô hình; không rơ/không cấn chân hàn
+mới làm tiếp bảy đế còn lại và hai dự phòng. Chưa cần mua cả bộ đế đóng kín hoặc lót
+EVA/xốp dày dưới PCB; độ mềm/rơ giữa PCB và đế có thể tạo thêm chuyển động cần kiểm.
+
+## Miếng dán y tế hay Velcro?
+
+Người dùng nói **“mình nghĩ là không có gel”**: ghi là lựa chọn dự kiến, không xác nhận
+loại hàng cụ thể. IMU không cần điện cực dẫn điện, gel hoặc dây điện cực nối vào cơ thể.
+Chọn theo chức năng **cố định thiết bị trên da**, không chỉ theo tên “điện cực y tế”.
+
+| Cách gá | Điểm hữu ích | Điều còn phải kiểm |
+|---|---|---|
+| Miếng dán y tế phù hợp + đế thấp | Có thể gắn riêng từng node, không cần quấn đai quanh thân; đề xuất thử khi muốn bám bề mặt da | Keo, diện tích dán, mồ hôi, vị trí và lực kéo dây quyết định độ giữ; vật tư tiêu hao, chưa chứng minh chắc hơn Velcro |
+| Velcro gắn trên đai/dải nền | Tháo lắp và tái sử dụng thuận tiện, phù hợp thử trên mô hình | Lớp móc–vòng/đai có thể rơ, trượt hoặc bị kéo; không dán keo Velcro thông thường trực tiếp lên da |
+
+Đề xuất hiện tại: **đế nhựa riêng + miếng dán y tế không gel** cho cách gá trên da;
+giữ Velcro như lựa chọn cho mô hình/đai và quản lý dây. Không kết luận phương án nào
+đúng hơn trước khi thử cùng chuyển động và cùng cách đi dây. Thay cách gá cần xác lập
+lại vị trí/hướng gắn; không mặc định calibration cũ còn đúng.
+
+Phân biệt hai kiểu dán:
+
+- **Một mặt keo:** dùng miếng dán phủ qua cánh/mép đế và bám xuống da hai bên;
+  không đặt đế lên mặt không keo rồi coi như đã dính. Chừa đủ mép bám theo sản phẩm thật.
+- **Hai mặt keo chuyên cho da/thiết bị:** một mặt giữ đáy đế, một mặt bám da;
+  phải kiểm chỉ định của cả vật liệu, không thay bằng băng hai mặt công nghiệp.
+
+Nếu miếng có nút bấm/tiếp điểm, không mặc định nút đó giữ chống xoay cho PCB.
+Làm vòng dây chùng nhỏ và neo bó dây riêng để giảm kéo; không để dây căng kéo tám đế
+thành một dải. Phần tiếp xúc da theo hướng dẫn nhà sản xuất, dùng trên da nguyên vẹn
+và ngừng dùng khi kích ứng. Gá chắc hơn vẫn không loại được chuyển động da/mô mềm;
+đường cong đo trên bề mặt không tự trở thành đường cong xương bên dưới.
+
+Nguồn và giới hạn: [Solventum Medical Tape 4576](https://www.solventum.com/en-us/home/f/b5005369004/)
+là ví dụ hãng phân biệt băng dùng để gắn thiết bị lên da; **không phải yêu cầu mua
+cuộn OEM này hoặc cam kết thời gian bám cho bộ gá tự làm**.
+[Danh mục điện cực ECG](https://www.solventum.com/en-us/home/medical/patient-monitoring-and-management/ecg-electrodes/)
+cho thấy điện cực có nhiều nền keo/gel, không thể suy từ tên gọi.
+[Weber và cộng sự, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11505205/)
+nghiên cứu IMU ở gối và ảnh hưởng cấu hình gá/mô mềm; không là phép so sánh trực tiếp
+miếng dán chưa chọn với Velcro trên lưng của dự án. Đế và phương án dán ở trên là
+đề xuất kỹ thuật cần thử, chưa có dữ liệu đo hoặc kích thước gá cuối.
 
 ## Header và đầu cắm — chọn phương án phù hợp
 
@@ -139,7 +213,7 @@ giá thấp nhất của listing nhiều biến thể làm giá đúng của 28 
   (tên bo và pinout lấy từ ảnh/mô tả người dùng cung cấp, chưa có schematic của bo này).
 - Listing dây có ghi 28 AWG: https://shopee.vn/product/1427783833/40568832989
   và https://shopee.vn/product/952445437/24282812565. Chưa xác nhận tồn kho từng màu,
-  giá từng biến thể hoặc chất lượng thực tế; chọn đúng 28 AWG, vàng/trắng nếu có.
+  giá từng biến thể hoặc chất lượng thực tế; chọn đúng 28 AWG, màu trắng theo phương án mới.
 - [Bosch BMI270 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf),
   bảng dòng tiêu thụ, giới hạn logic và sơ đồ primary SPI.
 - [Espressif DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)

@@ -19,7 +19,8 @@ Không hỏi lại link hoặc yêu cầu chốt chiều dài ngay; người dù
 Xem [BOM và pinout quan sát](HARDWARE_BOM.md).
 
 Đã chọn nguồn mục tiêu **3,3 V từ chân 3V3 của DevKit**; dây 26 AWG đỏ/đen, 28 AWG
-vàng/trắng, Dupont/header dự kiến 2,54 mm. Chưa có kiểm đủ tải, schematic của module,
+trắng có giấy/băng màu và nhãn chữ hai đầu, Dupont/header dự kiến 2,54 mm.
+Chưa có kiểm đủ tải, schematic của module,
 đo VDDIO hoặc xác nhận bước chân cơ khí. Cần làm các việc đó và chốt GPIO/CS trước khi
 lắp đủ tám node. Không suy khả năng chịu tín hiệu 5 V từ mô tả VCC của shop.
 
@@ -30,7 +31,9 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 - [x] Chốt ESP32-S3 DevKitC-1 N16R8, hệ cuối 8 node SPI.
 - [x] Có bản 1 I²C: CRC, quản lý phiên đo, phục hồi, xử lý offline/live và chặn dựng khi thiếu node.
 - [x] Nhận link/ảnh module BMI270 V1.3, đối chiếu nhóm nhãn chân SPI chính.
-- [x] Chốt phương án dây hai màu tín hiệu, nguồn mục tiêu 3V3 từ DevKit; xem BOM.
+- [x] Chốt lại dây tín hiệu một màu trắng có nhãn; nguồn mục tiêu 3V3 từ DevKit; xem BOM.
+- [ ] Đo bo/chân cắm/lỗ, làm thử một đế PETG thấp chống xoay và giảm kéo dây;
+  chọn miếng dán y tế không gel đúng chức năng cố định, chưa chốt sản phẩm hoặc hơn Velcro.
 - [ ] Kiểm module thật: bước chân, nguồn/VDDIO, dòng tải và phần ổn áp/chuyển mức.
 - [ ] Kiểm nguồn khi tăng 1 → 2 → 8; không coi lựa chọn 3V3 là đã kiểm đủ tải.
 - [ ] Lập bảng: NodeID logic → vị trí gá → chân CS. Chọn GPIO cho bus và CS

@@ -90,14 +90,17 @@ Code một I²C, firmware, Bosch và dependencies giữ nguyên. Giao diện B4.
 người dùng mở; xác nhận B4.7.1 không tự áp dụng cho bản mới.
 
 
-## Bàn giao báo cáo và BOM — 09/12/2026
+## Bàn giao báo cáo và BOM — cập nhật 10/12/2026
 
-BOM chốt 26 AWG đỏ/đen cho nguồn, 28 AWG vàng/trắng cho tín hiệu; dùng nhãn
+BOM chốt 26 AWG đỏ/đen cho nguồn, 28 AWG **một màu trắng** cho tín hiệu; dùng giấy/băng màu và nhãn chữ
 CLK/MISO/MOSI/CS0…CS7. Nguồn mục tiêu 3,3 V từ DevKit chưa kiểm đủ tải;
-chiều dài và gá để sau. Header/Dupont dự kiến 2,54 mm, cần đối chiếu bo thật.
+chiều dài để sau. Đế đề xuất PETG thấp, thử 1 mẫu theo PCB thật; miếng dán y tế
+không gel đang được cân nhắc, chưa khẳng định bám chắc hơn Velcro. Header/Dupont
+dự kiến 2,54 mm, cần đối chiếu bo thật.
 [BOM](docs/HARDWARE_BOM.md) phân biệt thử trên bàn, đuôi bấm sẵn và tự bấm cos để tránh mua trùng.
 
 Agent LaTeX bắt đầu ở [REPORT_HANDOFF](docs/REPORT_HANDOFF.md). Đã có phần một node
-thật và mô phỏng để viết; EKF bắt buộc nhưng chưa có mã/kết quả, 8 SPI thật chưa chạy,
-B4.7.2 mới vẫn chờ xác nhận preview. Báo cáo cần mẫu LaTeX từ người dùng.
+thật và mô phỏng để viết; EKF offline B4.8 đã có mã/kết quả, 8 SPI thật chưa chạy,
+B4.7.2 mới vẫn chờ xác nhận preview. Nguồn báo cáo LaTeX chưa được nhập vào repo;
+agent cần bộ mẫu để triển khai, không tự lấy thông tin bìa từ ví dụ.
 

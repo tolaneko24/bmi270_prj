@@ -15,7 +15,11 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 - Hệ cuối: 8 BMI270 thật qua SPI + ESP32-S3 N16R8, đường cong3D bề mặt.
 - Hiện có một I²C N0, bảy OFFLINE. Đã có link/ảnh bo đặt mua BMI270 V1.3,
   thấy đủ chân SPI chính; chưa xác nhận nhận hàng, kiểm điện hoặc GPIO/CS cuối.
-  Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG vàng/trắng.
+  Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG
+  một màu trắng + giấy/băng màu và chữ ở hai đầu (thay phương án vàng/trắng trước).
+  Đế đề xuất PETG thấp, chống xoay/neo dây, thử 1 trước khi nhân đủ 8; chưa có
+  CAD/kích thước đã kiểm. User dự kiến miếng dán y tế không gel, chưa rõ mã/số mặt keo;
+  không coi điện cực hoặc nút bấm là gá chống xoay, không khẳng định hơn Velcro.
   Chiều dài để sau theo yêu cầu người dùng; không hỏi lại link hoặc ép chốt chiều dài ngay.
 - B4.4V2 và bốn tình huống B4.5 đã kiểm đủfile: Ctrl+C/reset/rútUSB/chạy phiên mới.
   Resume5933N0/60s,CRC/read/tx0, session/boot/bias mới; chỉ manualreconnect.

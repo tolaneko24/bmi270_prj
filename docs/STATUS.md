@@ -1,5 +1,20 @@
 # Trạng thái hiện tại — 10/12/2026
 
+## Cập nhật BOM — dây một màu và phương án đế gá
+
+- [x] Theo lựa chọn mới của người dùng, tín hiệu dùng 28 AWG **một màu trắng**;
+  nhãn chữ CLK/MISO/MOSI/CSi + Ni hai đầu, giấy màu bọc băng trong. Nguồn giữ 26 AWG đỏ/đen.
+- [x] [BOM](HARDWARE_BOM.md) đã bổ sung đế PETG thấp, cách điện/giữ hai điểm chống xoay,
+  neo giảm kéo dây; làm thử 1 đế, rồi đủ 8 dùng +2 dự phòng nếu mẫu khớp.
+- [x] So sánh miếng dán y tế/Velcro và phân biệt một/hai mặt keo. Người dùng mới
+  dự kiến không gel; chưa có sản phẩm cụ thể. Không đánh dấu độ bám/kích ứng/độ đúng đã kiểm.
+- [ ] Đo PCB/chân cắm/lỗ thật, chốt CAD/chiều cao kê và thử một đế trên bàn/mô hình.
+- [ ] Chốt miếng dán theo đúng chỉ định, thử giữ/giảm kéo/chống xoay trước khi dùng đủ tám.
+
+Chiều dài tổng dây/dải và bảy khoảng cách để sau như đã yêu cầu. Chỉ sửa tài liệu,
+không thay firmware, code EKF, dữ liệu hoặc số tests. Chi tiết vật liệu/kích thước là
+đề xuất mẫu thử, không phải sản phẩm đã được chứng nhận tiếp xúc da hoặc hệ đã lắp.
+
 ## Việc vừa hoàn thành và việc đang chờ — B4.8
 
 Nhánh hiện hành `feat/b4-8-ekf`, base `e6f6c87` của B4.7. Các mốc cũ bên dưới
@@ -39,7 +54,7 @@ Không thay firmware/Bosch/protocol/thu dữ liệu/QC/dependencies hoặc branc
 - Hiện có 1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8; người dùng đã đặt bo BMI270 V1.3
   cho hệ SPI, cung cấp link và ảnh nhãn chân. Chưa xác nhận nhận hàng/kiểm điện.
 - [BOM](HARDWARE_BOM.md): nguồn mục tiêu 3,3 V từ DevKit; chưa kiểm đủ tải.
-  Dây 26 AWG đỏ/đen, 28 AWG vàng/trắng; chiều dài để sau, GPIO/CS chưa chốt.
+  Dây 26 AWG đỏ/đen, 28 AWG trắng có nhãn; chiều dài để sau, GPIO/CS chưa chốt.
 - Dự kiến nộp cuối12/2026, bảo vệ giữa01/2027; ngày chính thức chưa xác nhận.
 - Không tự dùng lại H/L của gá chữ nhật cho bài góc mới; CRC/recovery không cần gá.
 

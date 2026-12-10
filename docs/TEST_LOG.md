@@ -330,3 +330,19 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Cập nhật hướng dẫn pull/sinh lại thư mục mới. HTML cũ không tự đổi theo Git;
   không cần nạp firmware, cắm COM hoặc đo lại. Giữ các nhánh cũ/main nguyên trạng.
 
+## BOM — đế gá, miếng dán và dây một màu, 10/12/2026
+
+- Người dùng chọn mua dây tín hiệu chỉ một màu trắng, đánh dấu giấy màu. BOM thay
+  phương án vàng/trắng; giữ nguồn đỏ/đen, bổ sung chữ CLK/MISO/MOSI/CSi + NodeID ở
+  hai đầu và bọc nhãn chống bong. Không chốt thêm số mét hoặc chiều dài bus.
+- Bổ sung đề xuất đế PETG thấp/cách điện, hai điểm giữ chống xoay và neo dây;
+  nền khoảng 1,5 mm, mép chừa 2–3 mm chỉ là gợi ý cho mẫu thử, chưa phải CAD đã đo.
+  Kê phải đủ tránh chân hàn/đầu cắm nhô; thử một đế trước khi làm đủ tám và dự phòng.
+- Người dùng nghĩ miếng dán không gel, chưa đưa mã/link; chưa xác nhận loại hoặc độ
+  bám. Phân biệt vật tư cố định thiết bị với điện cực ECG/EMS, một/hai mặt keo;
+  giữ Velcro như phương án tháo lắp trên mô hình/đai, chưa kết luận loại nào hơn.
+- Nguồn hãng phân biệt băng gắn thiết bị và điện cực; nghiên cứu IMU ở gối chỉ hỗ trợ
+  giới hạn mô mềm/cấu hình gá, không là số đo của hệ dự án. Các nguồn được ghi trong BOM.
+- Chỉ sửa tài liệu và kiểm liên kết/tính nhất quán. Không tạo test runtime, không
+  chạy lại firmware/EKF hoặc thu dữ liệu; không gọi đế/miếng dán đã được kiểm thực tế.
+
