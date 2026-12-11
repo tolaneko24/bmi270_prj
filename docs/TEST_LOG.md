@@ -346,3 +346,26 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Chỉ sửa tài liệu và kiểm liên kết/tính nhất quán. Không tạo test runtime, không
   chạy lại firmware/EKF hoặc thu dữ liệu; không gọi đế/miếng dán đã được kiểm thực tế.
 
+## Đủ8 module SPI, fomex và lộ trình có tham chiếu — 11/12/2026
+
+- USER-REPORTED: đã nhận8 BMI270 hỗ trợ SPI, có fomex/ESP32-S3; dây AWG đang chờ.
+  Chưa có kết quả kiểm điện/SPI trên hệ mới. Giữ nguyên bằng chứng một I²C cũ.
+- Lộ trình mới: 1SPI → kiểm lần lượt8 →2SPI →8SPI/capture/QC thật →gá/hướng chung/
+  khoảng cách →tham chiếu góc/curve độc lập →so bộ lọc/live/báo cáo. Lịch đến cuối12
+  và giữa01 là kế hoạch có điều kiện dây/nguồn/thiết bị tham chiếu, không phải kết quả.
+- Ưu tiên một đế fomex mẫu, chưa bắt in PETG hoặc coi tấm hiện có đã đạt độ cứng/gá.
+- Ghi yêu cầu agent tự cập nhật tài liệu/Git sau mốc mới, hướng dẫn bài/HTML từ đầu
+  nhưng ngắn và kỹ thuật đúng. Không phải giám sát nền hoặc quyền tự merge/publish.
+- Thêm ROADMAP_2026_12.md và VALIDATION_REFERENCE_POLICY.md; tách IEEE/datasheet/
+  paper/tham chiếu/engineering. IEEE2700/1293 mới đọc scope công khai, chưa toàn văn;
+  không gán clause hoặc chứng nhận. BoschDS000-08 rev1.6 Mar2026 đã kiểm đơn vị/ID;
+  giữ revision/metadata dữ liệu cũ. Bài IEEEICORR dùng optical reference là ví dụ
+  phương pháp, không lấy số lỗi bài làm chuẩn đạt cho hệ này. GUM cho bất định,
+  NIST cho phân vị NIS theo giả thiết; không gán chúng là IEEE.
+- Các mốc0,05°/s, SD200µs, age20ms/skew5ms,0,5°/3mm mô phỏng và defaults EKF
+  được phân loại lại đúng ý nghĩa, không thay runtime/gate hay tính lại raw để ép PASS.
+- TemplateDATN.zip đã đọc trong phiên, user giữ khung LaTeX, danh mục/hình thức sau;
+  chưa nhập nguồn mẫu vào repo, chưa có bản báo cáo PDF đã biên dịch.
+- Lần cập nhật này chỉ sửa tài liệu, kiểm đường dẫn/tính nhất quán và phạm vi diff;
+  không chạy runtime tests/flash/đo, không thay129 tests lịch sử hoặc tạo SPI PASS giả.
+

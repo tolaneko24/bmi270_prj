@@ -1,19 +1,21 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 10/12/2026. Đây là BOM chuẩn bị mua/lắp, **không phải xác nhận hệ 8 node đã chạy**.
+Cập nhật 11/12/2026. Đây là BOM vật tư/kế hoạch lắp, **không phải xác nhận hệ 8 node đã chạy**.
 Chiều dài dây và dải gá để chốt sau theo yêu cầu người dùng; không lấy 7×5 cm trong
 mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 
 ## Những gì đã chốt và đã biết
 
-- Hiện có 1 BMI270 I²C + 1 ESP32-S3 DevKitC-1 N16R8 đang dùng.
-- Người dùng đã đặt module cho hệ 8 SPI; chưa có xác nhận nhận hàng hoặc kiểm điện.
+- USER-REPORTED11/12: có đủ **8 BMI270 hỗ trợ SPI**, ESP32-S3 N16R8 và **fomex**.
+  Chưa kiểm điện/SPI/module mapping thật; runtime một I²C đã kiểm được giữ lại.
+- Dây AWG đang chờ, chưa có ngày nhận; chưa xác nhận đã giao đủ từng loại/màu.
 - Ảnh sản phẩm cho thấy bo xanh ghi **BMI270 V1.3**, hàng chính 7 chân và hàng phụ 3 chân.
 - Chọn dây nguồn 26 AWG đỏ/đen; người dùng đổi dây tín hiệu sang **28 AWG một màu trắng**,
   dùng giấy màu/băng màu và chữ ở cả hai đầu. Quy ước hai màu trước đây được thay thế.
   Đây là quy ước của dự án, không phải chuẩn màu bắt buộc của SPI.
-- Đế module: đề xuất đế nhựa nhỏ, cách điện, chống xoay, giảm kéo dây; làm thử 1 đế
-  trước khi nhân đủ tám. Miếng dán y tế không gel là phương án người dùng đang cân nhắc,
+- Đế module: **ưu tiên fomex sẵn có**, làm một mẫu chống xoay/giảm kéo dây;
+  PETG chỉ dự phòng. Chưa đo loại/độ dày hoặc kiểm độ rơ/độ võng.
+  Miếng dán y tế không gel là phương án người dùng đang cân nhắc,
   chưa có mã/link để kiểm vật liệu, số mặt keo hoặc xác nhận thật sự không gel.
 - Chọn phương án cấp **3,3 V từ chân 3V3 của DevKit**, khi DevKit được cấp USB như hiện tại.
   Phải kiểm nguồn thực tế khi tăng 1 → 2 → 8 module; chưa coi là đã kiểm đủ tải.
@@ -34,11 +36,12 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 | P04 | Dây rút nhỏ | Khoảng 2,5×100 mm | 1 túi nhỏ | Giữ dây, giảm lực kéo lên đầu cắm/mối hàn |
 | P05 | Giấy/băng màu + bút không phai + băng trong | Nhãn ngắn có chữ, bọc ngoài để chống bong | 1 bộ | CLK/MISO/MOSI/CSi và Ni ở hai đầu; không chỉ nhận diện bằng màu |
 | P06 | Velcro | Bề rộng khoảng 15–20 mm | Tận dụng; mua ít nếu cần cho mô hình | Tùy chọn tháo lắp trên mô hình/đai hoặc giữ bó dây; không bắt buộc mua 1 m để dán da |
-| P07 | Đế gá nhựa riêng cho module | PETG in 3D, nền khoảng 1,5 mm là đề xuất thử, có kê cách điện/chống xoay | Thử 1, sau đó đủ 8 dùng + 2 dự phòng | Đo PCB/chân cắm trước khi chốt CAD, kích thước và độ dày cuối |
+| P07 | Đế gá fomex riêng cho module | Dùng fomex đã có, đo độ dày; kê cách điện/giữ hai điểm/neo dây | Thử1, sau đó đủ8 dùng; dự phòng tùy vật liệu | Chưa có đế đã kiểm; không yêu cầu mua PETG trước |
 | P08 | Cáp USB có truyền dữ liệu | Đúng cổng DevKit hiện có | 1 sợi | Tận dụng cáp đang chạy ổn |
 | P09 | Miếng/băng dán y tế không gel để cố định thiết bị | Chỉ định tiếp xúc da nguyên vẹn; kiểm rõ một/hai mặt keo | 1 gói/cuộn nhỏ thử trước | Không mặc định điện cực ECG/EMS là loại phù hợp; mã sản phẩm chưa chốt |
 | P10 | Bộ giữ PCB cách điện | Kê/ốc nylon theo lỗ bo thật, hoặc ngàm hai điểm trên đế | 1 bộ thử trước; số lượng theo thiết kế đã khớp | Không mua sẵn M2/M2,5 khi chưa đo lỗ/khoảng trống linh kiện |
 | P11 | Dải nền cho mô hình | Uốn được, ít giãn, theo mô hình sẽ thử | 1 dải nếu dùng | Tùy chọn cho mô hình; không mặc định nối cứng tám đế trên da |
+| P12 | Đế PETG tùy chọn | In theo PCB, nền1,5mm chỉ là đề xuất trước đây | Chỉ tính khi fomex không đáp ứng | Không bắt buộc mua/in; chưa có CAD/độ dày đã kiểm |
 
 Độ dài một lô bán hàng 5 m/20 m không phải độ dài đường SPI được phép triển khai.
 Chưa có số mét mua cuối cùng hoặc chiều dài bus đã được kiểm. Một màu trắng dùng
@@ -67,25 +70,30 @@ kiểm thông mạch rồi mới cấp nguồn. Màu giấy chỉ hỗ trợ nh�
 
 ## Đế gá module — phương án đề xuất, chưa có CAD đã kiểm
 
+**Từ11/12 dùng fomex sẵn có.** Cắt riêng mỗi đế theo PCB thật, mài/bo cạnh, kê tránh
+chân hàn và giữ chống xoay. Đo độ dày/thử độ võng; không suy mọi tấm gọi là fomex có
+cùng tính chất hoặc phù hợp tiếp xúc da. Thử một đế trên bàn/mô hình trước khi làm
+đủ tám. Không cần in3D ngay, không coi fomex là bìa giấy hoặc ép tám node lên thanh dài cứng.
+
 Đế là chi tiết nhỏ giữ **một PCB BMI270**; khác với dải nền dài hoặc bộ giá kê góc.
 Mỗi module cần một đế, thấp và nhẹ; không đặt cả breadboard/ESP32 lên cùng miếng dán.
 
 | Hạng mục | Yêu cầu cho mẫu thử |
 |---|---|
-| Vật liệu | Đề xuất PETG in 3D, nền khoảng 1,5 mm; đây là lựa chọn chế tạo thử, không là chứng nhận tiếp xúc da |
+| Vật liệu | Fomex sẵn có, độ dày cần đo/thử; PETG1,5mm chỉ là dự phòng, không là chứng nhận tiếp xúc da |
 | Mặt bằng | Theo PCB thật, chừa khoảng 2–3 mm mỗi bên làm mép/cánh giữ; chưa chốt dài×rộng bằng mm |
 | Mặt dưới | Phẳng, bo góc/mài nhẵn; lớp tiếp xúc da là vật liệu dán đúng chỉ định, không để chân hàn chạm da |
 | Giữ PCB | Kê cách điện và cố định ít nhất hai điểm chống xoay; đo lỗ rồi mới chọn ốc nylon, hoặc dùng ngàm đúng PCB |
-| Khoảng hở | Cao hơn phần chân hàn/đầu cắm nhô xuống; 1,5 mm là độ dày nền, không phải tổng chiều cao đế |
+| Khoảng hở | Cao hơn chân hàn/đầu cắm nhô xuống; độ dày tấm không phải khoảng kê/tổng chiều cao đế |
 | Đầu dây | Chừa chỗ rút đầu cái 1×7; có tai/khe giữ dây để lực kéo không dồn vào PCB hoặc miếng dán |
 | Căn trục | Có nhãn N0…N7, dấu X+/Y+ và một cạnh định hướng rõ để không lắp ngược |
 | Cách gắn | Cánh đế để miếng dán phủ xuống da/mô hình; Velcro có thể dùng ở phương án mô hình tháo lắp |
 
 Không tự lấy ảnh bo xoay hoặc bước chân 2,54 mm để suy kích thước toàn PCB.
-Chỉ cần báo bên in: **đế PETG thấp, 1 PCB, có hai điểm giữ chống xoay, tai giữ dây,
+Nếu chuyển sang in3D, báo bên in: **đế PETG thấp, 1 PCB, có hai điểm giữ chống xoay, tai giữ dây,
 mặt dưới phẳng và bo góc**; bổ sung kích thước sau khi đo bo/chân cắm thật.
 Làm một mẫu, thử cắm/rút và kéo dây nhẹ trên bàn/mô hình; không rơ/không cấn chân hàn
-mới làm tiếp bảy đế còn lại và hai dự phòng. Chưa cần mua cả bộ đế đóng kín hoặc lót
+mới làm tiếp bảy đế còn lại, dự phòng tùy vật liệu. Chưa cần mua cả bộ đế đóng kín hoặc lót
 EVA/xốp dày dưới PCB; độ mềm/rơ giữa PCB và đế có thể tạo thêm chuyển động cần kiểm.
 
 ## Miếng dán y tế hay Velcro?
@@ -222,3 +230,5 @@ giá thấp nhất của listing nhiều biến thể làm giá đúng của 28 
   Đây là ví dụ thông số; không khẳng định mọi cos bán dưới tên Dupont đều giống nhau.
 
 Đọc tiếp: [kiểm SPI 1 → 2 → 8](NEXT_SPI_CHECKLIST.md).
+Xem [lộ trình](ROADMAP_2026_12.md) và [nguồn/ý nghĩa tham số](VALIDATION_REFERENCE_POLICY.md).
+Kích thước vật tư/gá là đề xuất thiết kế, không được gắn nhãn chuẩn IEEE.

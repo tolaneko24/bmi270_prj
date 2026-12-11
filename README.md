@@ -1,8 +1,14 @@
 # Tung — ESP32-S3 / BMI270
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
-**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**. Người dùng đã đặt bo BMI270 V1.3
-cho hệ SPI và cung cấp ảnh; chưa có xác nhận nhận hàng/kiểm phần cứng.
+**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8** là bản đã kiểm trước đó. Ngày 11/12,
+người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**, đang chờ dây AWG;
+chưa kiểm SPI/nguồn thật. Nhận module không đồng nghĩa hệ tám node đã hoạt động.
+
+**Ưu tiên hiện tại:** [lộ trình 11/12 → nộp/bảo vệ](docs/ROADMAP_2026_12.md):
+1 SPI → kiểm lần lượt 8 module → 2 SPI → 8 SPI → gá/tham chiếu ngoài → đánh giá.
+[Nguồn tham số và quy tắc chấm](docs/VALIDATION_REFERENCE_POLICY.md) phân biệt
+tiêu chuẩn IEEE, thông số hãng, tham chiếu độc lập và ngưỡng kỹ thuật tự đặt.
 
 **Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60s, 98,88 reads/s,
 không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8 node thật.
@@ -18,6 +24,7 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 | Cần làm gì? | Đọc |
 |---|---|
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
+| Kế hoạch hiện hành khi đã có 8 module | [Lộ trình](docs/ROADMAP_2026_12.md), [nguồn/kiểm chứng](docs/VALIDATION_REFERENCE_POLICY.md) |
 | Agent viết báo cáo LaTeX | [Bàn giao báo cáo](docs/REPORT_HANDOFF.md), [ma trận bằng chứng](docs/REPORT_EVIDENCE_MATRIX.md) |
 | Mua dây, header và vật tư | [BOM đã thống nhất](docs/HARDWARE_BOM.md) |
 | Chạy và hiểu EKF trên PC | [So sánh EKF](docs/RUN_EKF_COMPARISON.md), [mô hình](docs/EKF_MODEL.md), [checklist](docs/PLAN_EKF.md) |
@@ -75,7 +82,7 @@ Repo đã có remote GitHub và lịch sử commit. Tài liệu archive giữ b�
 trạng thái hiện hành nằm ở STATUS và ma trận bằng chứng.
 
 
-**Bước hiện tại B4.7:** nhánh feat/b4-7-curve-pipeline, 12 scene SYNTHETIC và kiểm tra chặn dựng khi chỉ có N0.
+**Mốc B4.7 đã có:** nhánh feat/b4-7-curve-pipeline, 12 scene SYNTHETIC và kiểm tra chặn dựng khi chỉ có N0.
 Người dùng đã xem hết giao diện và gửi hai summary khớp tham chiếu; B4.7.1 hoàn tất
 ở phạm vi phần mềm và kiểm tra thiếu node. Chưa kiểm chứng hệ 8 cảm biến thật.
 [Bước kế: chuẩn bị SPI](docs/NEXT_SPI_CHECKLIST.md) đã có link/ảnh module; cần kiểm
@@ -94,7 +101,7 @@ người dùng mở; xác nhận B4.7.1 không tự áp dụng cho bản mới.
 
 BOM chốt 26 AWG đỏ/đen cho nguồn, 28 AWG **một màu trắng** cho tín hiệu; dùng giấy/băng màu và nhãn chữ
 CLK/MISO/MOSI/CS0…CS7. Nguồn mục tiêu 3,3 V từ DevKit chưa kiểm đủ tải;
-chiều dài để sau. Đế đề xuất PETG thấp, thử 1 mẫu theo PCB thật; miếng dán y tế
+chiều dài để sau. Đã có fomex làm đế thử theo PCB thật, PETG là dự phòng; miếng dán y tế
 không gel đang được cân nhắc, chưa khẳng định bám chắc hơn Velcro. Header/Dupont
 dự kiến 2,54 mm, cần đối chiếu bo thật.
 [BOM](docs/HARDWARE_BOM.md) phân biệt thử trên bàn, đuôi bấm sẵn và tự bấm cos để tránh mua trùng.

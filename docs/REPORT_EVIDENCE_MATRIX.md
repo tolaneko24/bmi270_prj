@@ -1,6 +1,6 @@
 # Ma trận bằng chứng để viết báo cáo
 
-Cập nhật 10/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
+Cập nhật 11/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
 B4.8 trên nhánh `feat/b4-8-ekf`, từ base `e6f6c87`; thêm mã/validation EKF offline.
 Các mục E01–E14 giữ phạm vi/mốc bằng chứng trước B4.8, không nâng lại mức kiểm.
 Agent viết báo cáo phải ghi commit thực tế đã đọc và
@@ -40,12 +40,13 @@ cập nhật ma trận riêng khi có thêm dữ liệu, không coi bảng này 
 
 | ID | Nội dung | Trạng thái hiện tại | Có thể viết | Còn cần |
 |---|---|---|---|---|
-| P01 | Hệ cuối 8 BMI270 SPI | Đã chốt mục tiêu, người dùng báo đã đặt; chưa nhận/kiểm | Kiến trúc mục tiêu, kế hoạch 1 → 2 → 8, chọn bus | Module thật, mapping/GPIO, driver, nguồn, thông lượng và capture/QC đa node |
-| P02 | Bo BMI270 V1.3 và BOM | USER-REPORTED qua ảnh/mô tả; xem [BOM](HARDWARE_BOM.md) | Nhãn bo/pinout quan sát, vật tư và phương án nguồn dự kiến | Schematic/kiểm điện, bước chân, nguồn đủ tải và kích thước gá; không viết đã lắp xong |
+| P01 | Hệ cuối8SPI | USER-REPORTED11/12 đã nhận8 BMI270 có SPI; chưa kiểm | Đã có vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping/GPIO/driver/nguồn/capture thật; nhận hàng không là SPI PASS |
+| P02 | Bo/BOM/gá | Có8 SPI/fomex theo user, AWG chờ; ảnhV1.3 trước đó, xem [BOM](HARDWARE_BOM.md) | Phương án nguồn/đế fomex/dây trắng | Đối chiếu hàng thật, kiểm điện/nguồn/gá; không viết PETG bắt buộc hoặc hệ đã chạy |
 | P03 | EKF/Kalman | Bắt buộc, offline B4.8 đã có mã/kết quả (E15), phần còn lại đang làm | Mô hình, mã offline, so sánh có chuẩn mô phỏng và cả ca thất bại | Phase lag/nhiễu/consistency, live và SPI thật; không gọi 104 tests cũ là kiểm EKF hoặc temporal SD là accuracy |
 | P04 | Heading chung, hướng gá, 7 khoảng cách | Chưa hiệu chuẩn/đo cho gá thật | Mô hình và phương pháp dự kiến theo [contract](CURVE8_CONTRACT.md) | Gá thực tế, đo vật liệu, căn chỉnh và kiểm lại sau reset; không dùng kích thước demo hoặc bài kê cũ |
 | P05 | Sai lệch đường cong trên mô hình/cơ thể | Chưa có hệ 8 node thật và chuẩn hình dạng | Thiết kế thực nghiệm, chỉ số dự kiến và giới hạn | Dữ liệu tham chiếu độc lập, số lượt lặp, kết quả đầy đủ; không tự tạo RMSE/độ chính xác lâm sàng |
-| P06 | Báo cáo LaTeX | Task đã được giao dưới dạng hướng dẫn, chưa nhận mẫu trong repo | Đề cương, phần đủ căn cứ ở bảng trên | ZIP mẫu, thông tin bìa, quy cách trường, kiểm biên dịch PDF |
+| P06 | Báo cáo LaTeX | TemplateDATN.zip đã đọc trong phiên, chưa nhập repo | Giữ khung, viết nội dung đủ căn cứ; danh mục/hình thức sau | Nguồn mẫu cho agent, thông tin bìa thật và PDF biên dịch được |
+| P07 | Căn cứ tiêu chuẩn/độ đúng | Đã kiểm scope IEEE2700/1293, BoschDS000-08, paperIEEE có optical reference, GUM/NIST; [quy tắc nguồn](VALIDATION_REFERENCE_POLICY.md) | Phạm vi nguồn đã đọc và kế hoạch tham chiếu, phân loại pilot/engineering | Toàn văn nếu gán điều khoản; tham chiếu/bất định/dữ liệu chấm độc lập; chưa tuyên bố tuân thủ IEEE |
 
 ## Cách sử dụng nguồn và hình
 

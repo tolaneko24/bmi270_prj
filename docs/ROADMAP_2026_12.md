@@ -1,0 +1,108 @@
+# Lộ trình hiện hành — từ 8 module SPI đến demo có tham chiếu
+
+Cập nhật 11/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa tháng 1/2027;
+ngày chính thức chưa xác nhận. Lịch dưới đây là kế hoạch có điều kiện, không phải
+cam kết tiến độ hoặc kết quả đã đạt. STATUS là nơi ghi bằng chứng hiện hành.
+
+## Điểm xuất phát
+
+- [x] Người dùng xác nhận đã nhận đủ **8 BMI270 có SPI**, có ESP32-S3 N16R8 và bìa fomex.
+- [x] Dây dự kiến: nguồn 26 AWG đỏ/đen, tín hiệu 28 AWG trắng có nhãn hai đầu.
+- [ ] Dây AWG đang chờ; chưa có ngày nhận. Dây Dupont/đồng hồ đo đang chờ xác nhận.
+- [x] Đã có bằng chứng một I²C, thu/truyền CRC, recovery, complementary offline/live,
+  EKF offline và xử lý curve/bank8 mô phỏng. Giữ lại để tái sử dụng/đối chiếu.
+- [ ] Chưa có bằng chứng SPI thật, đủ tải nguồn, capture8, căn gá/hướng chung hoặc
+  độ đúng góc/đường cong so với chuẩn độc lập. Nhận hàng không phải kiểm điện/đọc chip.
+- [x] Mẫu TemplateDATN.zip đã được đọc trong phiên làm việc; người dùng yêu cầu giữ
+  khung LaTeX, sửa danh mục/thông tin hình thức sau. Nguồn mẫu/báo cáo chưa nhập Git.
+
+## Thứ tự ưu tiên và lịch dự kiến
+
+| Thời gian dự kiến | Công việc | Bằng chứng phải có trước khi chuyển bước |
+|---|---|---|
+| 11–12/12 | Dán nhãn N0…N7; kiểm pin thật; chốt nguồn và mapping SPI; làm 1 đế fomex. Kiểm 1 SPI nếu có dây ngắn/dụng cụ phù hợp | Bảng NodeID–vị trí–CS, sơ đồ dây kiểm được; CHIP_ID/config/raw của module đầu, số đo nguồn khi có đồng hồ |
+| 13–14/12 | Dùng đường 1 SPI kiểm lần lượt cả 8 module; sau đó 2 module cùng bus, CS riêng | Tám module có biên bản nhận dạng/khởi tạo; 2 node phản ứng riêng khi chỉ tác động một node; không nhân bản dữ liệu |
+| 15–17/12 | Tăng 2 → 8, kiểm nguồn và bus/harness; mở rộng firmware/capture/QC cho đa node | Raw8 thật + binary/events/metadata; bias và verify riêng từng node; read clocks/seq/lỗi/độ lệch thời gian được ghi rõ |
+| 18–20/12 | Hoàn thiện tám đế fomex, neo dây; hiệu chuẩn hướng gá/hướng chung; đo bảy khoảng cách; dựng mô hình tham chiếu | Kích thước/gá thực, nguồn tham chiếu và bất định; không dùng 7×5 cm hoặc H/L cũ |
+| 21–24/12 | Đo góc tĩnh nhiều tư thế có mốc; kiểm hướng chung; đo đường thẳng/C/S rồi mô hình không đồng phẳng nếu có tham chiếu 3D | Raw cùng kết quả tham chiếu độc lập, nhiều lượt đặt/gá lại; tính sai lệch và bất định. Chưa có chuẩn 3D thì chưa công bố accuracy3D |
+| 25–27/12 | So gyro/complementary/EKF trên cùng dữ liệu tham chiếu; tích hợp live, đo thời gian đáp ứng và kiểm ngắt/reset | Cùng input/time/alignment; tách dữ liệu hiệu chỉnh và dữ liệu chấm; ghi cả ca kém/không đạt |
+| 28–31/12 | Đóng băng bản demo; hoàn thiện báo cáo theo mẫu, hình/bảng/citation; diễn tập và dự phòng | Commit/release nội bộ có mức kiểm rõ, raw lưu riêng, PDF kiểm biên dịch/bố cục, kịch bản demo chạy lại được |
+| 01–10/01/2027 | Chuẩn bị slide, hỏi đáp, diễn tập bảo vệ; sửa lỗi có kiểm | Mỗi kết luận có nguồn/bằng chứng; giữ bản demo ổn định trước ngày bảo vệ |
+
+Nếu dây đến trễ, vẫn làm kiểm từng node bằng dây ngắn đang có (nếu phù hợp),
+đế thử, thiết kế tham chiếu và viết báo cáo phần đã có bằng chứng. Không lắp tám
+node bằng dây rối/dài chưa kiểm chỉ để kịp lịch. Dời các mốc phụ thuộc dây và báo
+lại ảnh hưởng tới thời hạn; không tự thu hẹp mục tiêu 8 node hoặc bỏ EKF.
+
+## Các bước còn lại và điểm dừng
+
+### B5.0 — kiểm phần cứng và một SPI
+
+Mục đích: tách lỗi điện/bus khỏi lỗi thuật toán. Đọc pin bằng nhãn thật, đối chiếu
+ESP32-S3 N16R8 và Bosch SensorAPI; không dùng nguyên callback I²C cho SPI.
+Giữ source I²C đã kiểm, phát triển driver trên nhánh feat/... riêng khi bắt đầu code.
+Chưa cấp nguồn/nạp code mới chỉ từ tài liệu kế hoạch này.
+
+Kết quả mong muốn: một module trả CHIP_ID 0x24, init/config đúng và dữ liệu có đơn vị
+đúng theo datasheet. Nguồn/IO phải kiểm theo bo thật. Thử lần lượt từng module bằng
+cùng bộ dây/driver để phát hiện module khác biệt trước khi ghép bus.
+
+### B5.1–B5.2 — hai rồi tám SPI
+
+Chứng minh chọn CS đúng, không cùng một dữ liệu được gán cho nhiều node. Nguồn tăng
+từng bước, ghi điện áp/dòng khi có dụng cụ; không coi “đọc được” là đã chứng minh đủ tải.
+Metadata phải ghi mapping, firmware/source, cấu hình đã đọc lại, bias/verify từng node.
+Ghi **raw cả cửa sổ lấy bias và verify mới** để kiểm lại được; dữ liệu I²C cũ chỉ có
+summary calibration thì giữ đúng giới hạn cũ, không bổ sung raw giả.
+
+Tần số mục tiêu 100 lần đọc/s/node là lựa chọn thiết kế, chưa phải tốc độ đã đo.
+RAW8 hiện có tối đa 287 byte/khung: 100 khung/s tương đương 28.700 byte/s;
+ở UART 460800, 8N1 là tối đa lý thuyết 46.080 byte/s, khoảng 62,3% cho RAW trước
+event/đệm/chi phí khác. Đây là dự toán từ [giao thức](PROTOCOL.md), không chứng minh
+thông lượng thực hoặc ADC đồng bộ. Validator đang khóa một I²C phải được mở rộng
+và kiểm lại, không chỉ đổi nhãn bus thành SPI.
+
+### B5.3 — gá và tham chiếu
+
+Cắt đế fomex nhỏ riêng từng node; kiểm độ cứng/chân hàn/giữ chống xoay/neo dây trên
+mô hình trước. Không ép tám node lên một thanh dài cứng rồi coi đó là bề mặt uốn tự do.
+Fomex chưa được xác định loại/độ dày hoặc kiểm ổn định; PETG chỉ là phương án dự phòng.
+
+Trước khi chấm kết quả, xác định: đo đường cong **bề mặt**, mốc gốc/trục chung,
+hướng module so với tiếp tuyến, bảy khoảng dọc gá và phương pháp đo tham chiếu.
+Mỗi lần tháo/gá hoặc reset reference epoch phải kiểm lại căn chỉnh tương ứng.
+
+### B5.4 — chấm bằng tham chiếu ngoài
+
+- Góc nghiêng: dùng dụng cụ góc có thông số/hiệu chuẩn khi mượn được; nếu chỉ có
+  thước và gá hình học, đo đúng điểm/mốc H–L, tính góc và bất định; ghi mức tham chiếu
+  hình học, không gọi là thiết bị chuẩn truy xuất SI khi chưa có hồ sơ.
+- Góc hướng: cần mốc yaw cơ khí/quang học ngoài nếu chấm yaw. Đặt yaw=0 bằng code
+  chỉ là quy ước khởi tạo, không phải phép đo chuẩn hướng.
+- Curve: mốc vị trí nút trên hình tham chiếu được đo độc lập. Thử phẳng là bước đầu;
+  đánh giá 3D cần tọa độ tham chiếu không đồng phẳng được đo/đối chiếu riêng.
+  Không dùng chính đầu ra IMU hoặc cùng bộ dựng curve để tạo “truth” đo thật.
+- Xác định alignment từ mốc/gá hiệu chuẩn riêng, giữ cố định khi chấm; không xoay/
+  dịch/fit lại từng curve vào chuẩn để che sai lệch. Báo riêng mọi metric đã căn chỉnh.
+
+### B5.5 — kết quả và báo cáo
+
+Giữ các ca sai/mất gói/không đủ điều kiện. Chấm cả gyro-only, complementary và EKF;
+thông số nhiễu/tuning lấy từ đoạn phát triển/hiệu chỉnh riêng, không đoạn chấm.
+Nhiều hàng 100 Hz tương quan không thay cho nhiều lượt đặt/gá độc lập. Số góc/lần lặp
+sẽ ghi trước mỗi test card, không gán chúng là yêu cầu của IEEE nếu chưa có điều khoản.
+Kết luận theo mức bằng chứng, không tự chọn ngưỡng để kết quả có chữ PASS.
+
+## Việc làm ngay khi chờ dây
+
+1. Đánh nhãn N0…N7 và ghi lại nhãn chân; tận dụng ảnh/link đã có, chỉ kiểm khác biệt
+   trên hàng thật. Không phải đặt lại module hoặc mua PETG nếu fomex dùng thử đạt.
+2. Làm **một đế fomex mẫu** theo bo thật, chưa cắt đủ tám trước khi thử giữ/chân cắm.
+3. Xác nhận dây Dupont/đồng hồ để chọn bước một SPI; nếu thiếu thì làm cơ khí/tài liệu
+   trước, không tự đánh dấu kiểm điện đã đạt.
+4. Đọc [chính sách tham số và kiểm chứng](VALIDATION_REFERENCE_POLICY.md). Mỗi bài/HTML
+   tiếp theo có hướng dẫn từ đầu, ngắn, đúng thuật ngữ và nêu nguồn/điều kiện chấm.
+
+Các bước chỉ đánh dấu sau khi có dữ liệu/biên bản. Agent tự cập nhật tài liệu/commit
+sau mỗi thông tin hoặc kết quả mới trong lúc làm việc, không cần nhắc lại. Điều này
+không phải một tác vụ giám sát nền hoặc cam kết tự đo khi người dùng chưa thao tác.

@@ -1,8 +1,13 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-Cập nhật 10/12/2026 theo yêu cầu người dùng. Đây là điểm bắt đầu dành cho agent
+Cập nhật 11/12/2026 theo yêu cầu người dùng. Đây là điểm bắt đầu dành cho agent
 viết báo cáo; chưa phải báo cáo LaTeX hoàn chỉnh và chưa có mẫu LaTeX trong repo
 tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tài khoản hoặc đoán bìa.
+
+Mẫu **TemplateDATN.zip đã nhận/đọc trong phiên**, chưa nhập Git. User giữ khung LaTeX,
+viết nội dung có bằng chứng trước, danh mục/hình thức để sau; lỗi biên dịch/đánh số
+vẫn sửa khi cần. Chưa có PDF báo cáo đã biên dịch. Ngày11/12 user xác nhận đủ8 SPI
+và fomex, chờ AWG; chưa kiểm SPI thật. Không gọi nhận vật tư là kết quả thực nghiệm.
 
 ## Đọc gì trước?
 
@@ -12,6 +17,10 @@ tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tà
 3. [TEST_LOG.md](TEST_LOG.md), tài liệu evidence/validation được trỏ từ ma trận,
    rồi code của phần đang mô tả. Không chỉ đọc README hoặc thư mục archive.
 4. [HARDWARE_BOM.md](HARDWARE_BOM.md) và [PLAN_EKF.md](PLAN_EKF.md).
+5. [Lộ trình hiện hành](ROADMAP_2026_12.md) và [nguồn/kiểm chứng](VALIDATION_REFERENCE_POLICY.md).
+   Tham số cần nguồn đúng phạm vi; IEEE2700 mới đọc scope công khai, chưa toàn văn.
+   Không nhầm kiểu trích dẫn IEEE với chứng nhận; không gán ngưỡng pilot thành IEEE.
+   Chấm góc/curve thật bằng tham chiếu độc lập và bất định, không tự tạo truth từ IMU.
 
 Nhánh kỹ thuật hiện hành: `feat/b4-8-ekf`, từ B4.7 head
 `e6f6c87f61189ff4f6e4b3a31129efdf57af55b3`; không dùng riêng main làm trạng thái
@@ -79,7 +88,8 @@ những phần đã đủ căn cứ, tạo cấu trúc chờ cho phần chưa th
 Agent kỹ thuật giữ firmware/thu dữ liệu/thuật toán/tests và trạng thái kỹ thuật.
 Agent báo cáo chỉnh `report/` trên nhánh riêng, không sửa firmware, thuật toán,
 ngưỡng QC, raw hoặc dữ liệu đã ghi để làm kết quả đẹp hơn. Không tự merge vào main
-hoặc nhánh kỹ thuật. Task này chưa tự tạo agent/nhánh báo cáo, chưa nhận mẫu LaTeX.
+hoặc nhánh kỹ thuật. Task này chưa tự tạo agent/nhánh báo cáo; mẫu đã nhận trong
+phiên nhưng chưa nhập repo. Không dùng thông tin bìa/ví dụ làm thông tin sinh viên thật.
 
 Để tìm tiến độ mới, fetch nhánh kỹ thuật và đọc các file ở đúng ref đó; nhánh báo cáo
 không tự cập nhật khi nhánh kỹ thuật có commit mới. Ghi source SHA đã dùng vào từng

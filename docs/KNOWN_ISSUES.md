@@ -3,7 +3,7 @@
 | ID | Trạng thái | Nội dung / xử lý |
 |---|---|---|
 | FW-001 | Đã sửa trongV2 | V1uint64timeout sau1gói; dùng post-I/O time+guard, có regression. [Chi tiết](archive/V2_TIMEOUT_FIX.md) |
-| TIM-001 | Còn mở | SDreadinterval≈319…320µs, chưa<200µs; không quy hết cho dây/bo trắng nếu chưa đo nguồn jitter |
+| TIM-001 | Còn mở | SDreadinterval≈319…320µs; mốc200µs là mục tiêu kỹ thuật cũ, không phải IEEE; chưa xác định nguồn jitter |
 | SRC-001 | Đã phân loại ở02 | 93blockCOBSreject trướcREADY;0trongrun. Giữ raw, chưa xác định chính xác nguồn byteboot |
 | CTRL-001 | Giới hạn thiết kế | ESP→PCpacket CRC; commandASCII PC→ESP chưaCRC hai chiều |
 | META-001 | Giới hạn | Boot/source flags không phải UID/xác thực; config/session/boot phải khớp trước chuyển đơn vị |
@@ -13,12 +13,16 @@
 | EKF-001 | Giới hạn mô hình | False gravity thay đổi chậm dù norm=1 g có thể qua mọi gate; EKF kém complementary trong ca mô phỏng này |
 | EKF-002 | Một phần | Gain chiếu để tránh hiệu chỉnh trực tiếp quanh trọng lực; chưa chứng minh covariance consistency/observability đầy đủ hoặc yaw tốt hơn baseline trên chuyển động thật |
 | EKF-003 | Chưa kiểm | Noise defaults chưa hiệu chuẩn/Allan, phase lag định lượng/live EKF/8 SPI thật chưa kiểm; covariance không phải confidence interval đã xác nhận |
-| HW-001 | Chưa kiểm phần cứng | Đã có ảnh/link bo BMI270 V1.3 và nhãn SPI; chưa nhận/kiểm điện, bước chân, GPIO/CS hoặc hệ 8 SPI thật |
+| HW-001 | Đã nhận, chưa kiểm | User xác nhận 11/12 đủ8 BMI270 có SPI và fomex; chờ AWG. Chưa kiểm điện, bước chân, GPIO/CS hoặc hệ8 SPI thật |
+| REF-001 | Chưa chấm accuracy thật | Chưa có chuẩn góc/curve độc lập và bất định; IEEE2700 mới đọc scope công khai, không tuyên bố tuân thủ hoặc gán ngưỡng pilot thành IEEE |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |
 | CANCEL-001 | Giới hạn V2 đã thấy | Ctrl+C gửi STOP rồi đóng, không chờ run_end/ack. recovery_cancel_01 giữ271frame và98byteEOFfragment; chưa chứng minh firmwareIDLE. Không tính fragment thànhCRCfailuregóihoànchỉnh hoặc số đo |
 
 Không nới gate để ép PASS. Không làm lại phép đo cũ chỉ vì một issue chưa liên quan bài đó.
+Xem [nguồn/ý nghĩa tham số](VALIDATION_REFERENCE_POLICY.md). Mốc0,05°/s, 3mm,
+age/skew và noise EKF hiện tại có nguồn/phạm vi khác nhau, không phải một bộ chuẩn IEEE.
+Fomex đã có nhưng chưa kiểm loại/độ dày, độ rơ, độ võng hoặc khả năng gá trên da.
 B4.5.1 Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2 reset đạt phát hiện boot mới,
 không ghép CSV. 93 COBSreject của lượt reset nằm ở biên khởi động lại; không là
 lỗiCRCtrongprefixđo. B4.5.3 mấtUSB đạt xử lýserialexception/lưu prefix,64byteEOFfragment;

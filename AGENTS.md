@@ -9,16 +9,21 @@ BOM hiện hành ở docs/HARDWARE_BOM.md. Báo cáo làm trong report/ trên nh
 không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
+Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
+cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 
 ## Phạm vi đã chốt
 
 - Hệ cuối: 8 BMI270 thật qua SPI + ESP32-S3 N16R8, đường cong3D bề mặt.
-- Hiện có một I²C N0, bảy OFFLINE. Đã có link/ảnh bo đặt mua BMI270 V1.3,
-  thấy đủ chân SPI chính; chưa xác nhận nhận hàng, kiểm điện hoặc GPIO/CS cuối.
+- Ngày 11/12 user xác nhận đã có đủ **8 BMI270 hỗ trợ SPI**, bìa **fomex** và
+  ESP32-S3 N16R8; dây AWG đang chờ. Đây là USER-REPORTED nhận vật tư, chưa kiểm
+  SPI/nguồn/GPIO. Runtime đã kiểm trước đó vẫn là một I²C N0, bảy OFFLINE.
+  Đã có link/ảnh BMI270 V1.3; đối chiếu nhãn trên hàng thật trước khi đấu.
   Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG
   một màu trắng + giấy/băng màu và chữ ở hai đầu (thay phương án vàng/trắng trước).
-  Đế đề xuất PETG thấp, chống xoay/neo dây, thử 1 trước khi nhân đủ 8; chưa có
-  CAD/kích thước đã kiểm. User dự kiến miếng dán y tế không gel, chưa rõ mã/số mặt keo;
+  Đế thử ưu tiên fomex sẵn có, chống xoay/neo dây, thử 1 trước khi nhân đủ 8;
+  PETG chỉ dự phòng, không bắt buộc mua/in. Chưa đo độ dày/kích thước gá.
+  User dự kiến miếng dán y tế không gel, chưa rõ mã/số mặt keo;
   không coi điện cực hoặc nút bấm là gá chống xoay, không khẳng định hơn Velcro.
   Chiều dài để sau theo yêu cầu người dùng; không hỏi lại link hoặc ép chốt chiều dài ngay.
 - B4.4V2 và bốn tình huống B4.5 đã kiểm đủfile: Ctrl+C/reset/rútUSB/chạy phiên mới.
@@ -59,6 +64,16 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 ## Thực hiện và báo kết quả
 
 - Giải thích mục đích, thao tác, kết quả mong muốn trước bước đo; cuối bước giải đáp.
+- Hướng dẫn bài thử/HTML từ con số 0 nhưng ngắn: kiểm gì → chuẩn bị → thao tác/lệnh
+  và thông báo bắt đầu/kết thúc → đọc trục/đơn vị/màu/số → nguồn/điều kiện chấm → lưu/gửi/bước kế.
+  Không bắt người dùng tự đoán đang ở pha nào hoặc tự timing khi chưa có thông báo.
+- User yêu cầu agent tự cập nhật thông tin/kết quả mới vào STATUS/TEST_LOG/BOM và
+  handoff/ma trận liên quan, commit/push nhánh làm việc trong phiên mà không cần nhắc lại.
+  Không suy thành quyền tự merge/publish, thay raw hoặc tác vụ giám sát nền.
+- Tham số phải có nguồn đúng phạm vi: ưu tiên tiêu chuẩn IEEE đã kiểm điều khoản,
+  datasheet/API hãng và paper gốc. IEEE 2700 mới đọc phạm vi công khai; chưa toàn văn,
+  không gán điều khoản/tuân thủ. Ngưỡng pilot/hồi quy/Q/R engineering phải ghi đúng loại.
+  Đo thật cần tham chiếu độc lập và bất định; không dùng cùng IMU/bộ dựng để tự tạo truth.
 - HTML và chữ trên biểu đồ EKF mặc định tiếng Việt theo yêu cầu người dùng;
   dùng ekf_report_vi.py cho trình bày, giữ tên trường CSV/JSON và toán/QC ổn định.
 - Nếu giao code sửa cho người dùng, giao full project/chỉ rõ branch và commit dùng,

@@ -1,14 +1,33 @@
-# Trạng thái hiện tại — 10/12/2026
+# Trạng thái hiện tại — 11/12/2026
+
+## Mốc mới: đủ tám module, chuẩn bị SPI thật
+
+- [x] USER-REPORTED: đã nhận 8 BMI270 hỗ trợ SPI, có fomex và ESP32-S3 N16R8.
+- [ ] Dây AWG đang chờ; chưa có ngày nhận. Dây Dupont/đồng hồ đang chờ xác nhận.
+- [ ] Chưa có biên bản CHIP_ID/config/raw qua SPI, nguồn đủ tải hoặc capture8 thật.
+- [x] Chốt lại ưu tiên theo [ROADMAP_2026_12.md](ROADMAP_2026_12.md), lịch có điều kiện
+  từ 11/12 tới cuối12/giữa01. Đế thử dùng fomex, không bắt mua PETG khi chưa cần.
+- [x] Thêm [quy tắc nguồn tham số/kiểm chứng](VALIDATION_REFERENCE_POLICY.md):
+  IEEE/datasheet/paper/tham chiếu ngoài tách khỏi ngưỡng pilot. Chưa tuyên bố tuân thủ IEEE.
+- [x] Ghi yêu cầu tự cập nhật tài liệu/Git sau mốc mới; bài thử/HTML giải thích từ đầu,
+  ngắn, có chuẩn bị/lệnh/thông báo/đơn vị/nguồn chấm và file cần gửi.
+- [x] TemplateDATN.zip đã đọc trong phiên; user giữ khung LaTeX, danh mục/chỉnh hình
+  thức để sau. Chưa nhập nguồn mẫu vào repo hoặc biên dịch được bản báo cáo.
+
+Việc ngay: nhãn N0…N7, đối chiếu pin thật, một đế fomex mẫu và chốt test một SPI khi
+có dây ngắn/dụng cụ. Code nhánh SPI sẽ tách khi bắt đầu triển khai; chưa thay firmware
+I²C đã kiểm. Các mục phía dưới giữ lịch sử/mức bằng chứng cũ; nhận hàng thay trạng thái
+chờ module, không tự đổi status các bài SPI/accuracy thành PASS.
 
 ## Cập nhật BOM — dây một màu và phương án đế gá
 
 - [x] Theo lựa chọn mới của người dùng, tín hiệu dùng 28 AWG **một màu trắng**;
   nhãn chữ CLK/MISO/MOSI/CSi + Ni hai đầu, giấy màu bọc băng trong. Nguồn giữ 26 AWG đỏ/đen.
-- [x] [BOM](HARDWARE_BOM.md) đã bổ sung đế PETG thấp, cách điện/giữ hai điểm chống xoay,
-  neo giảm kéo dây; làm thử 1 đế, rồi đủ 8 dùng +2 dự phòng nếu mẫu khớp.
+- [x] [BOM](HARDWARE_BOM.md) có yêu cầu cách điện/giữ hai điểm chống xoay, neo dây;
+  cập nhật 11/12 ưu tiên fomex sẵn có. PETG là phương án dự phòng, không yêu cầu mua/in.
 - [x] So sánh miếng dán y tế/Velcro và phân biệt một/hai mặt keo. Người dùng mới
   dự kiến không gel; chưa có sản phẩm cụ thể. Không đánh dấu độ bám/kích ứng/độ đúng đã kiểm.
-- [ ] Đo PCB/chân cắm/lỗ thật, chốt CAD/chiều cao kê và thử một đế trên bàn/mô hình.
+- [ ] Đo PCB/chân cắm/lỗ thật và độ dày fomex, chốt chiều cao kê, thử một đế trên bàn/mô hình.
 - [ ] Chốt miếng dán theo đúng chỉ định, thử giữ/giảm kéo/chống xoay trước khi dùng đủ tám.
 
 Chiều dài tổng dây/dải và bảy khoảng cách để sau như đã yêu cầu. Chỉ sửa tài liệu,
@@ -51,8 +70,8 @@ Không thay firmware/Bosch/protocol/thu dữ liệu/QC/dependencies hoặc branc
 ## Đích và phần cứng
 
 - Đã chốt với giảng viên: **8 BMI270 thật qua SPI**, demo đường cong 3D bề mặt.
-- Hiện có 1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8; người dùng đã đặt bo BMI270 V1.3
-  cho hệ SPI, cung cấp link và ảnh nhãn chân. Chưa xác nhận nhận hàng/kiểm điện.
+- Hiện có đủ 8 BMI270 có SPI và fomex theo xác nhận 11/12; bản runtime đã kiểm vẫn
+  là 1 I²C + ESP32-S3 DevKitC-1 N16R8. Chưa kiểm điện/SPI/GPIO trên bộ mới.
 - [BOM](HARDWARE_BOM.md): nguồn mục tiêu 3,3 V từ DevKit; chưa kiểm đủ tải.
   Dây 26 AWG đỏ/đen, 28 AWG trắng có nhãn; chiều dài để sau, GPIO/CS chưa chốt.
 - Dự kiến nộp cuối12/2026, bảo vệ giữa01/2027; ngày chính thức chưa xác nhận.
@@ -102,8 +121,8 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
    Không cần đo lại hoặc nạpfirmware. Xem evidence/B4_6_LIVE_CRC_01_REPORT.md.
    requirements_attitude.txt riêng cho NumPy/Matplotlib. Baseline B4.6 không phải EKF;
    backend EKF riêng được bổ sung ở B4.8.
-3. Khi SPI về, kiểm1SPI→2SPI→8SPI theo pinout thật; bias/gá/heading chung và đo7khoảngcách.
-   Đã có link/ảnh nhãn chân bo đặt mua; chưa nhận/kiểm điện, bước chân và GPIO/CS.
+3. SPI đã về theo xác nhận11/12; kiểm1SPI→2SPI→8SPI theo pinout thật;
+   bias/gá/heading chung và đo7khoảngcách. Chưa kiểm điện, bước chân và GPIO/CS.
    Không tự chuyển firmware hiện tại sang SPI.
 
 ## Giới hạn giữ mở
@@ -140,8 +159,8 @@ không dùng H/L bài kê cũ.
 
 ## B4.7.2 — xử lý 8 bộ raw mô phỏng trong lúc chờ SPI
 
-Người dùng xác nhận hiện vẫn chỉ có một BMI270 I²C + ESP32-S3 và yêu cầu làm phần
-phần mềm trước. Đã thêm bộ lọc host độc lập cho 8 node, dùng lại toán baseline,
+Tại mốc B4.7.2 trước khi nhận hàng, chỉ có một BMI270 I²C + ESP32-S3 và người dùng
+yêu cầu làm phần mềm trước. Đã thêm bộ lọc host độc lập cho 8 node, dùng lại toán baseline,
 không sửa đường chạy I²C thật. Chỉ nhận SYNTHETIC; chưa có adapter dữ liệu 8 SPI thật.
 
 - [x] Raw counts mô phỏng → gói CRC → decode → 8 bộ lọc → curve.
@@ -185,7 +204,8 @@ Xem [kế hoạch EKF](PLAN_EKF.md). Không cần đợi hàng SPI để bắt �
   đây là quan sát ảnh, không phải schematic/kiểm điện trên bo thật.
 - [x] Thêm [REPORT_HANDOFF.md](REPORT_HANDOFF.md) và [REPORT_EVIDENCE_MATRIX.md](REPORT_EVIDENCE_MATRIX.md)
   để agent LaTeX biết phần đã đủ căn cứ, mức bằng chứng và phần phải chờ.
-- [ ] Nhận bộ mẫu LaTeX, khởi tạo/tiếp tục nhánh báo cáo và biên dịch bản đầu.
+- [x] Mẫu LaTeX đã nhận/đọc trong phiên; giữ khung theo yêu cầu mới.
+- [ ] Nhập nguồn mẫu vào nhánh báo cáo, khởi tạo/tiếp tục nội dung và biên dịch bản đầu.
 - [x] Triển khai/đánh giá EKF offline B4.8; phần live/SPI thật còn mở theo checklist đầu file.
 - [ ] Kiểm nguồn, bước chân, SPI thật và gá sau khi nhận module.
 

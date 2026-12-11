@@ -1,5 +1,10 @@
 # Bước kế — chuẩn bị tích hợp 8 BMI270 SPI
 
+Cập nhật 11/12/2026: **đã có đủ8 BMI270 có SPI và bìa fomex**, dây AWG đang chờ.
+Đây là xác nhận vật tư từ người dùng, chưa là SPI PASS. Xem lịch và điều kiện chuyển
+bước ở [lộ trình hiện hành](ROADMAP_2026_12.md), cách chấm ở
+[nguồn/tham chiếu](VALIDATION_REFERENCE_POLICY.md).
+
 ## Mục đích và kết quả mong muốn
 
 Chốt module, pinout và cách ánh xạ N0…N7 trước khi viết/nạp lớp giao tiếp SPI.
@@ -32,7 +37,8 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 - [x] Có bản 1 I²C: CRC, quản lý phiên đo, phục hồi, xử lý offline/live và chặn dựng khi thiếu node.
 - [x] Nhận link/ảnh module BMI270 V1.3, đối chiếu nhóm nhãn chân SPI chính.
 - [x] Chốt lại dây tín hiệu một màu trắng có nhãn; nguồn mục tiêu 3V3 từ DevKit; xem BOM.
-- [ ] Đo bo/chân cắm/lỗ, làm thử một đế PETG thấp chống xoay và giảm kéo dây;
+- [x] Người dùng xác nhận đã nhận đủ8 module SPI và fomex; chờ AWG.
+- [ ] Đo bo/chân cắm/lỗ/độ dày fomex, làm thử một đế chống xoay và giảm kéo dây;
   chọn miếng dán y tế không gel đúng chức năng cố định, chưa chốt sản phẩm hoặc hơn Velcro.
 - [ ] Kiểm module thật: bước chân, nguồn/VDDIO, dòng tải và phần ổn áp/chuyển mức.
 - [ ] Kiểm nguồn khi tăng 1 → 2 → 8; không coi lựa chọn 3V3 là đã kiểm đủ tải.
@@ -49,7 +55,7 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 - [ ] Đưa tám hướng hợp lệ vào curve_pipeline, kiểm bằng hình tham chiếu thật.
   Chỉ đặt cờ hiệu chuẩn sẵn sàng khi đã thực hiện và kiểm tra hiệu chuẩn tương ứng.
 
-## Trong lúc chờ hàng
+## Trong lúc chờ dây AWG
 
 Đã bổ sung [B4.7.2 — 8 bộ lọc trên raw mô phỏng](RUN_SYNTHETIC_AHRS8.md).
 Code/host tests đã có; bước hiện tại là mở preview mới và gửi summary để xác nhận.
@@ -57,5 +63,7 @@ Chưa dùng bộ xử lý này cho dữ liệu thật và chưa thay driver I²C
 
 Có thể chuẩn bị nhãn N0…N7 và bản vẽ chiều A→B trên giấy, giữ bộ dữ liệu và source
 đã kiểm. Không cần lặp bài X/Y hoặc thu lại một node khi chưa có thay đổi/câu hỏi mới.
-Hệ 6 trục vẫn cần mốc/gá để xác lập hướng tham chiếu chung; chưa có heading tuyệt đối hoặc EKF.
+Hệ6trục vẫn cần mốc/gá xác lập hướng chung; không có heading tuyệt đối từ accel/gyro.
+EKF offline B4.8 đã có, chưa live EKF/SPI thật. Hướng dẫn test/HTML phải theo mẫu
+trong VALIDATION_REFERENCE_POLICY, không suy “đạt chuẩn” từ hình nhìn mượt.
 Bộ SYNTHETIC B4.7 chỉ kiểm phần mềm, không thay các phép đo 8 node thật.
