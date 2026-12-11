@@ -1,5 +1,10 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+Bổ sung12/12: user xác nhận không bắt buộc chuẩn IEEE, nhưng kết quả cần căn cứ
+kiểm chứng/tham chiếu độc lập; không tự chọn ngưỡng để nhận là đúng. Bản dễ đọc cho
+user ở [Tung/](../Tung/README.md); agent vẫn đọc hồ sơ nguồn ở docs/ và cập nhật
+hai nơi khi trạng thái/cách làm đổi. Không dùng bản giản lược thay nguồn báo cáo.
+
 Cập nhật 11/12/2026 theo yêu cầu người dùng. Đây là điểm bắt đầu dành cho agent
 viết báo cáo; chưa phải báo cáo LaTeX hoàn chỉnh và chưa có mẫu LaTeX trong repo
 tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tài khoản hoặc đoán bìa.

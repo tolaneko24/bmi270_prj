@@ -11,6 +11,10 @@ STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng t
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
+Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
+Tung + nội dung, tiếng Việt, file ngắn theo nhu cầu; không chép nhật ký/chi tiết
+agent sang đó. Khi tiến độ/vật tư/cách chạy đổi, tự cập nhật file đọc cho Tung
+cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không để hai nơi lệch trạng thái.
 
 ## Phạm vi đã chốt
 
@@ -70,8 +74,9 @@ cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 - User yêu cầu agent tự cập nhật thông tin/kết quả mới vào STATUS/TEST_LOG/BOM và
   handoff/ma trận liên quan, commit/push nhánh làm việc trong phiên mà không cần nhắc lại.
   Không suy thành quyền tự merge/publish, thay raw hoặc tác vụ giám sát nền.
-- Tham số phải có nguồn đúng phạm vi: ưu tiên tiêu chuẩn IEEE đã kiểm điều khoản,
-  datasheet/API hãng và paper gốc. IEEE 2700 mới đọc phạm vi công khai; chưa toàn văn,
+- User làm rõ12/12: **không bắt buộc chuẩn IEEE**; cần căn cứ kiểm chứng, không tự
+  đặt ngưỡng rồi nhận kết quả đúng. Dùng tiêu chuẩn khi phù hợp, datasheet/API hãng,
+  paper gốc và tham chiếu đo độc lập/bất định. IEEE2700 mới đọc phạm vi công khai; chưa toàn văn,
   không gán điều khoản/tuân thủ. Ngưỡng pilot/hồi quy/Q/R engineering phải ghi đúng loại.
   Đo thật cần tham chiếu độc lập và bất định; không dùng cùng IMU/bộ dựng để tự tạo truth.
 - HTML và chữ trên biểu đồ EKF mặc định tiếng Việt theo yêu cầu người dùng;

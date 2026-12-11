@@ -1,8 +1,14 @@
-# Quy tắc nguồn tham số và kiểm chứng — áp dụng từ 11/12/2026
+# Quy tắc nguồn tham số và kiểm chứng — cập nhật 12/12/2026
 
 Người dùng yêu cầu kết quả có căn cứ khi bảo vệ: giải thích bài thử/HTML từ đầu,
-ngắn gọn, đúng kỹ thuật; tham số phải có nguồn phù hợp, ưu tiên tiêu chuẩn IEEE.
+ngắn gọn, đúng kỹ thuật; tham số/kết luận phải có căn cứ phù hợp. Làm rõ12/12:
+**không bắt buộc chuẩn IEEE**; cần phép kiểm/tham chiếu có cơ sở, không tự đặt một
+ngưỡng rồi coi kết quả đúng. Datasheet, paper gốc, tham chiếu đo độc lập và phân tích
+bất định vẫn dùng đúng vai trò. Ngưỡng vận hành tự chọn không chứng minh accuracy.
 Không tự gắn nhãn “chuẩn IEEE” cho lựa chọn thiết kế hoặc kết quả mô phỏng.
+
+Bản đọc ngắn cho người dùng ở [Tung/](../Tung/README.md). Khi cập nhật phương pháp,
+tiến độ hoặc hướng dẫn, cập nhật cả bản đó, tránh bắt người dùng đọc hồ sơ agent.
 
 ## Một tham số cần những gì?
 

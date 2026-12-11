@@ -1,4 +1,18 @@
-# Trạng thái hiện tại — 11/12/2026
+# Trạng thái hiện tại — 12/12/2026
+
+## Bản đọc riêng cho Tung và làm rõ căn cứ kết quả
+
+- [x] User làm rõ không bắt buộc chuẩn IEEE; cần kết quả có phép kiểm/tham chiếu
+  độc lập hoặc nguồn kỹ thuật có căn cứ, không tự chọn ngưỡng để nhận là đúng.
+- [x] Tạo [Tung/README.md](../Tung/README.md) và năm file ngắn: tiến độ/bước tiếp,
+  hiểu hệ thống, đọc HTML EKF, kiểm chứng/lưu dữ liệu, vật tư/đế fomex.
+- [x] Ghi quy tắc tự đồng bộ bản đọc cho Tung với tài liệu agent sau update mới;
+  đặt tên Tung + nội dung, không sao chép nhật ký kỹ thuật dài vào thư mục này.
+- [ ] Trạng thái phần cứng giữ nguyên: 8 module SPI/fomex đã có; AWG chờ, chưa có
+  phép thử SPI mới. Dây Dupont/đồng hồ vẫn chưa được xác nhận.
+
+Lần này chỉ tạo/cập nhật tài liệu đọc, không đổi code/QC hoặc ngưỡng, không chạy
+phép đo/test runtime. Các kết quả kiểm trước giữ nguyên phạm vi của chúng.
 
 ## Mốc mới: đủ tám module, chuẩn bị SPI thật
 

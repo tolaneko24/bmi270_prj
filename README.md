@@ -1,5 +1,8 @@
 # Tung — ESP32-S3 / BMI270
 
+**Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
+Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
+
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
 **1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8** là bản đã kiểm trước đó. Ngày 11/12,
 người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**, đang chờ dây AWG;
@@ -24,6 +27,7 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 | Cần làm gì? | Đọc |
 |---|---|
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
+| Tung đọc bản dễ hiểu | [Bắt đầu tại Tung/](Tung/README.md) |
 | Kế hoạch hiện hành khi đã có 8 module | [Lộ trình](docs/ROADMAP_2026_12.md), [nguồn/kiểm chứng](docs/VALIDATION_REFERENCE_POLICY.md) |
 | Agent viết báo cáo LaTeX | [Bàn giao báo cáo](docs/REPORT_HANDOFF.md), [ma trận bằng chứng](docs/REPORT_EVIDENCE_MATRIX.md) |
 | Mua dây, header và vật tư | [BOM đã thống nhất](docs/HARDWARE_BOM.md) |

@@ -369,3 +369,16 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Lần cập nhật này chỉ sửa tài liệu, kiểm đường dẫn/tính nhất quán và phạm vi diff;
   không chạy runtime tests/flash/đo, không thay129 tests lịch sử hoặc tạo SPI PASS giả.
 
+## Bản đọc riêng cho Tung — 12/12/2026
+
+- User làm rõ không bắt buộc chuẩn IEEE; trọng tâm là căn cứ độc lập, không tự đặt
+  ngưỡng rồi coi kết quả đúng. Cập nhật chỉ dẫn agent và chính sách kiểm chứng;
+  giữ phân biệt QC vận hành với đánh giá accuracy, không đổi gate/runtime/raw.
+- Thêm Tung/README.md và năm file Tung_01…05 theo nhu cầu: tiến độ/bước tiếp,
+  hiểu hệ thống, đọc HTML EKF, kiểm chứng/lưu file, vật tư/đế. Tiếng Việt, ngắn,
+  không sao chép lịch sử/log kỹ thuật. Giữ trạng thái chưa kiểm SPI thật.
+- Ghi yêu cầu tự đồng bộ thư mục đọc cho Tung với tài liệu agent khi có update mới.
+  Mã/bảng dữ liệu/nguồn kỹ thuật không bị di chuyển hoặc xóa để tổ chức lại tài liệu.
+- Chỉ sửa Markdown và kiểm tên/đường dẫn/tính nhất quán, không chạy tests runtime
+  hoặc đo mới. Các bộ file đo gốc vẫn lưu riêng theo quy tắc cũ.
+

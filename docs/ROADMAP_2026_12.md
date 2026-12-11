@@ -4,6 +4,10 @@ Cập nhật 11/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa t
 ngày chính thức chưa xác nhận. Lịch dưới đây là kế hoạch có điều kiện, không phải
 cam kết tiến độ hoặc kết quả đã đạt. STATUS là nơi ghi bằng chứng hiện hành.
 
+Bổ sung12/12: người dùng đọc bản ngắn ở [Tung/](../Tung/README.md); agent tự cập nhật
+cả bản này khi có tiến độ. Không bắt buộc chuẩn IEEE cho mọi chỉ số; giữ yêu cầu
+căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡng để kết luận đúng.
+
 ## Điểm xuất phát
 
 - [x] Người dùng xác nhận đã nhận đủ **8 BMI270 có SPI**, có ESP32-S3 N16R8 và bìa fomex.
