@@ -3,6 +3,12 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
+**Bước hiện tại12/12: thử N0 SPI riêng.** Nhánh `feat/b5-0-spi-one` từ B4.8
+head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
+Đã có Dupont/đồng hồ, header đã hàn theo user; **chưa có phép thử SPI thật**.
+Pilot có mã/139 host tests đạt, chưa build ESP32/nạp/đo. Root I²C/Bosch/CRC/EKF
+giữ nguyên. Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
+
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
 **1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8** là bản đã kiểm trước đó. Ngày 11/12,
 người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**, đang chờ dây AWG;
@@ -16,7 +22,7 @@ tiêu chuẩn IEEE, thông số hãng, tham chiếu độc lập và ngưỡng k
 **Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60s, 98,88 reads/s,
 không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8 node thật.
 
-**Nhánh hiện hành B4.8: `feat/b4-8-ekf`.** Đã có EKF sáu trục offline và so sánh
+**Mốc B4.8 kế thừa: `feat/b4-8-ekf`.** Đã có EKF sáu trục offline và so sánh
 gyro/complementary/EKF; firmware và viewer live cũ giữ nguyên. 129 host tests đạt,
 0 skip; mô phỏng có cả ca EKF kém hơn. [Chạy bước mới](docs/RUN_EKF_COMPARISON.md).
 HTML/biểu đồ EKF đã có tiếng Việt, kèm bảng và giải thích từng bài. Pull mã rồi
@@ -28,6 +34,7 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 |---|---|
 | Agent tiếp tục dự án | [AGENTS.md](AGENTS.md), rồi [trạng thái](docs/STATUS.md) |
 | Tung đọc bản dễ hiểu | [Bắt đầu tại Tung/](Tung/README.md) |
+| Thử module SPI mới đầu tiên | [Tung_06](Tung/Tung_06_Test_tung_module_SPI.md), [hồ sơ kỹ thuật](docs/RUN_SPI_ONE_PILOT.md) |
 | Kế hoạch hiện hành khi đã có 8 module | [Lộ trình](docs/ROADMAP_2026_12.md), [nguồn/kiểm chứng](docs/VALIDATION_REFERENCE_POLICY.md) |
 | Agent viết báo cáo LaTeX | [Bàn giao báo cáo](docs/REPORT_HANDOFF.md), [ma trận bằng chứng](docs/REPORT_EVIDENCE_MATRIX.md) |
 | Mua dây, header và vật tư | [BOM đã thống nhất](docs/HARDWARE_BOM.md) |
@@ -47,11 +54,12 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 ## Bố cục
 
 `src/`, `include/`, `lib/`: firmware và Bosch SensorAPI.
+`spi_one_pilot/`, `capture_spi_one.py`: bài một SPI riêng; build bằng `pio run -d spi_one_pilot`.
 `capture_crc.py`, `packet_stream.py`, `protocol8.py`: logger/decoder PC.
 `tests/`: kiểm host/mocks. `tools/`: demo giao thức và phân tích offline.
 `docs/`: bàn giao và bằng chứng nhỏ; raw data đặt riêng trong `data/` (Git bỏ qua).
 
-## Chạy khi có phép đo mới
+## Chạy lại bài I²C cũ khi cần
 
 Mở thư mục này bằng PlatformIO; giữ I²C SDA8/SCL9, 0x68, 100kHz.
 Firmware marker `bmi270_crc_i2c_one_v2`, data Serial460800, upload115200.
@@ -66,7 +74,7 @@ py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
 
 Kiểm phần mềm tùy chọn: cài `requirements_attitude.txt`, rồi
 `py -m unittest discover -s tests -v`.
-129 tests có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+139 tests ở B5.0 có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.

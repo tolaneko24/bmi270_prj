@@ -1,0 +1,32 @@
+{
+  "date_local": "2026-12-12",
+  "timezone": "Asia/Saigon",
+  "branch": "feat/b5-0-spi-one",
+  "base_commit": "2127a5768230b6bf90e18765c4b6a6a5c214a26f",
+  "evidence_kind": "HOST_EMULATED_ONLY",
+  "command": "OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -v",
+  "tests_run": 139,
+  "tests_passed": 139,
+  "tests_skipped": 0,
+  "new_spi_tests": 10,
+  "actual_sources_compiled_on_host": [
+    "spi_one_pilot/src/main.cpp",
+    "lib/BoschBMI270SensorAPI/src/bmi2.c",
+    "lib/BoschBMI270SensorAPI/src/bmi270.c"
+  ],
+  "emulated": ["Arduino", "SPI", "registers", "clock", "UART"],
+  "sensorapi_snapshot": "41129fcfe39c583ee5462d79195741945d51c1fe",
+  "vendor_source_sha256_checked": true,
+  "esp32_platformio_build_performed": false,
+  "hardware_upload_performed": false,
+  "hardware_spi_measurements": 0,
+  "hardware_modules": {
+    "N0": "NOT_PERFORMED", "N1": "NOT_PERFORMED",
+    "N2": "NOT_PERFORMED", "N3": "NOT_PERFORMED",
+    "N4": "NOT_PERFORMED", "N5": "NOT_PERFORMED",
+    "N6": "NOT_PERFORMED", "N7": "NOT_PERFORMED"
+  },
+  "user_reported_inventory": ["8 SPI-capable BMI270", "ESP32-S3 N16R8", "fomex", "Dupont wires", "multimeter", "soldered headers", "matching pin labels"],
+  "completion_rule": "A step only instructed, with neither user report/files nor explicit completion confirmation, remains NOT_PERFORMED. Host testing does not establish user hardware execution or accuracy.",
+  "limits": ["No electrical/timing/power validation", "No ESP32 build or flashed binary verification", "ASCII pilot has no CRC", "No bias fit/verification or angle accuracy assessment", "No multi-node SPI, ADC completeness or synchronization claim"]
+}

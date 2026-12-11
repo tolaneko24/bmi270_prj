@@ -1,5 +1,13 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+Bổ sung12/12 hiện hành: nhánh `feat/b5-0-spi-one` từ B4.8 head2127a57, pilot một
+SPI riêng và139 host tests/0skip; [phạm vi](RUN_SPI_ONE_PILOT.md). User có Dupont/
+đồng hồ, đúng nhãn chân/header hàn; chưa ESP32 build/flash, số đo nguồn, đế mẫu
+được xác nhận hoặc bài SPI thật. Đọc nhánh này để lấy trạng thái mới nhất.
+Quy tắc user: bước chỉ được hướng dẫn mà chưa có report/file hoặc lời xác nhận
+đã làm thì **chưa thực hiện**, kể cả mục cũ chưa xác nhận. Code/host không thay
+thực nghiệm. Không lấp kết quả báo cáo bằng số dự kiến.
+
 Bổ sung12/12: user xác nhận không bắt buộc chuẩn IEEE, nhưng kết quả cần căn cứ
 kiểm chứng/tham chiếu độc lập; không tự chọn ngưỡng để nhận là đúng. Bản dễ đọc cho
 user ở [Tung/](../Tung/README.md); agent vẫn đọc hồ sơ nguồn ở docs/ và cập nhật
@@ -27,7 +35,7 @@ và fomex, chờ AWG; chưa kiểm SPI thật. Không gọi nhận vật tư là
    Không nhầm kiểu trích dẫn IEEE với chứng nhận; không gán ngưỡng pilot thành IEEE.
    Chấm góc/curve thật bằng tham chiếu độc lập và bất định, không tự tạo truth từ IMU.
 
-Nhánh kỹ thuật hiện hành: `feat/b4-8-ekf`, từ B4.7 head
+Nhánh kế thừa B4.8: `feat/b4-8-ekf`, từ B4.7 head
 `e6f6c87f61189ff4f6e4b3a31129efdf57af55b3`; không dùng riêng main làm trạng thái
 mới nhất. B4.8 thêm EKF offline, không đổi firmware. Đọc model/run/validation B4.8.
 Mốc mã B4.7.2: `8fc4a1903e87246763736f6188cd2263bb00700f`.

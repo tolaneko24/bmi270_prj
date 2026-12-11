@@ -1,0 +1,28 @@
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include <deque>
+#include <string>
+#include <cstdarg>
+#include <cstdio>
+#define HIGH 1
+#define LOW 0
+#define OUTPUT 1
+void delay(uint32_t ms);
+void delayMicroseconds(uint32_t us);
+void pinMode(int pin,int mode);
+void digitalWrite(int pin,int state);
+struct PilotSerial {
+    std::deque<unsigned char> input;
+    std::string output;
+    void begin(uint32_t){}
+    int available(){return int(input.size());}
+    int read(){int c=input.front();input.pop_front();return c;}
+    void println(const char* p){output+=p;output+='\n';}
+    void printf(const char* fmt,...){
+        char buffer[2048];va_list args;va_start(args,fmt);
+        const int n=vsnprintf(buffer,sizeof(buffer),fmt,args);va_end(args);
+        if(n>0 && n<int(sizeof(buffer)))output.append(buffer,size_t(n));
+    }
+};
+extern PilotSerial Serial;

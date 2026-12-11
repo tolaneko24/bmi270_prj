@@ -1,5 +1,29 @@
 # Trạng thái hiện tại — 12/12/2026
 
+## Hiện hành: B5.0 chuẩn bị phép thử một SPI, chưa thử trên mạch
+
+- [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
+  header đã hàn. Có8 SPI/fomex/DevKit từ trước, AWG chưa xác nhận đã nhận.
+- [x] User làm rõ: bước chỉ được hướng dẫn mà chưa có file report hoặc lời xác nhận
+  đã làm thì **chưa thực hiện**. Chuẩn bị code/host test không thay thao tác của user.
+- [x] Nhánh mới `feat/b5-0-spi-one` từ2127a57: pilot riêng `spi_one_pilot/` và
+  `capture_spi_one.py`; không thay root I²C/CRC/EKF hoặc Bosch snapshot.
+- [x] 139 host tests đạt/0 skip, gồm10 mới: actual sketch + vendored Bosch C chạy
+  với SPI/register emulator, dummy/CS/config, các lỗi và bảo toàn output.
+- [x] [Hướng dẫn Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) và
+  [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): mapping CS10/MOSI11/SCK12/MISO13,
+  1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
+- [ ] Build PlatformIO/ESP32 và upload pilot trên máy user: **chưa thực hiện**;
+  môi trường agent không có toolchain này. Không coi host compile là ESP32 build.
+- [ ] Dán nhãn, kiểm dây/nguồn/VDDIO, số đo VCC, chạy N0 và gửi3file: **chưa thực hiện**.
+- [ ] N1, N2, N3, N4, N5, N6, N7: **chưa thực hiện** bài SPI thật ở từng module.
+- [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
+  **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
+
+Việc tiếp theo: Tung làm bài N0 theo file06, gửi `serial.txt`, `samples.csv`,
+`report.json` và điện áp VCC–GND; review rồi mới đi N1…N7. Không lặp bài X/Y cũ.
+Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
+
 ## Bản đọc riêng cho Tung và làm rõ căn cứ kết quả
 
 - [x] User làm rõ không bắt buộc chuẩn IEEE; cần kết quả có phép kiểm/tham chiếu
@@ -9,7 +33,7 @@
 - [x] Ghi quy tắc tự đồng bộ bản đọc cho Tung với tài liệu agent sau update mới;
   đặt tên Tung + nội dung, không sao chép nhật ký kỹ thuật dài vào thư mục này.
 - [ ] Trạng thái phần cứng giữ nguyên: 8 module SPI/fomex đã có; AWG chờ, chưa có
-  phép thử SPI mới. Dây Dupont/đồng hồ vẫn chưa được xác nhận.
+  phép thử SPI mới. Dupont/đồng hồ đã được user xác nhận12/12 theo mục hiện hành.
 
 Lần này chỉ tạo/cập nhật tài liệu đọc, không đổi code/QC hoặc ngưỡng, không chạy
 phép đo/test runtime. Các kết quả kiểm trước giữ nguyên phạm vi của chúng.
@@ -17,7 +41,7 @@ phép đo/test runtime. Các kết quả kiểm trước giữ nguyên phạm vi
 ## Mốc mới: đủ tám module, chuẩn bị SPI thật
 
 - [x] USER-REPORTED: đã nhận 8 BMI270 hỗ trợ SPI, có fomex và ESP32-S3 N16R8.
-- [ ] Dây AWG đang chờ; chưa có ngày nhận. Dây Dupont/đồng hồ đang chờ xác nhận.
+- [ ] Dây AWG đang chờ; chưa có ngày nhận. Dupont/đồng hồ đã xác nhận12/12.
 - [ ] Chưa có biên bản CHIP_ID/config/raw qua SPI, nguồn đủ tải hoặc capture8 thật.
 - [x] Chốt lại ưu tiên theo [ROADMAP_2026_12.md](ROADMAP_2026_12.md), lịch có điều kiện
   từ 11/12 tới cuối12/giữa01. Đế thử dùng fomex, không bắt mua PETG khi chưa cần.
@@ -28,9 +52,9 @@ phép đo/test runtime. Các kết quả kiểm trước giữ nguyên phạm vi
 - [x] TemplateDATN.zip đã đọc trong phiên; user giữ khung LaTeX, danh mục/chỉnh hình
   thức để sau. Chưa nhập nguồn mẫu vào repo hoặc biên dịch được bản báo cáo.
 
-Việc ngay: nhãn N0…N7, đối chiếu pin thật, một đế fomex mẫu và chốt test một SPI khi
-có dây ngắn/dụng cụ. Code nhánh SPI sẽ tách khi bắt đầu triển khai; chưa thay firmware
-I²C đã kiểm. Các mục phía dưới giữ lịch sử/mức bằng chứng cũ; nhận hàng thay trạng thái
+Việc ngay hiện hành: bài N0 ở đầu file; nhãn/kiểm điện/đế vẫn chưa thực hiện nếu chưa
+có xác nhận. Code SPI đã tách nhánh, chưa thay firmware đang nạp trên bo người dùng.
+Các mục phía dưới giữ lịch sử/mức bằng chứng cũ; nhận hàng thay trạng thái
 chờ module, không tự đổi status các bài SPI/accuracy thành PASS.
 
 ## Cập nhật BOM — dây một màu và phương án đế gá

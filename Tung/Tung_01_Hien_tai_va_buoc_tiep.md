@@ -5,7 +5,8 @@ Cập nhật 12/12/2026.
 ## Hiện có gì?
 
 - ESP32-S3 DevKit N16R8, đủ **8 BMI270 hỗ trợ SPI**, bìa **fomex**.
-- Đang chờ dây AWG; chưa xác nhận dây Dupont/đồng hồ đo đang có.
+- Đang chờ dây AWG; đã có **Dupont và đồng hồ**, module mới đúng nhãn chân đã gửi,
+  đã hàn header theo bạn xác nhận. Có thể chuẩn bị bài một SPI, chưa cần chờ AWG.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
 - Bộ tám module mới **chưa có kết quả kiểm SPI thật**. Có đủ hàng chưa có nghĩa cả hệ đã chạy.
@@ -23,12 +24,16 @@ Cập nhật 12/12/2026.
 
 ## Bạn làm được ngay
 
-1. Đánh nhãn tám module **N0…N7** để không lẫn khi thử.
-2. Làm **một đế fomex mẫu**, giữ module không xoay/rơ, chừa chân hàn và neo dây.
-3. Xác nhận có dây Dupont/đồng hồ hay chưa để chọn bước đấu một SPI phù hợp.
+**Làm [bài N0 SPI](Tung_06_Test_tung_module_SPI.md) trước:** nhãn N0, đấu một module,
+đo nguồn, build/nạp pilot và ghi20s; gửi ba file và điện áp. File06 có đầy đủ sơ đồ,
+lệnh, thông báo từng pha, cách đọc và điểm dừng. Sau khi đối chiếu mới chuyển module tiếp.
 
-Chưa đấu cả tám theo suy đoán hoặc dùng nguyên code I²C cho SPI. Bước một SPI sẽ có
-sơ đồ chân, full code và lệnh riêng khi bắt đầu. Không cần đo lại bài I²C/X–Y cũ chỉ
-vì có tài liệu mới.
+Nhãn các module còn lại, làm một đế fomex mẫu, kiểm nguồn/nạp/đo SPI đều đang
+**chưa thực hiện**. Việc mình hướng dẫn không tự tính là bạn đã làm; cần report
+hoặc bạn xác nhận. Kết quả phần mềm do mình chạy và kết quả đo trên mạch tách riêng.
+
+Full code SPI có ở nhánh `feat/b5-0-spi-one`, đã kiểm139 bài host; chưa build ESP32,
+nạp/đo thật. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
+bài I²C/X–Y cũ chỉ vì có tài liệu mới. Đế mẫu làm sau/đồng thời khi chưa cần gá đo góc.
 
 Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).

@@ -1,0 +1,140 @@
+# Tung — thử module SPI đầu tiên
+
+Cập nhật 12/12/2026. **Bạn chưa thực hiện bài này.** Có mã và hướng dẫn không
+có nghĩa đã đo. Chỉ cập nhật kết quả sau khi bạn gửi file hoặc xác nhận đã làm.
+
+## 1. Bài này làm gì?
+
+Kiểm **một module mới** có khởi tạo được qua SPI, nhận đúng cấu hình và đọc được
+accel/gyro trong 20 giây không. Bắt đầu bằng module dán nhãn **N0**; bảy module
+còn lại để rời, chưa nối điện. Đây là kiểm chức năng, chưa chấm độ chính xác góc,
+hiệu chuẩn bias hoặc hệ tám node.
+
+Bạn đã xác nhận có dây Dupont, đồng hồ, module đúng hàng chân và đã hàn header.
+Chưa cần AWG hay gá đo góc. Đặt PCB lên mặt cách điện, kê để chân hàn không chạm nhau;
+không cần cầm tay giữ trong lúc ghi. Không cần H/L của bài kê cũ.
+
+## 2. Đấu một module
+
+**Rút USB trước khi đấu/đổi dây.** Tháo module I²C cũ ra khỏi DevKit trong bài này.
+Dùng dây Dupont gọn, tránh dây nối dài qua nhiều đoạn. Nếu hai bên đều là chân đực,
+dùng dây **cái–cái**. Đọc đúng chữ trên module, không đoán thứ tự từ ảnh mặt trước/sau.
+
+| Trên module BMI270 mới | Đến ESP32-S3 |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SCL/SCLK | GPIO12 |
+| SDA/MOSI | GPIO11 |
+| SDO/MISO hoặc ADO/MISO | GPIO13 |
+| CS | GPIO10 |
+| INT1 | Để trống |
+| SCX, SDX, INT2 ở hàng phụ | Để trống |
+
+GPIO10 nghĩa là chân ghi **10/IO10**, không phải chân thứ 10 trên hàng header.
+Đây là mapping **một module thử**, chưa phải sơ đồ tám CS cuối cùng.
+Nguồn và mức tín hiệu dùng 3,3 V; không nối VCC hoặc đường tín hiệu sang 5V.
+
+Sau khi kiểm dây, cắm USB vào **cổng USB-to-UART đang dùng để nạp**. Đặt đồng hồ
+ở thang **V DC**, que đen GND, que đỏ VCC ngay trên module; đọc và ghi điện áp.
+Mục tiêu là nguồn danh định 3,3 V. Nếu mất nguồn hoặc nhầm 5V, rút USB và sửa dây
+trước khi nạp. Đo thông mạch/điện trở chỉ khi đã ngắt nguồn. Điện áp VCC đo được
+chưa chứng minh VDD/VDDIO bên trong module hoặc khả năng cấp đủ tám node.
+
+## 3. Lấy đủ mã và nạp
+
+Trong thư mục repo trên máy, mở Terminal của **PlatformIO trong VSCode**:
+
+```powershell
+git status
+git fetch origin
+git switch feat/b5-0-spi-one
+git pull --ff-only
+pio run -d spi_one_pilot -e esp32s3_spi_one
+```
+
+Nếu nhánh chưa có trên máy, Git thường tự tạo nhánh bám theo origin. Nếu không:
+`git switch --track origin/feat/b5-0-spi-one`. Nếu có thay đổi local chặn chuyển nhánh,
+giữ nguyên và gửi thông báo; không dùng reset --hard hoặc xóa file đang làm.
+
+Lệnh `pio run` **biên dịch**, chưa nạp. Khi báo SUCCESS, chạy:
+
+```powershell
+pio run -d spi_one_pilot -e esp32s3_spi_one -t upload --upload-port COM5
+```
+
+COM5 là cổng bạn thường dùng; nếu Windows đổi cổng, thay bằng cổng thực tế.
+Đợi upload SUCCESS. Nếu build/upload lỗi, gửi nguyên lỗi và dừng bước đo.
+Nếu PowerShell không nhận `pio`, dùng PlatformIO Terminal của extension đã cài.
+
+Lệnh upload thay chương trình đang chạy trên ESP32 bằng **pilot SPI**. Mã I²C cũ
+vẫn còn nguyên trong repo; không cần sửa/chắp các dòng vào `src/main.cpp` cũ.
+Pilot nằm trong `spi_one_pilot/`, dùng lại đúng Bosch API trong `lib/`.
+Mình đã kiểm logic bằng trình giả lập host, **chưa build ESP32 hoặc nạp/đo trên bo thật**.
+
+## 4. Ghi lượt N0
+
+Đóng Serial Monitor và mọi chương trình đang mở cổng COM5. Vẫn ở thư mục gốc repo:
+
+```powershell
+py -m pip install -r requirements.txt
+py capture_spi_one.py --port COM5 --node 0 --out data/spi_N0_01
+```
+
+`--node 0` chỉ là nhãn bạn gán cho module N0 đang cắm, không phải chip tự biết vị trí.
+Script tự kiểm firmware, chọn nhãn, chờ **3 giây**, rồi ghi **20 giây**. Giữ module
+và dây yên trên bàn từ lúc bắt đầu. Đây **không phải** bài bias 60s + verify 60s cũ.
+
+Bạn sẽ thấy lần lượt:
+
+1. `Đang kiểm firmware SPI` — chưa đo.
+2. `CHỜ 3 GIÂY` — chuẩn bị, sau đó tự chạy.
+3. `ĐANG ĐO 20 GIÂY` và số mẫu — đang ghi, không chạm dây/module.
+4. JSON kết quả và `SAVED` — đã đóng cổng/file, lúc này mới rút USB để đổi module.
+
+Nếu fail, vẫn giữ thư mục đã tạo để kiểm lỗi. Lượt mới đổi hậu tố thành `_02`,
+không ghi đè `_01`. Không chạy `capture_crc.py` cho pilot này: hai format khác nhau.
+
+## 5. Đọc kết quả và gửi gì?
+
+Trong `data/spi_N0_01/` có:
+
+| File | Dùng làm gì? |
+|---|---|
+| `serial.txt` | Byte ASCII/sự kiện thực nhận từ mạch tới hết hoặc tới chỗ lỗi |
+| `samples.csv` | Mẫu nguyên 6 trục do Bosch API trả về, cùng số thứ tự/thời gian đọc |
+| `report.json` | Cấu hình, số mẫu, trung bình, lý do kết thúc và lỗi |
+
+`status: complete` nghĩa là **ghi xong lượt chức năng**, cấu hình đầu/cuối phù hợp
+và số dòng nhận khớp bộ đếm cuối. Chưa có CRC trong pilot ASCII này và chưa có kết luận
+độ chính xác/bias đạt. SPI không có ACK, vì vậy chỉ callback trả 0 chưa đủ xác nhận chip.
+
+Các giá trị cần hiểu:
+
+- `chip_id: 36` là **0x24** ở dạng thập phân; thông báo khởi tạo thấp của
+  `internal_status` bằng 1 là `init_ok`, theo Bosch.
+- Cấu hình: 100 Hz, accel ±4 g, gyro ±500 °/s. Đổi đơn vị: accel = counts/8192,
+  gyro = counts/65,536. Trong JSON/Python dấu thập phân là dấu chấm.
+- `mean_acc_g`: ba thành phần gia tốc, tùy hướng đặt; khi yên độ lớn thường gần
+  1 g. Không bắt cả ba bằng 0. Chưa đặt một ngưỡng tùy ý để nhận accuracy đạt.
+- `mean_gyro_dps`: tốc độ góc trung bình, đơn vị °/s, **chưa bù bias** nên có thể khác 0.
+- `records`, `observed_span_s`, `mcu_read_hz`: số lần đọc nhận được, khoảng thời gian
+  từ mẫu đầu tới cuối và tốc độ đọc. Khoảng 2.000 dòng/20s là ước lượng theo cấu hình;
+  không phải chứng minh đọc đủ mọi mẫu ADC. `raw_rail_values` khác 0 cần xem lại dữ liệu.
+
+**Gửi mình cả ba file và điện áp VCC–GND đo được của N0 trước.** Ghi thêm nếu có
+chạm dây/board hoặc rung bàn. Mình đối chiếu xong mới hướng dẫn chuyển N1…N7;
+thay module khi USB đã rút. `data/` không tự được sao lưu khi push Git, bạn giữ bản sao riêng.
+
+| Module | Bài SPI thật hiện tại |
+|---|---|
+| N0 | Chưa thực hiện |
+| N1 | Chưa thực hiện |
+| N2 | Chưa thực hiện |
+| N3 | Chưa thực hiện |
+| N4 | Chưa thực hiện |
+| N5 | Chưa thực hiện |
+| N6 | Chưa thực hiện |
+| N7 | Chưa thực hiện |
+
+Căn cứ và chi tiết kỹ thuật: [RUN_SPI_ONE_PILOT.md](../docs/RUN_SPI_ONE_PILOT.md).

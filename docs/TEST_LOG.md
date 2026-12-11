@@ -1,5 +1,31 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 12/12/2026 — B5.0 code/host, chưa có phép đo SPI thật
+
+User xác nhận có Dupont + đồng hồ; nhãn chân module trùng ảnh và header đã hàn.
+Đồng thời chốt quy tắc: phần chỉ được giao/hướng dẫn mà chưa gửi report/file hoặc
+xác nhận đã làm thì **chưa thực hiện**. Code/host test của agent ghi riêng; không tự
+đánh dấu thao tác của user hoặc PASS vật lý từ kế hoạch.
+
+Triển khai pilot riêng `spi_one_pilot/` + `capture_spi_one.py`, nhánh
+feat/b5-0-spi-one từ2127a57. Không thay root I²C/Bosch/CRC/filter. Mode0/1MHz,
+GPIO10–13, UART115200, cấu hình100Hz/±4g/±500dps, chờ3s/ghi20s, không CRC/bias/AHRS.
+Giữ raw ASCII/CSV/report; kiểm readback đầu/cuối, ID/init/error, boot/node/seq/time,
+kết thúc/count, từ chối ghi đè; giữ failed prefix.
+
+Kiểm: `OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -v`:
+**139 đạt,0 skip** (129 cũ+10 mới). Host g++ biên dịch actual sketch, liên kết
+actual vendored Bosch C; chip/SPI/register/UART/clock là giả lập. Kiểm dummy-byte
+không bỏ hai lần, CS, init/config, sai CHIP_ID, mất/no-data/STOP, busylabel,
+parser thiếu/lặp/sai node/reset/source/config, bảo vệ output và hash vendor.
+Chưa có toolchain PlatformIO/ESP32 trong môi trường; **không có ESP32 build/flash**.
+Validation: [B5_0_SPI_ONE_HOST_VALIDATION.json](validation/B5_0_SPI_ONE_HOST_VALIDATION.json).
+
+**N0…N7: chưa thực hiện bài SPI thật.** Nhãn từng module, số đo nguồn, nạp/chạy,
+đế fomex mẫu chưa có report/xác nhận. Bước kế: bài N0 ở
+[Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md), gửi3file + VCC; review rồi N1…N7.
+Complete của pilot chỉ hoàn tất ghi chức năng; chưa chấm accuracy/bias/8node/ADC.
+
 ## Quy ước bằng chứng
 
 - **Reported:** người dùng xác nhận, chưa đủ raw đối chiếu.

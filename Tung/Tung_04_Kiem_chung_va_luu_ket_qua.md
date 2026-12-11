@@ -1,5 +1,9 @@
 # Tung — kết quả dựa vào đâu, lưu những gì?
 
+**Quy tắc tiến độ:** mình mới giao/hướng dẫn bước nào mà bạn chưa gửi report/file
+hoặc xác nhận đã làm thì bước đó là **chưa thực hiện**. Mình chạy test phần mềm
+không có nghĩa bạn đã đo mạch; bạn xác nhận đã thao tác cũng chưa thay kiểm file độc lập.
+
 ## Có cần một tiêu chuẩn bắt buộc không?
 
 **Không bắt buộc có tiêu chuẩn IEEE cho mọi chỉ số. Cần căn cứ độc lập để kiểm kết quả.**
@@ -27,6 +31,10 @@ CRC đúng, hình mượt, số gần nhau hoặc test phần mềm đạt đề
 thay cho phép so độ đúng với tham chiếu. Các bài không đạt vẫn phải được giữ lại.
 
 ## Cần giữ những file nào?
+
+Với **pilot một SPI B5.0** mới, giữ cùng thư mục `serial.txt`, `samples.csv`,
+`report.json` và ghi điện áp/ghi chú thao tác; xem [file06](Tung_06_Test_tung_module_SPI.md).
+Pilot này ASCII không CRC, format khác bài I²C dưới đây, chưa chấm accuracy/bias.
 
 Với một lượt ghi CRC hoàn chỉnh hiện tại, giữ **cùng nhau, cùng tên gốc**:
 

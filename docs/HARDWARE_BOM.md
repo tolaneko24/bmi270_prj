@@ -1,6 +1,6 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 11/12/2026. Đây là BOM vật tư/kế hoạch lắp, **không phải xác nhận hệ 8 node đã chạy**.
+Cập nhật 12/12/2026. Đây là BOM vật tư/kế hoạch lắp, **không phải xác nhận hệ 8 node đã chạy**.
 Chiều dài dây và dải gá để chốt sau theo yêu cầu người dùng; không lấy 7×5 cm trong
 mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 
@@ -9,6 +9,8 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 - USER-REPORTED11/12: có đủ **8 BMI270 hỗ trợ SPI**, ESP32-S3 N16R8 và **fomex**.
   Chưa kiểm điện/SPI/module mapping thật; runtime một I²C đã kiểm được giữ lại.
 - Dây AWG đang chờ, chưa có ngày nhận; chưa xác nhận đã giao đủ từng loại/màu.
+- USER-REPORTED12/12: có Dupont/đồng hồ, header đã hàn, nhãn chân đúng ảnh.
+  Chưa có số đo điện/nguồn hoặc xác nhận đã đấu/nạp/test SPI.
 - Ảnh sản phẩm cho thấy bo xanh ghi **BMI270 V1.3**, hàng chính 7 chân và hàng phụ 3 chân.
 - Chọn dây nguồn 26 AWG đỏ/đen; người dùng đổi dây tín hiệu sang **28 AWG một màu trắng**,
   dùng giấy màu/băng màu và chữ ở cả hai đầu. Quy ước hai màu trước đây được thay thế.
@@ -23,6 +25,11 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
   đầu liền hàng với số lượng lớn. Ảnh không cung cấp kích thước cơ khí chuẩn.
 
 ## Dây, vật tư và gá
+
+Bài đầu dùng [Dupont, một SPI](../Tung/Tung_06_Test_tung_module_SPI.md): 3V3/GND,
+SCK12/MOSI11/MISO13/CS10; INT/aux để trống. Đây chỉ là mapping pilot, chưa tám CS
+cuối hoặc nguồn đủ tải. Nếu cả hai bo header đực, dùng dây cái–cái.
+Đế mẫu/nhãn/đo điện chưa tính là đã làm khi chưa có report hoặc xác nhận.
 
 | ID | Vật tư | Quy cách | Số lượng chuẩn bị | Trạng thái / mục đích |
 |---|---|---|---|---|

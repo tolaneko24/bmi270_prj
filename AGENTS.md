@@ -9,6 +9,9 @@ BOM hiện hành ở docs/HARDWARE_BOM.md. Báo cáo làm trong report/ trên nh
 không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
+Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
+Pilot SPI tách ở spi_one_pilot/ và capture_spi_one.py; đọc docs/RUN_SPI_ONE_PILOT.md.
+Code/host tests đã có, chưa ESP32 build/flash hoặc phép đo SPI thật nào.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
@@ -23,6 +26,8 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   ESP32-S3 N16R8; dây AWG đang chờ. Đây là USER-REPORTED nhận vật tư, chưa kiểm
   SPI/nguồn/GPIO. Runtime đã kiểm trước đó vẫn là một I²C N0, bảy OFFLINE.
   Đã có link/ảnh BMI270 V1.3; đối chiếu nhãn trên hàng thật trước khi đấu.
+  Ngày12/12 user xác nhận có Dupont và đồng hồ; hàng mới đúng nhãn chân đã gửi,
+  header đã hàn. Chưa có số đo điện, xác nhận cắm dây/nạp hay thử SPI.
   Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG
   một màu trắng + giấy/băng màu và chữ ở hai đầu (thay phương án vàng/trắng trước).
   Đế thử ưu tiên fomex sẵn có, chống xoay/neo dây, thử 1 trước khi nhân đủ 8;
@@ -67,6 +72,12 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
 
 ## Thực hiện và báo kết quả
 
+- Quy tắc user chốt12/12: bước chỉ mới được giao/hướng dẫn mà chưa có file report
+  hoặc lời xác nhận đã làm thì ghi **chưa thực hiện**. Không suy đã làm từ việc
+  user hỏi tiếp, nhận mã, nhận checklist hoặc agent chạy test. Phân biệt rõ:
+  code đã chuẩn bị / host test đã chạy / user đã thao tác / raw đã kiểm độc lập.
+  Xác nhận thao tác không tự chứng minh PASS hoặc thay audit file. Áp dụng cả
+  bước cũ chưa xác nhận và bước mới; không xóa bằng chứng thật đã có.
 - Giải thích mục đích, thao tác, kết quả mong muốn trước bước đo; cuối bước giải đáp.
 - Hướng dẫn bài thử/HTML từ con số 0 nhưng ngắn: kiểm gì → chuẩn bị → thao tác/lệnh
   và thông báo bắt đầu/kết thúc → đọc trục/đơn vị/màu/số → nguồn/điều kiện chấm → lưu/gửi/bước kế.
@@ -97,6 +108,8 @@ main giữ mốc có mức kiểm rõ ràng; sửa tính năng trên feat/... ho
 B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa trên319b897.
 B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac, không thayB4.6/PR#1/main.
 B4.8 ở feat/b4-8-ekf từe6f6c87; đã có BOM/bàn giao trước đó, không đổi nhánh cũ.
+B5.0 ở feat/b5-0-spi-one từ2127a57; pilot ASCII riêng, không CRC/bias/AHRS.
+Mapping một SPI CS10/MOSI11/SCK12/MISO13, mode0/1MHz, UART115200; chưa sơ đồ8CS cuối.
 Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.
@@ -123,6 +136,8 @@ EKF offline/bank SYNTHETIC riêng đã có ở B4.8. Chưa adapter 8 SPI thật.
 Khi chuẩn bị SPI, dùng pinout quan sát trong docs/HARDWARE_BOM.md; còn cần kiểm
 bước chân, nguồn/VDDIO thật, ngân sách tải và GPIO/CS trước khi lắp đủ tám node.
 Xem docs/NEXT_SPI_CHECKLIST.md. Chưa cần lặp đo X/Y hoặc nạp firmware.
+Điểm bắt đầu SPI mới ở Tung/Tung_06_Test_tung_module_SPI.md; chỉ nạp khi user
+thực hiện bài này. Những dòng không cần nạp ở lịch sử B4 không áp dụng cho đổi bus.
 
 
 ## Yêu cầu EKF đã chốt — 09/12/2026

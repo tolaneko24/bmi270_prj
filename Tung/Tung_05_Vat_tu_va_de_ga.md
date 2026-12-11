@@ -2,6 +2,9 @@
 
 Cập nhật 12/12/2026. Đã có8 module BMI270 hỗ trợ SPI, ESP32-S3 N16R8 và fomex;
 dây AWG đang chờ. Đây là tình trạng vật tư, chưa là kết quả kiểm hệ8.
+Bạn xác nhận có Dupont, đồng hồ và header đã hàn; nhãn chân trùng ảnh đã gửi.
+Chưa có xác nhận đã làm đế mẫu/kiểm điện. [Bài một SPI](Tung_06_Test_tung_module_SPI.md)
+dùng Dupont trước, không phải chờ AWG hoặc cắt đủ tám đế mới bắt đầu.
 
 ## Dây
 

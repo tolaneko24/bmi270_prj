@@ -1,5 +1,15 @@
 # Lỗi và giới hạn hiện tại
 
+## B5.0 — chưa kiểm phần cứng
+
+- SPI-001:139 host tests/0skip, nhưng agent không có toolchain PlatformIO/ESP32;
+  chưa build/nạp hoặc dữ liệu SPI thật. User build trước upload theo Tung_06.
+- SPI-002: pilot ASCII115200 không CRC/bias/AHRS. Callback0 không ACK; ID/config/
+  status/count chỉ screen chức năng. Complete không nghĩa rails=0/bias đạt/accuracy.
+- SPI-003: GPIO10–13 chỉ bài1SPI. Chưa mapping8CS, nguồn đủ tải, VDDIO/harness thật.
+- STATE-001: bước đã hướng dẫn mà user chưa có report/file hoặc lời xác nhận đã làm
+  là **chưa thực hiện**, kể cả nhãn/đế/nạp/đo. Không gán PASS theo kế hoạch.
+
 | ID | Trạng thái | Nội dung / xử lý |
 |---|---|---|
 | FW-001 | Đã sửa trongV2 | V1uint64timeout sau1gói; dùng post-I/O time+guard, có regression. [Chi tiết](archive/V2_TIMEOUT_FIX.md) |

@@ -12,7 +12,11 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 
 - [x] Người dùng xác nhận đã nhận đủ **8 BMI270 có SPI**, có ESP32-S3 N16R8 và bìa fomex.
 - [x] Dây dự kiến: nguồn 26 AWG đỏ/đen, tín hiệu 28 AWG trắng có nhãn hai đầu.
-- [ ] Dây AWG đang chờ; chưa có ngày nhận. Dây Dupont/đồng hồ đo đang chờ xác nhận.
+- [ ] Dây AWG đang chờ; chưa có ngày nhận.
+- [x] User xác nhận12/12 có Dupont/đồng hồ, đúng nhãn chân, header đã hàn.
+- [x] Có pilot riêng trên feat/b5-0-spi-one,139 host tests đạt; chưa ESP32 build.
+- [ ] [Bài N0 SPI](../Tung/Tung_06_Test_tung_module_SPI.md): đo nguồn/build/nạp/ghi20s;
+  **chưa thực hiện**. N1…N7 cũng chưa thử SPI thật.
 - [x] Đã có bằng chứng một I²C, thu/truyền CRC, recovery, complementary offline/live,
   EKF offline và xử lý curve/bank8 mô phỏng. Giữ lại để tái sử dụng/đối chiếu.
 - [ ] Chưa có bằng chứng SPI thật, đủ tải nguồn, capture8, căn gá/hướng chung hoặc
@@ -45,7 +49,8 @@ lại ảnh hưởng tới thời hạn; không tự thu hẹp mục tiêu 8 nod
 Mục đích: tách lỗi điện/bus khỏi lỗi thuật toán. Đọc pin bằng nhãn thật, đối chiếu
 ESP32-S3 N16R8 và Bosch SensorAPI; không dùng nguyên callback I²C cho SPI.
 Giữ source I²C đã kiểm, phát triển driver trên nhánh feat/... riêng khi bắt đầu code.
-Chưa cấp nguồn/nạp code mới chỉ từ tài liệu kế hoạch này.
+Nhánh feat/b5-0-spi-one đã có pilot riêng; đấu/nạp theo Tung_06 khi thực hiện bài.
+Không suy đã làm từ code/hướng dẫn; xem [hồ sơ](RUN_SPI_ONE_PILOT.md).
 
 Kết quả mong muốn: một module trả CHIP_ID 0x24, init/config đúng và dữ liệu có đơn vị
 đúng theo datasheet. Nguồn/IO phải kiểm theo bo thật. Thử lần lượt từng module bằng
@@ -102,11 +107,13 @@ Kết luận theo mức bằng chứng, không tự chọn ngưỡng để kết
 1. Đánh nhãn N0…N7 và ghi lại nhãn chân; tận dụng ảnh/link đã có, chỉ kiểm khác biệt
    trên hàng thật. Không phải đặt lại module hoặc mua PETG nếu fomex dùng thử đạt.
 2. Làm **một đế fomex mẫu** theo bo thật, chưa cắt đủ tám trước khi thử giữ/chân cắm.
-3. Xác nhận dây Dupont/đồng hồ để chọn bước một SPI; nếu thiếu thì làm cơ khí/tài liệu
-   trước, không tự đánh dấu kiểm điện đã đạt.
+3. Dùng Dupont/đồng hồ đã xác nhận để làm N0, gửi3file + VCC; review rồi mới N1…N7.
+   Hiện chưa có bài SPI thật nào.
 4. Đọc [chính sách tham số và kiểm chứng](VALIDATION_REFERENCE_POLICY.md). Mỗi bài/HTML
    tiếp theo có hướng dẫn từ đầu, ngắn, đúng thuật ngữ và nêu nguồn/điều kiện chấm.
 
-Các bước chỉ đánh dấu sau khi có dữ liệu/biên bản. Agent tự cập nhật tài liệu/commit
+Theo user12/12, bước đã giao mà chưa có report/file hoặc xác nhận đã làm luôn là
+**chưa thực hiện**. Xác nhận thao tác không tự thay audit/độ đúng.
+Chỉ đánh dấu theo đúng loại bằng chứng. Agent tự cập nhật tài liệu/commit
 sau mỗi thông tin hoặc kết quả mới trong lúc làm việc, không cần nhắc lại. Điều này
 không phải một tác vụ giám sát nền hoặc cam kết tự đo khi người dùng chưa thao tác.

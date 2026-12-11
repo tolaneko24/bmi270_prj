@@ -1,6 +1,10 @@
 # Bước kế — chuẩn bị tích hợp 8 BMI270 SPI
 
-Cập nhật 11/12/2026: **đã có đủ8 BMI270 có SPI và bìa fomex**, dây AWG đang chờ.
+Cập nhật 12/12/2026: **đã có đủ8 BMI270 có SPI và bìa fomex**, dây AWG đang chờ.
+User xác nhận có Dupont/đồng hồ, nhãn chân đúng ảnh và header đã hàn.
+**Bước hiện hành:** [Tung_06 — thử N0 riêng](../Tung/Tung_06_Test_tung_module_SPI.md),
+[hồ sơ pilot](RUN_SPI_ONE_PILOT.md), nhánh feat/b5-0-spi-one. Code/host đã có;
+chưa ESP32 build/flash/SPI thật. N0…N7 đều chưa thực hiện bài SPI.
 Đây là xác nhận vật tư từ người dùng, chưa là SPI PASS. Xem lịch và điều kiện chuyển
 bước ở [lộ trình hiện hành](ROADMAP_2026_12.md), cách chấm ở
 [nguồn/tham chiếu](VALIDATION_REFERENCE_POLICY.md).
@@ -15,6 +19,7 @@ Chưa kiểm chứng phần cứng SPI, nguồn, gá hoặc nhịp đọc 100 Hz
 Hiện đã chốt ESP32-S3 DevKitC-1 N16R8 và hệ cuối gồm 8 BMI270 SPI.
 Mạch đang chạy vẫn là 1 BMI270 I²C.
 Không đổi mạch hoặc firmware hiện tại chỉ vì bước chuẩn bị này.
+Khi thực hiện bài Tung_06 mới đấu một module và nạp pilot theo hướng dẫn đó.
 
 ## Thông tin đã có và phần còn kiểm
 
@@ -38,6 +43,10 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 - [x] Nhận link/ảnh module BMI270 V1.3, đối chiếu nhóm nhãn chân SPI chính.
 - [x] Chốt lại dây tín hiệu một màu trắng có nhãn; nguồn mục tiêu 3V3 từ DevKit; xem BOM.
 - [x] Người dùng xác nhận đã nhận đủ8 module SPI và fomex; chờ AWG.
+- [x] User xác nhận Dupont/đồng hồ/header hàn/nhãn chân; chưa kiểm điện.
+- [x] Có pilot một SPI riêng + logger ASCII;139 host tests/0skip (10 mới).
+- [ ] User build/nạp/thử N0, gửi3file + VCC: **chưa thực hiện**.
+- [ ] N1…N7 sau review N0: **chưa thực hiện**.
 - [ ] Đo bo/chân cắm/lỗ/độ dày fomex, làm thử một đế chống xoay và giảm kéo dây;
   chọn miếng dán y tế không gel đúng chức năng cố định, chưa chốt sản phẩm hoặc hơn Velcro.
 - [ ] Kiểm module thật: bước chân, nguồn/VDDIO, dòng tải và phần ổn áp/chuyển mức.
@@ -56,6 +65,9 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
   Chỉ đặt cờ hiệu chuẩn sẵn sàng khi đã thực hiện và kiểm tra hiệu chuẩn tương ứng.
 
 ## Trong lúc chờ dây AWG
+
+Hiện đã có Dupont/đồng hồ: có thể làm bài N0, không cần chờ AWG. Các bước đã giao
+nhưng chưa có report hoặc xác nhận đều **chưa thực hiện**; host test không thay đo mạch.
 
 Đã bổ sung [B4.7.2 — 8 bộ lọc trên raw mô phỏng](RUN_SYNTHETIC_AHRS8.md).
 Code/host tests đã có; bước hiện tại là mở preview mới và gửi summary để xác nhận.
