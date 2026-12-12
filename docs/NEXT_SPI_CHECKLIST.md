@@ -14,7 +14,8 @@ bước ở [lộ trình hiện hành](ROADMAP_2026_12.md), cách chấm ở
 Chốt module, pinout và cách ánh xạ N0…N7 trước khi viết/nạp lớp giao tiếp SPI.
 Kết quả mong muốn: sơ đồ có thể đối chiếu và thử lần lượt 1 → 2 → 8 node,
 dùng lại phần truyền CRC, lấy bias, kiểm chứng bias và viewer đã kiểm.
-Chưa kiểm chứng phần cứng SPI, nguồn, gá hoặc nhịp đọc 100 Hz/node.
+Người dùng báo đo được 3,3 V trên cả tám module. Chưa kiểm SPI thật, khả năng
+cấp điện khi cả tám cùng chạy, gá hoặc nhịp đọc 100 Hz/node.
 
 Hiện đã chốt ESP32-S3 DevKitC-1 N16R8 và hệ cuối gồm 8 BMI270 SPI.
 Mạch đang chạy vẫn là 1 BMI270 I²C.
@@ -43,9 +44,10 @@ SPI đã được chốt. Không cần đo H/L của bài kê cũ để chuẩn 
 - [x] Nhận link/ảnh module BMI270 V1.3, đối chiếu nhóm nhãn chân SPI chính.
 - [x] Chốt lại dây tín hiệu một màu trắng có nhãn; nguồn mục tiêu 3V3 từ DevKit; xem BOM.
 - [x] Người dùng xác nhận đã nhận đủ8 module SPI và fomex; chờ AWG.
-- [x] User xác nhận Dupont/đồng hồ/header hàn/nhãn chân; chưa kiểm điện.
+- [x] User xác nhận Dupont/đồng hồ/header hàn/nhãn chân.
+- [x] User báo đo được 3,3 V trên cả tám BMI270; xác nhận bước đo nguồn.
 - [x] Có pilot một SPI riêng + logger ASCII;139 host tests/0skip (10 mới).
-- [ ] User build/nạp/thử N0, gửi3file + VCC: **chưa thực hiện**.
+- [ ] User build/nạp/thử N0, gửi ba file: **chưa thực hiện**.
 - [ ] N1…N7 sau review N0: **chưa thực hiện**.
 - [ ] Đo bo/chân cắm/lỗ/độ dày fomex, làm thử một đế chống xoay và giảm kéo dây;
   chọn miếng dán y tế không gel đúng chức năng cố định, chưa chốt sản phẩm hoặc hơn Velcro.

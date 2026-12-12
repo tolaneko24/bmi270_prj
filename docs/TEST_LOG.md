@@ -1,5 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 12/12/2026 — B5.0 đo nguồn module (USER-REPORTED)
+
+Người dùng báo đo được 3,3 V trên cả tám BMI270. Cập nhật hoàn thành bước đo
+nguồn theo xác nhận; chưa ghi nhận cấu hình tải đồng thời, VDDIO, build/nạp hoặc
+capture SPI. Kế tiếp: đấu riêng N0 và ghi 20 giây theo Tung_06.
+
 ## 12/12/2026 — B5.0 code/host, chưa có phép đo SPI thật
 
 User xác nhận có Dupont + đồng hồ; nhãn chân module trùng ảnh và header đã hàn.
@@ -21,8 +27,8 @@ parser thiếu/lặp/sai node/reset/source/config, bảo vệ output và hash ve
 Chưa có toolchain PlatformIO/ESP32 trong môi trường; **không có ESP32 build/flash**.
 Validation: [B5_0_SPI_ONE_HOST_VALIDATION.json](validation/B5_0_SPI_ONE_HOST_VALIDATION.json).
 
-**N0…N7: chưa thực hiện bài SPI thật.** Nhãn từng module, số đo nguồn, nạp/chạy,
-đế fomex mẫu chưa có report/xác nhận. Bước kế: bài N0 ở
+**N0…N7: chưa thực hiện bài SPI thật.** Nhãn từng module, nạp/chạy và đế fomex
+mẫu chưa có report/xác nhận. Số đo nguồn đã cập nhật ở mục trên. Bước kế: bài N0 ở
 [Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md), gửi3file + VCC; review rồi N1…N7.
 Complete của pilot chỉ hoàn tất ghi chức năng; chưa chấm accuracy/bias/8node/ADC.
 

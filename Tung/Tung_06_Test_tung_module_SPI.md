@@ -1,7 +1,7 @@
 # Tung — thử module SPI đầu tiên
 
-Cập nhật 12/12/2026. **Bạn chưa thực hiện bài này.** Có mã và hướng dẫn không
-có nghĩa đã đo. Chỉ cập nhật kết quả sau khi bạn gửi file hoặc xác nhận đã làm.
+Cập nhật 12/12/2026. Bạn báo đã đo được **3,3 V trên cả tám BMI270**. Bước
+đo nguồn đã ghi nhận; bước nạp và đo SPI chưa thực hiện. Tiếp tục với riêng N0.
 
 ## 1. Bài này làm gì?
 
@@ -122,7 +122,8 @@ Các giá trị cần hiểu:
   từ mẫu đầu tới cuối và tốc độ đọc. Khoảng 2.000 dòng/20s là ước lượng theo cấu hình;
   không phải chứng minh đọc đủ mọi mẫu ADC. `raw_rail_values` khác 0 cần xem lại dữ liệu.
 
-**Gửi mình cả ba file và điện áp VCC–GND đo được của N0 trước.** Ghi thêm nếu có
+**Gửi mình cả ba file của N0 trước.** Điện áp 3,3 V đã ghi nhận; báo lại nếu
+điện áp thay đổi sau khi đấu. Ghi thêm nếu có
 chạm dây/board hoặc rung bàn. Mình đối chiếu xong mới hướng dẫn chuyển N1…N7;
 thay module khi USB đã rút. `data/` không tự được sao lưu khi push Git, bạn giữ bản sao riêng.
 

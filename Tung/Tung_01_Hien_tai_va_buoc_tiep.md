@@ -9,7 +9,8 @@ Cập nhật 12/12/2026.
   đã hàn header theo bạn xác nhận. Có thể chuẩn bị bài một SPI, chưa cần chờ AWG.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
-- Bộ tám module mới **chưa có kết quả kiểm SPI thật**. Có đủ hàng chưa có nghĩa cả hệ đã chạy.
+- Bạn báo đã đo được **3,3 V trên cả tám module**. Bài kiểm giao tiếp SPI thật
+  và khả năng cấp nguồn khi cả tám cùng chạy vẫn chưa được xác nhận.
 
 ## Việc làm theo thứ tự
 
@@ -25,10 +26,10 @@ Cập nhật 12/12/2026.
 ## Bạn làm được ngay
 
 **Làm [bài N0 SPI](Tung_06_Test_tung_module_SPI.md) trước:** nhãn N0, đấu một module,
-đo nguồn, build/nạp pilot và ghi20s; gửi ba file và điện áp. File06 có đầy đủ sơ đồ,
+build/nạp pilot và ghi 20 giây, rồi gửi ba file. File06 có đầy đủ sơ đồ,
 lệnh, thông báo từng pha, cách đọc và điểm dừng. Sau khi đối chiếu mới chuyển module tiếp.
 
-Nhãn các module còn lại, làm một đế fomex mẫu, kiểm nguồn/nạp/đo SPI đều đang
+Nhãn các module còn lại, làm một đế fomex mẫu, nạp và đo SPI đều đang
 **chưa thực hiện**. Việc mình hướng dẫn không tự tính là bạn đã làm; cần report
 hoặc bạn xác nhận. Kết quả phần mềm do mình chạy và kết quả đo trên mạch tách riêng.
 

@@ -1,6 +1,6 @@
 # Trạng thái hiện tại — 12/12/2026
 
-## Hiện hành: B5.0 chuẩn bị phép thử một SPI, chưa thử trên mạch
+## Hiện hành: B5.0 đã đo nguồn, bước tiếp là thử riêng N0 qua SPI
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước, AWG chưa xác nhận đã nhận.
@@ -15,13 +15,15 @@
   1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
 - [ ] Build PlatformIO/ESP32 và upload pilot trên máy user: **chưa thực hiện**;
   môi trường agent không có toolchain này. Không coi host compile là ESP32 build.
-- [ ] Dán nhãn, kiểm dây/nguồn/VDDIO, số đo VCC, chạy N0 và gửi3file: **chưa thực hiện**.
+- [x] USER-REPORTED: người dùng đo được 3,3 V trên cả tám module BMI270. Chỉ ghi
+  số đo nguồn đã báo; chưa xác nhận khả năng cấp nguồn dưới tải khi tám node hoạt động.
+- [ ] Dán nhãn, kiểm dây tín hiệu/VDDIO, chạy N0 và gửi ba file: chưa xác nhận.
 - [ ] N1, N2, N3, N4, N5, N6, N7: **chưa thực hiện** bài SPI thật ở từng module.
 - [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-Việc tiếp theo: Tung làm bài N0 theo file06, gửi `serial.txt`, `samples.csv`,
-`report.json` và điện áp VCC–GND; review rồi mới đi N1…N7. Không lặp bài X/Y cũ.
+Việc tiếp theo: Tung đấu riêng N0, build/nạp pilot, ghi 20 giây theo file06 rồi
+gửi `serial.txt`, `samples.csv`, `report.json`; review rồi mới đi N1…N7. Không lặp bài X/Y cũ.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
 
 ## Bản đọc riêng cho Tung và làm rõ căn cứ kết quả
