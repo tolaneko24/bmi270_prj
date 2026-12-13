@@ -4,8 +4,9 @@
 `2127a5768230b6bf90e18765c4b6a6a5c214a26f`. User-facing procedure:
 [Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md). N0 SPI v1 passed a functional
 capture review on hardware; the v2 pinout also passed on the same N0 (see
-[TEST_LOG](TEST_LOG.md)). N1 also passed alone on v2 (1,981 samples in 19.980710 s,
-0 read errors). Next: test N2 alone on the same v2 wiring.
+[TEST_LOG](TEST_LOG.md)). All eight modules passed individually on v2 (16,022
+records, zero reported read errors); N7 is operator-mapped from its folder despite
+raw label 3. Next: prepare a separate two-module test with independent CS lines.
 
 ## Scope and status
 

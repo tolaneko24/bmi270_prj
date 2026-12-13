@@ -1,5 +1,37 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 14/12/2026 — hoàn tất kiểm riêng N0…N7 trên SPI v2
+
+Đã đọc ba file mỗi thư mục (24 file tổng). ZIP mang tên `spi_N7_v2_01.zip`
+chứa đủ N0…N7. N0 và N1 trùng từng byte với bộ v2 đã xem trước, không tính
+thêm lượt. Tám luồng seri và mẫu khác nhau. Tất cả dùng marker SPI v2 và chân
+MISO10/MOSI11/SCK12/CS13, CHIP_ID 0x24; cấu hình khớp trước/sau. CSV khớp
+từng trường với serial; số thứ tự liên tục, timestamp tăng, 0 lỗi đọc,
+0 raw rail, kết thúc đúng lý do thời lượng; tổng **16.022 bản ghi**.
+
+| Module theo thư mục | node_id gốc | Mẫu | Khoảng đọc (s) | Lần đọc/s | Nguồn nhãn |
+|---|---:|---:|---:|---:|---|
+| N0 | 0 | 2027 | 19.984710 | 101.378 | Nhãn file khớp thư mục |
+| N1 | 1 | 1981 | 19.980710 | 99.096 | Nhãn file khớp thư mục |
+| N2 | 2 | 2007 | 19.982710 | 100.387 | Nhãn file khớp thư mục |
+| N3 | 3 | 1991 | 19.984710 | 99.576 | Nhãn file khớp thư mục |
+| N4 | 4 | 1979 | 19.987710 | 98.961 | Nhãn file khớp thư mục |
+| N5 | 5 | 1996 | 19.982710 | 99.836 | Nhãn file khớp thư mục |
+| N6 | 6 | 2011 | 19.987710 | 100.562 | Nhãn file khớp thư mục |
+| N7 | 3 | 2030 | 19.980712 | 101.548 | Gán N7 theo thư mục và xác nhận người dùng. |
+
+Người dùng xác nhận đã thay đúng module theo tên thư mục N4–N7. Dữ liệu thực
+tế cho thấy N4–N6 cũng được ghi đúng nhãn; chỉ N7 lưu `node_id: 3`. N7 không
+tự định danh bằng CHIP_ID và không gộp với N3; chỉ đối chiếu chức năng theo
+ánh xạ người dùng xác nhận. Không sửa file gốc, không đưa ZIP lên Git.
+Không cần đo lại cho mốc kiểm chức năng nếu ánh xạ đã xác nhận; nếu bài sau
+cần dữ liệu có nhãn N7 nội bộ chính xác, ghi lượt mới `--node 7`.
+
+Đây là tám lượt **riêng rẽ**, không chứng minh SPI nhiều node, đủ mẫu ADC,
+tính toàn vẹn bit (pilot không CRC) hay độ chính xác góc. N0 có xung gyro
+đã ghi chú ở lượt cũ, không dùng cả lượt để chấm nhiễu tĩnh. Tiếp theo chuẩn
+bị thử N0 và N1 chung bus với hai CS riêng và kiểm xoay riêng từng module.
+
 ## 14/12/2026 — kiểm N1 riêng bằng SPI v2
 
 **Đạt chức năng một module.** Nhãn log N1, firmware v2, MISO10/MOSI11/SCK12/CS13.

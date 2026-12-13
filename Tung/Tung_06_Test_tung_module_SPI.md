@@ -1,22 +1,12 @@
 # Tung — thử module SPI đầu tiên
 
-Cập nhật 14/12/2026. **N0 và N1 đã đạt chức năng trên v2 khi thử riêng.**
-Lượt N1 có 1.981 mẫu/19,980710 s. **Tiếp theo thử riêng N2.**
+Cập nhật 14/12/2026. **N0…N7 đã đạt kiểm chức năng khi thử riêng trên SPI v2.**
+Ba file mỗi lượt khớp. Trong thư mục N7, file ghi `node_id: 3`; dùng xác nhận
+của bạn để gán N7, không sửa file gốc. N4–N6 có nhãn đúng.
 
-## Tiếp tục với N2
-
-Rút USB, tháo N1 rồi cắm **duy nhất N2** vào đúng sáu dây v2 ở mục 2; dùng
-CS GPIO13 như N0. Giữ nguyên ESP32 và firmware v2, không nạp lại. Dán nhãn
-N2, đặt yên trên bàn trước khi bắt đầu, cắm USB và đóng Serial Monitor.
-Ở gốc repo, dùng COM của ESP32:
-
-```powershell
-py capture_spi_one.py --port COM5 --node 2 --out data/spi_N2_v2_01
-```
-
-Chờ 3 s, ghi 20 s, giữ yên và chờ **SAVED**. Gửi ba file `serial.txt`,
-`samples.csv`, `report.json`. `--node 2` chỉ gắn nhãn module đang thử, không đổi CS.
-Bài ghi theo thời gian, số mẫu khoảng 2.000 chứ không bắt buộc đúng 2.000.
+**Bước tiếp:** chuẩn bị thử N0 và N1 trên cùng bus SPI với hai chân CS riêng.
+Firmware và lệnh bên dưới dành cho thử **một module**, không dùng để chạy
+hai đồng thời. Chi tiết lượt vừa kiểm xem [nhật ký](../docs/TEST_LOG.md).
 
 ## 1. Bài này làm gì?
 
@@ -154,11 +144,11 @@ thay module khi USB đã rút. `data/` không tự được sao lưu khi push Gi
 |---|---|
 | N0 | Đạt chức năng v1 và v2 |
 | N1 | Đạt chức năng khi thử riêng trên v2 |
-| N2 | Chưa thực hiện |
-| N3 | Chưa thực hiện |
-| N4 | Chưa thực hiện |
-| N5 | Chưa thực hiện |
-| N6 | Chưa thực hiện |
-| N7 | Chưa thực hiện |
+| N2 | Đạt chức năng khi thử riêng trên v2 |
+| N3 | Đạt chức năng khi thử riêng trên v2 |
+| N4 | Đạt chức năng khi thử riêng trên v2 |
+| N5 | Đạt chức năng khi thử riêng trên v2 |
+| N6 | Đạt chức năng khi thử riêng trên v2 |
+| N7 | Đạt chức năng khi thử riêng trên v2; nhãn N7 dựa trên xác nhận người dùng |
 
 Căn cứ và chi tiết kỹ thuật: [RUN_SPI_ONE_PILOT.md](../docs/RUN_SPI_ONE_PILOT.md).

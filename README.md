@@ -3,12 +3,12 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
-**Bước hiện tại: thử riêng N2 qua SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
+**Bước hiện tại: chuẩn bị thử N0 và N1 trên cùng bus SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
 head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
-N0 và N1 đã đạt kiểm chức năng trên SPI v2 khi thử riêng từng module.
+Đã đối chiếu đủ tám lượt N0…N7 và đạt kiểm chức năng khi thử riêng trên SPI v2.
 SPI là firmware duy nhất ở gốc repo; bản I²C giữ trong lịch sử Git.
-Bosch/CRC/EKF vẫn dùng được. Bước tiếp là thử riêng N2 bằng cùng firmware
-v2 (MISO10/MOSI11/SCK12/CS13).
+Bosch/CRC/EKF vẫn dùng được. Firmware SPI v2 hiện chỉ đọc một module.
+Bước kế: chuẩn bị firmware chọn hai CS độc lập trước khi ghép N0 + N1.
 Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Bản phần cứng đã kiểm trước đó là

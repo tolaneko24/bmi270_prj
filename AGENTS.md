@@ -13,9 +13,10 @@ Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
 Mở gốc repo để build env duy nhất esp32s3_spi_one; mã ở src/main.cpp, logger
 ở capture_spi_one.py. Firmware I²C chỉ còn ở nhánh cũ/lịch sử
 (`2127a5768230b6bf90e18765c4b6a6a5c214a26f`); không đưa lại vào cây hiện hành. Đọc docs/RUN_SPI_ONE_PILOT.md.
-N0 (v1/v2) và N1 (v2) đạt kiểm chức năng từng module, đã đối chiếu ba file mỗi lượt.
-Dây tiếp tục là v2 (MISO10/MOSI11/SCK12/CS13). Thay riêng N2, giữ firmware,
-dùng `--node 2`; chưa đo N2…N7 hoặc ghép nhiều module. Xem docs/TEST_LOG.md.
+N0…N7 đạt kiểm chức năng từng module trên v2, đủ 24 file đối chiếu. Riêng N7
+được gán theo thư mục và xác nhận user do log lưu node_id 3; không sửa nguồn.
+Tiếp theo là chuẩn bị firmware thử hai node N0 + N1, CS riêng, chưa chạy thật.
+Xem docs/TEST_LOG.md.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
