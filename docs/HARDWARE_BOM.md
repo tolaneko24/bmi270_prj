@@ -94,7 +94,7 @@ Mỗi module cần một đế, thấp và nhẹ; không đặt cả breadboard/
 | Mặt dưới | Phẳng, bo góc/mài nhẵn; lớp tiếp xúc da là vật liệu dán đúng chỉ định, không để chân hàn chạm da |
 | Giữ PCB | Kê cách điện và cố định ít nhất hai điểm chống xoay; đo lỗ rồi mới chọn ốc nylon, hoặc dùng ngàm đúng PCB |
 | Khoảng hở | Cao hơn chân hàn/đầu cắm nhô xuống; độ dày tấm không phải khoảng kê/tổng chiều cao đế |
-| Đầu dây | Chừa chỗ rút đầu cái 1×7; có tai/khe giữ dây để lực kéo không dồn vào PCB hoặc miếng dán |
+| Đầu dây | Chừa chỗ rút hai đầu cái 2P và 5P; có tai/khe giữ dây để lực kéo không dồn vào PCB hoặc miếng dán |
 | Căn trục | Có nhãn N0…N7, dấu X+/Y+ và một cạnh định hướng rõ để không lắp ngược |
 | Cách gắn | Cánh đế để miếng dán phủ xuống da/mô hình; Velcro có thể dùng ở phương án mô hình tháo lắp |
 
@@ -146,12 +146,16 @@ miếng dán chưa chọn với Velcro trên lưng của dự án. Đế và ph�
 
 ## Đầu cắm và bó dây dọc tám node — phương án thử
 
-Giữ các header đực đã hàn. Với dây đồng mềm nhiều sợi 28 AWG, bấm **cos cái**
-vào dây rồi gài vào **vỏ Dupont cái một hàng 1×7**, để trống vị trí INT1. Dùng
-đầu cái 1P ở phía DevKit nếu chân DevKit là header đực. Đo bước chân thực tế
-(2,54 mm là quy cách dự kiến); chọn cos/vỏ cùng hệ, cos phù hợp 26/28 AWG và
-đường kính lớp vỏ dây. Đầu cắm không khóa chiều trên header trần: đánh dấu VCC
-và kiểm thứ tự trước khi cắm. Không cần hàn dây trực tiếp vào header đã gắn bo.
+Giữ các header đực đã hàn. Vì không có vỏ 7P, người dùng chọn hai vỏ Dupont
+một hàng đặt sát nhau: **2P** cho VCC/GND và **5P** cho MISO/MOSI/SCK/CS/INT1.
+Vỏ 5P chỉ lắp **bốn cos cái**, chừa khoang trùng chân INT1 không có cos hoặc dây.
+Đọc chữ trên bo, không suy thứ tự từ hướng nhìn. Thử cắm hai vỏ sát nhau trên N0
+khi chưa cấp điện để kiểm bước chân dự kiến 2,54 mm, độ khít và khe hở vỏ; không
+ép nếu cấn. Đánh dấu VCC trên 2P và đầu MISO trên 5P vì vỏ không khóa chiều.
+
+Bấm cos vào dây rồi gài vào vỏ cùng hệ; chọn cos phù hợp 26/28 AWG và đường kính
+lớp vỏ dây. Phía DevKit vẫn dùng đầu cái 1P nếu là header đực. Không cần hàn dây
+trực tiếp vào header đã gắn bo.
 
 Muốn bó dây đi ESP32 → N0 → N1 → … → N7: làm **trục dây chung với nhánh chữ T ngắn**
 nằm ngoài bo. Với từng đường 3V3/GND/SCK/MOSI/MISO, nối dây đến, dây đi tiếp và
@@ -175,7 +179,7 @@ không phải daisy-chain dữ liệu qua IC.
 |---|---|
 | Dây nguồn mềm nhiều sợi 26 AWG đỏ và đen | Chỉ mua nếu chưa đặt/có; số mét theo tuyến đi dây thật |
 | Dây tín hiệu mềm nhiều sợi 28 AWG trắng | Chỉ mua nếu chưa đặt/có; gồm SCK, MOSI, MISO và tám CS; nhãn hai đầu |
-| Vỏ Dupont 1×7 và 1P, dự kiến 2,54 mm | 10 vỏ 1×7 cho tám module và dự phòng; 15–20 vỏ 1P cho ESP32 nếu header đực |
+| Vỏ Dupont một hàng 2P, 5P và 1P, dự kiến 2,54 mm | 10 vỏ 2P + 10 vỏ 5P (mỗi loại 8 dùng + 2 dự phòng); 15–20 vỏ 1P cho ESP32 nếu header đực |
 | Cos cái tương thích | 70–80 chiếc hoặc một bịch 100: 48 đầu phía module + 13 phía ESP32 + dự phòng. Chọn dây 26/28 AWG và lớp vỏ thực tế |
 | Dụng cụ và giữ dây | Mượn/tận dụng kìm bấm cos và tuốt dây; mỏ hàn + thiếc/flux cho nhánh T; dây rút nhỏ và nhãn chữ nếu thiếu |
 

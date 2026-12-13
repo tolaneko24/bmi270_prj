@@ -21,17 +21,20 @@ Chiều dài dây/GPIO sẽ chốt theo cách lắp thật, chưa có sơ đồ 
 
 ## Đầu cắm và danh sách mua
 
-Giữ header đực trên bo. Bấm **cos cái 26/28 AWG** lên dây rồi gài vào **vỏ Dupont
-1×7**, bỏ trống lỗ INT1. Kiểm bước chân 2,54 mm trên bo trước khi đặt; đánh dấu đầu
-VCC. Không có kìm thì chọn đuôi cos cái bấm sẵn cùng hệ vỏ, hàn nối dây và bọc co.
+Giữ header đực trên bo. Gài **cos cái phù hợp dây 26/28 AWG** vào vỏ Dupont
+một hàng: **2P cho VCC/GND**, **5P cho MISO/MOSI/SCK/CS**, để khoang **INT1 trống**
+(không cos, không dây). Kiểm bước chân 2,54 mm, thử cắm hai vỏ sát nhau trên N0
+khi chưa cấp điện. Đánh dấu VCC và MISO để tránh cắm ngược. Không có kìm thì
+chọn đuôi cos cái bấm sẵn cùng hệ vỏ, hàn nối dây và bọc co.
 
 Bó dây đi dọc N0 → N1 → … → N7. Năm đường chung (3V3/GND/SCK/MOSI/MISO) rẽ chữ T
 ngắn vào từng module. Mỗi chân chỉ cắm một đầu cái. CS mỗi node đi riêng từ ESP32
 trong cùng bó và dừng ở node đó. Thử hai node trước khi làm cả tám.
 
 - Nếu chưa đặt: dây mềm nhiều sợi 26 AWG đỏ/đen và 28 AWG trắng. Số mét tính sau.
-- Khoảng 70–80 cos cái (hoặc một bịch 100), 10 vỏ 1×7, 15–20 vỏ 1P cho đầu ESP32
-  có header đực. Nếu dùng đuôi bấm sẵn thì thay cos rời, không mua cả hai.
+- 10 vỏ 2P + 10 vỏ 5P (mỗi loại 8 dùng, 2 dự phòng), 15–20 vỏ 1P cho đầu ESP32
+  có header đực. Vẫn khoảng 70–80 cos cái (hoặc một bịch 100). Nếu dùng đuôi
+  bấm sẵn thì thay cos rời, không mua cả hai.
 - Thiếu món nào mới mua/mượn món đó: kìm tuốt/bấm, mỏ hàn/thiếc/flux, dây rút nhỏ và nhãn.
 - Ống co nhiệt đã đặt; không cần mua lại, không cần bo chia, header đực hoặc nguồn riêng.
 
