@@ -72,6 +72,14 @@ N7 có nhãn gốc 3, ánh xạ N7 dựa trên thư mục và xác nhận ngư�
 khác nhãn đúng. [TEST_LOG](TEST_LOG.md). Không rút kết luận chạy cùng lúc,
 đồng bộ, đầy đủ ADC, bias hoặc độ đúng góc.
 
+### E21 — bias gyro sơ bộ trên N0 SPI v2
+
+REVIEWED ONE-NODE: hai lượt độc lập theo cửa sổ, cùng boot, mỗi lượt 2.027 mẫu.
+Fit bằng mean lượt đầu, áp dụng vào lượt kiểm để đánh giá sai lệch còn lại;
+giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_LOG.md).
+Đây là bù offline cùng phiên, chưa chứng minh ổn định qua nhiệt/khởi động lại,
+độ chính xác góc hoặc bias của module khác. Không công bố hệ số riêng trong repo.
+
 ## Phần đã chốt yêu cầu hoặc thiết kế, chưa đủ để viết kết quả hoàn thành
 
 | ID | Nội dung | Trạng thái hiện tại | Có thể viết | Còn cần |

@@ -1,5 +1,23 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 14/12/2026 — bias gyro sơ bộ N0, fit và check riêng
+
+Đối chiếu đủ sáu file: hai lượt N0 SPI v2, mỗi lượt 2.027 mẫu trong gần 20 s,
+cùng boot và hai cửa sổ không chồng nhau (cách nhau khoảng 9,03 s).
+Serial khớp CSV từng trường; số thứ tự liên tục, không lỗi đọc hoặc chạm rail,
+cấu hình/vòng ghi đầy đủ và báo cáo khớp khi tính lại.
+
+Lấy trung bình gyro ba trục của lượt sớm hơn, đổi đơn vị bằng 65,536 counts/(°/s).
+Trừ vector đó trên các mẫu lượt muộn hơn; không ước lượng lại từ lượt check.
+Kết quả: độ lớn sai lệch trung bình giảm trên cả ba trục trong lượt độc lập.
+Fit có xung ngắn khoảng 7,4 s đồng thời accel dao động; không kết luận nguyên
+nhân. Kiểm độ nhạy khi bỏ riêng cửa sổ 7,30–7,50 s cho thay đổi estimate nhỏ.
+Kết quả chính vẫn dùng trọn lượt fit, không sửa file gốc hoặc xóa mẫu.
+
+Đây là kiểm sơ bộ cùng phiên, không dùng để kết luận độ chính xác góc, nhiễu
+chuẩn, bias qua nhiệt hoặc sau khi lắp/gá lại. Thông số bù riêng từng trục và
+file gốc giữ ngoài Git. N1…N7 chưa làm bias; tiếp tục từng node hai lượt riêng.
+
 ## 14/12/2026 — hoàn tất kiểm riêng N0…N7 trên SPI v2
 
 Đã đọc ba file mỗi thư mục (24 file tổng). ZIP mang tên `spi_N7_v2_01.zip`

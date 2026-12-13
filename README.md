@@ -3,12 +3,12 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
-**Bước hiện tại: đo bias gyro sơ bộ N0 trong lúc chuẩn bị bus SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
+**Bước hiện tại: đo bias gyro sơ bộ N1…N7 trong lúc chuẩn bị bus SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
 head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
 Đã đối chiếu đủ tám lượt N0…N7 và đạt kiểm chức năng khi thử riêng trên SPI v2.
 SPI là firmware duy nhất ở gốc repo; bản I²C giữ trong lịch sử Git.
 Bosch/CRC/EKF vẫn dùng được. Firmware SPI v2 hiện chỉ đọc một module.
-Đo hai lượt tĩnh riêng trên N0 để lấy và kiểm bias; chuẩn bị firmware chọn
+Đã đối chiếu hai lượt bias N0; tiếp tục từng N1…N7. Chuẩn bị firmware chọn
 hai CS độc lập trước khi ghép N0 + N1.
 Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
 

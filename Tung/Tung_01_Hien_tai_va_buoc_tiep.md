@@ -26,9 +26,9 @@ Cập nhật 14/12/2026.
 
 ## Bạn làm được ngay
 
-**Làm bias gyro sơ bộ [N0](Tung_06_Test_tung_module_SPI.md) trước.** Vẫn chỉ cần
-một bộ dây và firmware v2. Ghi hai lượt tĩnh 20 s: lượt lấy bias và lượt kiểm
-riêng. Chưa có file bias mới. Trong lúc đó có thể chuẩn bị bus chung MOSI/MISO/SCK
-và hai CS riêng cho N0 + N1; chưa cắm hai node với firmware v2 một module.
+**Tiếp tục bias gyro sơ bộ [N1…N7](Tung_06_Test_tung_module_SPI.md).** N0 đã kiểm
+hai lượt riêng và bù thử trên PC. Nối từng module bằng bộ dây v2, ghi hai lượt
+20 s cho mỗi module: lượt lấy bias và lượt kiểm. Chưa ghi bias N1…N7. Có thể
+chuẩn bị hai CS cho N0 + N1 song song; firmware v2 vẫn chỉ chạy một module.
 
 Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).

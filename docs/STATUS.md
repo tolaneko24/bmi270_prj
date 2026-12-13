@@ -1,6 +1,6 @@
 # Trạng thái hiện tại — 14/12/2026
 
-## Hiện hành: thử bias gyro một module trong lúc chuẩn bị bus hai node
+## Hiện hành: N0 đã kiểm bias sơ bộ; tiếp tục N1…N7 trong lúc chuẩn bị bus
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước.
@@ -29,14 +29,15 @@
   thử riêng từng module; 16.022 bản ghi trong tám lượt, 0 lỗi đọc và 0 raw rail.
   N4–N6 có nhãn đúng. Riêng N7 có `node_id: 3` trong file, gán theo thư mục và
   xác nhận người dùng; giữ nguyên dữ liệu. [Chi tiết](TEST_LOG.md).
-- [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
+- [x] REVIEWED: bias gyro sơ bộ N0 bằng hai lượt riêng v2, mỗi lượt 2.027 mẫu;
+  cùng boot, dữ liệu khớp, bù trên PC giảm độ lớn sai lệch trung bình ở cả ba trục.
+  [Chi tiết](TEST_LOG.md); chưa xác nhận độ ổn định qua nhiệt/khởi động lại.
+- [ ] Bias N1…N7, CRC SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-User hiện chỉ có một bộ dây; làm trước [bias gyro N0](../Tung/Tung_06_Test_tung_module_SPI.md).
-Ghi hai lượt tĩnh mới, mỗi lượt 20 s bằng firmware v2: lấy bias và kiểm dư độc lập.
-Chưa có file bias; không dùng lượt kiểm chức năng để suy bias/nhiễu. Bù offline,
-không ghi NVM. Đo lại sau khi lắp bus/gá cuối trong điều kiện vận hành. Chuẩn bị
-bus/firmware hai CS song song; kiểm xoay riêng từng node khi đấu được.
+User hiện chỉ có một bộ dây; tiếp tục [bias gyro N1…N7](../Tung/Tung_06_Test_tung_module_SPI.md).
+Mỗi node đo hai lượt tĩnh riêng 20 s; dùng bias riêng, bù offline, không ghi NVM.
+Đo lại sau khi lắp bus/gá cuối. Chuẩn bị bus/firmware hai CS song song.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
 
 ## Bản đọc riêng cho Tung và làm rõ căn cứ kết quả
