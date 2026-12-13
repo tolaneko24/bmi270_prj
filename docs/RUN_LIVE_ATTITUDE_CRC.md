@@ -1,5 +1,8 @@
 # B4.6.2 — live một BMI270 qua CRC
 
+> Bài I²C cũ: khi cần build hoặc nạp, mở [bản Git đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
+> Nhánh SPI hiện chỉ build firmware SPI.
+
 ## Mục đích và kết quả mong muốn
 
 Xem khối3D và roll/pitch/yaw khi ESP32 gửi gói CRC, đồng thời lưu đủ dữ liệu đã

@@ -35,7 +35,7 @@ class SPIPilotTests(unittest.TestCase):
             obj=cls.root/(name+'.o');objects.append(str(obj))
             subprocess.run(['gcc','-std=c99','-I',str(api),'-c',str(api/(name+'.c')),'-o',str(obj)],check=True,capture_output=True)
         subprocess.run(['g++','-std=c++11','-Wall','-Wextra','-Werror','-I',str(ROOT/'tests/spi_stubs'),
-                        '-I',str(ROOT/'tests/stubs'),'-I',str(ROOT/'spi_one_pilot/include'),'-I',str(api),
+                        '-I',str(ROOT/'tests/stubs'),'-I',str(ROOT/'include'),'-I',str(api),
                         str(ROOT/'tests/spi_one_host.cpp'),*objects,'-o',str(cls.binary)],check=True,capture_output=True)
         cls.normal=subprocess.run([str(cls.binary),'normal'],check=True,capture_output=True).stdout
 
@@ -110,9 +110,12 @@ class SPIPilotTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):capture(serial,out,0,serial.clock)
         self.assertEqual((out/'serial.txt').read_bytes(),before)
 
-    def test_isolated_platformio_project_uses_unchanged_local_bosch(self):
-        cfg=configparser.ConfigParser();cfg.read(ROOT/'spi_one_pilot/platformio.ini')
-        self.assertEqual((ROOT/'spi_one_pilot'/cfg['platformio']['lib_dir']).resolve(),(ROOT/'lib').resolve())
+    def test_root_build_selects_only_spi_and_uses_unchanged_local_bosch(self):
+        cfg=configparser.ConfigParser();cfg.read(ROOT/'platformio.ini')
+        self.assertEqual(cfg['platformio']['default_envs'], 'esp32s3_spi_one')
+        self.assertEqual([s for s in cfg.sections() if s.startswith('env:')], ['env:esp32s3_spi_one'])
+        self.assertEqual((ROOT/cfg['platformio'].get('lib_dir', 'lib')).resolve(), (ROOT/'lib').resolve())
+        self.assertFalse((ROOT/'spi_one_pilot/platformio.ini').exists())
         self.assertEqual(cfg['env:esp32s3_spi_one']['monitor_speed'],'115200')
         snapshot=json.loads((ROOT/'lib/BoschBMI270SensorAPI/SOURCE_SNAPSHOT.json').read_text())
         import hashlib

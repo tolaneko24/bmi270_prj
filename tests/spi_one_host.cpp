@@ -1,5 +1,5 @@
 // HOST EMULATOR ONLY. Actual pilot + actual vendored Bosch C code; no ESP32/device.
-#include "../spi_one_pilot/src/main.cpp"
+#include "../src/main.cpp"
 #include <cassert>
 #include <string>
 #include <cstdio>

@@ -1,5 +1,8 @@
 # TUNG — B4.4 V2: một BMI270 I²C thật, sửa timeout sau gói đầu
 
+> Bài I²C cũ: khi cần build hoặc nạp, mở [bản Git đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
+> Nhánh SPI hiện chỉ build firmware SPI.
+
 **Bản V2 sửa lỗi firmware V1 báo `no_data` ngay sau một gói.**
 Giữ nguyên ngưỡng QC, range/ODR, bias/verify và cấu trúc gói. Phải nạp firmware V2
 và chạy `capture_crc.py` trong thư mục V2; không chỉ đổi script Python.

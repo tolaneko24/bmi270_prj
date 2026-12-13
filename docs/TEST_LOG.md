@@ -1,5 +1,21 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 13/12/2026 — dọn project để Build ở gốc luôn chọn SPI
+
+Người dùng cho phép bỏ firmware I²C khỏi cây nhánh SPI để tránh build nhầm.
+Log Windows trước đổi đã tạo ảnh của env `esp32s3` cũ; chưa xác nhận nạp
+hoặc build SPI thật. Gốc repo hiện chỉ có env `esp32s3_spi_one`, mã SPI và
+lớp SPI không đổi byte; thư viện Bosch và xử lý CRC/EKF giữ nguyên. Nhánh
+`feat/b4-8-ekf`, mốc 2127a57 và lịch sử chứa đầy đủ firmware I²C/host runner.
+
+`OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -v`: **139 đạt,
+0 skip**. Các bài SPI tiếp tục biên dịch sketch + Bosch C trên host. Bốn nhóm
+kiểm CRC/live/review phát lại bảy luồng host I²C V2 đã đóng băng để giữ kiểm
+hồi quy nhưng không còn biên dịch firmware I²C trong nhánh hiện hành. Xem
+[nguồn fixture](../tests/fixtures/I2C_V2_HOST_TRACES.md). Chưa build/nạp SPI
+ESP32 tại lần dọn này; chưa có mẫu thật N0.
+
+
 ## 12/12/2026 — B5.0 đo nguồn module (USER-REPORTED)
 
 Người dùng báo đo được 3,3 V trên cả tám BMI270. Cập nhật hoàn thành bước đo

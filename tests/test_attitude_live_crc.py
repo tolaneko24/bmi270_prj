@@ -5,8 +5,6 @@ from dataclasses import replace
 import io
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -19,6 +17,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from attitude_core import estimate
 from attitude_live import AttitudeTracker
+from i2c_v2_trace import read_i2c_v2_trace
 from capture_crc import capture
 from live_attitude_crc import Dashboard,Mailbox,Recorder,check_paths,motion_cue,run_worker
 from packet_stream import Event,decode_packet
@@ -99,20 +98,9 @@ class FakeSerial:
     def close(self):self.closed=True
 
 
-@unittest.skipUnless(shutil.which('g++'),'optional host C++ compiler unavailable')
 class LiveCaptureTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.temp=tempfile.TemporaryDirectory();cls.binary=Path(cls.temp.name)/'firmware_host'
-        subprocess.run(['g++','-std=c++11','-Wall','-Wextra','-Werror',
-                        '-I',str(ROOT/'tests/stubs'),'-I',str(ROOT/'include'),
-                        '-I',str(ROOT/'lib/BoschBMI270SensorAPI/src'),
-                        str(ROOT/'tests/firmware_host.cpp'),'-o',str(cls.binary)],check=True,capture_output=True)
-        cls.normal=cls.trace('normal')
-    @classmethod
-    def tearDownClass(cls):cls.temp.cleanup()
-    @classmethod
-    def trace(cls,mode):return subprocess.run([str(cls.binary),mode],check=True,capture_output=True).stdout
+    normal = read_i2c_v2_trace('normal')
+    trace = staticmethod(read_i2c_v2_trace)
 
     def run_live(self,wire=None,seconds=2,stop_after=None,stop_phase=None):
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)

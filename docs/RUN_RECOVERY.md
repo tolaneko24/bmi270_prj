@@ -1,5 +1,8 @@
 # B4.5 — dừng, reset, mất kết nối và chạy lại
 
+> Bài I²C cũ: khi cần build hoặc nạp, mở [bản Git đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
+> Nhánh SPI hiện chỉ build firmware SPI.
+
 Hiện1BMI270I²C+ESP32-S3N16R8. Hệcuối8SPIchờhàng.
 Dùng firmware/loggerV2hiệncó; bài này không đổi sourcefirmware, không cần nạp
 lại chỉ vì cập nhật docs/phân tích. COM5 nếu Windows vẫn nhận đúng cổng đó.

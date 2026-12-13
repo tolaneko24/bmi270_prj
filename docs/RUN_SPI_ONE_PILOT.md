@@ -1,4 +1,4 @@
-# B5.0 — isolated one-SPI functional pilot
+# B5.0 — one-SPI functional pilot
 
 12/12/2026. Branch `feat/b5-0-spi-one`, based on B4.8 documentation head
 `2127a5768230b6bf90e18765c4b6a6a5c214a26f`. User-facing procedure:
@@ -7,9 +7,9 @@
 ## Scope and status
 
 User confirmed Dupont wires, multimeter, matching module pin labels and soldered
-headers. All N0…N7 new SPI hardware checks, voltage readings, build/upload and
-measurements remain **chưa thực hiện** until the user provides files or explicitly
-confirms completion. An instruction, generated checklist or host test is not evidence
+headers and reported 3.3 V on all eight module supply inputs. ESP32 SPI
+build/upload and acquisition still lack confirmation; the submitted build log
+was for the old I²C environment. An instruction, generated checklist or host test is not evidence
 that the user performed the physical procedure.
 
 This pilot isolates wiring, initialization, config readback and 20s of integer
@@ -19,14 +19,14 @@ accuracy/authenticity. Module label N0 is operator assigned; CHIP_ID is not a UI
 
 ## Source layout and reproducibility
 
-- `spi_one_pilot/platformio.ini`, `include/spi_port.h`, `src/main.cpp`: separate
-  Arduino/ESP32-S3 project, `lib_dir = ../lib` reuses the unchanged vendored API.
+- Root `platformio.ini` defines only `esp32s3_spi_one`. Root `src/main.cpp` and
+  `include/spi_port.h` are the unchanged SPI implementation moved from the former
+  subproject; default `lib/` contains the unchanged Bosch API.
 - `capture_spi_one.py`: separate ASCII PC logger, existing pyserial dependency.
 - `tests/spi_one_host.cpp`, `tests/spi_stubs/`, `tests/test_spi_one.py`: actual new
   sketch and actual vendored Bosch C compiled on host against an emulated chip/SPI.
-- Root `src/main.cpp`, `include/`, `platformio.ini`, CRC/logger/filter runtime and
-  `lib/BoschBMI270SensorAPI/` are unchanged. The upload changes the program on the
-  user's ESP32; unchanged sources do not imply both programs run simultaneously.
+- The [prior I²C project](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f) is archived in Git history and on
+  `feat/b4-8-ekf`. CRC/logger/filter runtime and Bosch sources are unchanged.
 - Platform is inherited as `espressif32`, Arduino, DevKitC-1, 16MB partitions. No
   dependency/version update in this change. Record the user's actual build versions;
   firmware text marker and source SHA do not prove a flashed binary hash.
@@ -34,15 +34,14 @@ accuracy/authenticity. Module label N0 is operator assigned; CHIP_ID is not a UI
 Build and upload from repository root:
 
 ```powershell
-pio run -d spi_one_pilot -e esp32s3_spi_one
-pio run -d spi_one_pilot -e esp32s3_spi_one -t upload --upload-port COM5
+pio run -e esp32s3_spi_one
+pio run -e esp32s3_spi_one -t upload --upload-port COM5
 py capture_spi_one.py --port COM5 --node 0 --out data/spi_N0_01
 ```
 
 Pilot UART 115200; original one-I²C CRC UART 460800. Use the existing USB-to-UART
-port. No USB CDC or PSRAM feature change is introduced. If restoring the old
-I²C experiment later, power off and restore its wiring, then from root use
-`pio run -e esp32s3 -t upload --upload-port COM5` and the original capture tool.
+port. No USB CDC or PSRAM feature change is introduced. To restore I²C, open the
+saved I²C tree in a separate folder and follow [its instructions](RUN_I2C_V2.md).
 Do not run either capture tool against the other format.
 
 ## SPI and data contract
@@ -103,8 +102,8 @@ by this implementation. Start with N0 and review before testing the other seven.
 New host tests exercise actual Bosch init/config/readback and dummy-byte/CS/read/write
 contract, wrong CHIP_ID, starvation/disconnection/STOP, busy label change, parser
 loss/duplicate/wrong node, reset/source/config mismatch, output preservation, and
-unchanged vendor SHA256. Full suite includes all previous tests; see TEST_LOG for
-actual count/result. Emulated registers do not model analog noise, wiring, board
+unchanged vendor SHA256. CRC tests replay prior synthetic host output without
+compiling the historical firmware; see TEST_LOG for counts and scope. Emulated registers do not model analog noise, wiring, board
 regulator, power draw, SPI electrical timing or UART real-time throughput.
 
 No PlatformIO/ESP32 toolchain installed in the execution environment; no ESP32 build,
@@ -127,4 +126,4 @@ management and two/eight-node tests follow this preliminary functional screen.
    SPIClass/SPISettings and custom pins.
 5. PlatformIO, [lib_dir](https://docs.platformio.org/en/latest/projectconf/sections/platformio/options/directory/lib_dir.html)
    and [run](https://docs.platformio.org/en/latest/core/userguide/cmd_run.html),
-   isolated project and `-d/-e/-t/--upload-port`. No deprecated lib_extra_dirs used.
+   default project library directory and `-e/-t/--upload-port`.

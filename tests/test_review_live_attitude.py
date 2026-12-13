@@ -5,30 +5,21 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from i2c_v2_trace import read_i2c_v2_trace
 from capture_crc import capture
 from live_attitude_crc import Recorder,Mailbox
 from tools.review_live_attitude import review
 from test_attitude_live_crc import FakeSerial
 
 
-@unittest.skipUnless(shutil.which('g++'),'optional host C++ compiler unavailable')
 class ReviewTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.temp=tempfile.TemporaryDirectory();binary=Path(cls.temp.name)/'host'
-        subprocess.run(['g++','-std=c++11','-Wall','-Wextra','-Werror','-I',str(ROOT/'tests/stubs'),
-                        '-I',str(ROOT/'include'),'-I',str(ROOT/'lib/BoschBMI270SensorAPI/src'),
-                        str(ROOT/'tests/firmware_host.cpp'),'-o',str(binary)],check=True,capture_output=True)
-        cls.wire=subprocess.run([str(binary),'normal'],check=True,capture_output=True).stdout
-    @classmethod
-    def tearDownClass(cls):cls.temp.cleanup()
+    wire = read_i2c_v2_trace('normal')
+
     def fixture(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);root=Path(tmp.name);out=root/'host.csv'
         serial=FakeSerial(self.wire);rec=Recorder(out,Mailbox())

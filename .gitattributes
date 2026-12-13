@@ -8,3 +8,6 @@
 *.png binary
 # Preserve supplied third-party source bytes and its recorded snapshot hashes.
 lib/BoschBMI270SensorAPI/** -text
+
+# Frozen synthetic test vectors contain binary wire bytes.
+/tests/fixtures/i2c_v2_host_traces.zip binary

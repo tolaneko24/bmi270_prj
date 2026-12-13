@@ -1,19 +1,17 @@
-"""Host-only validation. Arduino/Bosch/serial are mocked; no board is connected."""
+"""CRC logger regression using frozen synthetic I²C V2 host traces."""
 from dataclasses import replace
 import csv
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import tempfile
 import unittest
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from i2c_v2_trace import read_i2c_v2_trace
 from capture_crc import capture, validate_info, validate_bias
 from packet_stream import Event, PacketDecoder, decode_packet, encode_event, MAX_BLOCK
 from protocol8 import Frame, encode, cobs_decode, cobs_encode
 
-ROOT = Path(__file__).resolve().parents[1]
 SESSION = '0123456789abcdef0123456789abcdef'
 
 
@@ -45,26 +43,9 @@ def repack(packets):
     return b''.join(encode_event(p) if isinstance(p, Event) else encode(p) for p in packets)
 
 
-@unittest.skipUnless(shutil.which('g++'), 'optional host C++ compiler unavailable')
 class LiveTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory()
-        cls.binary = Path(cls.temp.name)/'firmware_host'
-        subprocess.run(['g++', '-std=c++11', '-Wall', '-Wextra', '-Werror',
-                        '-I', str(ROOT/'tests/stubs'), '-I', str(ROOT/'include'),
-                        '-I', str(ROOT/'lib/BoschBMI270SensorAPI/src'),
-                        str(ROOT/'tests/firmware_host.cpp'), '-o', str(cls.binary)],
-                       check=True, capture_output=True)
-        cls.normal = cls.trace('normal')
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.temp.cleanup()
-
-    @classmethod
-    def trace(cls, mode):
-        return subprocess.run([str(cls.binary), mode], check=True, capture_output=True).stdout
+    normal = read_i2c_v2_trace('normal')
+    trace = staticmethod(read_i2c_v2_trace)
 
     def run_capture(self, data, chunk=4096, seconds=2):
         temp = tempfile.TemporaryDirectory()
@@ -74,7 +55,7 @@ class LiveTests(unittest.TestCase):
         report = capture(serial, out, seconds, 'HOST MOCK ONLY', SESSION, serial.clock)
         return report, out, serial
 
-    def test_actual_firmware_main_with_mock_api_normal_session(self):
+    def test_replays_normal_i2c_v2_host_session(self):
         report, out, serial = self.run_capture(self.normal)
         self.assertEqual(report['status'], 'complete', report)
         self.assertEqual(report['qc']['valid_n0'], 200)
@@ -96,7 +77,7 @@ class LiveTests(unittest.TestCase):
         report, _, _ = self.run_capture(self.normal, 31)
         self.assertEqual(report['status'], 'complete', report)
 
-    def test_i2c_duration_does_not_trigger_false_no_data(self):
+    def test_replays_i2c_read_latency_without_false_no_data(self):
         report, _, _ = self.run_capture(self.trace('read_latency'))
         self.assertEqual(report['status'], 'complete', report)
         self.assertEqual(report['run_end']['reason'], 'duration')
@@ -109,7 +90,7 @@ class LiveTests(unittest.TestCase):
         self.assertGreaterEqual(report['qc']['valid_n0'], 4800)
         self.assertGreater(report['qc']['observed_n0_span_s'], 59)
 
-    def test_genuine_no_data_still_times_out_after_one_second(self):
+    def test_replays_i2c_no_data_timeout_after_one_second(self):
         wire = self.trace('no_data_latency')
         packets = unpack_trace(wire)
         good = [n for p in packets if isinstance(p, Frame) for n in p.nodes if n.node_id==0 and n.status==0]

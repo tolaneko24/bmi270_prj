@@ -6,8 +6,9 @@ Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ
 **Bước hiện tại12/12: thử N0 SPI riêng.** Nhánh `feat/b5-0-spi-one` từ B4.8
 head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
 Đã có Dupont/đồng hồ, header đã hàn theo user; **chưa có phép thử SPI thật**.
-Pilot có mã/139 host tests đạt, chưa build ESP32/nạp/đo. Root I²C/Bosch/CRC/EKF
-giữ nguyên. Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
+SPI là firmware duy nhất ở gốc repo; bản I²C giữ trong lịch sử Git.
+Bosch/CRC/EKF vẫn dùng được. Chưa xác nhận build ESP32 SPI, nạp hoặc đo.
+Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
 **1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8** là bản đã kiểm trước đó. Ngày 11/12,
@@ -45,7 +46,7 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 | Nối hướng8node vào đường cong, guardthiếunode | [B4.7](docs/RUN_CURVE8_PIPELINE.md) |
 | Xem hướng trực tiếp qua CRC | [B4.6.2](docs/RUN_LIVE_ATTITUDE_CRC.md) |
 | Tính hướng offline từ bộ file CRC | [B4.6.1](docs/RUN_ATTITUDE_CRC.md) |
-| Chạy một BMI270 I²C | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
+| Tái lập bài I²C cũ (dùng bản lưu) | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
 | Kiểm dừng/reset/kết nối lại | [B4.5 recovery](docs/RUN_RECOVERY.md) |
 | Đưa bản này lên GitHub / dùng nhánh | [Git từng bước](docs/GIT_GUIDE.md) |
 | Format dữ liệu | [Giao thức](docs/PROTOCOL.md) |
@@ -53,28 +54,23 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 
 ## Bố cục
 
-`src/`, `include/`, `lib/`: firmware và Bosch SensorAPI.
-`spi_one_pilot/`, `capture_spi_one.py`: bài một SPI riêng; build bằng `pio run -d spi_one_pilot`.
+`src/`, `include/`, `platformio.ini`: firmware SPI một node; `lib/`: Bosch SensorAPI.
+`capture_spi_one.py`: ghi ba file kiểm N0.
 `capture_crc.py`, `packet_stream.py`, `protocol8.py`: logger/decoder PC.
 `tests/`: kiểm host/mocks. `tools/`: demo giao thức và phân tích offline.
 `docs/`: bàn giao và bằng chứng nhỏ; raw data đặt riêng trong `data/` (Git bỏ qua).
 
-## Chạy lại bài I²C cũ khi cần
+## Build và ghi thử N0 SPI
 
-Mở thư mục này bằng PlatformIO; giữ I²C SDA8/SCL9, 0x68, 100kHz.
-Firmware marker `bmi270_crc_i2c_one_v2`, data Serial460800, upload115200.
-
-```powershell
-py -m pip install -r requirements.txt
-py capture_crc.py --port COM5 --seconds 60 --out data/crc_i2c_03.csv
-```
-
-Đóng Serial Monitor, giữ yên cho bias60s+verify60s+ghi60s. Không ghi đè phiên cũ.
-**Việc tổ chức repo không yêu cầu nạp lại hoặc đo lại phiên02 đã đạt.**
+Mở gốc repo trong VS Code, bấm **Build** và kiểm tra
+`Processing esp32s3_spi_one`, `SUCCESS`, rồi **Upload**.
+Xem [hướng dẫn N0](Tung/Tung_06_Test_tung_module_SPI.md) để đấu dây, lấy mã và chạy
+`capture_spi_one.py`. Muốn tái lập bài I²C cũ, mở [bản I²C đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f)
+trong thư mục khác.
 
 Kiểm phần mềm tùy chọn: cài `requirements_attitude.txt`, rồi
 `py -m unittest discover -s tests -v`.
-139 tests ở B5.0 có cả g++ host và NodeVM tùy chọn; nếu compiler thiếu, bài phụ thuộc được skip, cần ghi rõ.
+Kiểm gồm g++ host, replay CRC bản I²C và NodeVM; xem [TEST_LOG](docs/TEST_LOG.md).
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.

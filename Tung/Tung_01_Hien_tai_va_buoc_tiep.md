@@ -33,8 +33,8 @@ Nhãn các module còn lại, làm một đế fomex mẫu, nạp và đo SPI đ
 **chưa thực hiện**. Việc mình hướng dẫn không tự tính là bạn đã làm; cần report
 hoặc bạn xác nhận. Kết quả phần mềm do mình chạy và kết quả đo trên mạch tách riêng.
 
-Full code SPI có ở nhánh `feat/b5-0-spi-one`, đã kiểm139 bài host; chưa build ESP32,
-nạp/đo thật. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
+Mở gốc repo trên nhánh `feat/b5-0-spi-one` rồi bấm Build, kiểm `esp32s3_spi_one`.
+Chưa xác nhận build/nạp SPI hoặc đo thật. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
 bài I²C/X–Y cũ chỉ vì có tài liệu mới. Đế mẫu làm sau/đồng thời khi chưa cần gá đo góc.
 
 Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).

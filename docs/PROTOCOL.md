@@ -79,4 +79,4 @@ Format event và gates là thiết kế dự án; API tham khảo không chứng
 Không có thay đổi I²C→SPI ở bước này. Upload baud giữ115200, truyền dữ liệu mới cấu hình460800;
 physical UART8N1 budget raw100Hz≤28700B/s≈62,3% của460800, chưa tính overhead khác/đo benchmark.
 
-V2 sửa cách kiểm timeout sau I/O; version của wire vẫn là1. Firmware marker hiện là bmi270_crc_i2c_one_v2, logger V2 từ chối markerV1. Xem archive/V2_TIMEOUT_FIX.md.
+V2 sửa cách kiểm timeout sau I/O; version của wire vẫn là1. Ở firmware I²C đã lưu, marker là bmi270_crc_i2c_one_v2, logger V2 từ chối markerV1. Xem archive/V2_TIMEOUT_FIX.md.

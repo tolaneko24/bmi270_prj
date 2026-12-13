@@ -1,6 +1,6 @@
 # Tung — thử module SPI đầu tiên
 
-Cập nhật 12/12/2026. Bạn báo đã đo được **3,3 V trên cả tám BMI270**. Bước
+Cập nhật 13/12/2026. Bạn báo đã đo được **3,3 V trên cả tám BMI270**. Bước
 đo nguồn đã ghi nhận; bước nạp và đo SPI chưa thực hiện. Tiếp tục với riêng N0.
 
 ## 1. Bài này làm gì?
@@ -43,33 +43,38 @@ chưa chứng minh VDD/VDDIO bên trong module hoặc khả năng cấp đủ t�
 
 ## 3. Lấy đủ mã và nạp
 
-Trong thư mục repo trên máy, mở Terminal của **PlatformIO trong VSCode**:
+Mở **thư mục gốc repo** trong VS Code (nơi có `platformio.ini` và
+`capture_spi_one.py`). Thư mục riêng `spi_one_pilot` đã bỏ. Sau khi lấy mã mới,
+bấm **✓ Build** và kiểm tra log `Processing esp32s3_spi_one` rồi `SUCCESS`.
+
+Hoặc dùng lệnh build trong **PlatformIO Core CLI**. Các lệnh Git chạy được
+trong PowerShell thường:
 
 ```powershell
 git status
 git fetch origin
 git switch feat/b5-0-spi-one
 git pull --ff-only
-pio run -d spi_one_pilot -e esp32s3_spi_one
+pio run -e esp32s3_spi_one
 ```
 
 Nếu nhánh chưa có trên máy, Git thường tự tạo nhánh bám theo origin. Nếu không:
 `git switch --track origin/feat/b5-0-spi-one`. Nếu có thay đổi local chặn chuyển nhánh,
 giữ nguyên và gửi thông báo; không dùng reset --hard hoặc xóa file đang làm.
 
-Lệnh `pio run` **biên dịch**, chưa nạp. Khi báo SUCCESS, chạy:
+Build chỉ biên dịch. Khi báo SUCCESS, đóng Serial Monitor, bấm **→ Upload** hoặc chạy:
 
 ```powershell
-pio run -d spi_one_pilot -e esp32s3_spi_one -t upload --upload-port COM5
+pio run -e esp32s3_spi_one -t upload --upload-port COM5
 ```
 
 COM5 là cổng bạn thường dùng; nếu Windows đổi cổng, thay bằng cổng thực tế.
 Đợi upload SUCCESS. Nếu build/upload lỗi, gửi nguyên lỗi và dừng bước đo.
 Nếu PowerShell không nhận `pio`, dùng PlatformIO Terminal của extension đã cài.
 
-Lệnh upload thay chương trình đang chạy trên ESP32 bằng **pilot SPI**. Mã I²C cũ
-vẫn còn nguyên trong repo; không cần sửa/chắp các dòng vào `src/main.cpp` cũ.
-Pilot nằm trong `spi_one_pilot/`, dùng lại đúng Bosch API trong `lib/`.
+Upload thay chương trình đang chạy trên ESP32 bằng **pilot SPI**. Nhánh này
+chỉ có một project firmware ở gốc; mã I²C cũ xem ở [bản đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
+Thư viện Bosch vẫn dùng từ `lib/`.
 Mình đã kiểm logic bằng trình giả lập host, **chưa build ESP32 hoặc nạp/đo trên bo thật**.
 
 ## 4. Ghi lượt N0

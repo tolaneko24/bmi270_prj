@@ -10,7 +10,9 @@ không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
-Pilot SPI tách ở spi_one_pilot/ và capture_spi_one.py; đọc docs/RUN_SPI_ONE_PILOT.md.
+Mở gốc repo để build env duy nhất esp32s3_spi_one; mã ở src/main.cpp, logger
+ở capture_spi_one.py. Firmware I²C chỉ còn ở nhánh cũ/lịch sử
+(`2127a5768230b6bf90e18765c4b6a6a5c214a26f`); không đưa lại vào cây hiện hành. Đọc docs/RUN_SPI_ONE_PILOT.md.
 Code/host tests đã có, chưa ESP32 build/flash hoặc phép đo SPI thật nào.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
@@ -102,8 +104,9 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
 - Không yêu cầu đo lại X/Y đã đạt sơ bộ nếu không có thay đổi hoặc câu hỏi kiểm chứng mới.
 - Kiểm phù hợp thay đổi: `py -m unittest discover -s tests -v` cho codec/session/firmware
   logic. Bài dùng g++ chạy actual main với mocks, không phải ESP32 build/flash.
-- Firmware thực dùng PlatformIO env esp32s3; runtime code trong repo khởi đầu được giữ
-  byte-identical với V2 đã dùng. Host tests sau tổ chức không chứng minh flash mới.
+- Firmware hiện hành dùng env esp32s3_spi_one ở gốc repo. Test SPI vẫn compile sketch
+  với mô phỏng host; test CRC phát lại vector host của I²C V2 trong tests/fixtures.
+  Kiểm host không thay ESP32 build/flash hoặc dữ liệu bo thật.
 - Ghi PASS/FAIL/skip và phạm vi. Không nới ngưỡng QC chỉ để PASS.
 - Sau bằng chứng mới, cập nhật STATUS + TEST_LOG; lỗi mới thêm KNOWN_ISSUES, link dữ liệu/hash.
 

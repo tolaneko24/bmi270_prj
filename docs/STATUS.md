@@ -8,10 +8,12 @@
   chi tiết đơn. Tiếp tục N0 bằng Dupont sẵn có, không cần chờ bó dây hoàn chỉnh.
 - [x] User làm rõ: bước chỉ được hướng dẫn mà chưa có file report hoặc lời xác nhận
   đã làm thì **chưa thực hiện**. Chuẩn bị code/host test không thay thao tác của user.
-- [x] Nhánh mới `feat/b5-0-spi-one` từ2127a57: pilot riêng `spi_one_pilot/` và
-  `capture_spi_one.py`; không thay root I²C/CRC/EKF hoặc Bosch snapshot.
-- [x] 139 host tests đạt/0 skip, gồm10 mới: actual sketch + vendored Bosch C chạy
-  với SPI/register emulator, dummy/CS/config, các lỗi và bảo toàn output.
+- [x] Nhánh `feat/b5-0-spi-one`: gốc repo chỉ build `esp32s3_spi_one`. Bỏ project
+  I²C khỏi cây hiện hành, giữ qua [mốc I²C](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f). Giữ Bosch, CRC, EKF.
+  Log người dùng gửi đã tạo `firmware.bin` của env `esp32s3` I²C; chưa xác nhận
+  nạp bản cũ hoặc có phiên build đúng SPI.
+- [x] Kiểm host sau dọn project: xem [TEST_LOG](TEST_LOG.md). SPI compile sketch
+  + Bosch C với emulator; CRC replay vector cũ, không build lại I²C.
 - [x] [Hướng dẫn Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) và
   [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): mapping CS10/MOSI11/SCK12/MISO13,
   1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
