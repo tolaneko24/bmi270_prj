@@ -2,14 +2,14 @@
 
 12/12/2026. Branch `feat/b5-0-spi-one`, based on B4.8 documentation head
 `2127a5768230b6bf90e18765c4b6a6a5c214a26f`. User-facing procedure:
-[Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md). No new physical test completed.
+[Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md). N0 SPI v1 passed a functional
+capture review on hardware (see [TEST_LOG](TEST_LOG.md)); v2 pinout still pending.
 
 ## Scope and status
 
 User confirmed Dupont wires, multimeter, matching module pin labels and soldered
-headers and reported 3.3 V on all eight module supply inputs. The user reports
-that SPI v1 was uploaded before the pin change. SPI v2 upload and capture
-still lack confirmation. Host tests do not establish hardware results.
+headers and reported 3.3 V on all eight module supply inputs. The three N0 v1 capture files agree (2,027 samples; no reported read error).
+SPI v2 upload and capture still lack confirmation. Host tests do not establish hardware results.
 
 This pilot isolates wiring, initialization, config readback and 20s of integer
 SensorAPI data. No angle estimate, bias fit/verify, CRC, FIFO, interrupt use or

@@ -1,7 +1,7 @@
 # Tung — thử module SPI đầu tiên
 
-Cập nhật 13/12/2026. Bạn báo đã đo được **3,3 V trên cả tám BMI270**. Bước
-đo nguồn đã ghi nhận. Bạn đã nạp v1; **đổi chân cần nạp v2** trước khi ghi N0.
+Cập nhật 14/12/2026. **N0 v1 đã đạt kiểm chức năng** (đối chiếu 3 file, 2.027 mẫu).
+**Nạp v2 và đo lại riêng N0** để kiểm sơ đồ chân mới trước khi sang N1.
 
 ## 1. Bài này làm gì?
 
@@ -86,7 +86,7 @@ nhầm khi đã đổi dây. Chưa xác nhận nạp v2 hoặc có kết quả S
 
 ```powershell
 py -m pip install -r requirements.txt
-py capture_spi_one.py --port COM5 --node 0 --out data/spi_N0_01
+py capture_spi_one.py --port COM5 --node 0 --out data/spi_N0_v2_01
 ```
 
 `--node 0` chỉ là nhãn bạn gán cho module N0 đang cắm, không phải chip tự biết vị trí.
@@ -105,7 +105,7 @@ không ghi đè `_01`. Không chạy `capture_crc.py` cho pilot này: hai format
 
 ## 5. Đọc kết quả và gửi gì?
 
-Trong `data/spi_N0_01/` có:
+Trong `data/spi_N0_v2_01/` có:
 
 | File | Dùng làm gì? |
 |---|---|
@@ -137,7 +137,7 @@ thay module khi USB đã rút. `data/` không tự được sao lưu khi push Gi
 
 | Module | Bài SPI thật hiện tại |
 |---|---|
-| N0 | Chưa thực hiện |
+| N0 | Đạt chức năng v1; chưa thử v2 |
 | N1 | Chưa thực hiện |
 | N2 | Chưa thực hiện |
 | N3 | Chưa thực hiện |

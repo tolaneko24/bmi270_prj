@@ -1,5 +1,26 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 14/12/2026 — đối chiếu ba file N0 SPI v1 trên mạch thật
+
+**Đạt kiểm chức năng một module.** Bộ `serial.txt`, `samples.csv` và
+`report.json` báo firmware `bmi270_spi_one_pilot_v1`, chân cũ
+MISO13/MOSI11/SCK12/CS10. Bộ ghi bằng v1 không xác nhận sơ đồ mới của v2.
+
+- CHIP_ID 0x24, init message 1, ERR_REG 0; khởi tạo và cấu hình báo khớp trước/sau đo.
+- Giải mã độc lập các dòng serial: 2.027 mẫu 6 trục khớp từng trường với CSV,
+  seq 1–2.027 liên tục, node/boot khớp; không có reset/lỗi trong log.
+- Kết thúc bình thường theo thời lượng; số ghi, thời gian đọc, các trung bình
+  và bộ đếm cuối khớp khi tính lại. Span 19,981709 s, 101,392729 lần đọc/s.
+  Khoảng đọc trung vị 10.000 µs; 0 lỗi đọc, 0 giá trị raw chạm rail.
+- Độ lớn gia tốc trung bình 0,98900 g. Có xung gyro ngắn trong 0,44 s đầu
+  (đỉnh độ lớn khoảng 9,04 °/s); chưa rõ nguyên nhân. Lượt đủ cho kiểm chức
+  năng, không dùng làm lượt tĩnh sạch để hiệu chuẩn bias hoặc chấm nhiễu.
+
+~101,39 lần đọc/s là nhịp quan sát tại MCU với ODR cấu hình 100 Hz, không
+phải phép xác nhận nhịp ADC. Không CRC, không suy toàn vẹn bit/ADC, độ chính xác
+góc hoặc tám node hoạt động. Ba file gốc giữ riêng; chỉ ghi tổng hợp ở đây.
+Bước kế: cùng N0, nạp v2 và ghi thư mục mới trước khi chuyển N1.
+
 ## Đổi thứ tự dây N0 — SPI v2
 
 Theo thứ tự hàng module do người dùng xác nhận, đổi sang MISO10/MOSI11/SCK12/CS13

@@ -13,8 +13,9 @@ Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
 Mở gốc repo để build env duy nhất esp32s3_spi_one; mã ở src/main.cpp, logger
 ở capture_spi_one.py. Firmware I²C chỉ còn ở nhánh cũ/lịch sử
 (`2127a5768230b6bf90e18765c4b6a6a5c214a26f`); không đưa lại vào cây hiện hành. Đọc docs/RUN_SPI_ONE_PILOT.md.
-Code/host tests đã có. User xác nhận đã nạp SPI v1 trước lúc đổi dây;
-chưa xác nhận nạp v2 hoặc nhận bộ file đo N0.
+N0 SPI v1 đã đối chiếu đủ ba file và đạt chức năng một module. Chân v1 là
+MISO13/MOSI11/SCK12/CS10. Chưa xác nhận nạp hoặc đo v2 (MISO10/MOSI11/SCK12/CS13).
+Kiểm lại cùng N0 trên v2 trước N1; xem docs/TEST_LOG.md.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
@@ -30,7 +31,7 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   SPI/nguồn/GPIO. Runtime đã kiểm trước đó vẫn là một I²C N0, bảy OFFLINE.
   Đã có link/ảnh BMI270 V1.3; đối chiếu nhãn trên hàng thật trước khi đấu.
   Ngày12/12 user xác nhận có Dupont và đồng hồ; hàng mới đúng nhãn chân đã gửi,
-  header đã hàn. Đã báo 3,3 V trên tám module; chưa xác nhận SPI đọc dữ liệu hoặc đủ tải.
+  header đã hàn. Đã báo 3,3 V trên tám module; đã đọc N0 trên v1, chưa kiểm đủ tải.
   Ngày 13/12 user báo đã đặt ống co nhiệt, sau đó xác nhận đã đặt vật tư cho bó dây
   dọc dãy node; chưa xác nhận đã nhận. Tiếp tục N0 bằng Dupont sẵn có.
   Mục dây trong BOM/Tung_05 mô tả trục chung, nhánh ngắn và CS

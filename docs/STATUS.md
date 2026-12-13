@@ -1,6 +1,6 @@
-# Trạng thái hiện tại — 13/12/2026
+# Trạng thái hiện tại — 14/12/2026
 
-## Hiện hành: B5.0 đổi chân N0 theo thứ tự hàng module
+## Hiện hành: N0 đạt chức năng trên SPI v1, chờ kiểm sơ đồ v2
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước.
@@ -16,11 +16,13 @@
 - [x] [Hướng dẫn Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) và
   [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): chân MISO10/MOSI11/SCK12/CS13,
   1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
-- [x] USER-REPORTED: đã nạp SPI v1 trước khi đổi chân.
-- [ ] Nạp lại SPI v2 (`bmi270_spi_one_pilot_v2`) theo dây mới; chưa có dữ liệu N0.
+- [x] REVIEWED: N0 SPI v1 đạt chức năng, 2.027 mẫu trong 19,981709 s, 0 lỗi đọc,
+  0 raw rail; 3 file khớp. Chân v1: MISO13/MOSI11/SCK12/CS10. [Chi tiết](TEST_LOG.md).
+- [ ] Nạp lại SPI v2 (`bmi270_spi_one_pilot_v2`) theo dây mới và ghi N0 lại để
+  kiểm chính sơ đồ v2; chưa có lượt v2.
 - [x] USER-REPORTED: người dùng đo được 3,3 V trên cả tám module BMI270. Chỉ ghi
   số đo nguồn đã báo; chưa xác nhận khả năng cấp nguồn dưới tải khi tám node hoạt động.
-- [ ] Dán nhãn, kiểm dây tín hiệu/VDDIO, chạy N0 và gửi ba file: chưa xác nhận.
+- [ ] Kiểm VDDIO nội bộ, nguồn dưới tải và lắp bó dây cuối: chưa xác nhận.
 - [ ] N1, N2, N3, N4, N5, N6, N7: **chưa thực hiện** bài SPI thật ở từng module.
 - [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.

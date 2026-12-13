@@ -5,10 +5,10 @@ Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ
 
 **Bước hiện tại: ghi dữ liệu N0 qua SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
 head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
-Đã có Dupont/đồng hồ, header đã hàn theo user; **chưa có phép thử SPI thật**.
+N0 đã đạt kiểm chức năng trên mạch thật với SPI v1; chưa kiểm sơ đồ v2.
 SPI là firmware duy nhất ở gốc repo; bản I²C giữ trong lịch sử Git.
-Bosch/CRC/EKF vẫn dùng được. Người dùng báo đã nạp SPI v1; cần nạp v2 sau
-đổi chân (MISO10/MOSI11/SCK12/CS13). Chưa có file đo N0.
+Bosch/CRC/EKF vẫn dùng được. Ba file N0 v1 đã đối chiếu; bước tiếp nạp v2
+(MISO10/MOSI11/SCK12/CS13) rồi ghi N0 lại để xác nhận chân mới.
 Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Bản phần cứng đã kiểm trước đó là
