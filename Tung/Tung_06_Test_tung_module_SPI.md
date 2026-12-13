@@ -4,9 +4,41 @@ Cập nhật 14/12/2026. **N0…N7 đã đạt kiểm chức năng khi thử ri�
 Ba file mỗi lượt khớp. Trong thư mục N7, file ghi `node_id: 3`; dùng xác nhận
 của bạn để gán N7, không sửa file gốc. N4–N6 có nhãn đúng.
 
-**Bước tiếp:** chuẩn bị thử N0 và N1 trên cùng bus SPI với hai chân CS riêng.
-Firmware và lệnh bên dưới dành cho thử **một module**, không dùng để chạy
-hai đồng thời. Chi tiết lượt vừa kiểm xem [nhật ký](../docs/TEST_LOG.md).
+## Đo bias gyro sơ bộ với một bộ dây
+
+Trong lúc chờ bus hai module, dùng đúng N0, dây SPI v2 và firmware đã kiểm.
+Không nạp lại. Đặt module chắc trên bàn cách điện, thả lỏng dây, tránh rung
+và không cầm tay. Có thể chờ khoảng 1–2 phút sau khi cấp nguồn cho ổn định
+ban đầu; đây là thời gian chờ thực hành, không phải chuẩn ổn định nhiệt.
+Đóng Serial Monitor. Chạy từng lệnh riêng và chờ `SAVED` trước lệnh sau:
+
+```powershell
+py capture_spi_one.py --port COM5 --node 0 --out data/bias_N0_fit_01
+py capture_spi_one.py --port COM5 --node 0 --out data/bias_N0_check_01
+```
+
+Thay COM nếu cần. Mỗi lượt chờ 3 s và ghi 20 s. Giữ N0 và dây yên cả hai lượt;
+không cần rút USB giữa chúng. File số liệu cho phép kiểm nhận dạng phiên/boot;
+không suy điều kiện nhiệt từ lúc cắm nguồn. Nếu bị chạm/rung, ghi chú và lặp
+lượt đó vào thư mục mới, không ghi đè hoặc lọc bỏ đoạn chỉ để số đẹp.
+Gửi đủ ba file trong **mỗi thư mục**.
+
+Lượt fit: lấy trung bình từng trục gyro đã đổi sang độ/s làm bias (zero-rate).
+Lượt check: trừ đúng vector bias đó và tính trung bình phần dư từng trục,
+không dùng lại chính lượt fit để chứng minh bằng 0. Giữ bản gốc và chỉ bù ở PC;
+không ghi offset/NVM. 20 s + 20 s là kiểm sơ bộ, không quy thành chuẩn PASS.
+Nếu ổn mới lặp cho từng N1…N7, giữ đúng nhãn; không chia sẻ một bias cho tất cả.
+
+Một tư thế không hiệu chỉnh đủ accelerometer: trọng lực vẫn hiện diện.
+Để ước lượng offset/scale từng trục cần gá các hướng +X/−X, +Y/−Y, +Z/−Z theo
+[AN-1057](https://www.analog.com/en/resources/app-notes/an-1057.html).
+Hướng của sensor so với gá, gyro scale và sai lệch theo nhiệt là các bài khác.
+[Bosch BMI270](https://www.bosch-sensortec.com/en/products/motion-sensors/imus/bmi270)
+ghi zero-rate offset trôi theo nhiệt; kiểm/bù lại sau khi lắp bus/gá cuối và
+khi đổi phiên hoặc điều kiện. Không tái dùng lượt kiểm giao tiếp có chuyển động.
+
+Firmware và lệnh bên dưới chỉ dùng **một module**. Bus hai node sẽ dùng hai chân
+CS riêng và firmware khác. Chi tiết các lượt đã kiểm xem [nhật ký](../docs/TEST_LOG.md).
 
 ## 1. Bài này làm gì?
 

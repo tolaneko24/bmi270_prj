@@ -6,7 +6,10 @@
 capture review on hardware; the v2 pinout also passed on the same N0 (see
 [TEST_LOG](TEST_LOG.md)). All eight modules passed individually on v2 (16,022
 records, zero reported read errors); N7 is operator-mapped from its folder despite
-raw label 3. Next: prepare a separate two-module test with independent CS lines.
+raw label 3. The user has one cable set, so first collect two separate stationary
+N0 files for preliminary gyro offset estimation and verification. Reuse v2 as a
+raw logger; subtraction is offline. Next integration milestone remains a two-module
+test with independent CS lines.
 
 ## Scope and status
 

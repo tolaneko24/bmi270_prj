@@ -15,7 +15,9 @@ Mở gốc repo để build env duy nhất esp32s3_spi_one; mã ở src/main.cpp
 (`2127a5768230b6bf90e18765c4b6a6a5c214a26f`); không đưa lại vào cây hiện hành. Đọc docs/RUN_SPI_ONE_PILOT.md.
 N0…N7 đạt kiểm chức năng từng module trên v2, đủ 24 file đối chiếu. Riêng N7
 được gán theo thư mục và xác nhận user do log lưu node_id 3; không sửa nguồn.
-Tiếp theo là chuẩn bị firmware thử hai node N0 + N1, CS riêng, chưa chạy thật.
+User chỉ có một bộ dây: làm trước bias gyro sơ bộ N0, hai lượt tĩnh 20 s v2
+(fit/verify riêng); không lấy kết quả từ bài kiểm chức năng hay ghi NVM.
+Xem Tung/Tung_06_Test_tung_module_SPI.md. Bus hai CS vẫn là mốc tích hợp kế tiếp.
 Xem docs/TEST_LOG.md.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.

@@ -26,9 +26,9 @@ Cập nhật 14/12/2026.
 
 ## Bạn làm được ngay
 
-**Bước tiếp theo: chuẩn bị thử N0 và N1 trên cùng bus SPI.** Hai module sẽ dùng
-chung MOSI/MISO/SCK và mỗi module một CS. Cần firmware hai node và sơ đồ chân
-riêng trước khi cắm thử cả hai. Bài này kiểm có thể đọc và phân biệt từng
-module khi chỉ xoay một module; chưa phải bài ghép đủ tám.
+**Làm bias gyro sơ bộ [N0](Tung_06_Test_tung_module_SPI.md) trước.** Vẫn chỉ cần
+một bộ dây và firmware v2. Ghi hai lượt tĩnh 20 s: lượt lấy bias và lượt kiểm
+riêng. Chưa có file bias mới. Trong lúc đó có thể chuẩn bị bus chung MOSI/MISO/SCK
+và hai CS riêng cho N0 + N1; chưa cắm hai node với firmware v2 một module.
 
 Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).
