@@ -1,22 +1,22 @@
 # Tung — thử module SPI đầu tiên
 
-Cập nhật 14/12/2026. **N0 đã đạt chức năng trên cả v1 và v2.** Lượt v2 có 2.027
-mẫu, ba file khớp. **Tiếp theo thử riêng N1**; xem mục ngay dưới.
+Cập nhật 14/12/2026. **N0 và N1 đã đạt chức năng trên v2 khi thử riêng.**
+Lượt N1 có 1.981 mẫu/19,980710 s. **Tiếp theo thử riêng N2.**
 
-## Tiếp tục với N1
+## Tiếp tục với N2
 
-Rút USB, tháo N0 rồi cắm **duy nhất N1** vào đúng sáu dây v2 ở mục 2; dùng
+Rút USB, tháo N1 rồi cắm **duy nhất N2** vào đúng sáu dây v2 ở mục 2; dùng
 CS GPIO13 như N0. Giữ nguyên ESP32 và firmware v2, không nạp lại. Dán nhãn
-N1, đặt yên trên bàn trước khi bắt đầu, cắm USB và đóng Serial Monitor.
+N2, đặt yên trên bàn trước khi bắt đầu, cắm USB và đóng Serial Monitor.
 Ở gốc repo, dùng COM của ESP32:
 
 ```powershell
-py capture_spi_one.py --port COM5 --node 1 --out data/spi_N1_v2_01
-````
+py capture_spi_one.py --port COM5 --node 2 --out data/spi_N2_v2_01
+```
 
 Chờ 3 s, ghi 20 s, giữ yên và chờ **SAVED**. Gửi ba file `serial.txt`,
-`samples.csv`, `report.json`. `--node 1` gắn nhãn module đang thử, chưa
-phải chọn CS1 mới hoặc chạy hai module cùng lúc.
+`samples.csv`, `report.json`. `--node 2` chỉ gắn nhãn module đang thử, không đổi CS.
+Bài ghi theo thời gian, số mẫu khoảng 2.000 chứ không bắt buộc đúng 2.000.
 
 ## 1. Bài này làm gì?
 
@@ -153,7 +153,7 @@ thay module khi USB đã rút. `data/` không tự được sao lưu khi push Gi
 | Module | Bài SPI thật hiện tại |
 |---|---|
 | N0 | Đạt chức năng v1 và v2 |
-| N1 | Chưa thực hiện |
+| N1 | Đạt chức năng khi thử riêng trên v2 |
 | N2 | Chưa thực hiện |
 | N3 | Chưa thực hiện |
 | N4 | Chưa thực hiện |

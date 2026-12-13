@@ -1,5 +1,19 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 14/12/2026 — kiểm N1 riêng bằng SPI v2
+
+**Đạt chức năng một module.** Nhãn log N1, firmware v2, MISO10/MOSI11/SCK12/CS13.
+CHIP_ID 0x24, cấu hình đầu/cuối khớp; 1.981 dòng sáu trục khớp từng trường giữa
+serial và CSV, seq liên tục. Báo cáo kết thúc `duration`/`complete`, 0 lỗi đọc,
+0 raw rail. Tính độc lập từ hai timestamp MCU: **19,980710 s** và
+`(1981−1)/19,980710 ≈ 99,096` lần đọc/s; khớp báo cáo. Ngưỡng thời gian của
+lượt là 20 s sau 3 s chờ, không khóa số mẫu đúng 2.000. Đây là khoảng mẫu đầu
+tới mẫu cuối theo MCU; bộ file không có đo độc lập thời gian đồng hồ máy tính.
+
+Độ lớn gia tốc trung bình 1,00371 g. Pilot ASCII không CRC; không chấm bias,
+nhiễu tĩnh, ADC completeness hoặc độ chính xác góc. N0 và N1 được thử riêng,
+chưa ghép hai module. Giữ file gốc ngoài Git; bước kế là N2, cùng dây v2.
+
 ## 14/12/2026 — đối chiếu ba file N0 SPI v2 trên mạch thật
 
 **Đạt chức năng một module trên sơ đồ v2:** MISO10/MOSI11/SCK12/CS13,

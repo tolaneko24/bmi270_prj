@@ -10,7 +10,8 @@ Cập nhật 14/12/2026.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
 - Bạn báo đã đo được **3,3 V trên cả tám module**; nguồn dưới tải cả tám vẫn chưa thử.
-- **N0 đạt chức năng trên SPI v2:** ba file khớp, 2.027 mẫu, 0 lỗi đọc. v1 cũng đã kiểm.
+- **N0 và N1 đạt chức năng trên SPI v2 khi thử riêng:** lần lượt 2.027 và 1.981 mẫu,
+  0 lỗi đọc. N0 v1 cũng đã kiểm.
 
 ## Việc làm theo thứ tự
 
@@ -25,15 +26,15 @@ Cập nhật 14/12/2026.
 
 ## Bạn làm được ngay
 
-**Thử riêng [N1](Tung_06_Test_tung_module_SPI.md) tiếp theo.** Rút USB, thay N0
-bằng N1 trên cùng dây; firmware v2 giữ nguyên. Đặt N1 yên, ghi 20 giây và gửi 3 file. File06 có đầy đủ sơ đồ,
+**Thử riêng [N2](Tung_06_Test_tung_module_SPI.md) tiếp theo.** Rút USB, thay N1
+bằng N2 trên cùng dây; giữ firmware v2. Đặt N2 yên, ghi 20 giây và gửi 3 file. File06 có đầy đủ sơ đồ,
 lệnh, thông báo từng pha, cách đọc và điểm dừng. Sau khi đối chiếu mới chuyển module tiếp.
 
-Nhãn các module còn lại, đế fomex và thu dữ liệu N1…N7 đều đang
+Nhãn các module còn lại, đế fomex và thu dữ liệu N2…N7 đều đang
 **chưa thực hiện**. Việc mình hướng dẫn không tự tính là bạn đã làm; cần report
 hoặc bạn xác nhận. Kết quả phần mềm do mình chạy và kết quả đo trên mạch tách riêng.
 
-Chạy script ở gốc repo trên nhánh `feat/b5-0-spi-one`. N1…N7 chưa đo. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
+Chạy script ở gốc repo trên nhánh `feat/b5-0-spi-one`. N2…N7 chưa đo. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
 bài I²C/X–Y cũ chỉ vì có tài liệu mới. Đế mẫu làm sau/đồng thời khi chưa cần gá đo góc.
 
 Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).

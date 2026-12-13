@@ -3,11 +3,11 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
-**Bước hiện tại: ghi dữ liệu N0 qua SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
+**Bước hiện tại: thử riêng N2 qua SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
 head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
-N0 đã đạt kiểm chức năng trên mạch thật với SPI v1 và v2.
+N0 và N1 đã đạt kiểm chức năng trên SPI v2 khi thử riêng từng module.
 SPI là firmware duy nhất ở gốc repo; bản I²C giữ trong lịch sử Git.
-Bosch/CRC/EKF vẫn dùng được. Bước tiếp là thử riêng N1 bằng cùng firmware
+Bosch/CRC/EKF vẫn dùng được. Bước tiếp là thử riêng N2 bằng cùng firmware
 v2 (MISO10/MOSI11/SCK12/CS13).
 Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
 
