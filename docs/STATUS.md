@@ -1,6 +1,6 @@
 # Trạng thái hiện tại — 14/12/2026
 
-## Hiện hành: N0 đạt chức năng trên SPI v1, chờ kiểm sơ đồ v2
+## Hiện hành: N0 đạt chức năng SPI v2; tiếp theo thử riêng N1
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước.
@@ -18,8 +18,8 @@
   1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
 - [x] REVIEWED: N0 SPI v1 đạt chức năng, 2.027 mẫu trong 19,981709 s, 0 lỗi đọc,
   0 raw rail; 3 file khớp. Chân v1: MISO13/MOSI11/SCK12/CS10. [Chi tiết](TEST_LOG.md).
-- [ ] Nạp lại SPI v2 (`bmi270_spi_one_pilot_v2`) theo dây mới và ghi N0 lại để
-  kiểm chính sơ đồ v2; chưa có lượt v2.
+- [x] REVIEWED: N0 SPI v2 đạt chức năng với MISO10/MOSI11/SCK12/CS13.
+  Ba file khớp: 2.027 mẫu/19,984710 s, 0 lỗi đọc, 0 raw rail. [Chi tiết](TEST_LOG.md).
 - [x] USER-REPORTED: người dùng đo được 3,3 V trên cả tám module BMI270. Chỉ ghi
   số đo nguồn đã báo; chưa xác nhận khả năng cấp nguồn dưới tải khi tám node hoạt động.
 - [ ] Kiểm VDDIO nội bộ, nguồn dưới tải và lắp bó dây cuối: chưa xác nhận.
@@ -27,8 +27,8 @@
 - [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-Việc tiếp theo: đấu riêng N0 theo chân mới, nạp v2 rồi đặt yên và ghi 20 giây theo file06,
-gửi `serial.txt`, `samples.csv`, `report.json`; review rồi mới đi N1…N7. Không lặp bài X/Y cũ.
+Việc tiếp theo: ngắt USB, thay riêng N0 bằng N1 trên cùng bộ dây v2, không nạp lại.
+Ghi 20 giây với `--node 1`, gửi ba file; xong rồi mới đi N2…N7.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
 
 ## Bản đọc riêng cho Tung và làm rõ căn cứ kết quả

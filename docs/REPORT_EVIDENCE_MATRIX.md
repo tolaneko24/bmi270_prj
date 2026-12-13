@@ -2,8 +2,8 @@
 
 Cập nhật 14/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
 Nhánh hiện hành feat/b5-0-spi-one kế thừa B4.8. Bước chỉ mới hướng dẫn mà chưa
-có report/file hoặc lời xác nhận đã làm thì **chưa thực hiện**. N0 v1 đã đối chiếu;
-v2 và N1…N7 còn chờ.
+có report/file hoặc lời xác nhận đã làm thì **chưa thực hiện**. N0 v1/v2 đã đối chiếu;
+N1…N7 còn chờ.
 B4.8 trên nhánh `feat/b4-8-ekf`, từ base `e6f6c87`; thêm mã/validation EKF offline.
 Các mục E01–E14 giữ phạm vi/mốc bằng chứng trước B4.8, không nâng lại mức kiểm.
 Agent viết báo cáo phải ghi commit thực tế đã đọc và
@@ -53,11 +53,17 @@ REVIEWED ONE-NODE: đối chiếu đủ 3 file, 2.027 mẫu/19,981709 s, 0 lỗi
 0 raw rail. [TEST_LOG](TEST_LOG.md). Chân MISO13/MOSI11/SCK12/CS10, v1. Không
 suy bias/noise/accuracy, toàn vẹn bit hoặc tương thích sơ đồ v2.
 
+### E18 — N0 thật qua SPI v2
+
+REVIEWED ONE-NODE: 3 file đối chiếu, 2.027 mẫu/19,984710 s, 0 lỗi đọc, 0 raw
+rail. Chân MISO10/MOSI11/SCK12/CS13. [TEST_LOG](TEST_LOG.md). Không suy độ chính
+xác góc, bias/nhiễu tĩnh (lượt có xung gyro ngắn) hoặc nhiều node.
+
 ## Phần đã chốt yêu cầu hoặc thiết kế, chưa đủ để viết kết quả hoàn thành
 
 | ID | Nội dung | Trạng thái hiện tại | Có thể viết | Còn cần |
 |---|---|---|---|---|
-| P01 | Hệ cuối8SPI | USER-REPORTED có8 SPI; N0 chức năng v1 (E17), v2/N1…N7 chưa thử thật | Vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping8CS/nguồn/capture thật, CRC/bias/verify SPI; nhận hàng không là PASS |
+| P01 | Hệ cuối8SPI | USER-REPORTED có8 SPI; N0 chức năng v1/v2 (E17/E18), N1…N7 chưa thử thật | Vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping8CS/nguồn/capture thật, CRC/bias/verify SPI; nhận hàng không là PASS |
 | P02 | Bo/BOM/gá | Có8 SPI/fomex, Dupont/đồng hồ, nhãn chân/header hàn theo user12/12; AWG chờ, [BOM](HARDWARE_BOM.md) | Phương án nguồn/đế/dây, mapping pilot1SPI | Kiểm điện/nguồn/gá chưa thực hiện; không viết PETG bắt buộc hoặc hệ đã chạy |
 | P03 | EKF/Kalman | Bắt buộc, offline B4.8 đã có mã/kết quả (E15), phần còn lại đang làm | Mô hình, mã offline, so sánh có chuẩn mô phỏng và cả ca thất bại | Phase lag/nhiễu/consistency, live và SPI thật; không gọi 104 tests cũ là kiểm EKF hoặc temporal SD là accuracy |
 | P04 | Heading chung, hướng gá, 7 khoảng cách | Chưa hiệu chuẩn/đo cho gá thật | Mô hình và phương pháp dự kiến theo [contract](CURVE8_CONTRACT.md) | Gá thực tế, đo vật liệu, căn chỉnh và kiểm lại sau reset; không dùng kích thước demo hoặc bài kê cũ |

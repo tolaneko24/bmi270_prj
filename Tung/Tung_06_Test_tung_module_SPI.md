@@ -1,7 +1,22 @@
 # Tung — thử module SPI đầu tiên
 
-Cập nhật 14/12/2026. **N0 v1 đã đạt kiểm chức năng** (đối chiếu 3 file, 2.027 mẫu).
-**Nạp v2 và đo lại riêng N0** để kiểm sơ đồ chân mới trước khi sang N1.
+Cập nhật 14/12/2026. **N0 đã đạt chức năng trên cả v1 và v2.** Lượt v2 có 2.027
+mẫu, ba file khớp. **Tiếp theo thử riêng N1**; xem mục ngay dưới.
+
+## Tiếp tục với N1
+
+Rút USB, tháo N0 rồi cắm **duy nhất N1** vào đúng sáu dây v2 ở mục 2; dùng
+CS GPIO13 như N0. Giữ nguyên ESP32 và firmware v2, không nạp lại. Dán nhãn
+N1, đặt yên trên bàn trước khi bắt đầu, cắm USB và đóng Serial Monitor.
+Ở gốc repo, dùng COM của ESP32:
+
+```powershell
+py capture_spi_one.py --port COM5 --node 1 --out data/spi_N1_v2_01
+````
+
+Chờ 3 s, ghi 20 s, giữ yên và chờ **SAVED**. Gửi ba file `serial.txt`,
+`samples.csv`, `report.json`. `--node 1` gắn nhãn module đang thử, chưa
+phải chọn CS1 mới hoặc chạy hai module cùng lúc.
 
 ## 1. Bài này làm gì?
 
@@ -78,7 +93,7 @@ Upload thay chương trình đang chạy trên ESP32 bằng **pilot SPI**. Nhán
 chỉ có một project firmware ở gốc; mã I²C cũ xem ở [bản đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
 Thư viện Bosch vẫn dùng từ `lib/`.
 Bản mới có marker `bmi270_spi_one_pilot_v2`; script từ chối v1 để tránh đo
-nhầm khi đã đổi dây. Chưa xác nhận nạp v2 hoặc có kết quả SPI.
+nhầm khi đã đổi dây. N0 đã chạy thành công với v2.
 
 ## 4. Ghi lượt N0
 
@@ -137,7 +152,7 @@ thay module khi USB đã rút. `data/` không tự được sao lưu khi push Gi
 
 | Module | Bài SPI thật hiện tại |
 |---|---|
-| N0 | Đạt chức năng v1; chưa thử v2 |
+| N0 | Đạt chức năng v1 và v2 |
 | N1 | Chưa thực hiện |
 | N2 | Chưa thực hiện |
 | N3 | Chưa thực hiện |
