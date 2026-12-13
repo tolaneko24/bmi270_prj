@@ -3,15 +3,15 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
-**Bước hiện tại12/12: thử N0 SPI riêng.** Nhánh `feat/b5-0-spi-one` từ B4.8
+**Bước hiện tại: ghi dữ liệu N0 qua SPI.** Nhánh `feat/b5-0-spi-one` từ B4.8
 head2127a57. [Hướng dẫn từ đầu, sơ đồ/lệnh/file cần gửi](Tung/Tung_06_Test_tung_module_SPI.md).
 Đã có Dupont/đồng hồ, header đã hàn theo user; **chưa có phép thử SPI thật**.
 SPI là firmware duy nhất ở gốc repo; bản I²C giữ trong lịch sử Git.
-Bosch/CRC/EKF vẫn dùng được. Chưa xác nhận build ESP32 SPI, nạp hoặc đo.
+Bosch/CRC/EKF vẫn dùng được. Người dùng báo đã nạp SPI, chưa gửi file đo N0.
 Bước được giao nhưng chưa có report/xác nhận luôn ghi **chưa thực hiện**.
 
-Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Hiện phần cứng đang chạy:
-**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8** là bản đã kiểm trước đó. Ngày 11/12,
+Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Bản phần cứng đã kiểm trước đó là
+**1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**. Ngày 11/12,
 người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**, đang chờ dây AWG;
 chưa kiểm SPI/nguồn thật. Nhận module không đồng nghĩa hệ tám node đã hoạt động.
 

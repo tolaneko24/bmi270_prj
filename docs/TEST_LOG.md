@@ -1,5 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## Người dùng xác nhận đã nạp SPI, chưa có dữ liệu N0
+
+Người dùng báo đã nạp xong firmware hiện tại. Ghi nhận USER-REPORTED; chưa có log
+nạp để đối chiếu hay mẫu SPI thật. Bước tiếp là ghi 20 giây với `capture_spi_one.py`
+và kiểm `serial.txt`, `samples.csv`, `report.json` trước khi thử N1.
+
 ## 13/12/2026 — dọn project để Build ở gốc luôn chọn SPI
 
 Người dùng cho phép bỏ firmware I²C khỏi cây nhánh SPI để tránh build nhầm.

@@ -7,10 +7,9 @@
 ## Scope and status
 
 User confirmed Dupont wires, multimeter, matching module pin labels and soldered
-headers and reported 3.3 V on all eight module supply inputs. ESP32 SPI
-build/upload and acquisition still lack confirmation; the submitted build log
-was for the old I²C environment. An instruction, generated checklist or host test is not evidence
-that the user performed the physical procedure.
+headers and reported 3.3 V on all eight module supply inputs. The user reports
+that the current SPI firmware has been uploaded. No SPI capture files or separate
+SPI upload log have been reviewed. Host tests do not establish hardware results.
 
 This pilot isolates wiring, initialization, config readback and 20s of integer
 SensorAPI data. No angle estimate, bias fit/verify, CRC, FIFO, interrupt use or

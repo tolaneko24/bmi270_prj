@@ -25,16 +25,15 @@ Cập nhật 13/12/2026.
 
 ## Bạn làm được ngay
 
-**Làm [bài N0 SPI](Tung_06_Test_tung_module_SPI.md) trước:** nhãn N0, đấu một module,
-build/nạp pilot và ghi 20 giây, rồi gửi ba file. File06 có đầy đủ sơ đồ,
+**Làm [bài N0 SPI](Tung_06_Test_tung_module_SPI.md) trước.** Bạn báo đã nạp firmware;
+tiếp tục đặt riêng N0 nằm yên, ghi 20 giây và gửi ba file. File06 có đầy đủ sơ đồ,
 lệnh, thông báo từng pha, cách đọc và điểm dừng. Sau khi đối chiếu mới chuyển module tiếp.
 
-Nhãn các module còn lại, làm một đế fomex mẫu, nạp và đo SPI đều đang
+Nhãn các module còn lại, làm một đế fomex mẫu và thu dữ liệu SPI đều đang
 **chưa thực hiện**. Việc mình hướng dẫn không tự tính là bạn đã làm; cần report
 hoặc bạn xác nhận. Kết quả phần mềm do mình chạy và kết quả đo trên mạch tách riêng.
 
-Mở gốc repo trên nhánh `feat/b5-0-spi-one` rồi bấm Build, kiểm `esp32s3_spi_one`.
-Chưa xác nhận build/nạp SPI hoặc đo thật. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
+Chạy script ở gốc repo trên nhánh `feat/b5-0-spi-one`. Chưa có kết quả đo thật. Chưa đấu cả tám hoặc dùng nguyên code I²C cho SPI. Không cần đo lại
 bài I²C/X–Y cũ chỉ vì có tài liệu mới. Đế mẫu làm sau/đồng thời khi chưa cần gá đo góc.
 
 Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).

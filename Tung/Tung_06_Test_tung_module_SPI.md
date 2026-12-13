@@ -1,7 +1,7 @@
 # Tung — thử module SPI đầu tiên
 
 Cập nhật 13/12/2026. Bạn báo đã đo được **3,3 V trên cả tám BMI270**. Bước
-đo nguồn đã ghi nhận; bước nạp và đo SPI chưa thực hiện. Tiếp tục với riêng N0.
+đo nguồn đã ghi nhận, bạn báo đã nạp SPI. Tiếp tục từ mục 4 để ghi lượt N0.
 
 ## 1. Bài này làm gì?
 
@@ -75,7 +75,8 @@ Nếu PowerShell không nhận `pio`, dùng PlatformIO Terminal của extension 
 Upload thay chương trình đang chạy trên ESP32 bằng **pilot SPI**. Nhánh này
 chỉ có một project firmware ở gốc; mã I²C cũ xem ở [bản đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
 Thư viện Bosch vẫn dùng từ `lib/`.
-Mình đã kiểm logic bằng trình giả lập host, **chưa build ESP32 hoặc nạp/đo trên bo thật**.
+Mình kiểm logic bằng trình giả lập host. Bạn báo đã nạp trên ESP32; kết quả SPI
+vẫn chờ bộ file đo.
 
 ## 4. Ghi lượt N0
 

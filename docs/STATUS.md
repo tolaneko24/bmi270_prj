@@ -1,6 +1,6 @@
 # Trạng thái hiện tại — 13/12/2026
 
-## Hiện hành: B5.0 đã đo nguồn, bước tiếp là thử riêng N0 qua SPI
+## Hiện hành: B5.0 người dùng báo đã nạp SPI, bước tiếp là ghi N0
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước.
@@ -10,15 +10,14 @@
   đã làm thì **chưa thực hiện**. Chuẩn bị code/host test không thay thao tác của user.
 - [x] Nhánh `feat/b5-0-spi-one`: gốc repo chỉ build `esp32s3_spi_one`. Bỏ project
   I²C khỏi cây hiện hành, giữ qua [mốc I²C](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f). Giữ Bosch, CRC, EKF.
-  Log người dùng gửi đã tạo `firmware.bin` của env `esp32s3` I²C; chưa xác nhận
-  nạp bản cũ hoặc có phiên build đúng SPI.
+  Log người dùng gửi trước khi dọn là ảnh firmware env I²C `esp32s3` cũ.
 - [x] Kiểm host sau dọn project: xem [TEST_LOG](TEST_LOG.md). SPI compile sketch
   + Bosch C với emulator; CRC replay vector cũ, không build lại I²C.
 - [x] [Hướng dẫn Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) và
   [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): mapping CS10/MOSI11/SCK12/MISO13,
   1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
-- [ ] Build PlatformIO/ESP32 và upload pilot trên máy user: **chưa thực hiện**;
-  môi trường agent không có toolchain này. Không coi host compile là ESP32 build.
+- [x] USER-REPORTED: đã nạp firmware SPI hiện tại lên ESP32. Chưa có log nạp
+  riêng để đối chiếu và chưa có bộ file đo N0.
 - [x] USER-REPORTED: người dùng đo được 3,3 V trên cả tám module BMI270. Chỉ ghi
   số đo nguồn đã báo; chưa xác nhận khả năng cấp nguồn dưới tải khi tám node hoạt động.
 - [ ] Dán nhãn, kiểm dây tín hiệu/VDDIO, chạy N0 và gửi ba file: chưa xác nhận.
@@ -26,7 +25,7 @@
 - [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-Việc tiếp theo: Tung đấu riêng N0, build/nạp pilot, ghi 20 giây theo file06 rồi
+Việc tiếp theo: chỉ nối N0, đặt yên và ghi 20 giây theo file06 rồi
 gửi `serial.txt`, `samples.csv`, `report.json`; review rồi mới đi N1…N7. Không lặp bài X/Y cũ.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
 
