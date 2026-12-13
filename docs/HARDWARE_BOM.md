@@ -31,7 +31,7 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 ## Dây, vật tư và gá
 
 Bài đầu dùng [Dupont, một SPI](../Tung/Tung_06_Test_tung_module_SPI.md): 3V3/GND,
-SCK12/MOSI11/MISO13/CS10; INT/aux để trống. Đây chỉ là mapping pilot, chưa tám CS
+MISO10/MOSI11/SCK12/CS13 theo thứ tự header; INT/aux để trống. Đây chỉ là mapping pilot, chưa tám CS
 cuối hoặc nguồn đủ tải. Nếu cả hai bo header đực, dùng dây cái–cái.
 Đế mẫu/nhãn/đo điện chưa tính là đã làm khi chưa có report hoặc xác nhận.
 

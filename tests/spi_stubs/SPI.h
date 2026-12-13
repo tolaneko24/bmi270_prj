@@ -15,7 +15,7 @@ struct SPIClass {
     bool reading=false;uint8_t reg=0;int index=0;
     std::vector<uint8_t> tx;
     explicit SPIClass(int){}
-    void begin(int sck,int miso,int mosi,int cs){assert(sck==12 && miso==13 && mosi==11 && cs==10);}
+    void begin(int sck,int miso,int mosi,int cs){assert(sck==12 && miso==10 && mosi==11 && cs==13);}
     void beginTransaction(SPISettings s){assert(s.hz==1000000 && s.order==MSBFIRST && s.mode==0);index=0;tx.clear();}
     void endTransaction(){}
     uint8_t transfer(uint8_t value){

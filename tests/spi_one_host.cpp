@@ -10,8 +10,8 @@ static bool disconnected=false,starved=false;
 static int low_edges=0,high_edges=0;
 void delay(uint32_t ms){clock_us+=uint64_t(ms)*1000;}
 void delayMicroseconds(uint32_t us){clock_us+=us;}
-void pinMode(int pin,int mode){assert(pin==10 && mode==OUTPUT);}
-void digitalWrite(int pin,int state){assert(pin==10);if(state==LOW)++low_edges;else ++high_edges;}
+void pinMode(int pin,int mode){assert(pin==13 && mode==OUTPUT);}
+void digitalWrite(int pin,int state){assert(pin==13);if(state==LOW)++low_edges;else ++high_edges;}
 int64_t esp_timer_get_time(){return int64_t(clock_us);}
 uint32_t esp_random(){return 0x1234abcd;}
 uint8_t chipRead(uint8_t address){

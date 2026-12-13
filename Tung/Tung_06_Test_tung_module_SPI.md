@@ -1,7 +1,7 @@
 # Tung — thử module SPI đầu tiên
 
 Cập nhật 13/12/2026. Bạn báo đã đo được **3,3 V trên cả tám BMI270**. Bước
-đo nguồn đã ghi nhận, bạn báo đã nạp SPI. Tiếp tục từ mục 4 để ghi lượt N0.
+đo nguồn đã ghi nhận. Bạn đã nạp v1; **đổi chân cần nạp v2** trước khi ghi N0.
 
 ## 1. Bài này làm gì?
 
@@ -24,14 +24,16 @@ dùng dây **cái–cái**. Đọc đúng chữ trên module, không đoán th�
 |---|---|
 | VCC | 3V3 |
 | GND | GND |
-| SCL/SCLK | GPIO12 |
+| SDO/MISO hoặc ADO/MISO | GPIO10 |
 | SDA/MOSI | GPIO11 |
-| SDO/MISO hoặc ADO/MISO | GPIO13 |
-| CS | GPIO10 |
+| SCL/SCLK | GPIO12 |
+| CS | GPIO13 |
 | INT1 | Để trống |
 | SCX, SDX, INT2 ở hàng phụ | Để trống |
 
 GPIO10 nghĩa là chân ghi **10/IO10**, không phải chân thứ 10 trên hàng header.
+Bốn tín hiệu đi theo thứ tự GPIO10 → 11 → 12 → 13 trên hàng J1,
+để cùng thứ tự MISO → MOSI → SCK → CS của module. Nguồn/GND đi riêng.
 Đây là mapping **một module thử**, chưa phải sơ đồ tám CS cuối cùng.
 Nguồn và mức tín hiệu dùng 3,3 V; không nối VCC hoặc đường tín hiệu sang 5V.
 
@@ -75,8 +77,8 @@ Nếu PowerShell không nhận `pio`, dùng PlatformIO Terminal của extension 
 Upload thay chương trình đang chạy trên ESP32 bằng **pilot SPI**. Nhánh này
 chỉ có một project firmware ở gốc; mã I²C cũ xem ở [bản đã lưu](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f).
 Thư viện Bosch vẫn dùng từ `lib/`.
-Mình kiểm logic bằng trình giả lập host. Bạn báo đã nạp trên ESP32; kết quả SPI
-vẫn chờ bộ file đo.
+Bản mới có marker `bmi270_spi_one_pilot_v2`; script từ chối v1 để tránh đo
+nhầm khi đã đổi dây. Chưa xác nhận nạp v2 hoặc có kết quả SPI.
 
 ## 4. Ghi lượt N0
 

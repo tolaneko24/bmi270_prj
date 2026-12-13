@@ -1,6 +1,15 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
-## Người dùng xác nhận đã nạp SPI, chưa có dữ liệu N0
+## Đổi thứ tự dây N0 — SPI v2
+
+Theo thứ tự hàng module do người dùng xác nhận, đổi sang MISO10/MOSI11/SCK12/CS13
+trên DevKit J1 để giảm bắt chéo dây. Dây nguồn giữ nguyên; INT1 không dùng.
+Firmware và script đều chọn marker v2, từ chối ghi nếu còn chạy v1 hoặc cấu hình
+GPIO không khớp. `OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -v`:
+**140 đạt, 0 skip**, gồm bài mới từ chối v1 hoặc chân không khớp trước `STATIC`.
+Lời xác nhận nạp trước đó chỉ áp dụng cho v1. Chưa build/nạp ESP32 v2 hoặc có bộ file đo N0.
+
+## Người dùng xác nhận đã nạp SPI v1, chưa có dữ liệu N0
 
 Người dùng báo đã nạp xong firmware hiện tại. Ghi nhận USER-REPORTED; chưa có log
 nạp để đối chiếu hay mẫu SPI thật. Bước tiếp là ghi 20 giây với `capture_spi_one.py`

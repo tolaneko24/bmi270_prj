@@ -25,8 +25,8 @@ Cập nhật 13/12/2026.
 
 ## Bạn làm được ngay
 
-**Làm [bài N0 SPI](Tung_06_Test_tung_module_SPI.md) trước.** Bạn báo đã nạp firmware;
-tiếp tục đặt riêng N0 nằm yên, ghi 20 giây và gửi ba file. File06 có đầy đủ sơ đồ,
+**Làm [bài N0 SPI](Tung_06_Test_tung_module_SPI.md) trước.** Bạn đã nạp bản v1;
+sau khi đổi chân, lấy/nạp bản v2, đặt riêng N0 nằm yên, ghi 20 giây và gửi ba file. File06 có đầy đủ sơ đồ,
 lệnh, thông báo từng pha, cách đọc và điểm dừng. Sau khi đối chiếu mới chuyển module tiếp.
 
 Nhãn các module còn lại, làm một đế fomex mẫu và thu dữ liệu SPI đều đang

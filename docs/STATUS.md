@@ -1,6 +1,6 @@
 # Trạng thái hiện tại — 13/12/2026
 
-## Hiện hành: B5.0 người dùng báo đã nạp SPI, bước tiếp là ghi N0
+## Hiện hành: B5.0 đổi chân N0 theo thứ tự hàng module
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước.
@@ -14,10 +14,10 @@
 - [x] Kiểm host sau dọn project: xem [TEST_LOG](TEST_LOG.md). SPI compile sketch
   + Bosch C với emulator; CRC replay vector cũ, không build lại I²C.
 - [x] [Hướng dẫn Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) và
-  [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): mapping CS10/MOSI11/SCK12/MISO13,
+  [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): chân MISO10/MOSI11/SCK12/CS13,
   1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
-- [x] USER-REPORTED: đã nạp firmware SPI hiện tại lên ESP32. Chưa có log nạp
-  riêng để đối chiếu và chưa có bộ file đo N0.
+- [x] USER-REPORTED: đã nạp SPI v1 trước khi đổi chân.
+- [ ] Nạp lại SPI v2 (`bmi270_spi_one_pilot_v2`) theo dây mới; chưa có dữ liệu N0.
 - [x] USER-REPORTED: người dùng đo được 3,3 V trên cả tám module BMI270. Chỉ ghi
   số đo nguồn đã báo; chưa xác nhận khả năng cấp nguồn dưới tải khi tám node hoạt động.
 - [ ] Dán nhãn, kiểm dây tín hiệu/VDDIO, chạy N0 và gửi ba file: chưa xác nhận.
@@ -25,7 +25,7 @@
 - [ ] CRC/bias+verify SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-Việc tiếp theo: chỉ nối N0, đặt yên và ghi 20 giây theo file06 rồi
+Việc tiếp theo: đấu riêng N0 theo chân mới, nạp v2 rồi đặt yên và ghi 20 giây theo file06,
 gửi `serial.txt`, `samples.csv`, `report.json`; review rồi mới đi N1…N7. Không lặp bài X/Y cũ.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
 

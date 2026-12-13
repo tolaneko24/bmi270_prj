@@ -13,7 +13,8 @@ Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
 Mở gốc repo để build env duy nhất esp32s3_spi_one; mã ở src/main.cpp, logger
 ở capture_spi_one.py. Firmware I²C chỉ còn ở nhánh cũ/lịch sử
 (`2127a5768230b6bf90e18765c4b6a6a5c214a26f`); không đưa lại vào cây hiện hành. Đọc docs/RUN_SPI_ONE_PILOT.md.
-Code/host tests đã có. User xác nhận đã nạp SPI; chưa nhận bộ file đo N0.
+Code/host tests đã có. User xác nhận đã nạp SPI v1 trước lúc đổi dây;
+chưa xác nhận nạp v2 hoặc nhận bộ file đo N0.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
@@ -117,7 +118,7 @@ B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa tr�
 B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac, không thayB4.6/PR#1/main.
 B4.8 ở feat/b4-8-ekf từe6f6c87; đã có BOM/bàn giao trước đó, không đổi nhánh cũ.
 B5.0 ở feat/b5-0-spi-one từ2127a57; pilot ASCII riêng, không CRC/bias/AHRS.
-Mapping một SPI CS10/MOSI11/SCK12/MISO13, mode0/1MHz, UART115200; chưa sơ đồ8CS cuối.
+SPI v2 dùng MISO10/MOSI11/SCK12/CS13, mode0/1MHz, UART115200; chưa sơ đồ8CS cuối.
 Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.

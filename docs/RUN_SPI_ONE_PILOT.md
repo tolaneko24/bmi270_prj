@@ -8,8 +8,8 @@
 
 User confirmed Dupont wires, multimeter, matching module pin labels and soldered
 headers and reported 3.3 V on all eight module supply inputs. The user reports
-that the current SPI firmware has been uploaded. No SPI capture files or separate
-SPI upload log have been reviewed. Host tests do not establish hardware results.
+that SPI v1 was uploaded before the pin change. SPI v2 upload and capture
+still lack confirmation. Host tests do not establish hardware results.
 
 This pilot isolates wiring, initialization, config readback and 20s of integer
 SensorAPI data. No angle estimate, bias fit/verify, CRC, FIFO, interrupt use or
@@ -19,8 +19,9 @@ accuracy/authenticity. Module label N0 is operator assigned; CHIP_ID is not a UI
 ## Source layout and reproducibility
 
 - Root `platformio.ini` defines only `esp32s3_spi_one`. Root `src/main.cpp` and
-  `include/spi_port.h` are the unchanged SPI implementation moved from the former
-  subproject; default `lib/` contains the unchanged Bosch API.
+  `include/spi_port.h` provide the SPI implementation. The v2 sketch swaps
+  MISO/CS relative to v1 and reports the configured GPIOs from constants;
+  default `lib/` contains the unchanged Bosch API.
 - `capture_spi_one.py`: separate ASCII PC logger, existing pyserial dependency.
 - `tests/spi_one_host.cpp`, `tests/spi_stubs/`, `tests/test_spi_one.py`: actual new
   sketch and actual vendored Bosch C compiled on host against an emulated chip/SPI.
@@ -45,8 +46,10 @@ Do not run either capture tool against the other format.
 
 ## SPI and data contract
 
-One module only: 3V3/GND, SCK12/MOSI11/MISO13/CS10. Other modules and old I²C module
-disconnected. Mode0, MSB first, 1MHz. These are pilot engineering choices, not
+One module only: 3V3/GND, MISO10/MOSI11/SCK12/CS13. J1 GPIO10–13 are contiguous
+and follow the module header order reported by the user. v2 uses signal routing
+on the ESP32-S3; use the matching v2 logger/firmware together. Other modules and
+old I²C module disconnected. Mode0, MSB first, 1MHz. These are pilot engineering choices, not
 IEEE thresholds, final harness validation or an eight-CS allocation.
 
 Vendor source snapshot: `41129fcfe39c583ee5462d79195741945d51c1fe`. In this API,

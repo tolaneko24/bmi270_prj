@@ -12,7 +12,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from capture_spi_one import capture
+from capture_spi_one import FW, capture
 
 
 class FixtureSerial:
@@ -96,7 +96,7 @@ class SPIPilotTests(unittest.TestCase):
 
     def test_reset_and_source_change_are_rejected(self):
         lines=self.normal.splitlines(keepends=True);pos=next(i for i,line in enumerate(lines) if line.startswith(b'D,'))
-        for packet in ({'event':'boot','fw':'bmi270_spi_one_pilot_v1','boot_id':123},
+        for packet in ({'event':'boot','fw':FW,'boot_id':123},
                        {'event':'info','fw':'different-firmware','boot_id':123}):
             copy=lines[:];copy.insert(pos+2,('# '+json.dumps(packet)+'\n').encode())
             report,_,_=self.run_capture(b''.join(copy));self.assertEqual(report['status'],'failed')
@@ -104,6 +104,18 @@ class SPIPilotTests(unittest.TestCase):
     def test_config_mismatch_is_rejected(self):
         report,_,_=self.run_capture(self.normal.replace(b'"gyro_range_dps":500',b'"gyro_range_dps":2000'))
         self.assertEqual(report['status'],'failed');self.assertEqual(report['records'],0)
+
+    def test_old_firmware_and_wrong_gpio_report_are_rejected_before_recording(self):
+        for wire, expected in (
+            (self.normal.replace(FW.encode(), b'bmi270_spi_one_pilot_v1'), FW),
+            (self.normal.replace(b'"cs":13', b'"cs":10'), 'không phù hợp: cs'),
+        ):
+            with self.subTest(expected=expected):
+                report,_,serial=self.run_capture(wire)
+                self.assertEqual(report['status'],'failed')
+                self.assertEqual(report['records'],0)
+                self.assertIn(expected,report['error'])
+                self.assertNotIn(b'STATIC\n',serial.commands)
 
     def test_existing_output_is_kept(self):
         report,out,serial=self.run_capture();before=(out/'serial.txt').read_bytes()

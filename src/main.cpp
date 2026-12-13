@@ -10,11 +10,12 @@
 #include "bmi270.h"
 #include "spi_port.h"
 
-constexpr int PIN_CS=10, PIN_MOSI=11, PIN_SCK=12, PIN_MISO=13;
+// J1 GPIO10–13 match the module order: MISO, MOSI, SCK, CS.
+constexpr int PIN_CS=13, PIN_MOSI=11, PIN_SCK=12, PIN_MISO=10;
 constexpr uint32_t SPI_HZ=1000000, SERIAL_BAUD=115200;
 constexpr uint8_t PILOT_ERR_REG_ADDR=0x02; // BMI270 ERR_REG (datasheet register map).
 constexpr uint64_t WAIT_US=3000000, RUN_US=20000000, NO_DATA_US=1000000;
-const char* PILOT_FW="bmi270_spi_one_pilot_v1";
+const char* PILOT_FW="bmi270_spi_one_pilot_v2";
 SPIClass sensorSpi(FSPI);
 TungSpiPort port={&sensorSpi,PIN_CS,SPI_HZ};
 bmi2_dev bmi={};
@@ -71,11 +72,12 @@ void info(const char* event) {
     }
     Serial.printf("# {\"event\":\"%s\",\"fw\":\"%s\",\"boot_id\":%u,\"bus\":\"SPI\","
         "\"ready\":%s,\"chip_id\":%u,\"internal_status\":%u,\"err_reg\":%u,\"node_id\":%d,"
-        "\"spi_hz\":%u,\"spi_mode\":0,\"cs\":10,\"mosi\":11,\"sck\":12,\"miso\":13,"
+        "\"spi_hz\":%u,\"spi_mode\":0,\"cs\":%d,\"mosi\":%d,\"sck\":%d,\"miso\":%d,"
         "\"serial_baud\":115200,\"odr_hz\":100,\"accel_range_g\":4,\"gyro_range_dps\":500,"
         "\"accel_counts_per_g\":8192,\"gyro_counts_per_dps\":65.536,\"bias_correction\":false,"
         "\"sensorapi_commit\":\"41129fcfe39c583ee5462d79195741945d51c1fe\"}\n",
-        event,PILOT_FW,boot_id,ready?"true":"false",chip,status,err,node_id,SPI_HZ);
+        event,PILOT_FW,boot_id,ready?"true":"false",chip,status,err,node_id,SPI_HZ,
+        PIN_CS,PIN_MOSI,PIN_SCK,PIN_MISO);
 }
 
 void initialize() {

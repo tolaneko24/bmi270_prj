@@ -8,13 +8,13 @@ import json
 from pathlib import Path
 import time
 
-FW='bmi270_spi_one_pilot_v1'
+FW='bmi270_spi_one_pilot_v2'
 FIELDS=['node_id','seq','t_read_us','sensor_time','ax_raw','ay_raw','az_raw','gx_raw','gy_raw','gz_raw']
 
 
 def checked_info(event):
     expected=dict(fw=FW,bus='SPI',ready=True,chip_id=0x24,spi_hz=1000000,spi_mode=0,
-                  cs=10,mosi=11,sck=12,miso=13,serial_baud=115200,odr_hz=100,
+                  cs=13,mosi=11,sck=12,miso=10,serial_baud=115200,odr_hz=100,
                   accel_range_g=4,gyro_range_dps=500,accel_counts_per_g=8192,
                   gyro_counts_per_dps=65.536,bias_correction=False,err_reg=0)
     for key,value in expected.items():
@@ -51,7 +51,8 @@ def capture(serial,out,node,clock=time.monotonic):
                 text=line.decode('utf-8',errors='replace').strip()
                 if text.startswith('# {'):
                     event=json.loads(text[2:]);kind=event.get('event')
-                    if event.get('fw')!=FW:raise ValueError('Nguồn firmware đổi/không đúng bài SPI')
+                    if event.get('fw')!=FW:
+                        raise ValueError(f'Firmware không khớp: cần {FW}, nhận {event.get("fw")!r}. Kiểm tra bản đã nạp.')
                     if kind=='boot':
                         if state!='INFO':raise ValueError('ESP32 reset trong lượt thử; không ghép dữ liệu')
                         continue
