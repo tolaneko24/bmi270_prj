@@ -1,10 +1,10 @@
 # Tung — vật tư và đế gá
 
-Cập nhật 12/12/2026. Đã có8 module BMI270 hỗ trợ SPI, ESP32-S3 N16R8 và fomex;
+Cập nhật 13/12/2026. Đã có8 module BMI270 hỗ trợ SPI, ESP32-S3 N16R8 và fomex;
 dây AWG đang chờ. Đây là tình trạng vật tư, chưa là kết quả kiểm hệ8.
 Bạn xác nhận có Dupont, đồng hồ và header đã hàn; nhãn chân trùng ảnh đã gửi.
-Chưa có xác nhận đã làm đế mẫu/kiểm điện. [Bài một SPI](Tung_06_Test_tung_module_SPI.md)
-dùng Dupont trước, không phải chờ AWG hoặc cắt đủ tám đế mới bắt đầu.
+Bạn báo đo được 3,3 V trên cả tám BMI270, đã đặt ống co nhiệt và đã hàn header đực.
+Bài SPI N0 tạm dừng để bàn cách làm dây; chưa có kết quả SPI hoặc đế mẫu.
 
 ## Dây
 
@@ -18,6 +18,22 @@ Giấy/băng màu để nhìn nhanh, nhưng phải có **chữ ở hai đầu**.
 `N3-CLK`, `N3-MOSI`, `N3-MISO`, `N3-CS`; đầu CS về ESP32 ghi `CS3`.
 Bọc băng trong ngoài giấy để chống bong; kiểm thông mạch trước khi cấp nguồn.
 Chiều dài dây/GPIO sẽ chốt theo cách lắp thật, chưa có sơ đồ cuối ở file này.
+
+## Đầu cắm và danh sách mua
+
+Giữ header đực trên bo. Bấm **cos cái 26/28 AWG** lên dây rồi gài vào **vỏ Dupont
+1×7**, bỏ trống lỗ INT1. Kiểm bước chân 2,54 mm trên bo trước khi đặt; đánh dấu đầu
+VCC. Không có kìm thì chọn đuôi cos cái bấm sẵn cùng hệ vỏ, hàn nối dây và bọc co.
+
+Bó dây đi dọc N0 → N1 → … → N7. Năm đường chung (3V3/GND/SCK/MOSI/MISO) rẽ chữ T
+ngắn vào từng module. Mỗi chân chỉ cắm một đầu cái. CS mỗi node đi riêng từ ESP32
+trong cùng bó và dừng ở node đó. Thử hai node trước khi làm cả tám.
+
+- Nếu chưa đặt: dây mềm nhiều sợi 26 AWG đỏ/đen và 28 AWG trắng. Số mét tính sau.
+- Khoảng 70–80 cos cái (hoặc một bịch 100), 10 vỏ 1×7, 15–20 vỏ 1P cho đầu ESP32
+  có header đực. Nếu dùng đuôi bấm sẵn thì thay cos rời, không mua cả hai.
+- Thiếu món nào mới mua/mượn món đó: kìm tuốt/bấm, mỏ hàn/thiếc/flux, dây rút nhỏ và nhãn.
+- Ống co nhiệt đã đặt; không cần mua lại, không cần bo chia, header đực hoặc nguồn riêng.
 
 ## Một đế fomex cần làm được gì?
 

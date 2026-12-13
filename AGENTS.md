@@ -27,7 +27,10 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   SPI/nguồn/GPIO. Runtime đã kiểm trước đó vẫn là một I²C N0, bảy OFFLINE.
   Đã có link/ảnh BMI270 V1.3; đối chiếu nhãn trên hàng thật trước khi đấu.
   Ngày12/12 user xác nhận có Dupont và đồng hồ; hàng mới đúng nhãn chân đã gửi,
-  header đã hàn. Chưa có số đo điện, xác nhận cắm dây/nạp hay thử SPI.
+  header đã hàn. Đã báo 3,3 V trên tám module; chưa xác nhận nạp/thử SPI hoặc đủ tải.
+  Ngày 13/12 user báo đã đặt ống co nhiệt, muốn đi bó dây dọc dãy node. Tạm dừng
+  N0 để bàn vật tư. Mục dây trong BOM/Tung_05 mô tả trục chung, nhánh ngắn và CS
+  riêng; đề xuất chưa lắp/kiểm.
   Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG
   một màu trắng + giấy/băng màu và chữ ở hai đầu (thay phương án vàng/trắng trước).
   Đế thử ưu tiên fomex sẵn có, chống xoay/neo dây, thử 1 trước khi nhân đủ 8;

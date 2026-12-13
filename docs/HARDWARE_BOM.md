@@ -1,16 +1,18 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 12/12/2026. Đây là BOM vật tư/kế hoạch lắp, **không phải xác nhận hệ 8 node đã chạy**.
+Cập nhật 13/12/2026. Đây là BOM vật tư/kế hoạch lắp, **không phải xác nhận hệ 8 node đã chạy**.
 Chiều dài dây và dải gá để chốt sau theo yêu cầu người dùng; không lấy 7×5 cm trong
 mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 
 ## Những gì đã chốt và đã biết
 
 - USER-REPORTED11/12: có đủ **8 BMI270 hỗ trợ SPI**, ESP32-S3 N16R8 và **fomex**.
-  Chưa kiểm điện/SPI/module mapping thật; runtime một I²C đã kiểm được giữ lại.
+  Chưa chạy SPI/module mapping thật; runtime một I²C đã kiểm được giữ lại.
 - Dây AWG đang chờ, chưa có ngày nhận; chưa xác nhận đã giao đủ từng loại/màu.
 - USER-REPORTED12/12: có Dupont/đồng hồ, header đã hàn, nhãn chân đúng ảnh.
-  Chưa có số đo điện/nguồn hoặc xác nhận đã đấu/nạp/test SPI.
+  Đã báo đo được 3,3 V trên cả tám BMI270; chưa có xác nhận đấu đủ tín hiệu hoặc nạp/test SPI.
+- USER-REPORTED13/12: đã đặt ống co nhiệt và đã hàn header đực trên module.
+  Muốn bó dây đi dọc N0 → N1 → … → N7. Tạm dừng test N0 để bàn cách làm dây.
 - Ảnh sản phẩm cho thấy bo xanh ghi **BMI270 V1.3**, hàng chính 7 chân và hàng phụ 3 chân.
 - Chọn dây nguồn 26 AWG đỏ/đen; người dùng đổi dây tín hiệu sang **28 AWG một màu trắng**,
   dùng giấy màu/băng màu và chữ ở cả hai đầu. Quy ước hai màu trước đây được thay thế.
@@ -37,8 +39,8 @@ cuối hoặc nguồn đủ tải. Nếu cả hai bo header đực, dùng dây c
 | W02 | Dây GND | Silicone mềm, lõi đồng nhiều sợi, 26 AWG, đen | 1 lô/cuộn nhỏ | Chốt loại; số mét để sau |
 | W03 | Toàn bộ dây tín hiệu SPI | Silicone mềm, lõi đồng nhiều sợi, 28 AWG, trắng | 1 lô/cuộn nhỏ | SCK/MISO/MOSI/CS0…CS7; giấy màu + nhãn chữ hai đầu; số mét để sau |
 | W04 | Dây vàng trong phương án cũ | Không cần mua thêm | 0 | Giữ ID để truy vết BOM, thay bằng W03 một màu trắng |
-| P01 | Bo hàn phân phối | Bo đục lỗ hai mặt khoảng 7×9 cm | 1–2 bo | Dự trù; bố trí cụ thể chưa chốt |
-| P02 | Ống co nhiệt | Bộ cỡ nhỏ khoảng 1,5–4 mm | 1 bộ | Cách điện từng mối hàn; chọn theo đường kính thực |
+| P01 | Bo hàn phân phối | Bo đục lỗ nếu đổi phương án | 0 cần mua lúc này | Nối nhánh chữ T ngoài module không cần bo chia |
+| P02 | Ống co nhiệt | Cỡ phù hợp mối nối | Đã đặt | Không mua lại; bọc riêng từng đường |
 | P03 | Băng cách điện | Loại thường hoặc Kapton | 1 cuộn nếu chưa có | Che mặt dưới bo/chân hở |
 | P04 | Dây rút nhỏ | Khoảng 2,5×100 mm | 1 túi nhỏ | Giữ dây, giảm lực kéo lên đầu cắm/mối hàn |
 | P05 | Giấy/băng màu + bút không phai + băng trong | Nhãn ngắn có chữ, bọc ngoài để chống bong | 1 bộ | CLK/MISO/MOSI/CSi và Ni ở hai đầu; không chỉ nhận diện bằng màu |
@@ -142,41 +144,46 @@ nghiên cứu IMU ở gối và ảnh hưởng cấu hình gá/mô mềm; không
 miếng dán chưa chọn với Velcro trên lưng của dự án. Đế và phương án dán ở trên là
 đề xuất kỹ thuật cần thử, chưa có dữ liệu đo hoặc kích thước gá cuối.
 
-## Header và đầu cắm — chọn phương án phù hợp
+## Đầu cắm và bó dây dọc tám node — phương án thử
 
-Trên module: hàn **header đực thẳng 1×7** vào hàng chính. Trên dây: dùng **đầu cái**
-để cắm vào header đực. Đầu về DevKit đã có header đực cũng dùng đầu cái 1P, chọn
-theo GPIO sẽ chốt. Chưa có bảng GPIO/CS được duyệt; không tự điền chân ESP32.
+Giữ các header đực đã hàn. Với dây đồng mềm nhiều sợi 28 AWG, bấm **cos cái**
+vào dây rồi gài vào **vỏ Dupont cái một hàng 1×7**, để trống vị trí INT1. Dùng
+đầu cái 1P ở phía DevKit nếu chân DevKit là header đực. Đo bước chân thực tế
+(2,54 mm là quy cách dự kiến); chọn cos/vỏ cùng hệ, cos phù hợp 26/28 AWG và
+đường kính lớp vỏ dây. Đầu cắm không khóa chiều trên header trần: đánh dấu VCC
+và kiểm thứ tự trước khi cắm. Không cần hàn dây trực tiếp vào header đã gắn bo.
 
-### A. Thử trên bàn / chưa có kìm bấm cos
+Muốn bó dây đi ESP32 → N0 → N1 → … → N7: làm **trục dây chung với nhánh chữ T ngắn**
+nằm ngoài bo. Với từng đường 3V3/GND/SCK/MOSI/MISO, nối dây đến, dây đi tiếp và
+một đuôi vào module tại điểm rẽ; mỗi chân module vẫn nhận đúng một đầu cái.
+Ở node cuối, dây chung kết thúc tại node. Cách điện riêng từng mối bằng ống co
+đã đặt; giữ nhánh ngắn, bố trí mối nối lệch nhau và neo bó dây để giảm lực kéo
+lên cos/mối hàn. Gỡ module khỏi đầu cái không làm đứt dây trục.
 
-| Vật tư | Số lượng dự trù | Ghi chú |
-|---|---|---|
-| Dupont cái–cái 2,54 mm ngắn 10–20 cm | 2 bó × 40 sợi, nếu chưa có | Dùng thử trên bàn với header đực |
-| Dupont đực–cái | 1 bó × 40 sợi nếu cần breadboard | Tận dụng dây hiện có; không bắt buộc mua mới |
-| Đuôi dây Dupont cái đã bấm sẵn | Theo số đầu harness cần làm | Có thể hàn nối dây silicone rồi bọc co nhiệt từng mối; mua đúng đầu cái |
+Nguồn mắc song song, GND chung. CS0…CS7 là tám sợi riêng đi từ ESP32 đến module
+tương ứng và có thể nằm trong cùng bó dọc. Sợi CSi kết thúc tại Ni, không nối với
+CS khác và không đưa MISO của module trước vào MOSI của module sau. Với tám CS
+trực tiếp và hai dây nguồn, ESP32→N0 cần 13 sợi; N0→N1 còn 12, N1→N2 còn 11,
+N6→N7 còn 6. Chưa chốt mapping tám CS hoặc chiều dài dây. Kiểm MISO nhả bus khi
+CS không được chọn trên breakout thật, và kiểm cấp nguồn/đọc SPI từ hai node
+trước khi nhân lên tám. Đây là [SPI dùng CS riêng](https://www.analog.com/en/resources/analog-dialogue/articles/introduction-to-spi-interface.html),
+không phải daisy-chain dữ liệu qua IC.
 
-Thanh header đực rời xuất hiện trong ảnh bộ sản phẩm. Khi nhận đủ bộ kèm chân,
-không cần mua thêm header cho module. Kiểm hàng thực tế trước khi tính phần thiếu.
-Đuôi bấm sẵn và dây cái–cái là các cách chuẩn bị đầu dây; không mặc định phải mua
-cả hai với số lượng đầy đủ. Chưa có kìm thì ưu tiên đầu đã bấm sẵn, cố định giảm kéo
-và kiểm thông mạch từng sợi sau khi nối.
+### Danh sách mua cho bó dây
 
-### B. Tự làm harness bằng dây silicone và cos rời
+| Vật tư | Số lượng / tiêu chí |
+|---|---|
+| Dây nguồn mềm nhiều sợi 26 AWG đỏ và đen | Chỉ mua nếu chưa đặt/có; số mét theo tuyến đi dây thật |
+| Dây tín hiệu mềm nhiều sợi 28 AWG trắng | Chỉ mua nếu chưa đặt/có; gồm SCK, MOSI, MISO và tám CS; nhãn hai đầu |
+| Vỏ Dupont 1×7 và 1P, dự kiến 2,54 mm | 10 vỏ 1×7 cho tám module và dự phòng; 15–20 vỏ 1P cho ESP32 nếu header đực |
+| Cos cái tương thích | 70–80 chiếc hoặc một bịch 100: 48 đầu phía module + 13 phía ESP32 + dự phòng. Chọn dây 26/28 AWG và lớp vỏ thực tế |
+| Dụng cụ và giữ dây | Mượn/tận dụng kìm bấm cos và tuốt dây; mỏ hàn + thiếc/flux cho nhánh T; dây rút nhỏ và nhãn chữ nếu thiếu |
 
-Chỉ mua nhóm này nếu chọn tự bấm cos. Không mặc định mua cả bộ A và B.
-
-| Vật tư | Dự trù nếu làm cả hai đầu qua bo phân phối | Điều kiện |
-|---|---:|---|
-| Vỏ Dupont một hàng 7P | Khoảng 20 vỏ | 8 đầu module + 8 đầu phân phối + dự phòng; xác nhận pitch trước |
-| Vỏ Dupont 1P | Khoảng 40 vỏ | Đầu DevKit/bo phân phối + dự phòng, điều chỉnh theo sơ đồ cuối |
-| Cos **cái** cho vỏ Dupont | Khoảng 200 cos | Chọn loại được nhà bán xác nhận nhận dây 26/28 AWG và đường kính vỏ dây thực |
-| Header đực 1×40 cho bo phân phối | Khoảng 2 thanh | Cắt theo bố trí thật; không tính thay cho chân module nếu đã kèm |
-| Kìm bấm tương thích cos nhỏ | 1, mua hoặc mượn | Phải bấm đúng phần lõi và phần giữ vỏ; dây tuột/cos lỏng phải làm lại |
-
-Các số lượng nhóm B là dự trù cho một phương án harness tháo rời hai đầu,
-không là sơ đồ lắp đã chốt. Vỏ nhựa thường **không gồm cos**. Vỏ 7P có thể để trống
-vị trí INT1 nếu chưa dùng; không mua đầu cái hàn PCB rồi mặc định đó là cos bấm dây.
+Nếu không có kìm bấm, thay cos rời bằng **đuôi cos cái bấm sẵn** cùng hệ vỏ,
+khoảng 70 đầu gồm dự phòng; hàn nối đầu dây trần vào bó. Không mua cả hai loại.
+Không mua thêm header đực, ống co nhiệt, bo chia, đầu Y hoặc nguồn riêng cho
+phương án thử này. Dupont đang có dùng được cho bàn thử. Dùng retention/nhãn VCC
+và giữ dây tránh tuột; chưa coi đầu cắm trần này là đầu có khóa chống đảo.
 
 ## Pinout quan sát trên ảnh sản phẩm
 
@@ -199,7 +206,7 @@ phiên bản datasheet. Cần kiểm CHIP_ID/config/raw trên module thật khi 
 
 ## Nguồn 3,3 V: phương án đã chọn, chưa kiểm đủ tải
 
-Đường dự kiến: USB → ổn áp của DevKit → chân 3V3 → bo phân phối → VCC tám module
+Đường dự kiến: USB → ổn áp của DevKit → chân 3V3 → dây trục có nhánh → VCC tám module
 mắc song song; GND chung. Không lấy GPIO làm đường nguồn. Không nối thêm một đầu
 ra ổn áp 3,3 V khác song song với chân 3V3 trong phương án hiện tại.
 
