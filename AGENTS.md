@@ -28,8 +28,9 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   Đã có link/ảnh BMI270 V1.3; đối chiếu nhãn trên hàng thật trước khi đấu.
   Ngày12/12 user xác nhận có Dupont và đồng hồ; hàng mới đúng nhãn chân đã gửi,
   header đã hàn. Đã báo 3,3 V trên tám module; chưa xác nhận nạp/thử SPI hoặc đủ tải.
-  Ngày 13/12 user báo đã đặt ống co nhiệt, muốn đi bó dây dọc dãy node. Tạm dừng
-  N0 để bàn vật tư. Mục dây trong BOM/Tung_05 mô tả trục chung, nhánh ngắn và CS
+  Ngày 13/12 user báo đã đặt ống co nhiệt, sau đó xác nhận đã đặt vật tư cho bó dây
+  dọc dãy node; chưa xác nhận đã nhận. Tiếp tục N0 bằng Dupont sẵn có.
+  Mục dây trong BOM/Tung_05 mô tả trục chung, nhánh ngắn và CS
   riêng; đề xuất chưa lắp/kiểm. Do không có vỏ 7P, user chọn vỏ 2P cho VCC/GND
   và 5P cho nhóm SPI, bỏ trống khoang INT1; chưa xác nhận độ khít hai vỏ thực tế.
   Nguồn dự kiến 3V3 từ DevKit; chưa kiểm đủ tải. Dây: 26 AWG đỏ/đen, 28 AWG

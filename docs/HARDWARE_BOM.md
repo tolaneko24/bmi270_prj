@@ -12,11 +12,13 @@ mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 - USER-REPORTED12/12: có Dupont/đồng hồ, header đã hàn, nhãn chân đúng ảnh.
   Đã báo đo được 3,3 V trên cả tám BMI270; chưa có xác nhận đấu đủ tín hiệu hoặc nạp/test SPI.
 - USER-REPORTED13/12: đã đặt ống co nhiệt và đã hàn header đực trên module.
-  Muốn bó dây đi dọc N0 → N1 → … → N7. Tạm dừng test N0 để bàn cách làm dây.
+  Muốn bó dây đi dọc N0 → N1 → … → N7. Đã đặt vật tư cho bó dây; chưa xác nhận
+  cấu hình chính xác trong đơn hoặc nhận hàng. Tiếp tục N0 bằng Dupont sẵn có.
 - Ảnh sản phẩm cho thấy bo xanh ghi **BMI270 V1.3**, hàng chính 7 chân và hàng phụ 3 chân.
 - Chọn dây nguồn 26 AWG đỏ/đen; người dùng đổi dây tín hiệu sang **28 AWG một màu trắng**,
   dùng giấy màu/băng màu và chữ ở cả hai đầu. Quy ước hai màu trước đây được thay thế.
-  Đây là quy ước của dự án, không phải chuẩn màu bắt buộc của SPI.
+  Có thể dùng 26 AWG nhiều sợi cho cả tín hiệu nếu cos và vỏ vừa dây; chưa xác nhận
+  cỡ dây tín hiệu đã đặt. Màu dây là quy ước dự án, không phải chuẩn SPI.
 - Đế module: **ưu tiên fomex sẵn có**, làm một mẫu chống xoay/giảm kéo dây;
   PETG chỉ dự phòng. Chưa đo loại/độ dày hoặc kiểm độ rơ/độ võng.
   Miếng dán y tế không gel là phương án người dùng đang cân nhắc,

@@ -1,12 +1,12 @@
 # Tung — hiện tại và bước tiếp
 
-Cập nhật 12/12/2026.
+Cập nhật 13/12/2026.
 
 ## Hiện có gì?
 
 - ESP32-S3 DevKit N16R8, đủ **8 BMI270 hỗ trợ SPI**, bìa **fomex**.
-- Đang chờ dây AWG; đã có **Dupont và đồng hồ**, module mới đúng nhãn chân đã gửi,
-  đã hàn header theo bạn xác nhận. Có thể chuẩn bị bài một SPI, chưa cần chờ AWG.
+- Bạn đã đặt vật tư cho bó dây. Dùng **Dupont và đồng hồ** có sẵn để tiếp tục
+  thử riêng N0; module mới đã hàn header theo bạn xác nhận.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
 - Bạn báo đã đo được **3,3 V trên cả tám module**. Bài kiểm giao tiếp SPI thật

@@ -1,9 +1,11 @@
-# Trạng thái hiện tại — 12/12/2026
+# Trạng thái hiện tại — 13/12/2026
 
 ## Hiện hành: B5.0 đã đo nguồn, bước tiếp là thử riêng N0 qua SPI
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
-  header đã hàn. Có8 SPI/fomex/DevKit từ trước, AWG chưa xác nhận đã nhận.
+  header đã hàn. Có8 SPI/fomex/DevKit từ trước.
+- [x] USER-REPORTED: đã đặt vật tư cho bó dây, chưa xác nhận đã nhận hàng hoặc cấu hình
+  chi tiết đơn. Tiếp tục N0 bằng Dupont sẵn có, không cần chờ bó dây hoàn chỉnh.
 - [x] User làm rõ: bước chỉ được hướng dẫn mà chưa có file report hoặc lời xác nhận
   đã làm thì **chưa thực hiện**. Chuẩn bị code/host test không thay thao tác của user.
 - [x] Nhánh mới `feat/b5-0-spi-one` từ2127a57: pilot riêng `spi_one_pilot/` và

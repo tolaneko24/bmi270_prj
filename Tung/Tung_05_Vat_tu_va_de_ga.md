@@ -4,7 +4,8 @@ Cập nhật 13/12/2026. Đã có8 module BMI270 hỗ trợ SPI, ESP32-S3 N16R8 
 dây AWG đang chờ. Đây là tình trạng vật tư, chưa là kết quả kiểm hệ8.
 Bạn xác nhận có Dupont, đồng hồ và header đã hàn; nhãn chân trùng ảnh đã gửi.
 Bạn báo đo được 3,3 V trên cả tám BMI270, đã đặt ống co nhiệt và đã hàn header đực.
-Bài SPI N0 tạm dừng để bàn cách làm dây; chưa có kết quả SPI hoặc đế mẫu.
+Bạn đã đặt vật tư cho bó dây; chưa xác nhận đã nhận hàng. Tiếp tục thử N0 bằng
+Dupont sẵn có theo [Tung_06](Tung_06_Test_tung_module_SPI.md). Chưa có kết quả SPI hoặc đế mẫu.
 
 ## Dây
 
@@ -12,7 +13,7 @@ Bài SPI N0 tạm dừng để bàn cách làm dây; chưa có kết quả SPI h
 |---|---|
 | Nguồn3,3V | 26AWG đỏ |
 | GND | 26AWG đen |
-| SCK/MOSI/MISO và CS riêng | 28AWG **một màu trắng** |
+| SCK/MOSI/MISO và CS riêng | 28 AWG trắng; có thể dùng 26 AWG nhiều sợi nếu cos và vỏ vừa dây |
 
 Giấy/băng màu để nhìn nhanh, nhưng phải có **chữ ở hai đầu**. Ví dụ nhánh moduleN3:
 `N3-CLK`, `N3-MOSI`, `N3-MISO`, `N3-CS`; đầu CS về ESP32 ghi `CS3`.
