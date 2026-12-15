@@ -9,10 +9,15 @@
 Trong Terminal ở gốc repo:
 
 ```powershell
+Get-Item .\platformio.ini
 git status --short
+git fetch origin
 git switch feat/b5-0-spi-one
 git pull --ff-only
+git log -1 --oneline
 ```
+
+Nếu `Get-Item` không thấy `platformio.ini`, vào đúng thư mục gốc repo rồi chạy lại. Nếu Git báo xung đột hoặc từ chối cập nhật, giữ thay đổi local và gửi lỗi.
 
 Rút USB trước khi gắn/thay dây. Có thể chia năm đường chung trên breadboard; mỗi CS đi một dây riêng. Đặt hai module riêng trên bàn để xoay một cái mà không kéo cái còn lại.
 
@@ -26,12 +31,37 @@ Rút USB trước khi gắn/thay dây. Có thể chia năm đường chung trên
 
 Chưa dùng INT1/INT2/SCX/SDX. Đây là mapping cố định của **bài hai CS**, không phải sơ đồ tám chân CS sau cùng. Khi cắm lại USB, có thể đo 3,3 V ngay trên hai module trước khi chạy; đừng chạm dây trong hai pha tĩnh.
 
-## 2. Nạp một lần, rồi ghi từng cặp
+## 2. Build và nạp một lần, rồi ghi cặp đầu tiên
 
-Mở gốc repo bằng VS Code. Chọn env **esp32s3_spi_pair** trong PlatformIO, bấm **Build**, rồi **Upload**. Đóng Serial Monitor trước khi chạy Python. Nếu đã cài thư viện Python cho lần đo trước thì không phải cài lại.
+Đóng Serial Monitor. Dùng PowerShell ở gốc repo. Nếu PowerShell chưa nhận lệnh
+`pio`, khối dưới thêm đường dẫn cài mặc định của PlatformIO vào phiên Terminal
+hiện tại. Nếu vẫn không nhận, mở **PlatformIO → New Terminal** trong VS Code.
 
 ```powershell
-py capture_spi_pair.py --port COM5 --pair 01 --out data/spi_pair_01_01
+if (-not (Get-Command pio -ErrorAction SilentlyContinue)) {
+    $env:Path = "$env:USERPROFILE\.platformio\penv\Scripts;$env:Path"
+}
+pio --version
+pio device list
+```
+
+Xem cổng của ESP32 trong danh sách; ví dụ dưới dùng **COM5**. Nếu khác, sửa
+`COM5` ở dòng đầu. Dùng lại biến `$port` trong cùng cửa sổ Terminal. Chạy
+Build trước, chờ `SUCCESS` rồi mới chạy Upload; chờ `SUCCESS` lần nữa.
+
+```powershell
+$port = 'COM5'
+pio run -e esp32s3_spi_pair
+pio run -e esp32s3_spi_pair -t upload --upload-port $port
+py -m pip install -r .\requirements.txt
+```
+
+Nếu muốn dùng nút trong VS Code, chọn đúng env **esp32s3_spi_pair** và thay hai
+lệnh `pio run` bằng **Build** rồi **Upload**. Không mở Serial Monitor trong lúc
+logger đang giữ cổng.
+
+```powershell
+py .\capture_spi_pair.py --port $port --pair 01 --out .\data\spi_pair_01_01
 ```
 
 Đợi hướng dẫn trên terminal. **3 giây chuẩn bị → BIAS 20 giây → VERIFY 20 giây**: giữ yên **cả hai**. Khi hiện **XOAY N0**, chỉ xoay N0 qua lại nhẹ vài lần trong 10 giây, rồi làm tương tự với **XOAY N1**. Dừng xoay khi chuyển pha. Đây là kiểm đúng kênh, không cần kê góc H/L. Đợi dòng **SAVED** rồi rút USB trước khi thay sang cặp khác.
@@ -39,17 +69,24 @@ py capture_spi_pair.py --port COM5 --pair 01 --out data/spi_pair_01_01
 Nếu cặp 01 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware, cùng dây, không nạp lại**. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 01 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.
 
 ```powershell
-py capture_spi_pair.py --port COM5 --pair 23 --out data/spi_pair_23_01
-py capture_spi_pair.py --port COM5 --pair 45 --out data/spi_pair_45_01
-py capture_spi_pair.py --port COM5 --pair 67 --out data/spi_pair_67_01
+py .\capture_spi_pair.py --port $port --pair 23 --out .\data\spi_pair_23_01
+py .\capture_spi_pair.py --port $port --pair 45 --out .\data\spi_pair_45_01
+py .\capture_spi_pair.py --port $port --pair 67 --out .\data\spi_pair_67_01
 ```
 
-**Thay đúng cặp module giữa hai lệnh**, không dán chạy cả khối. Nếu thử lại, đổi hậu tố `_01` thành `_02`. Tên lệnh không tự xác nhận module vật lý nào được cắm.
+**Thay đúng cặp module giữa hai lệnh**, không dán chạy cả khối. Nếu thử lại, đổi hậu tố `_01` thành `_02`. Tên lệnh không tự xác nhận module vật lý nào được cắm. Nếu cổng đổi sau khi cắm lại, chạy `pio device list` và đặt lại `$port`.
 
 ## 3. Kết quả mong muốn và file cần gửi
 
 - `read_gate`: cả hai được nhận diện/cấu hình, đọc đều trong cả bốn pha, số thứ tự khớp.
 - `static_bias_gate` theo node: tính bias ở đoạn BIAS, trừ nó ở đoạn VERIFY và kiểm phần dư. Kết quả là bias sơ bộ của phiên; không ghi vào chip.
 - `isolation_gate` theo node: gyro của module được yêu cầu xoay tăng rõ, module còn lại vẫn yên.
+
+Xem tóm tắt kết quả của cặp đầu và nén file gửi lại:
+
+```powershell
+Get-Content .\data\spi_pair_01_01\report.json -Raw
+Compress-Archive -LiteralPath .\data\spi_pair_01_01 -DestinationPath .\spi_pair_01_01.zip
+```
 
 Gửi nguyên thư mục cặp đo gồm **`report.json`, `samples.csv`, `serial.txt`** và báo nếu đã xoay nhầm, lỏng dây hoặc đổi module so với nhãn. Có thể gộp bốn thư mục vào một ZIP. Mình sẽ đối chiếu file và cập nhật Git. Có dòng `SAVED` nghĩa là đã lưu, còn kết quả bài đo nằm trong `report.json`. Bốn cặp đạt chỉ cho phép chuyển sang kiểm tích hợp nhiều node; chưa chứng minh tám node đã chạy cùng lúc.

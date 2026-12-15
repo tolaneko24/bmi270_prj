@@ -93,6 +93,9 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
 - Hướng dẫn bài thử/HTML từ con số 0 nhưng ngắn: kiểm gì → chuẩn bị → thao tác/lệnh
   và thông báo bắt đầu/kết thúc → đọc trục/đơn vị/màu/số → nguồn/điều kiện chấm → lưu/gửi/bước kế.
   Không bắt người dùng tự đoán đang ở pha nào hoặc tự timing khi chưa có thông báo.
+  Hướng dẫn Windows ghi đầy đủ lệnh từ đúng thư mục repo: cập nhật nhánh, kiểm
+  cổng/chuẩn bị môi trường, build/upload nếu có, chạy từng bài và tìm/gói kết quả.
+  Nếu từng gặp `pio` không nằm trong PATH, kèm đường xử lý trong PowerShell.
 - User yêu cầu agent tự cập nhật thông tin/kết quả mới vào STATUS/TEST_LOG/BOM và
   handoff/ma trận liên quan, commit/push nhánh làm việc trong phiên mà không cần nhắc lại.
   User nhắc lại 15/12: sau mỗi bước, nêu rõ việc đã làm và việc chưa làm cả trong
