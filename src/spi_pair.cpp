@@ -10,7 +10,8 @@
 #include "spi_node_pins.h"
 
 namespace {
-constexpr char PROTOCOL[]="BMI270_PAIR_V2";
+constexpr char PROTOCOL[]="BMI270_PAIR_V3";
+constexpr char PAIR_CODES[][3]={"02","13","46","57"};
 constexpr uint32_t SPI_HZ=1000000, BAUD=460800;
 constexpr uint32_t PHASE_US[]={3000000,20000000,20000000,10000000,10000000};
 constexpr uint64_t NO_DATA_US=1000000;
@@ -110,17 +111,21 @@ void handle(const char* cmd) {
         if (strcmp(cmd,"STOP")==0) finish("stopped");
         return;
     }
-    // Command: PAIR,<even node ID>,<eight hex characters>. Slot 0 is the even ID.
-    if (strlen(cmd)!=15 || strncmp(cmd,"PAIR,",5)!=0 ||
-        (cmd[5]!='0' && cmd[5]!='2' && cmd[5]!='4' && cmd[5]!='6') || cmd[6]!=',') return;
-    for (const char* p=cmd+7; *p; ++p) if (!std::isxdigit(static_cast<unsigned char>(*p))) return;
-    memcpy(session,cmd+7,sizeof(session));
-    const int first=cmd[5]-'0';
+    // Command: PAIR,<two node digits>,<eight hex characters>.
+    if (strlen(cmd)!=16 || strncmp(cmd,"PAIR,",5)!=0 || cmd[7]!=',') return;
+    bool supported=false;
+    for (const auto& code:PAIR_CODES) {
+        if (strncmp(cmd+5,code,2)==0) { supported=true; break; }
+    }
+    if (!supported) return;
+    for (const char* p=cmd+8; *p; ++p) if (!std::isxdigit(static_cast<unsigned char>(*p))) return;
+    memcpy(session,cmd+8,sizeof(session));
+    const int node_ids[]={cmd[5]-'0',cmd[6]-'0'};
     for (int i=0;i<2;++i) {
-        nodes[i].port={&bus,tung_pins::CS[first+i],SPI_HZ};
+        nodes[i].port={&bus,tung_pins::CS[node_ids[i]],SPI_HZ};
         nodes[i].seq=0;
     }
-    Serial.printf("B,%s,%s,%d,%d,%u,%u\n",PROTOCOL,session,first,first+1,
+    Serial.printf("B,%s,%s,%d,%d,%u,%u\n",PROTOCOL,session,node_ids[0],node_ids[1],
         unsigned(nodes[0].port.cs),unsigned(nodes[1].port.cs));
     for (int i=0;i<2;++i) if (!initialize(i)) { finish("init_failed",i); return; }
     startPhase(0);

@@ -107,10 +107,10 @@ giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_
 
 ### B5.1 — bài hai CS / bốn cặp
 
-CODE + HOST: firmware và logger đã kiểm bằng hai chip giả lập độc lập. V2 chọn
+CODE + HOST: firmware và logger đã kiểm bằng hai chip giả lập độc lập. V3 chọn
 hai node trong sơ đồ CS 4/5/6/7/15/16/17/18; kiểm GPIO trong mô phỏng, chưa xác nhận
 đấu dây hoặc đo mạch thật. Không đổi E-B5.0
-về kiểm riêng tám module. Bốn cặp 01/23/45/67: **chưa đo thật**, gồm đọc/CS,
+về kiểm riêng tám module. Bốn cặp 02/13/46/57: **chưa đo thật**, gồm đọc/CS,
 bias/verify và xoay riêng; chưa có bằng chứng để ghi kết quả thực nghiệm ở ba mục này.
 Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
 Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.

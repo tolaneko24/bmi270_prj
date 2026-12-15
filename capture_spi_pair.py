@@ -10,10 +10,10 @@ import time
 from pathlib import Path
 
 BAUD = 460800
-FW = "BMI270_PAIR_V2"
+FW = "BMI270_PAIR_V3"
 NODE_CS = (4, 5, 6, 7, 15, 16, 17, 18)
 DURATIONS = (3, 20, 20, 10, 10)
-BASES = {"01": 0, "23": 2, "45": 4, "67": 6}
+PAIRS = {"02": (0, 2), "13": (1, 3), "46": (4, 6), "57": (5, 7)}
 READ_RATE = (80.0, 120.0)  # Screening gates for this pilot, not Bosch specifications.
 RESIDUAL_MAX = 0.05
 STATIC_STD_MAX = 0.15
@@ -38,7 +38,7 @@ def p95_speed(rows, bias):
 class Run:
     def __init__(self, pair, token, on_phase=print):
         self.pair = pair
-        self.base = BASES[pair]
+        self.node_ids = PAIRS[pair]
         self.token = token
         self.on_phase = on_phase
         self.started = False
@@ -54,9 +54,9 @@ class Run:
             if len(p) >= 3 and p[0] == "B" and p[2] == self.token:
                 if p[1] != FW:
                     raise ValueError(f"Firmware {p[1]} cũ/khác phiên bản. Nạp lại esp32s3_spi_pair.")
-                if len(p) != 7 or p[3:5] != [str(self.base), str(self.base + 1)]:
+                if len(p) != 7 or p[3:5] != [str(node) for node in self.node_ids]:
                     raise ValueError("firmware pair mismatch")
-                expected_cs = [str(pin) for pin in NODE_CS[self.base:self.base + 2]]
+                expected_cs = [str(NODE_CS[node]) for node in self.node_ids]
                 if p[5:7] != expected_cs:
                     raise ValueError(f"firmware CS mapping mismatch: {p[5:7]} vs {expected_cs}")
                 self.started = True
@@ -67,7 +67,7 @@ class Run:
             if phase != self.phase + 1 or not 0 <= phase < len(DURATIONS) or int(ms) != DURATIONS[phase] * 1000:
                 raise ValueError("unexpected phase")
             self.phase = phase
-            a, b = f"N{self.base}", f"N{self.base + 1}"
+            a, b = (f"N{node}" for node in self.node_ids)
             self.on_phase((
                 "Chuẩn bị 3 giây: đặt cả hai module yên trên bàn.",
                 "BIAS 20 giây: giữ yên cả hai module.",
@@ -130,8 +130,8 @@ class Run:
             peaks[slot] = {i: p95_speed(phases[i], fit) for i in (3, 4)}
             rails = sum(v in (-32768, 32767) for r in records for v in r[4])
             checks = {s: self.infos.get((s, slot)) for s in ("pre", "post")}
-            per_node[f"N{self.base + slot}"] = {
-                "cs_gpio": NODE_CS[self.base + slot], "counts": counts, "mcu_read_hz": rates,
+            per_node[f"N{self.node_ids[slot]}"] = {
+                "cs_gpio": NODE_CS[self.node_ids[slot]], "counts": counts, "mcu_read_hz": rates,
                 "raw_rail_values": rails, "readback": checks,
                 "read_gate": range_ok and rails == 0 and all(c and c["pass"] for c in checks.values()),
                 "bias_candidate_dps": fit, "verify_residual_dps": residual,
@@ -143,7 +143,7 @@ class Run:
         for slot in (0, 1):
             p = slot + 3
             selected, other = peaks[slot][p], peaks[1-slot][p]
-            motion[f"N{self.base + slot}"] = {
+            motion[f"N{self.node_ids[slot]}"] = {
                 "target_p95_dps": selected, "other_p95_dps": other,
                 "isolation_gate": selected is not None and other is not None and
                                   selected >= MOVE_MIN and other < OTHER_MAX,
@@ -154,7 +154,7 @@ class Run:
         return {
             "pair": self.pair, "session": self.token, "firmware_protocol": FW,
             "wiring": {"miso": 10, "mosi": 11, "sck": 12,
-                       "cs_a": NODE_CS[self.base], "cs_b": NODE_CS[self.base + 1],
+                       "cs_a": NODE_CS[self.node_ids[0]], "cs_b": NODE_CS[self.node_ids[1]],
                        "firmware_mapping_confirmed": self.started},
             "odr_hz": 100, "spi_hz": 1000000, "serial_baud": BAUD, "end": self.end,
             "firmware_failures": self.failures, "sequence_and_end_gate": completed,
@@ -169,7 +169,7 @@ class Run:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
-    parser.add_argument("--pair", required=True, choices=BASES)
+    parser.add_argument("--pair", required=True, choices=PAIRS)
     parser.add_argument("--out", required=True, type=Path, help="New directory under data/")
     args = parser.parse_args()
     try:
@@ -196,13 +196,13 @@ def main():
                     cue("Đã mở cổng. Chờ ESP32, chuẩn bị đặt yên cả hai module.")
                     time.sleep(2)
                     port.reset_input_buffer()
-                    port.write(f"PAIR,{run.base},{run.token}\n".encode("ascii"))
+                    port.write(f"PAIR,{run.pair},{run.token}\n".encode("ascii"))
                     deadline = time.monotonic() + 85
                     first_deadline = time.monotonic() + 10
                     buffer = bytearray()
                     while run.end is None:
                         if not run.started and time.monotonic() >= first_deadline:
-                            raise TimeoutError("không nhận firmware pair; kiểm tra đúng cổng và đã Upload env esp32s3_spi_pair")
+                            raise TimeoutError("không nhận firmware pair; kiểm tra đúng cổng và đã Upload bản mới nhất của env esp32s3_spi_pair")
                         if time.monotonic() >= deadline:
                             raise TimeoutError("không nhận tín hiệu kết thúc")
                         chunk = port.read(max(1, min(port.in_waiting, 4096)))
@@ -216,7 +216,7 @@ def main():
                             result = run.add(line.decode("ascii").rstrip("\r"))
                             if result:
                                 slot, (seq, phase, t, ticks, raw) = result
-                                writer.writerow((run.base + slot, slot, seq, phase, t, ticks, *raw))
+                                writer.writerow((run.node_ids[slot], slot, seq, phase, t, ticks, *raw))
                         if len(buffer) > 1024:
                             raise ValueError("serial line too long")
                 finally:

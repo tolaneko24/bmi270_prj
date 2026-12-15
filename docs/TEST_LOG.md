@@ -1,5 +1,17 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## B5.1 V3 — bốn cặp thuận tiện cho dây bo test
+
+- USER-DECISION: đổi sang N0+N2, N1+N3, N4+N6, N5+N7. CS theo từng node,
+  bus chung, polling và các phép kiểm bias/đọc/xoay giữ nguyên.
+- CODE + HOST: lệnh chứa hai mã node, firmware xác nhận ID/GPIO, CSV và hướng
+  dẫn xoay dùng đúng nhãn. Kiểm bằng emulator bốn cặp, từ chối lệnh V2/cặp không
+  hỗ trợ, và chạy logger giả lập cặp 13 để đối chiếu đủ hai ID CSV.
+  147 bài kiểm host đạt, trong đó 18 bài nhóm SPI.
+- **Chưa thực hiện:** build và nạp V3 lên ESP32 hoặc đo cặp thật. Không có file đo mới.
+  Bắt đầu [cặp 02](../Tung/Tung_07_Test_bon_cap_SPI.md).
+
+
 ## 15/12/2026 — quyết định polling trước, INT1 dự phòng
 
 USER-DECISION: ưu tiên polling cho cặp và hệ tám node, giữ nếu phép đo đạt;

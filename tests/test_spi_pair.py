@@ -1,11 +1,17 @@
 """Check actual pair firmware against two independent CS emulators and its Python parser."""
+import contextlib
+import csv
+import io
 import shutil
 import subprocess
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from capture_spi_pair import Run
+from capture_spi_pair import Run, main
 
 
 @unittest.skipUnless(shutil.which("gcc") and shutil.which("g++"), "C/C++ host compilers unavailable")
@@ -30,17 +36,17 @@ class PairTests(unittest.TestCase):
                         str(root / "tests/spi_pair_host.cpp"), *objects, "-o", str(cls.binary)],
                        check=True)
 
-    def transcript(self, mode="normal", pair="01"):
-        return subprocess.check_output([str(self.binary), mode, pair[0]], text=True).splitlines()
+    def transcript(self, mode="normal", pair="02"):
+        return subprocess.check_output([str(self.binary), mode, pair], text=True).splitlines()
 
-    def parse(self, lines, pair="01"):
+    def parse(self, lines, pair="02"):
         self.run_model = Run(pair, "abc12345", lambda _: None)
         for line in lines:
             self.run_model.add(line)
         return self.run_model.report()
 
     def test_all_four_labels_and_both_independent_slots(self):
-        for pair, cs in {"01": (4, 5), "23": (6, 7), "45": (15, 16), "67": (17, 18)}.items():
+        for pair, cs in {"02": (4, 6), "13": (5, 7), "46": (15, 17), "57": (16, 18)}.items():
             with self.subTest(pair=pair):
                 r = self.parse(self.transcript(pair=pair), pair)
                 self.assertTrue(r["read_gate"])
@@ -70,7 +76,7 @@ class PairTests(unittest.TestCase):
     def test_missing_rows_reset_and_wrong_pair_fail_closed(self):
         lines = self.transcript()
         with self.assertRaisesRegex(ValueError, "pair mismatch"):
-            self.parse(lines, "23")
+            self.parse(lines, "13")
         i = next(i for i, line in enumerate(lines) if line.startswith("D,"))
         with self.assertRaisesRegex(ValueError, "missing sequence"):
             self.parse(lines[:i] + lines[i+1:])
@@ -81,7 +87,7 @@ class PairTests(unittest.TestCase):
     def test_old_firmware_or_wrong_cs_map_stops_before_collecting_data(self):
         lines = self.transcript()
         start = next(i for i, line in enumerate(lines) if line.startswith("B,"))
-        old = lines[start].replace("PAIR_V2", "PAIR_V1").rsplit(",", 2)[0]
+        old = lines[start].replace("PAIR_V3", "PAIR_V2")
         bad_pin = lines[start].rsplit(",", 1)[0] + ",14"
         for row, expected in ((old, "Nạp lại"), (bad_pin, "CS mapping mismatch")):
             with self.subTest(row=row):
@@ -89,3 +95,46 @@ class PairTests(unittest.TestCase):
                     self.parse(lines[:start] + [row] + lines[start+1:])
                 self.assertFalse(self.run_model.started)
                 self.assertEqual(self.run_model.records, [[], []])
+
+    def test_firmware_leaves_bus_idle_for_unsupported_and_old_commands(self):
+        for pair in ("01", "23", "45", "67", "70", "99", "0"):
+            with self.subTest(pair=pair):
+                self.assertEqual(self.transcript("invalid", pair), ["R,BMI270_PAIR_V3"])
+
+    def test_cli_captures_both_explicit_node_ids_and_prompts(self):
+        serial_data = io.BytesIO(("\n".join(self.transcript(pair="13")) + "\n").encode("ascii"))
+        sent = []
+
+        class Port:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                serial_data.close()
+
+            @property
+            def in_waiting(self):
+                return len(serial_data.getbuffer()) - serial_data.tell()
+
+            def read(self, size):
+                return serial_data.read(size)
+
+            def write(self, data):
+                sent.append(data)
+
+            def reset_input_buffer(self):
+                pass
+
+        serial = types.SimpleNamespace(Serial=lambda *a, **kw: Port(), SerialException=OSError)
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()) as terminal:
+            out = Path(temp) / "capture"
+            args = ["capture_spi_pair.py", "--port", "COM5", "--pair", "13", "--out", str(out)]
+            with patch.dict(sys.modules, {"serial": serial}), patch.object(sys, "argv", args), \
+                 patch("capture_spi_pair.secrets.token_hex", return_value="abc12345"), \
+                 patch("capture_spi_pair.time.sleep"):
+                self.assertEqual(main(), 0)
+            with (out / "samples.csv").open(newline="") as file:
+                self.assertEqual({(r["slot"], r["node_id"]) for r in csv.DictReader(file)}, {("0", "1"), ("1", "3")})
+            self.assertIn("XOAY N1", terminal.getvalue())
+            self.assertIn("XOAY N3", terminal.getvalue())
+        self.assertEqual(sent, [b"PAIR,13,abc12345\n"])

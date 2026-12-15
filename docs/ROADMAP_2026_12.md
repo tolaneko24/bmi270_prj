@@ -28,8 +28,8 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 ## Điều chỉnh để rút ngắn — 15/12
 
 N0…N7 đã qua kiểm riêng. Gộp ba thao tác vào [bài cặp](SPI_PAIR_PILOT.md): đọc
-qua hai CS, bias/verify của cả hai và hai lượt xoay riêng. Mặc định làm N0+N1
-trước, sau đó N2+N3, N4+N5, N6+N7 bằng cùng firmware và ba dây bus chung.
+qua hai CS, bias/verify của cả hai và hai lượt xoay riêng. Làm N0+N2
+trước, sau đó N1+N3, N4+N6, N5+N7 bằng cùng firmware và ba dây bus chung.
 CS cố định theo node (GPIO4/5/6/7/15/16/17/18), đổi hai dây CS theo cặp để giữ cách đánh nhãn cho hệ tám node.
 Cả bốn cặp vẫn **chưa thực hiện trên phần cứng**; xem bảng trạng thái ở [STATUS](STATUS.md).
 Sau các cặp, chuyển qua nhiều node cùng lúc; dùng mốc 4 để khoanh lỗi nếu cần trước khi lên 8.
@@ -38,7 +38,7 @@ Không bắt đo lại một lượt bias riêng nếu đã có kết quả cặ
 **Quyết định thu dữ liệu:** polling STATUS trước, giữ nếu bài thu tám node đáp
 ứng tiêu chí đã ghi trước (số bản ghi từng node, nhịp đọc, khoảng trống và lỗi).
 Nếu không đạt, tách lỗi nguồn/dây/SPI/đường gửi dữ liệu khỏi việc phát hiện mẫu.
-Nếu polling là điểm nghẽn, thử INT1 ở N0+N1, ghi giờ ngắt và giờ bắt đầu đọc,
+Nếu polling là điểm nghẽn, thử INT1 ở N0+N2, ghi giờ ngắt và giờ bắt đầu đọc,
 sau đó mới đánh giá mở rộng. Khoảng cách giữa các lần MCU đọc không phải độ lệch
 lấy mẫu giữa các IMU.
 
@@ -125,7 +125,7 @@ Kết luận theo mức bằng chứng, không tự chọn ngưỡng để kết
 1. Đánh nhãn N0…N7 và ghi lại nhãn chân; tận dụng ảnh/link đã có, chỉ kiểm khác biệt
    trên hàng thật. Không phải đặt lại module hoặc mua PETG nếu fomex dùng thử đạt.
 2. Làm **một đế fomex mẫu** theo bo thật, chưa cắt đủ tám trước khi thử giữ/chân cắm.
-3. Dùng Dupont/đồng hồ để làm cặp N0+N1. Nếu chưa chia được dây, đo bias
+3. Dùng Dupont/đồng hồ để làm cặp N0+N2. Nếu chưa chia được dây, đo bias
    từng module còn thiếu bằng env một node; ưu tiên bài cặp khi đấu được.
 4. Đọc [chính sách tham số và kiểm chứng](VALIDATION_REFERENCE_POLICY.md). Mỗi bài/HTML
    tiếp theo có hướng dẫn từ đầu, ngắn, đúng thuật ngữ và nêu nguồn/điều kiện chấm.

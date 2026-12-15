@@ -1,6 +1,6 @@
 # Tung — kiểm bốn cặp SPI và lấy bias cùng lúc
 
-**Bắt đầu N0 + N1.** Bài này kiểm hai module có đọc đúng qua hai chân CS và khi xoay một module, tín hiệu thay đổi ở đúng node. Cùng lượt đo, Python lấy bias gyro riêng cho từng node, rồi kiểm trên đoạn tĩnh mới.
+**Bắt đầu N0 + N2 (`--pair 02`).** Bài này kiểm hai module có đọc đúng qua hai chân CS và khi xoay một module, tín hiệu thay đổi ở đúng node. Cùng lượt đo, Python lấy bias gyro riêng cho từng node, rồi kiểm trên đoạn tĩnh mới.
 
 **Trạng thái:** mã đã kiểm trên PC bằng mô phỏng hai chip; cả bốn cặp trên mạch thật vẫn **chưa thực hiện**. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
 
@@ -27,13 +27,14 @@ Mỗi module có **một dây CS riêng**. Tám chân CS nằm liền nhau trên
 
 | Cặp | CS node đầu | CS node sau |
 |---|---|---|
-| 01 | N0 → **GPIO4** | N1 → **GPIO5** |
-| 23 | N2 → GPIO6 | N3 → GPIO7 |
-| 45 | N4 → GPIO15 | N5 → GPIO16 |
-| 67 | N6 → GPIO17 | N7 → GPIO18 |
+| 02 | N0 → **GPIO4** | N2 → **GPIO6** |
+| 13 | N1 → GPIO5 | N3 → GPIO7 |
+| 46 | N4 → GPIO15 | N6 → GPIO17 |
+| 57 | N5 → GPIO16 | N7 → GPIO18 |
 
-Đây là bảng chân của **firmware bài cặp mới (V2)**. Nếu đã đấu N0/N1 theo hướng
-dẫn cũ GPIO13/14, rút USB và chuyển hai dây CS sang GPIO4/5 trước khi chạy.
+Đây là các cặp của **firmware V3**, mỗi node vẫn giữ chân CS đã chốt. Ký hiệu
+`02` là cặp **N0 và N2**, không phải một node tên N02. Cần pull, build và nạp V3
+một lần trước khi dùng bộ lệnh mới; không dùng firmware V1/V2 với logger V3.
 Bài một module `esp32s3_spi_one` vẫn dùng GPIO13. Dùng polling, để trống ô
 INT1 và cả hàng phụ SCX/SDX/INT2; không đưa dây SPI chính sang hàng phụ.
 Giữ chân INT1 dễ tiếp cận để thử khi cần. [Giải thích tên chân](../docs/HARDWARE_BOM.md#dây-vật-tư-và-gá).
@@ -69,17 +70,17 @@ lệnh `pio run` bằng **Build** rồi **Upload**. Không mở Serial Monitor t
 logger đang giữ cổng.
 
 ```powershell
-py .\capture_spi_pair.py --port $port --pair 01 --out .\data\spi_pair_01_01
+py .\capture_spi_pair.py --port $port --pair 02 --out .\data\spi_pair_02_01
 ```
 
-Đợi hướng dẫn trên terminal. **3 giây chuẩn bị → BIAS 20 giây → VERIFY 20 giây**: giữ yên **cả hai**. Khi hiện **XOAY N0**, chỉ xoay N0 qua lại nhẹ vài lần trong 10 giây, rồi làm tương tự với **XOAY N1**. Dừng xoay khi chuyển pha. Đây là kiểm đúng kênh, không cần kê góc H/L. Đợi dòng **SAVED** rồi rút USB trước khi thay sang cặp khác.
+Đợi hướng dẫn trên terminal. **3 giây chuẩn bị → BIAS 20 giây → VERIFY 20 giây**: giữ yên **cả hai**. Khi hiện **XOAY N0**, chỉ xoay N0 qua lại nhẹ vài lần trong 10 giây, rồi làm tương tự với **XOAY N2**. Dừng xoay khi chuyển pha. Đây là kiểm đúng kênh, không cần kê góc H/L. Đợi dòng **SAVED** rồi rút USB trước khi thay sang cặp khác.
 
-Nếu cặp 01 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware và cùng các đường chung**. Đấu lại hai dây CS theo bảng của từng cặp; không cần nạp lại giữa các cặp. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 01 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.
+Nếu cặp 02 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware và cùng các đường chung**. Đấu lại hai dây CS theo bảng của từng cặp; không cần nạp lại giữa các cặp. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 02 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.
 
 ```powershell
-py .\capture_spi_pair.py --port $port --pair 23 --out .\data\spi_pair_23_01
-py .\capture_spi_pair.py --port $port --pair 45 --out .\data\spi_pair_45_01
-py .\capture_spi_pair.py --port $port --pair 67 --out .\data\spi_pair_67_01
+py .\capture_spi_pair.py --port $port --pair 13 --out .\data\spi_pair_13_01
+py .\capture_spi_pair.py --port $port --pair 46 --out .\data\spi_pair_46_01
+py .\capture_spi_pair.py --port $port --pair 57 --out .\data\spi_pair_57_01
 ```
 
 **Rút USB, thay đúng cặp module và cắm CS đúng chân giữa hai lệnh.** Chỉ chạy lệnh của cặp đã đấu. Nếu thử lại, đổi hậu tố `_01` thành `_02`. Tên lệnh không tự xác nhận module vật lý nào được cắm. Nếu cổng đổi sau khi cắm lại, chạy `pio device list` và đặt lại `$port`.
@@ -93,8 +94,8 @@ py .\capture_spi_pair.py --port $port --pair 67 --out .\data\spi_pair_67_01
 Xem tóm tắt kết quả của cặp đầu và nén file gửi lại:
 
 ```powershell
-Get-Content .\data\spi_pair_01_01\report.json -Raw
-Compress-Archive -LiteralPath .\data\spi_pair_01_01 -DestinationPath .\spi_pair_01_01.zip
+Get-Content .\data\spi_pair_02_01\report.json -Raw
+Compress-Archive -LiteralPath .\data\spi_pair_02_01 -DestinationPath .\spi_pair_02_01.zip
 ```
 
 Gửi nguyên thư mục cặp đo gồm **`report.json`, `samples.csv`, `serial.txt`** và báo nếu đã xoay nhầm, lỏng dây hoặc đổi module so với nhãn. Có thể gộp bốn thư mục vào một ZIP. Mình sẽ đối chiếu file và cập nhật Git. Có dòng `SAVED` nghĩa là đã lưu, còn kết quả bài đo nằm trong `report.json`. Bốn cặp đạt chỉ cho phép chuyển sang kiểm tích hợp nhiều node; chưa chứng minh tám node đã chạy cùng lúc.
