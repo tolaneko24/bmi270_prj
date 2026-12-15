@@ -1,9 +1,9 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-Bổ sung12/12 hiện hành: nhánh `feat/b5-0-spi-one` từ B4.8 head2127a57, pilot một
-SPI riêng và139 host tests/0skip; [phạm vi](RUN_SPI_ONE_PILOT.md). User có Dupont/
-đồng hồ, đúng nhãn chân/header hàn; chưa ESP32 build/flash, số đo nguồn, đế mẫu
-được xác nhận hoặc bài SPI thật. Đọc nhánh này để lấy trạng thái mới nhất.
+Cập nhật 15/12: nhánh `feat/b5-0-spi-one` đã có bằng chứng N0…N7 qua kiểm
+SPI v2 **riêng từng module**, và bias sơ bộ N0. Bài cặp hai CS đã có code/host
+test; chưa build/nạp/đo thật. Đọc [STATUS](STATUS.md) và [ma trận](REPORT_EVIDENCE_MATRIX.md)
+ở HEAD nhánh kỹ thuật trước khi viết kết quả. Bốn cặp chưa phải một lần chạy tám node.
 Quy tắc user: bước chỉ được hướng dẫn mà chưa có report/file hoặc lời xác nhận
 đã làm thì **chưa thực hiện**, kể cả mục cũ chưa xác nhận. Code/host không thay
 thực nghiệm. Không lấp kết quả báo cáo bằng số dự kiến.
@@ -20,7 +20,7 @@ tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tà
 Mẫu **TemplateDATN.zip đã nhận/đọc trong phiên**, chưa nhập Git. User giữ khung LaTeX,
 viết nội dung có bằng chứng trước, danh mục/hình thức để sau; lỗi biên dịch/đánh số
 vẫn sửa khi cần. Chưa có PDF báo cáo đã biên dịch. Ngày11/12 user xác nhận đủ8 SPI
-và fomex, chờ AWG; chưa kiểm SPI thật. Không gọi nhận vật tư là kết quả thực nghiệm.
+và fomex, chờ AWG tại mốc đó. Số đo mới dùng STATUS và TEST_LOG.
 
 ## Đọc gì trước?
 

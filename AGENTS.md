@@ -10,16 +10,14 @@ không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
-Mở gốc repo để build env duy nhất esp32s3_spi_one; mã ở src/main.cpp, logger
-ở capture_spi_one.py. Firmware I²C chỉ còn ở nhánh cũ/lịch sử
-(`2127a5768230b6bf90e18765c4b6a6a5c214a26f`); không đưa lại vào cây hiện hành. Đọc docs/RUN_SPI_ONE_PILOT.md.
-N0…N7 đạt kiểm chức năng từng module trên v2, đủ 24 file đối chiếu. Riêng N7
-được gán theo thư mục và xác nhận user do log lưu node_id 3; không sửa nguồn.
-User chỉ có một bộ dây: N0 đã đối chiếu hai lượt bias sơ bộ v2 cùng boot,
-fit/verify riêng, bù offline giảm độ lớn mean ba trục. Tiếp tục N1…N7; không
-chia sẻ bias giữa module, chấm từ file kiểm chức năng hoặc ghi NVM.
-Xem Tung/Tung_06_Test_tung_module_SPI.md. Bus hai CS vẫn là mốc tích hợp kế tiếp.
-Xem docs/TEST_LOG.md.
+Bước hiện tại: [bốn cặp SPI](Tung/Tung_07_Test_bon_cap_SPI.md), mặc định env
+esp32s3_spi_pair (src/spi_pair.cpp + capture_spi_pair.py). Dùng chung MISO10/MOSI11/SCK12,
+hai CS độc lập GPIO13/14. Bài cặp mới có code + host test, chưa build/nạp/đo thật.
+Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
+đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
+lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
+sửa nguồn. I²C chỉ còn trong lịch sử (2127a5768230b6bf90e18765c4b6a6a5c214a26f).
+Đọc docs/STATUS.md cho trạng thái từng cặp, docs/SPI_PAIR_PILOT.md cho cách chấm.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
@@ -97,6 +95,12 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   Không bắt người dùng tự đoán đang ở pha nào hoặc tự timing khi chưa có thông báo.
 - User yêu cầu agent tự cập nhật thông tin/kết quả mới vào STATUS/TEST_LOG/BOM và
   handoff/ma trận liên quan, commit/push nhánh làm việc trong phiên mà không cần nhắc lại.
+  User nhắc lại 15/12: sau mỗi bước, nêu rõ việc đã làm và việc chưa làm cả trong
+  câu trả lời lẫn Git. Đánh dấu mỗi hạng mục: **chưa thực hiện**, **code/host**,
+  **người dùng xác nhận thao tác**, hoặc **đã đối chiếu bằng chứng** kèm verdict
+  riêng. Khi có file đo, ghi phiên/cặp/module, firmware hoặc commit, thao tác,
+  file/hash/vị trí lưu, kết luận và việc kế. Nếu thiếu dữ kiện thì ghi thiếu;
+  không bắt người dùng dựng lại lịch sử đã có trong Git.
   Không suy thành quyền tự merge/publish, thay raw hoặc tác vụ giám sát nền.
 - User làm rõ12/12: **không bắt buộc chuẩn IEEE**; cần căn cứ kiểm chứng, không tự
   đặt ngưỡng rồi nhận kết quả đúng. Dùng tiêu chuẩn khi phù hợp, datasheet/API hãng,
@@ -110,7 +114,7 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
 - Không yêu cầu đo lại X/Y đã đạt sơ bộ nếu không có thay đổi hoặc câu hỏi kiểm chứng mới.
 - Kiểm phù hợp thay đổi: `py -m unittest discover -s tests -v` cho codec/session/firmware
   logic. Bài dùng g++ chạy actual main với mocks, không phải ESP32 build/flash.
-- Firmware hiện hành dùng env esp32s3_spi_one ở gốc repo. Test SPI vẫn compile sketch
+- Hai env SPI ở gốc repo chọn nguồn tách biệt. Test SPI compile sketch
   với mô phỏng host; test CRC phát lại vector host của I²C V2 trong tests/fixtures.
   Kiểm host không thay ESP32 build/flash hoặc dữ liệu bo thật.
 - Ghi PASS/FAIL/skip và phạm vi. Không nới ngưỡng QC chỉ để PASS.

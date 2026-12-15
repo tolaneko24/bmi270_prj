@@ -1,0 +1,35 @@
+# Pilot hai BMI270 chung bus — B5.1
+
+Hướng dẫn thao tác: [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md). Trạng thái từng cặp và
+từng hạng mục ở [STATUS](STATUS.md); nhật ký ở [TEST_LOG](TEST_LOG.md).
+
+- Kiến trúc pilot: chung SCK12/MOSI11/MISO10, CS13 cho slot chẵn và CS14 cho slot lẻ,
+  SPI mode 0 ở 1 MHz, accel/gyro ODR 100 Hz, ±4 g/±500 °/s. GPIO14 có trên DevKitC-1
+  ([Espressif, bảng J1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block));
+  đây là mapping kiểm ngắn, thay được trong firmware, chưa phê duyệt sơ đồ tám CS.
+- `esp32s3_spi_pair` build riêng `src/spi_pair.cpp`; giữ `esp32s3_spi_one` độc lập.
+  Hai đối tượng Bosch `bmi2_dev` cùng bus, mỗi cái điều khiển một CS. Cấu hình và
+  CHIP_ID/INTERNAL_STATUS/ERR_REG được đọc lại trước và sau khi ghi. CHIP_ID chung
+  0x24 không xác nhận serial/UID của module. Ghi đúng node theo cặp người thao tác xác nhận.
+- ASCII UART **460800** chừa băng thông cho hai luồng; firmware ghi một sequence
+  và thời điểm MCU bắt đầu đọc riêng cho từng slot. Đếm dòng và so tổng MCU giúp
+  phát hiện thiếu dòng nhưng không thay CRC hoặc đo tính đồng bộ của ADC.
+- Cùng một lượt: ổn định 3 s, bias tĩnh 20 s, verify tĩnh độc lập 20 s, xoay slot
+  chẵn 10 s, xoay slot lẻ 10 s. Văn bản serial, CSV counts thô, report có hash của
+  hai file; phần bias chỉ tính trên PC. Chưa hiệu chuẩn accel/gá/nhiệt, chưa kiểm
+  độ ổn định qua khởi động lại. Kiểm lại khi lắp hệ cuối.
+- Ngưỡng **sàng lọc pilot**, không phải chuẩn hãng/IEEE: báo rate đọc và counts
+  tương ứng 80–120 Hz ở mỗi pha; không raw rail; độ lệch chuẩn gyro dưới 0,15 °/s
+  mỗi trục ở hai đoạn tĩnh, dư trung bình tuyệt đối dưới 0,05 °/s mỗi trục khi verify.
+  Khi xoay, phân vị 95 của độ lớn gyro sau trừ bias ở module đích ≥12 °/s; module
+  còn lại <5 °/s. Điều này giúp sàng lọc giữ nhầm/thao tác chung hoặc nhầm mapping,
+  không dùng làm kết luận độ đúng góc/đồng bộ. Nếu báo `review`, đọc từng gate
+  và đối chiếu log/điều kiện thật trước khi kết luận do sensor hay thao tác.
+- Sau khi có bốn lượt kiểm thật: kiểm tích hợp **tám node trong cùng phiên**
+  (có thể lên 4 nếu cần khoanh lỗi), nguồn dưới tải, bus theo chiều dài bó dây,
+  số lỗi và tính toàn vẹn truyền. Chưa thay đường chạy CRC, AHRS hoặc curve.
+
+Dữ liệu gốc để ngoài Git, theo chính sách repo. Mỗi cặp lưu version firmware/logger,
+slot→module, điều kiện đo, kết luận tách theo đọc/bias/giữ đúng kênh, vị trí file
+và SHA-256 khi đã review; giữ cả lượt không đạt. Sửa [STATUS](STATUS.md),
+nhật ký, ma trận báo cáo và hướng dẫn người dùng theo đúng mức bằng chứng trong cùng lần cập nhật.

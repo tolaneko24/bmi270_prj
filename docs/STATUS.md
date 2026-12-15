@@ -3,7 +3,24 @@
 [Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
 ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
 
-## Hiện hành: N0 đã kiểm bias sơ bộ; tiếp tục N1…N7 trong lúc chuẩn bị bus
+## Hiện hành: kiểm bốn cặp SPI, gộp luôn bias và xoay riêng
+
+- [x] USER-DECISION: dùng chân phù hợp với DevKit/module thay vì bám pinout của bo tự thiết kế trong đề cương. Kiểm N0+N1, N2+N3, N4+N5, N6+N7 theo cùng quy trình.
+- [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
+  Mapping pilot giữ MISO10/MOSI11/SCK12, CS13 chẵn/CS14 lẻ; chưa phải mapping tám node.
+- [ ] Chưa build ESP32, chưa nạp firmware **hai node**, chưa có số đo nguồn tải hai node hay file thực nghiệm của các cặp dưới đây.
+
+| Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
+|---|---|---|---|---|
+| N0 + N1 | Chưa thực hiện | Chưa thực hiện theo cặp | Chưa thực hiện | Chưa nhận file |
+| N2 + N3 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
+| N4 + N5 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
+| N6 + N7 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
+
+Bias N0 đo riêng được giữ làm mốc. Tám node trong cùng một phiên, CRC trên SPI,
+căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện**.
+
+## Bằng chứng lũy kế trước bài hai CS
 
 - [x] USER-REPORTED: có Dupont, đồng hồ; module mới đúng nhãn chân V1.3 đã gửi và
   header đã hàn. Có8 SPI/fomex/DevKit từ trước.
@@ -11,7 +28,7 @@
   chi tiết đơn. Tiếp tục N0 bằng Dupont sẵn có, không cần chờ bó dây hoàn chỉnh.
 - [x] User làm rõ: bước chỉ được hướng dẫn mà chưa có file report hoặc lời xác nhận
   đã làm thì **chưa thực hiện**. Chuẩn bị code/host test không thay thao tác của user.
-- [x] Nhánh `feat/b5-0-spi-one`: gốc repo chỉ build `esp32s3_spi_one`. Bỏ project
+- [x] Nhánh `feat/b5-0-spi-one`: mốc B5.0 đã chuyển build một SPI lên gốc repo. Bỏ project
   I²C khỏi cây hiện hành, giữ qua [mốc I²C](https://github.com/tolaneko24/bmi270_prj/tree/2127a5768230b6bf90e18765c4b6a6a5c214a26f). Giữ Bosch, CRC, EKF.
   Log người dùng gửi trước khi dọn là ảnh firmware env I²C `esp32s3` cũ.
 - [x] Kiểm host sau dọn project: xem [TEST_LOG](TEST_LOG.md). SPI compile sketch
@@ -38,9 +55,10 @@
 - [ ] Bias N1…N7, CRC SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-User hiện chỉ có một bộ dây; tiếp tục [bias gyro N1…N7](../Tung/Tung_06_Test_tung_module_SPI.md).
-Mỗi node đo hai lượt tĩnh riêng 20 s; dùng bias riêng, bù offline, không ghi NVM.
-Đo lại sau khi lắp bus/gá cuối. Chuẩn bị bus/firmware hai CS song song.
+**Bước tiếp:** làm cặp N0+N1 trước theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md).
+Giữ nguyên hai CS để lần lượt thay sang ba cặp còn lại. Nếu chỉ đấu được một module,
+[Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) là đường dự phòng để đo bias riêng;
+không yêu cầu làm cả hai quy trình cho cùng node. Sau cùng đo lại bias trên hệ đã lắp.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.
 
 ## Bản đọc riêng cho Tung và làm rõ căn cứ kết quả
@@ -71,8 +89,7 @@ phép đo/test runtime. Các kết quả kiểm trước giữ nguyên phạm vi
 - [x] TemplateDATN.zip đã đọc trong phiên; user giữ khung LaTeX, danh mục/chỉnh hình
   thức để sau. Chưa nhập nguồn mẫu vào repo hoặc biên dịch được bản báo cáo.
 
-Việc ngay hiện hành: bài N0 ở đầu file; nhãn/kiểm điện/đế vẫn chưa thực hiện nếu chưa
-có xác nhận. Code SPI đã tách nhánh, chưa thay firmware đang nạp trên bo người dùng.
+Ở thời điểm mốc này, bài kế tiếp là thử N0. Xem đầu file cho trạng thái mới.
 Các mục phía dưới giữ lịch sử/mức bằng chứng cũ; nhận hàng thay trạng thái
 chờ module, không tự đổi status các bài SPI/accuracy thành PASS.
 

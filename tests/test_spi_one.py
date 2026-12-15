@@ -124,8 +124,11 @@ class SPIPilotTests(unittest.TestCase):
 
     def test_root_build_selects_only_spi_and_uses_unchanged_local_bosch(self):
         cfg=configparser.ConfigParser();cfg.read(ROOT/'platformio.ini')
-        self.assertEqual(cfg['platformio']['default_envs'], 'esp32s3_spi_one')
-        self.assertEqual([s for s in cfg.sections() if s.startswith('env:')], ['env:esp32s3_spi_one'])
+        self.assertEqual(cfg['platformio']['default_envs'], 'esp32s3_spi_pair')
+        self.assertEqual({s for s in cfg.sections() if s.startswith('env:')},
+                         {'env:esp32s3_spi_one', 'env:esp32s3_spi_pair'})
+        self.assertEqual(cfg['env:esp32s3_spi_one']['build_src_filter'], '+<main.cpp>')
+        self.assertEqual(cfg['env:esp32s3_spi_pair']['build_src_filter'], '+<spi_pair.cpp>')
         self.assertEqual((ROOT/cfg['platformio'].get('lib_dir', 'lib')).resolve(), (ROOT/'lib').resolve())
         self.assertFalse((ROOT/'spi_one_pilot/platformio.ini').exists())
         self.assertEqual(cfg['env:esp32s3_spi_one']['monitor_speed'],'115200')

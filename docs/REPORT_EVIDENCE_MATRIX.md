@@ -104,3 +104,11 @@ giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_
   Không đổi ngưỡng QC, bỏ mẫu hoặc fit lại bias trên đoạn chấm để làm kết quả đẹp.
 - Các tuyên bố ADC completeness, yaw tuyệt đối, đồng bộ 8 node, GUI latency chuẩn,
   reliability dài hạn và độ chính xác đường cong thật vẫn chưa được chứng minh.
+
+### B5.1 — bài hai CS / bốn cặp
+
+CODE + HOST: firmware và logger đã kiểm bằng hai chip giả lập độc lập. Không đổi E-B5.0
+về kiểm riêng tám module. Bốn cặp 01/23/45/67: **chưa đo thật**, gồm đọc/CS,
+bias/verify và xoay riêng; chưa có bằng chứng để ghi kết quả thực nghiệm ở ba mục này.
+Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
+Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.

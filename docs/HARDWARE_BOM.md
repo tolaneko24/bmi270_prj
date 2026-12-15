@@ -31,6 +31,11 @@ trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá th�
 
 ## Dây, vật tư và gá
 
+Bài [hai CS](../Tung/Tung_07_Test_bon_cap_SPI.md) giữ MISO10/MOSI11/SCK12.
+Dùng chung 3V3/GND và ba đường SPI, thêm CS14 riêng cho module thứ hai
+(CS13 dành cho module thứ nhất). Bài cặp chưa chạy mạch thật; chưa chốt
+sơ đồ tám CS, chưa duyệt nguồn hoặc chiều dài dây dưới tải.
+
 Bài đầu dùng [Dupont, một SPI](../Tung/Tung_06_Test_tung_module_SPI.md): 3V3/GND,
 MISO10/MOSI11/SCK12/CS13 theo thứ tự header; INT/aux để trống. Đây chỉ là mapping pilot, chưa tám CS
 cuối hoặc nguồn đủ tải. Nếu cả hai bo header đực, dùng dây cái–cái.

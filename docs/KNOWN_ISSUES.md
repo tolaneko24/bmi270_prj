@@ -1,14 +1,16 @@
 # Lỗi và giới hạn hiện tại
 
-## B5.0 — chưa kiểm phần cứng
+## Hiện tại — B5.1
 
-- SPI-001:139 host tests/0skip, nhưng agent không có toolchain PlatformIO/ESP32;
-  chưa build/nạp hoặc dữ liệu SPI thật. User build trước upload theo Tung_06.
-- SPI-002: pilot ASCII115200 không CRC/bias/AHRS. Callback0 không ACK; ID/config/
-  status/count chỉ screen chức năng. Complete không nghĩa rails=0/bias đạt/accuracy.
-- SPI-003: GPIO10–13 chỉ bài1SPI. Chưa mapping8CS, nguồn đủ tải, VDDIO/harness thật.
-- STATE-001: bước đã hướng dẫn mà user chưa có report/file hoặc lời xác nhận đã làm
-  là **chưa thực hiện**, kể cả nhãn/đế/nạp/đo. Không gán PASS theo kế hoạch.
+- SPI-001: tám module đã qua kiểm riêng. Firmware hai CS đã kiểm host, chưa
+  build/nạp ESP32 và chưa đo cặp thật; [bài hai CS](SPI_PAIR_PILOT.md).
+- SPI-002: pilot cặp dùng ASCII460800, chưa CRC. Kiểm thiếu dòng bằng seq/tổng của MCU
+  không xác nhận không lỗi bit hoặc không mất mẫu bên trong IMU.
+- SPI-003: GPIO10–14 là mapping bài pilot. Chưa mapping tám CS, nguồn đủ tải,
+  VDDIO/harness cuối. Nếu xoay kéo cả hai hoặc yếu quá, motion gate có thể không đạt
+  dù cả hai đọc được; giữ file và xem bias, đọc, xoay theo từng hạng mục.
+- STATE-001: hướng dẫn/code/host không thay thế thao tác thật. Xác nhận thao tác
+  không tự chứng minh PASS; ghi theo loại bằng chứng.
 
 | ID | Trạng thái | Nội dung / xử lý |
 |---|---|---|
@@ -23,7 +25,7 @@
 | EKF-001 | Giới hạn mô hình | False gravity thay đổi chậm dù norm=1 g có thể qua mọi gate; EKF kém complementary trong ca mô phỏng này |
 | EKF-002 | Một phần | Gain chiếu để tránh hiệu chỉnh trực tiếp quanh trọng lực; chưa chứng minh covariance consistency/observability đầy đủ hoặc yaw tốt hơn baseline trên chuyển động thật |
 | EKF-003 | Chưa kiểm | Noise defaults chưa hiệu chuẩn/Allan, phase lag định lượng/live EKF/8 SPI thật chưa kiểm; covariance không phải confidence interval đã xác nhận |
-| HW-001 | Đã nhận, chưa kiểm | User xác nhận 11/12 đủ8 BMI270 có SPI và fomex; chờ AWG. Chưa kiểm điện, bước chân, GPIO/CS hoặc hệ8 SPI thật |
+| HW-001 | Đã thử riêng | Đủ tám module đã thử riêng; chưa xác nhận nguồn dưới tải và bus/tám CS thật cùng lúc |
 | REF-001 | Chưa chấm accuracy thật | Chưa có chuẩn góc/curve độc lập và bất định; IEEE2700 mới đọc scope công khai, không tuyên bố tuân thủ hoặc gán ngưỡng pilot thành IEEE |
 | GEO-001 | Giới hạn | Curve cần khoảng cách/hướnggá/heading chung; spline đẹp hoặcKalman không tự bù xôdịch da/gá |
 | DATA-001 | Giới hạn bằng chứng | Bias/verify chỉ logsummaryCRC, không có raw hai đoạn để tính lại fit/SD |

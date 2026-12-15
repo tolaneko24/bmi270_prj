@@ -1,26 +1,11 @@
 # Bước kế — chuẩn bị tích hợp 8 BMI270 SPI
 
-Cập nhật 12/12/2026: **đã có đủ8 BMI270 có SPI và bìa fomex**, dây AWG đang chờ.
-User xác nhận có Dupont/đồng hồ, nhãn chân đúng ảnh và header đã hàn.
-**Bước hiện hành:** [Tung_06 — thử N0 riêng](../Tung/Tung_06_Test_tung_module_SPI.md),
-[hồ sơ pilot](RUN_SPI_ONE_PILOT.md), nhánh feat/b5-0-spi-one. Code/host đã có;
-chưa ESP32 build/flash/SPI thật. N0…N7 đều chưa thực hiện bài SPI.
-Đây là xác nhận vật tư từ người dùng, chưa là SPI PASS. Xem lịch và điều kiện chuyển
-bước ở [lộ trình hiện hành](ROADMAP_2026_12.md), cách chấm ở
-[nguồn/tham chiếu](VALIDATION_REFERENCE_POLICY.md).
-
-## Mục đích và kết quả mong muốn
-
-Chốt module, pinout và cách ánh xạ N0…N7 trước khi viết/nạp lớp giao tiếp SPI.
-Kết quả mong muốn: sơ đồ có thể đối chiếu và thử lần lượt 1 → 2 → 8 node,
-dùng lại phần truyền CRC, lấy bias, kiểm chứng bias và viewer đã kiểm.
-Người dùng báo đo được 3,3 V trên cả tám module. Chưa kiểm SPI thật, khả năng
-cấp điện khi cả tám cùng chạy, gá hoặc nhịp đọc 100 Hz/node.
-
-Hiện đã chốt ESP32-S3 DevKitC-1 N16R8 và hệ cuối gồm 8 BMI270 SPI.
-Mạch đang chạy vẫn là 1 BMI270 I²C.
-Không đổi mạch hoặc firmware hiện tại chỉ vì bước chuẩn bị này.
-Khi thực hiện bài Tung_06 mới đấu một module và nạp pilot theo hướng dẫn đó.
+Cập nhật 15/12/2026. Tám module đã kiểm SPI riêng trên v2, N0 có bias sơ bộ.
+**Hiện hành:** [bốn cặp SPI](../Tung/Tung_07_Test_bon_cap_SPI.md), cùng một bus ngắn
+và hai CS. Mỗi lượt gộp kiểm đọc, bias/verify và xoay riêng từng module.
+Code và host đã chuẩn bị; ESP32 build/nạp và cả bốn lượt thật **chưa thực hiện**.
+Xem [STATUS](STATUS.md) để đọc kết quả từng cặp và [lộ trình](ROADMAP_2026_12.md)
+cho mốc tăng lên tám node đồng thời. Các mục dưới là yêu cầu tích hợp cuối.
 
 ## Thông tin đã có và phần còn kiểm
 
@@ -78,6 +63,6 @@ Chưa dùng bộ xử lý này cho dữ liệu thật và chưa thay driver I²C
 Có thể chuẩn bị nhãn N0…N7 và bản vẽ chiều A→B trên giấy, giữ bộ dữ liệu và source
 đã kiểm. Không cần lặp bài X/Y hoặc thu lại một node khi chưa có thay đổi/câu hỏi mới.
 Hệ6trục vẫn cần mốc/gá xác lập hướng chung; không có heading tuyệt đối từ accel/gyro.
-EKF offline B4.8 đã có, chưa live EKF/SPI thật. Hướng dẫn test/HTML phải theo mẫu
+EKF offline B4.8 đã có, chưa live EKF trên SPI tám node. Hướng dẫn test/HTML phải theo mẫu
 trong VALIDATION_REFERENCE_POLICY, không suy “đạt chuẩn” từ hình nhìn mượt.
 Bộ SYNTHETIC B4.7 chỉ kiểm phần mềm, không thay các phép đo 8 node thật.

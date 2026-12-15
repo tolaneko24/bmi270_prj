@@ -25,6 +25,15 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 - [x] Mẫu TemplateDATN.zip đã được đọc trong phiên làm việc; người dùng yêu cầu giữ
   khung LaTeX, sửa danh mục/thông tin hình thức sau. Nguồn mẫu/báo cáo chưa nhập Git.
 
+## Điều chỉnh để rút ngắn — 15/12
+
+N0…N7 đã qua kiểm riêng. Gộp ba thao tác vào [bài cặp](SPI_PAIR_PILOT.md): đọc
+qua hai CS, bias/verify của cả hai và hai lượt xoay riêng. Mặc định làm N0+N1
+trước, sau đó N2+N3, N4+N5, N6+N7 bằng cùng firmware và cùng cách đấu.
+Cả bốn cặp vẫn **chưa thực hiện trên phần cứng**; xem bảng trạng thái ở [STATUS](STATUS.md).
+Sau các cặp, chuyển qua nhiều node cùng lúc; dùng mốc 4 để khoanh lỗi nếu cần trước khi lên 8.
+Không bắt đo lại một lượt bias riêng nếu đã có kết quả cặp đạt và đủ file.
+
 ## Thứ tự ưu tiên và lịch dự kiến
 
 | Thời gian dự kiến | Công việc | Bằng chứng phải có trước khi chuyển bước |
@@ -108,8 +117,8 @@ Kết luận theo mức bằng chứng, không tự chọn ngưỡng để kết
 1. Đánh nhãn N0…N7 và ghi lại nhãn chân; tận dụng ảnh/link đã có, chỉ kiểm khác biệt
    trên hàng thật. Không phải đặt lại module hoặc mua PETG nếu fomex dùng thử đạt.
 2. Làm **một đế fomex mẫu** theo bo thật, chưa cắt đủ tám trước khi thử giữ/chân cắm.
-3. Dùng Dupont/đồng hồ đã xác nhận để làm N0, gửi3file + VCC; review rồi mới N1…N7.
-   Hiện chưa có bài SPI thật nào.
+3. Dùng Dupont/đồng hồ để làm cặp N0+N1. Nếu chưa chia được dây, đo bias
+   từng module còn thiếu bằng env một node; ưu tiên bài cặp khi đấu được.
 4. Đọc [chính sách tham số và kiểm chứng](VALIDATION_REFERENCE_POLICY.md). Mỗi bài/HTML
    tiếp theo có hướng dẫn từ đầu, ngắn, đúng thuật ngữ và nêu nguồn/điều kiện chấm.
 

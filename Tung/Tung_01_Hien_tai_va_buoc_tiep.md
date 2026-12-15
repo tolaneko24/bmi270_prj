@@ -26,10 +26,11 @@ Cập nhật 15/12/2026.
 
 ## Bạn làm được ngay
 
-**Tiếp tục bias gyro sơ bộ [N1…N7](Tung_06_Test_tung_module_SPI.md).** N0 đã kiểm
-hai lượt riêng và bù thử trên PC. Nối từng module bằng bộ dây v2, ghi hai lượt
-20 s cho mỗi module: lượt lấy bias và lượt kiểm. Chưa ghi bias N1…N7. Có thể
-chuẩn bị hai CS cho N0 + N1 song song; firmware v2 vẫn chỉ chạy một module.
+**Làm [bài bốn cặp SPI](Tung_07_Test_bon_cap_SPI.md), bắt đầu N0+N1.** Mỗi lượt
+kiểm hai CS, lấy và kiểm lại bias cho cả hai, rồi xoay riêng từng module. Chưa có
+cặp nào được chạy thật. N0 đã có bias đo riêng; không cần lặp cả hai quy trình
+cho cùng node. Nếu chưa chia được dây, [bài một module](Tung_06_Test_tung_module_SPI.md)
+là cách dự phòng.
 
 Nếu làm dải mẫu: đánh dấu **6,5 cm giữa hai tâm liền kề**, từ N0 tới N7 là
 **45,5 cm**, dải khoảng **50–55 cm**. Đây là kích thước để thử gá trên mô hình;

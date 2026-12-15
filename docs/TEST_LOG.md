@@ -1,5 +1,20 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 15/12/2026 — B5.1, gộp kiểm hai CS và bias theo cặp
+
+- USER-DECISION: bốn cặp N0+N1, N2+N3, N4+N5, N6+N7 chung quy trình; chọn GPIO
+  phù hợp với DevKit/module; ghi riêng bước đã làm, chưa làm và mức bằng chứng.
+- CODE + HOST: thêm firmware/logging hai CS. Chuỗi đo có 3 s chờ, 20 s bias,
+  20 s verify độc lập, 10 s xoay từng node. Kiểm riêng hai trạng thái đọc/bias
+  và phản ứng của từng node dưới tác động. Ngưỡng pilot ở [hồ sơ bài cặp](SPI_PAIR_PILOT.md).
+- Hồi quy host: 144 test/0 skip, trong đó 15 test nhóm SPI; bốn nhãn cặp đi qua
+  firmware thật biên dịch với Bosch C và hai chip giả lập. Có ca một CS lỗi chip/
+  mất dữ liệu, chèn reset, thiếu dòng và hai module cùng chuyển động.
+- ESP32 build **chưa thực hiện**: toolchain PlatformIO/ESP32 không có trong môi
+  trường agent. Chưa nạp hoặc chạy bất kỳ cặp nào thật. Không có file đo mới.
+  N0 đã có bias từ lượt riêng bên dưới; chưa có bias N1…N7 hoặc đo tám node cùng lúc.
+  Bước người dùng tiếp theo: [N0+N1](../Tung/Tung_07_Test_bon_cap_SPI.md).
+
 ## 14/12/2026 — bias gyro sơ bộ N0, fit và check riêng
 
 Đối chiếu đủ sáu file: hai lượt N0 SPI v2, mỗi lượt 2.027 mẫu trong gần 20 s,
