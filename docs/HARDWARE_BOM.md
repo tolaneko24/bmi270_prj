@@ -1,16 +1,17 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 13/12/2026. Đây là BOM vật tư/kế hoạch lắp, **không phải xác nhận hệ 8 node đã chạy**.
-Chiều dài dây và dải gá để chốt sau theo yêu cầu người dùng; không lấy 7×5 cm trong
-mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
+Cập nhật 15/12/2026. Đây là BOM vật tư/kế hoạch lắp, **chưa kiểm hệ 8 node đồng thời**.
+[Ước lượng dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md): 45,5 cm giữa tâm hai đầu,
+dải khoảng 50–55 cm. Đo lại sau khi lắp; chưa chốt chiều dài dây. Không dùng 7×5 cm
+trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
 
 ## Những gì đã chốt và đã biết
 
 - USER-REPORTED11/12: có đủ **8 BMI270 hỗ trợ SPI**, ESP32-S3 N16R8 và **fomex**.
-  Chưa chạy SPI/module mapping thật; runtime một I²C đã kiểm được giữ lại.
+  Tám module đã qua kiểm SPI riêng lẻ; [nhật ký](TEST_LOG.md) ghi kết quả và mapping từng lượt.
 - Dây AWG đang chờ, chưa có ngày nhận; chưa xác nhận đã giao đủ từng loại/màu.
 - USER-REPORTED12/12: có Dupont/đồng hồ, header đã hàn, nhãn chân đúng ảnh.
-  Đã báo đo được 3,3 V trên cả tám BMI270; chưa có xác nhận đấu đủ tín hiệu hoặc nạp/test SPI.
+  Đã báo đo được 3,3 V trên cả tám BMI270; chưa kiểm nguồn khi chạy cùng lúc.
 - USER-REPORTED13/12: đã đặt ống co nhiệt và đã hàn header đực trên module.
   Muốn bó dây đi dọc N0 → N1 → … → N7. Đã đặt vật tư cho bó dây; chưa xác nhận
   cấu hình chính xác trong đơn hoặc nhận hàng. Tiếp tục N0 bằng Dupont sẵn có.

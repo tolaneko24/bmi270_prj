@@ -1,4 +1,7 @@
-# Trạng thái hiện tại — 14/12/2026
+# Trạng thái hiện tại — 15/12/2026
+
+[Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
+ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
 
 ## Hiện hành: N0 đã kiểm bias sơ bộ; tiếp tục N1…N7 trong lúc chuẩn bị bus
 

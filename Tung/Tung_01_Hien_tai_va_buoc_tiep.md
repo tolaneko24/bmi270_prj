@@ -1,12 +1,12 @@
 # Tung — hiện tại và bước tiếp
 
-Cập nhật 14/12/2026.
+Cập nhật 15/12/2026.
 
 ## Hiện có gì?
 
 - ESP32-S3 DevKit N16R8, đủ **8 BMI270 hỗ trợ SPI**, bìa **fomex**.
 - Bạn đã đặt vật tư cho bó dây. Dùng **Dupont và đồng hồ** có sẵn để tiếp tục
-  thử riêng N0; module mới đã hàn header theo bạn xác nhận.
+  đo bias từng module; module mới đã hàn header theo bạn xác nhận.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
 - Bạn báo đã đo được **3,3 V trên cả tám module**; nguồn dưới tải cả tám vẫn chưa thử.
@@ -31,4 +31,8 @@ hai lượt riêng và bù thử trên PC. Nối từng module bằng bộ dây 
 20 s cho mỗi module: lượt lấy bias và lượt kiểm. Chưa ghi bias N1…N7. Có thể
 chuẩn bị hai CS cho N0 + N1 song song; firmware v2 vẫn chỉ chạy một module.
 
-Lịch làm việc đầy đủ: [lộ trình dự kiến](../docs/ROADMAP_2026_12.md).
+Nếu làm dải mẫu: đánh dấu **6,5 cm giữa hai tâm liền kề**, từ N0 tới N7 là
+**45,5 cm**, dải khoảng **50–55 cm**. Đây là kích thước để thử gá trên mô hình;
+sau lắp đo lại bảy khoảng dọc dải, rồi mới nhập vào chương trình.
+
+Xem [đối chiếu đề cương gốc](../docs/DOI_CHIEU_NGUON_VA_CHIEU_DAI.md) và [lộ trình](../docs/ROADMAP_2026_12.md).

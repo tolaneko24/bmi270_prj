@@ -1,6 +1,6 @@
 # Lộ trình hiện hành — từ 8 module SPI đến demo có tham chiếu
 
-Cập nhật 11/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa tháng 1/2027;
+Mốc lịch gốc 11/12/2026; trạng thái đầu trang cập nhật 15/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa tháng 1/2027;
 ngày chính thức chưa xác nhận. Lịch dưới đây là kế hoạch có điều kiện, không phải
 cam kết tiến độ hoặc kết quả đã đạt. STATUS là nơi ghi bằng chứng hiện hành.
 
@@ -14,13 +14,14 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 - [x] Dây dự kiến: nguồn 26 AWG đỏ/đen, tín hiệu 28 AWG trắng có nhãn hai đầu.
 - [ ] Dây AWG đang chờ; chưa có ngày nhận.
 - [x] User xác nhận12/12 có Dupont/đồng hồ, đúng nhãn chân, header đã hàn.
-- [x] Có pilot riêng trên feat/b5-0-spi-one,139 host tests đạt; chưa ESP32 build.
-- [ ] [Bài N0 SPI](../Tung/Tung_06_Test_tung_module_SPI.md): đo nguồn/build/nạp/ghi20s;
-  **chưa thực hiện**. N1…N7 cũng chưa thử SPI thật.
+- [x] Pilot `feat/b5-0-spi-one` đã có dữ liệu thật từ [N0…N7 thử riêng](TEST_LOG.md),
+  chưa chạy đồng thời. N0 đã kiểm bias tĩnh sơ bộ, N1…N7 chưa làm.
 - [x] Đã có bằng chứng một I²C, thu/truyền CRC, recovery, complementary offline/live,
   EKF offline và xử lý curve/bank8 mô phỏng. Giữ lại để tái sử dụng/đối chiếu.
-- [ ] Chưa có bằng chứng SPI thật, đủ tải nguồn, capture8, căn gá/hướng chung hoặc
-  độ đúng góc/đường cong so với chuẩn độc lập. Nhận hàng không phải kiểm điện/đọc chip.
+- [ ] Chưa kiểm nguồn đủ tải, thu hai/tám SPI cùng lúc, căn gá/hướng chung hoặc
+  độ đúng góc/đường cong so với mốc độc lập.
+- [ ] [Dải demo dự kiến](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md): 45,5 cm giữa tâm hai đầu,
+  dải 50–55 cm; đo lại bảy khoảng sau lắp, chưa chốt chiều dài dây.
 - [x] Mẫu TemplateDATN.zip đã được đọc trong phiên làm việc; người dùng yêu cầu giữ
   khung LaTeX, sửa danh mục/thông tin hình thức sau. Nguồn mẫu/báo cáo chưa nhập Git.
 
