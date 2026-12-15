@@ -35,6 +35,13 @@ Cả bốn cặp vẫn **chưa thực hiện trên phần cứng**; xem bảng t
 Sau các cặp, chuyển qua nhiều node cùng lúc; dùng mốc 4 để khoanh lỗi nếu cần trước khi lên 8.
 Không bắt đo lại một lượt bias riêng nếu đã có kết quả cặp đạt và đủ file.
 
+**Quyết định thu dữ liệu:** polling STATUS trước, giữ nếu bài thu tám node đáp
+ứng tiêu chí đã ghi trước (số bản ghi từng node, nhịp đọc, khoảng trống và lỗi).
+Nếu không đạt, tách lỗi nguồn/dây/SPI/đường gửi dữ liệu khỏi việc phát hiện mẫu.
+Nếu polling là điểm nghẽn, thử INT1 ở N0+N1, ghi giờ ngắt và giờ bắt đầu đọc,
+sau đó mới đánh giá mở rộng. Khoảng cách giữa các lần MCU đọc không phải độ lệch
+lấy mẫu giữa các IMU.
+
 ## Thứ tự ưu tiên và lịch dự kiến
 
 | Thời gian dự kiến | Công việc | Bằng chứng phải có trước khi chuyển bước |

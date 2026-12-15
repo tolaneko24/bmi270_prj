@@ -34,6 +34,14 @@ từng hạng mục ở [STATUS](STATUS.md); nhật ký ở [TEST_LOG](TEST_LOG.
   (có thể lên 4 nếu cần khoanh lỗi), nguồn dưới tải, bus theo chiều dài bó dây,
   số lỗi và tính toàn vẹn truyền. Chưa thay đường chạy CRC, AHRS hoặc curve.
 
+**Phương án đã chốt: polling trước.** Firmware bài cặp đọc STATUS để biết
+mẫu accel/gyro sẵn sàng. Thử cùng nguyên tắc ở hệ tám node, đánh giá số bản ghi
+từng node, khoảng thời gian giữa các lần đọc và lỗi phiên theo tiêu chí công bố
+trước. Nếu không đạt do vòng đọc phát hiện mẫu muộn, thử **INT1 data-ready** ở
+N0+N1: ghi thời điểm ISR nhận ngắt, đọc SPI ngoài ISR và ghi thời điểm đọc để so
+độ trễ. Chưa triển khai INT1, chưa đo thử và chưa cấp GPIO cho nó. INT1 không
+tự đồng bộ lấy mẫu, sửa lỗi bus hoặc chống đầy bộ đệm.
+
 Dữ liệu gốc để ngoài Git, theo chính sách repo. Mỗi cặp lưu version firmware/logger,
 slot→module, điều kiện đo, kết luận tách theo đọc/bias/giữ đúng kênh, vị trí file
 và SHA-256 khi đã review; giữ cả lượt không đạt. Sửa [STATUS](STATUS.md),

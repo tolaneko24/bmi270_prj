@@ -31,6 +31,16 @@ trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá th�
 
 ## Dây, vật tư và gá
 
+**Hàng phụ của module V1.3:** mô tả sản phẩm gọi `SCX`/`SDX` ở hàng ba chân là
+clock/data của giao tiếp phụ AUX; chưa đối chiếu schematic của breakout. Trên
+chính chip BMI270, Bosch gọi các chân AUX là `ASCx`/`ASDx`, còn `SCx`/`SDx`
+là clock/data của giao tiếp chính. AUX có thể giao tiếp I²C với cảm biến ngoài,
+ví dụ BMM150. `INT2` là chân ngắt cấu hình thứ hai, có thể báo data-ready hoặc
+ngưỡng FIFO giống INT1. Dùng đúng hàng chính `SDA/MOSI` và `SCL/SCLK` đã thử;
+để cả ba chân hàng phụ không nối và chừa INT1 của hàng chính để thử khi cần.
+Nguồn: [Bosch §7.1 và §7.3](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf#page=138)
+và [bảng ánh xạ ngắt](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf#page=112).
+
 Bài [hai CS V2](../Tung/Tung_07_Test_bon_cap_SPI.md) giữ MISO10/MOSI11/SCK12
 và 3V3/GND chung. Tám dây CS riêng theo thứ tự N0…N7: **GPIO4/5/6/7/15/16/17/18**
 (liền nhau tại đầu J1). Đánh nhãn CS0…CS7 ở cả hai đầu. Mapping này đã đưa

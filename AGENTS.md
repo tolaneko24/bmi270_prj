@@ -19,6 +19,8 @@ Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
 sửa nguồn. I²C chỉ còn trong lịch sử (2127a5768230b6bf90e18765c4b6a6a5c214a26f).
 Đọc docs/STATUS.md cho trạng thái từng cặp, docs/SPI_PAIR_PILOT.md cho cách chấm.
+Quyết định hiện hành: dùng polling STATUS trước; INT1 chỉ thử khi phép đo cho
+thấy polling không đáp ứng. Chưa đấu INT1 hoặc hàng phụ SCX/SDX/INT2.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
 Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên

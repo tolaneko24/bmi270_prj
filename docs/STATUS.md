@@ -6,6 +6,9 @@
 ## Hiện hành: kiểm bốn cặp SPI, gộp luôn bias và xoay riêng
 
 - [x] USER-DECISION: dùng chân phù hợp với DevKit/module thay vì bám pinout của bo tự thiết kế trong đề cương. Kiểm N0+N1, N2+N3, N4+N5, N6+N7 theo cùng quy trình.
+- [x] USER-DECISION: ưu tiên polling (đọc thanh ghi STATUS qua SPI) cho bài cặp
+  và hệ tám node. Giữ polling nếu đạt phép kiểm; INT1 là phương án dự phòng khi
+  phép đo chỉ ra giới hạn do polling. Chưa cần dây INT1; để chân dễ tiếp cận.
 - [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
   Bài cặp V2 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/5/6/7/15/16/17/18
   theo thứ tự vật lý đầu J1. V2 đã kiểm chọn đúng từng CS bằng host, chưa xác nhận trên phần cứng.

@@ -1,5 +1,13 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 15/12/2026 — quyết định polling trước, INT1 dự phòng
+
+USER-DECISION: ưu tiên polling cho cặp và hệ tám node, giữ nếu phép đo đạt;
+nếu điểm nghẽn là phát hiện mẫu bằng polling, thử INT1 và so số đo trước khi mở
+rộng. Ghi chú riêng tên chân in ở hàng phụ của module V1.3 và tên chân trên IC.
+Cập nhật tài liệu; không đổi firmware, không thử phần cứng trong bước này.
+
+
 ## 15/12/2026 — B5.1 V2, CS theo thứ tự đầu J1
 
 - USER-DECISION: ưu tiên đi dây cho đủ tám module, không cần giữ GPIO13/14 cho

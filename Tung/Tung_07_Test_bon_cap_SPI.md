@@ -34,7 +34,9 @@ Mỗi module có **một dây CS riêng**. Tám chân CS nằm liền nhau trên
 
 Đây là bảng chân của **firmware bài cặp mới (V2)**. Nếu đã đấu N0/N1 theo hướng
 dẫn cũ GPIO13/14, rút USB và chuyển hai dây CS sang GPIO4/5 trước khi chạy.
-Bài một module `esp32s3_spi_one` vẫn dùng GPIO13. Chưa dùng INT1/INT2/SCX/SDX.
+Bài một module `esp32s3_spi_one` vẫn dùng GPIO13. Dùng polling, để trống ô
+INT1 và cả hàng phụ SCX/SDX/INT2; không đưa dây SPI chính sang hàng phụ.
+Giữ chân INT1 dễ tiếp cận để thử khi cần. [Giải thích tên chân](../docs/HARDWARE_BOM.md#dây-vật-tư-và-gá).
 Khi cắm lại USB, có thể đo 3,3 V ngay trên hai module trước khi chạy; đừng chạm dây trong pha tĩnh.
 
 ## 2. Build và nạp một lần, rồi ghi cặp đầu tiên
