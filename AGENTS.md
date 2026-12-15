@@ -12,7 +12,8 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
 Bước hiện tại: [bốn cặp SPI](Tung/Tung_07_Test_bon_cap_SPI.md), mặc định env
 esp32s3_spi_pair (src/spi_pair.cpp + capture_spi_pair.py). Dùng chung MISO10/MOSI11/SCK12,
-hai CS độc lập GPIO13/14. Bài cặp mới có code + host test, chưa build/nạp/đo thật.
+CS cố định theo N0…N7: GPIO4/5/6/7/15/16/17/18, liền nhau ở J1. Firmware V2 giữ
+sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, chưa build/nạp/đo thật.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
@@ -130,7 +131,9 @@ B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa tr�
 B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac, không thayB4.6/PR#1/main.
 B4.8 ở feat/b4-8-ekf từe6f6c87; đã có BOM/bàn giao trước đó, không đổi nhánh cũ.
 B5.0 ở feat/b5-0-spi-one từ2127a57; pilot ASCII riêng, không CRC/bias/AHRS.
-SPI v2 dùng MISO10/MOSI11/SCK12/CS13, mode0/1MHz, UART115200; chưa sơ đồ8CS cuối.
+SPI **một node B5.0 v2** dùng MISO10/MOSI11/SCK12/CS13, mode0/1MHz, UART115200.
+SPI **bài cặp B5.1 V2** dùng chân CS theo node, xem include/spi_node_pins.h;
+chưa xác nhận nguồn/bus hoặc hệ tám node thật.
 Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.

@@ -3,10 +3,15 @@
 Hướng dẫn thao tác: [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md). Trạng thái từng cặp và
 từng hạng mục ở [STATUS](STATUS.md); nhật ký ở [TEST_LOG](TEST_LOG.md).
 
-- Kiến trúc pilot: chung SCK12/MOSI11/MISO10, CS13 cho slot chẵn và CS14 cho slot lẻ,
-  SPI mode 0 ở 1 MHz, accel/gyro ODR 100 Hz, ±4 g/±500 °/s. GPIO14 có trên DevKitC-1
-  ([Espressif, bảng J1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block));
-  đây là mapping kiểm ngắn, thay được trong firmware, chưa phê duyệt sơ đồ tám CS.
+- Kiến trúc pilot V2: chung SCK12/MOSI11/MISO10, SPI mode 0 ở 1 MHz, accel/gyro
+  ODR 100 Hz, ±4 g/±500 °/s. CS N0…N7 = **4, 5, 6, 7, 15, 16, 17, 18**,
+  tám vị trí liên tiếp 4–11 trên đầu J1 ([DevKit v1.0](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html#header-block),
+  [v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block)).
+  [Khai báo chân](../include/spi_node_pins.h) dùng chung được cho firmware tám node sau này.
+  Firmware kéo toàn bộ CS lên HIGH trước khi khởi tạo SPI; mỗi lượt chỉ đọc hai node.
+  Firmware phản hồi CS đã chọn trong bản tin mở phiên `BMI270_PAIR_V2`; logger từ chối
+  nếu các chân báo về sai hoặc firmware vẫn là V1 (CS13/14). Không xác thực đấu dây vật lý
+  chỉ bằng bản tin này.
 - `esp32s3_spi_pair` build riêng `src/spi_pair.cpp`; giữ `esp32s3_spi_one` độc lập.
   Hai đối tượng Bosch `bmi2_dev` cùng bus, mỗi cái điều khiển một CS. Cấu hình và
   CHIP_ID/INTERNAL_STATUS/ERR_REG được đọc lại trước và sau khi ghi. CHIP_ID chung

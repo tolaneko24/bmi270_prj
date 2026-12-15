@@ -6,7 +6,7 @@
   build/nạp ESP32 và chưa đo cặp thật; [bài hai CS](SPI_PAIR_PILOT.md).
 - SPI-002: pilot cặp dùng ASCII460800, chưa CRC. Kiểm thiếu dòng bằng seq/tổng của MCU
   không xác nhận không lỗi bit hoặc không mất mẫu bên trong IMU.
-- SPI-003: GPIO10–14 là mapping bài pilot. Chưa mapping tám CS, nguồn đủ tải,
+- SPI-003: ba chân SPI chung GPIO10–12; tám CS GPIO4/5/6/7/15/16/17/18 đã đưa vào bài cặp V2, chưa thử thật. Chưa kiểm nguồn đủ tải,
   VDDIO/harness cuối. Nếu xoay kéo cả hai hoặc yếu quá, motion gate có thể không đạt
   dù cả hai đọc được; giữ file và xem bias, đọc, xoay theo từng hạng mục.
 - STATE-001: hướng dẫn/code/host không thay thế thao tác thật. Xác nhận thao tác

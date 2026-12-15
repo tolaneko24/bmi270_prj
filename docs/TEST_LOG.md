@@ -1,5 +1,16 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 15/12/2026 — B5.1 V2, CS theo thứ tự đầu J1
+
+- USER-DECISION: ưu tiên đi dây cho đủ tám module, không cần giữ GPIO13/14 cho
+  N0/N1. CS N0…N7 = GPIO4/5/6/7/15/16/17/18; MISO10/MOSI11/SCK12 giữ nguyên.
+- CODE + HOST: chọn CS theo node trong lệnh PAIR; kiểm bốn cặp với bảng GPIO
+  được kiểm độc lập trong emulator, đảm bảo các CS khác ở HIGH. Logger kiểm
+  số GPIO và từ chối phiên V1 hoặc sai chân. 145 test host đạt, trong đó 16 test nhóm SPI.
+- **Chưa thực hiện:** build/nạp ESP32 với V2, thử bốn cặp trên phần cứng, hoặc
+  thu tám node trong cùng phiên. Giữ nguyên các kết quả một module cũ.
+
+
 ## 15/12/2026 — B5.1, gộp kiểm hai CS và bias theo cặp
 
 - USER-DECISION: bốn cặp N0+N1, N2+N3, N4+N5, N6+N7 chung quy trình; chọn GPIO

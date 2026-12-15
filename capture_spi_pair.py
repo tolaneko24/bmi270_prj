@@ -10,7 +10,8 @@ import time
 from pathlib import Path
 
 BAUD = 460800
-FW = "BMI270_PAIR_V1"
+FW = "BMI270_PAIR_V2"
+NODE_CS = (4, 5, 6, 7, 15, 16, 17, 18)
 DURATIONS = (3, 20, 20, 10, 10)
 BASES = {"01": 0, "23": 2, "45": 4, "67": 6}
 READ_RATE = (80.0, 120.0)  # Screening gates for this pilot, not Bosch specifications.
@@ -50,9 +51,14 @@ class Run:
     def add(self, line):
         p = line.split(",")
         if not self.started:
-            if p[:3] == ["B", FW, self.token]:
-                if p != ["B", FW, self.token, str(self.base), str(self.base + 1)]:
+            if len(p) >= 3 and p[0] == "B" and p[2] == self.token:
+                if p[1] != FW:
+                    raise ValueError(f"Firmware {p[1]} cũ/khác phiên bản. Nạp lại esp32s3_spi_pair.")
+                if len(p) != 7 or p[3:5] != [str(self.base), str(self.base + 1)]:
                     raise ValueError("firmware pair mismatch")
+                expected_cs = [str(pin) for pin in NODE_CS[self.base:self.base + 2]]
+                if p[5:7] != expected_cs:
+                    raise ValueError(f"firmware CS mapping mismatch: {p[5:7]} vs {expected_cs}")
                 self.started = True
             return
         if p[0] == "P":
@@ -125,7 +131,7 @@ class Run:
             rails = sum(v in (-32768, 32767) for r in records for v in r[4])
             checks = {s: self.infos.get((s, slot)) for s in ("pre", "post")}
             per_node[f"N{self.base + slot}"] = {
-                "cs_gpio": 13 + slot, "counts": counts, "mcu_read_hz": rates,
+                "cs_gpio": NODE_CS[self.base + slot], "counts": counts, "mcu_read_hz": rates,
                 "raw_rail_values": rails, "readback": checks,
                 "read_gate": range_ok and rails == 0 and all(c and c["pass"] for c in checks.values()),
                 "bias_candidate_dps": fit, "verify_residual_dps": residual,
@@ -147,7 +153,9 @@ class Run:
                      and self.end["counts"] == [len(r) for r in self.records])
         return {
             "pair": self.pair, "session": self.token, "firmware_protocol": FW,
-            "wiring": {"miso": 10, "mosi": 11, "sck": 12, "cs_a": 13, "cs_b": 14},
+            "wiring": {"miso": 10, "mosi": 11, "sck": 12,
+                       "cs_a": NODE_CS[self.base], "cs_b": NODE_CS[self.base + 1],
+                       "firmware_mapping_confirmed": self.started},
             "odr_hz": 100, "spi_hz": 1000000, "serial_baud": BAUD, "end": self.end,
             "firmware_failures": self.failures, "sequence_and_end_gate": completed,
             "read_gate": completed and all(n["read_gate"] for n in per_node.values()),

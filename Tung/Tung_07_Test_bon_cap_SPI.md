@@ -21,15 +21,21 @@ Nếu `Get-Item` không thấy `platformio.ini`, vào đúng thư mục gốc re
 
 Rút USB trước khi gắn/thay dây. Có thể chia năm đường chung trên breadboard; mỗi CS đi một dây riêng. Đặt hai module riêng trên bàn để xoay một cái mà không kéo cái còn lại.
 
-| Chân trên module | Node số chẵn: N0/N2/N4/N6 | Node số lẻ: N1/N3/N5/N7 |
-|---|---|---|
-| VCC, GND | 3V3, GND | 3V3, GND chung |
-| ADD/MISO | GPIO10 | GPIO10 |
-| SDA/MOSI | GPIO11 | GPIO11 |
-| SCL/SCLK | GPIO12 | GPIO12 |
-| CS | **GPIO13** | **GPIO14** |
+Dùng chung **3V3, GND, ADD/MISO → GPIO10, SDA/MOSI → GPIO11, SCL/SCLK → GPIO12**.
+Mỗi module có **một dây CS riêng**. Tám chân CS nằm liền nhau trên đầu J1 của DevKit,
+đọc **số GPIO in cạnh chân** thay vì đếm vị trí từ đầu hàng.
 
-Chưa dùng INT1/INT2/SCX/SDX. Đây là mapping cố định của **bài hai CS**, không phải sơ đồ tám chân CS sau cùng. Khi cắm lại USB, có thể đo 3,3 V ngay trên hai module trước khi chạy; đừng chạm dây trong hai pha tĩnh.
+| Cặp | CS node đầu | CS node sau |
+|---|---|---|
+| 01 | N0 → **GPIO4** | N1 → **GPIO5** |
+| 23 | N2 → GPIO6 | N3 → GPIO7 |
+| 45 | N4 → GPIO15 | N5 → GPIO16 |
+| 67 | N6 → GPIO17 | N7 → GPIO18 |
+
+Đây là bảng chân của **firmware bài cặp mới (V2)**. Nếu đã đấu N0/N1 theo hướng
+dẫn cũ GPIO13/14, rút USB và chuyển hai dây CS sang GPIO4/5 trước khi chạy.
+Bài một module `esp32s3_spi_one` vẫn dùng GPIO13. Chưa dùng INT1/INT2/SCX/SDX.
+Khi cắm lại USB, có thể đo 3,3 V ngay trên hai module trước khi chạy; đừng chạm dây trong pha tĩnh.
 
 ## 2. Build và nạp một lần, rồi ghi cặp đầu tiên
 
@@ -66,7 +72,7 @@ py .\capture_spi_pair.py --port $port --pair 01 --out .\data\spi_pair_01_01
 
 Đợi hướng dẫn trên terminal. **3 giây chuẩn bị → BIAS 20 giây → VERIFY 20 giây**: giữ yên **cả hai**. Khi hiện **XOAY N0**, chỉ xoay N0 qua lại nhẹ vài lần trong 10 giây, rồi làm tương tự với **XOAY N1**. Dừng xoay khi chuyển pha. Đây là kiểm đúng kênh, không cần kê góc H/L. Đợi dòng **SAVED** rồi rút USB trước khi thay sang cặp khác.
 
-Nếu cặp 01 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware, cùng dây, không nạp lại**. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 01 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.
+Nếu cặp 01 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware và cùng các đường chung**. Đấu lại hai dây CS theo bảng của từng cặp; không cần nạp lại giữa các cặp. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 01 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.
 
 ```powershell
 py .\capture_spi_pair.py --port $port --pair 23 --out .\data\spi_pair_23_01
@@ -74,7 +80,7 @@ py .\capture_spi_pair.py --port $port --pair 45 --out .\data\spi_pair_45_01
 py .\capture_spi_pair.py --port $port --pair 67 --out .\data\spi_pair_67_01
 ```
 
-**Thay đúng cặp module giữa hai lệnh**, không dán chạy cả khối. Nếu thử lại, đổi hậu tố `_01` thành `_02`. Tên lệnh không tự xác nhận module vật lý nào được cắm. Nếu cổng đổi sau khi cắm lại, chạy `pio device list` và đặt lại `$port`.
+**Rút USB, thay đúng cặp module và cắm CS đúng chân giữa hai lệnh.** Chỉ chạy lệnh của cặp đã đấu. Nếu thử lại, đổi hậu tố `_01` thành `_02`. Tên lệnh không tự xác nhận module vật lý nào được cắm. Nếu cổng đổi sau khi cắm lại, chạy `pio device list` và đặt lại `$port`.
 
 ## 3. Kết quả mong muốn và file cần gửi
 

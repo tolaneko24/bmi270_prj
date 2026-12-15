@@ -7,9 +7,10 @@
 #include "esp_timer.h"
 #include "bmi270.h"
 #include "spi_port.h"
+#include "spi_node_pins.h"
 
 namespace {
-constexpr int MISO_PIN=10, MOSI_PIN=11, SCK_PIN=12, CS_A=13, CS_B=14;
+constexpr char PROTOCOL[]="BMI270_PAIR_V2";
 constexpr uint32_t SPI_HZ=1000000, BAUD=460800;
 constexpr uint32_t PHASE_US[]={3000000,20000000,20000000,10000000,10000000};
 constexpr uint64_t NO_DATA_US=1000000;
@@ -20,7 +21,7 @@ struct Node {
     uint32_t seq;
     uint64_t last_good;
 };
-Node nodes[2]={{{&bus,CS_A,SPI_HZ},{},0,0},{{&bus,CS_B,SPI_HZ},{},0,0}};
+Node nodes[2]={};
 char session[9]={};
 int phase=-1;
 uint64_t phase_start=0;
@@ -115,8 +116,12 @@ void handle(const char* cmd) {
     for (const char* p=cmd+7; *p; ++p) if (!std::isxdigit(static_cast<unsigned char>(*p))) return;
     memcpy(session,cmd+7,sizeof(session));
     const int first=cmd[5]-'0';
-    for (auto& n:nodes) n.seq=0;
-    Serial.printf("B,BMI270_PAIR_V1,%s,%d,%d\n",session,first,first+1);
+    for (int i=0;i<2;++i) {
+        nodes[i].port={&bus,tung_pins::CS[first+i],SPI_HZ};
+        nodes[i].seq=0;
+    }
+    Serial.printf("B,%s,%s,%d,%d,%u,%u\n",PROTOCOL,session,first,first+1,
+        unsigned(nodes[0].port.cs),unsigned(nodes[1].port.cs));
     for (int i=0;i<2;++i) if (!initialize(i)) { finish("init_failed",i); return; }
     startPhase(0);
 }
@@ -165,13 +170,13 @@ bool sample(int slot) {
 
 void setup() {
     Serial.begin(BAUD);
-    // Drive both inactive before initializing either chip; CS is software controlled.
-    for (auto& n:nodes) {
-        pinMode(n.port.cs,OUTPUT);
-        digitalWrite(n.port.cs,HIGH);
+    // Deselect all planned nodes before the first SPI clock, including the six not under test.
+    for (uint8_t cs:tung_pins::CS) {
+        pinMode(cs,OUTPUT);
+        digitalWrite(cs,HIGH);
     }
-    bus.begin(SCK_PIN,MISO_PIN,MOSI_PIN,-1);
-    Serial.println("R,BMI270_PAIR_V1");
+    bus.begin(tung_pins::SCK,tung_pins::MISO,tung_pins::MOSI,-1);
+    Serial.printf("R,%s\n",PROTOCOL);
 }
 
 void loop() {

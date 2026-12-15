@@ -7,7 +7,9 @@
 
 - [x] USER-DECISION: dùng chân phù hợp với DevKit/module thay vì bám pinout của bo tự thiết kế trong đề cương. Kiểm N0+N1, N2+N3, N4+N5, N6+N7 theo cùng quy trình.
 - [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
-  Mapping pilot giữ MISO10/MOSI11/SCK12, CS13 chẵn/CS14 lẻ; chưa phải mapping tám node.
+  Bài cặp V2 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/5/6/7/15/16/17/18
+  theo thứ tự vật lý đầu J1. V2 đã kiểm chọn đúng từng CS bằng host, chưa xác nhận trên phần cứng.
+  Bài cặp V1 cũ dùng GPIO13/14; không trộn logger và firmware V1/V2.
 - [ ] Chưa build ESP32, chưa nạp firmware **hai node**, chưa có số đo nguồn tải hai node hay file thực nghiệm của các cặp dưới đây.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
@@ -56,7 +58,7 @@ căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện*
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
 **Bước tiếp:** làm cặp N0+N1 trước theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md).
-Giữ nguyên hai CS để lần lượt thay sang ba cặp còn lại. Nếu chỉ đấu được một module,
+Giữ ba dây bus, đổi hai dây CS đúng chân của từng cặp. Nếu chỉ đấu được một module,
 [Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) là đường dự phòng để đo bias riêng;
 không yêu cầu làm cả hai quy trình cho cùng node. Sau cùng đo lại bias trên hệ đã lắp.
 Các mục bên dưới là mốc trước, giữ đúng phạm vi bằng chứng tại lúc ghi.

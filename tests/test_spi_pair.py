@@ -40,12 +40,15 @@ class PairTests(unittest.TestCase):
         return self.run_model.report()
 
     def test_all_four_labels_and_both_independent_slots(self):
-        for pair in ("01", "23", "45", "67"):
+        for pair, cs in {"01": (4, 5), "23": (6, 7), "45": (15, 16), "67": (17, 18)}.items():
             with self.subTest(pair=pair):
                 r = self.parse(self.transcript(pair=pair), pair)
                 self.assertTrue(r["read_gate"])
                 self.assertEqual(list(r["nodes"]), [f"N{x}" for x in pair])
                 a, b = r["nodes"].values()
+                self.assertEqual((a["cs_gpio"], b["cs_gpio"]), cs)
+                self.assertEqual((r["wiring"]["cs_a"], r["wiring"]["cs_b"]), cs)
+                self.assertTrue(r["wiring"]["firmware_mapping_confirmed"])
                 self.assertGreater(a["bias_candidate_dps"][0], 0)
                 self.assertLess(b["bias_candidate_dps"][0], 0)
                 self.assertTrue(a["static_bias_gate"] and b["static_bias_gate"])
@@ -74,3 +77,15 @@ class PairTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reset"):
             self.parse(lines[:i] + lines[:1] + lines[i:])
         self.assertFalse(self.parse(lines[:-1])["read_gate"])
+
+    def test_old_firmware_or_wrong_cs_map_stops_before_collecting_data(self):
+        lines = self.transcript()
+        start = next(i for i, line in enumerate(lines) if line.startswith("B,"))
+        old = lines[start].replace("PAIR_V2", "PAIR_V1").rsplit(",", 2)[0]
+        bad_pin = lines[start].rsplit(",", 1)[0] + ",14"
+        for row, expected in ((old, "Nạp lại"), (bad_pin, "CS mapping mismatch")):
+            with self.subTest(row=row):
+                with self.assertRaisesRegex(ValueError, expected):
+                    self.parse(lines[:start] + [row] + lines[start+1:])
+                self.assertFalse(self.run_model.started)
+                self.assertEqual(self.run_model.records, [[], []])

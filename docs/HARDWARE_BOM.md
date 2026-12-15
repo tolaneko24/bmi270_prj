@@ -31,10 +31,10 @@ trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá th�
 
 ## Dây, vật tư và gá
 
-Bài [hai CS](../Tung/Tung_07_Test_bon_cap_SPI.md) giữ MISO10/MOSI11/SCK12.
-Dùng chung 3V3/GND và ba đường SPI, thêm CS14 riêng cho module thứ hai
-(CS13 dành cho module thứ nhất). Bài cặp chưa chạy mạch thật; chưa chốt
-sơ đồ tám CS, chưa duyệt nguồn hoặc chiều dài dây dưới tải.
+Bài [hai CS V2](../Tung/Tung_07_Test_bon_cap_SPI.md) giữ MISO10/MOSI11/SCK12
+và 3V3/GND chung. Tám dây CS riêng theo thứ tự N0…N7: **GPIO4/5/6/7/15/16/17/18**
+(liền nhau tại đầu J1). Đánh nhãn CS0…CS7 ở cả hai đầu. Mapping này đã đưa
+vào bài cặp; chưa thử trên mạch thật, chưa kiểm nguồn hoặc bus với bó dây cuối.
 
 Bài đầu dùng [Dupont, một SPI](../Tung/Tung_06_Test_tung_module_SPI.md): 3V3/GND,
 MISO10/MOSI11/SCK12/CS13 theo thứ tự header; INT/aux để trống. Đây chỉ là mapping pilot, chưa tám CS
@@ -176,7 +176,7 @@ Nguồn mắc song song, GND chung. CS0…CS7 là tám sợi riêng đi từ ESP
 tương ứng và có thể nằm trong cùng bó dọc. Sợi CSi kết thúc tại Ni, không nối với
 CS khác và không đưa MISO của module trước vào MOSI của module sau. Với tám CS
 trực tiếp và hai dây nguồn, ESP32→N0 cần 13 sợi; N0→N1 còn 12, N1→N2 còn 11,
-N6→N7 còn 6. Chưa chốt mapping tám CS hoặc chiều dài dây. Kiểm MISO nhả bus khi
+N6→N7 còn 6. Đã chọn GPIO cho tám CS; chưa kiểm tải hoặc chốt chiều dài dây. Kiểm MISO nhả bus khi
 CS không được chọn trên breakout thật, và kiểm cấp nguồn/đọc SPI từ hai node
 trước khi nhân lên tám. Đây là [SPI dùng CS riêng](https://www.analog.com/en/resources/analog-dialogue/articles/introduction-to-spi-interface.html),
 không phải daisy-chain dữ liệu qua IC.

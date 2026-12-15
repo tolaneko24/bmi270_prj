@@ -29,7 +29,8 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 
 N0…N7 đã qua kiểm riêng. Gộp ba thao tác vào [bài cặp](SPI_PAIR_PILOT.md): đọc
 qua hai CS, bias/verify của cả hai và hai lượt xoay riêng. Mặc định làm N0+N1
-trước, sau đó N2+N3, N4+N5, N6+N7 bằng cùng firmware và cùng cách đấu.
+trước, sau đó N2+N3, N4+N5, N6+N7 bằng cùng firmware và ba dây bus chung.
+CS cố định theo node (GPIO4/5/6/7/15/16/17/18), đổi hai dây CS theo cặp để giữ cách đánh nhãn cho hệ tám node.
 Cả bốn cặp vẫn **chưa thực hiện trên phần cứng**; xem bảng trạng thái ở [STATUS](STATUS.md).
 Sau các cặp, chuyển qua nhiều node cùng lúc; dùng mốc 4 để khoanh lỗi nếu cần trước khi lên 8.
 Không bắt đo lại một lượt bias riêng nếu đã có kết quả cặp đạt và đủ file.
