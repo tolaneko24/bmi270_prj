@@ -12,14 +12,14 @@
 - [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
   Bài cặp V3 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/5/6/7/15/16/17/18
   theo thứ tự vật lý đầu J1. Đã kiểm bốn cặp mới và nhãn CSV/cue trên host,
-  chưa xác nhận thu dữ liệu trên phần cứng. Firmware và logger của bài cặp phải cùng V3.
+  firmware và logger của bài cặp phải cùng V3. Cặp 02 đã có lượt đo tĩnh thật.
 - [x] USER LOG 17/12: đã pull V3 tới `c94c2f1`; PlatformIO báo Upload
   `esp32s3_spi_pair SUCCESS` sau 47,52 giây, có dòng reset RTS.
-- [ ] Chưa có số đo nguồn tải hai node hay file thực nghiệm của các cặp dưới đây.
+- [ ] Chưa có số đo nguồn khi cả hai node chạy; chưa hoàn tất bài xoay riêng hoặc đo đủ bốn cặp.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|
-| N0 + N2 | Chưa thực hiện | Chưa thực hiện theo cặp | Chưa thực hiện | Chưa nhận file |
+| N0 + N2 | Đạt đọc SPI, 6.083 / 6.025 bản ghi | Đạt bias tĩnh cả hai | Chưa thực hiện: cả hai nằm yên | [Đối chiếu phiên 483de67d](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md), file gốc `review` |
 | N1 + N3 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
 | N4 + N6 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
 | N5 + N7 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
@@ -62,7 +62,7 @@ căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện*
 - [ ] Bias N1…N7, CRC SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-**Bước tiếp:** làm cặp N0+N2 trước theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md).
+**Bước tiếp:** khi tách được module, làm lại cặp N0+N2 để kiểm xoay riêng theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md). Có thể thu tĩnh các cặp khác trong lúc chuẩn bị dây.
 Giữ ba dây bus, đổi hai dây CS đúng chân của từng cặp. Nếu chỉ đấu được một module,
 [Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) là đường dự phòng để đo bias riêng;
 không yêu cầu làm cả hai quy trình cho cùng node. Sau cùng đo lại bias trên hệ đã lắp.

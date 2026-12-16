@@ -14,7 +14,7 @@ Cập nhật 17/12/2026. Thư mục này viết cho **bạn đọc hiểu và th
 | Hiểu căn cứ kết luận và các file cần giữ | [Tung_04_Kiem_chung_va_luu_ket_qua.md](Tung_04_Kiem_chung_va_luu_ket_qua.md) |
 | Xem vật tư, dây và đế fomex | [Tung_05_Vat_tu_va_de_ga.md](Tung_05_Vat_tu_va_de_ga.md) |
 
-**Đọc file01 rồi làm file07.** Đã kiểm cả tám module khi cắm riêng; bốn cặp chưa đo thật. Bước mới chỉ được
+**Đọc file01 rồi làm file07.** Đã kiểm cả tám module khi cắm riêng; cặp 02 đã đạt đọc và bias tĩnh, chưa kiểm xoay riêng. Bước mới chỉ được
 hướng dẫn mà chưa có report hoặc xác nhận đã làm luôn ghi **chưa thực hiện**.
 Mình sẽ cập nhật cả thư mục này và hồ sơ kỹ thuật khi có thông tin/kết quả mới trong
 phiên làm việc. Agent vẫn dùng AGENTS.md và docs/ để kiểm nguồn/bằng chứng chi tiết.

@@ -21,3 +21,10 @@ cấu hình này. Điều đó chưa chứng minh các module đấu đúng ho�
 ESP32. Nếu PowerShell báo `pio is not recognized`, lệnh PlatformIO chưa chạy;
 mở **PlatformIO → New Terminal** trong VS Code rồi chạy lại. Xem
 [hướng dẫn lệnh đầy đủ](../Tung_07_Test_bon_cap_SPI.md).
+
+## Cắm hai module chung một bo, không xoay riêng, vì sao report ghi `review`?
+
+Bài test có ba phần: đọc SPI, bias tĩnh và kiểm xoay riêng. Để cả hai nằm yên
+vẫn dùng được dữ liệu đọc và bias. Pha xoay cần một module chuyển động trong
+khi module còn lại đứng yên, nên lần này chưa thực hiện phần đó. `review`
+không có nghĩa là lỗi SPI. Xem [ví dụ cặp 02](../../docs/evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).

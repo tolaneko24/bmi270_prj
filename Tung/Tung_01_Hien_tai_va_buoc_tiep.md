@@ -27,8 +27,9 @@ Cập nhật 17/12/2026.
 ## Bạn làm được ngay
 
 **Làm [bài bốn cặp SPI](Tung_07_Test_bon_cap_SPI.md), bắt đầu N0+N2.** Mỗi lượt
-kiểm hai CS, lấy và kiểm lại bias cho cả hai, rồi xoay riêng từng module. Chưa có
-cặp nào có file đo. Bạn đã gửi log Upload V3 thành công, có thể bắt đầu ghi cặp 02.
+kiểm hai CS, lấy và kiểm lại bias cho cả hai, rồi xoay riêng từng module. Cặp 02
+đã đạt đọc và bias tĩnh; bạn giữ yên cả hai nên còn thiếu kiểm xoay riêng.
+Khi có dây nối rời, đo lại 02 và lưu vào thư mục lượt mới.
 N0 đã có bias đo riêng; không cần lặp cả hai quy trình
 cho cùng node. Nếu chưa chia được dây, [bài một module](Tung_06_Test_tung_module_SPI.md)
 là cách dự phòng.

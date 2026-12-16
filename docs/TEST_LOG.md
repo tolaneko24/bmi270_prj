@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 17/12/2026 — Cặp 02 đạt đọc và bias tĩnh; chưa thử xoay riêng
+
+[Đối chiếu phiên 483de67d](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md): ba file khớp,
+12.108 bản ghi, seq liên tục, hai readback đạt. Bias tĩnh đạt cho cả hai node.
+Người dùng giữ yên cả hai module trên cùng bo trong hai pha xoay, nên giữ nguyên
+`review` và không đánh dấu đạt cách ly động. Chưa đổi firmware.
+
 ## 17/12/2026 — Upload bài hai node từ máy người dùng
 
 Log Git của người dùng đã fast-forward lên `c94c2f1`. Log PlatformIO sau đó

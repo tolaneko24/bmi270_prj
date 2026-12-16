@@ -111,7 +111,9 @@ CODE + HOST: firmware và logger đã kiểm bằng hai chip giả lập độc 
 hai node trong sơ đồ CS 4/5/6/7/15/16/17/18; kiểm GPIO trong mô phỏng, chưa xác nhận
 đấu dây hoặc đo mạch thật. Không đổi E-B5.0
 về kiểm riêng tám module. USER LOG 17/12: Upload `esp32s3_spi_pair` thành công,
-không chứng minh sensor đã đọc được. Bốn cặp 02/13/46/57: **chưa đo thật**, gồm đọc/CS,
-bias/verify và xoay riêng; chưa có bằng chứng để ghi kết quả thực nghiệm ở ba mục này.
+không chứng minh sensor đã đọc được. **Cặp 02 đã đo thật và đạt đọc, bias tĩnh**:
+[12.108 bản ghi được đối chiếu](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).
+Xoay riêng chưa thực hiện vì hai module cắm chung bo; giữ `review`. Chưa có dữ
+liệu đo các cặp 13/46/57.
 Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
 Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.
