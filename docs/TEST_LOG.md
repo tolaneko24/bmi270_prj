@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 17/12/2026 — Upload bài hai node từ máy người dùng
+
+Log Git của người dùng đã fast-forward lên `c94c2f1`. Log PlatformIO sau đó
+báo `Hard resetting via RTS pin...` và `esp32s3_spi_pair SUCCESS`, 47,52 s.
+Xác nhận mốc Upload theo log người dùng; chưa có log SPI hoặc report đo cặp.
+
+
 ## B5.1 V3 — bốn cặp thuận tiện cho dây bo test
 
 - USER-DECISION: đổi sang N0+N2, N1+N3, N4+N6, N5+N7. CS theo từng node,

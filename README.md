@@ -6,8 +6,9 @@ Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ
 **Bước hiện tại: [kiểm bốn cặp SPI và đo bias](Tung/Tung_07_Test_bon_cap_SPI.md).**
 Nhánh `feat/b5-0-spi-one`. Cả tám module đã qua kiểm riêng trên SPI v2; N0 có bias
 sơ bộ được đối chiếu. Mặc định PlatformIO chọn `esp32s3_spi_pair`; env SPI một node
-vẫn chọn riêng được. Pilot hai CS đã kiểm bằng mô phỏng host; **chưa build ESP32,
-nạp hay thử hai module thật**. Xem [STATUS](docs/STATUS.md) để biết kết quả từng cặp.
+vẫn chọn riêng được. Pilot hai CS đã kiểm trên host; log máy người dùng báo Upload
+thành công. **Chưa có dữ liệu đo cặp.** Xem [STATUS](docs/STATUS.md) và
+[hỏi đáp đồ án](Tung/Hoi_dap_do_an/README.md).
 Firmware I²C giữ trong lịch sử; Bosch, CRC và EKF vẫn ở repo.
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Bản phần cứng đã kiểm trước đó là

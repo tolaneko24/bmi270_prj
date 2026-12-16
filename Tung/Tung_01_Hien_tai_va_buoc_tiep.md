@@ -1,6 +1,6 @@
 # Tung — hiện tại và bước tiếp
 
-Cập nhật 15/12/2026.
+Cập nhật 17/12/2026.
 
 ## Hiện có gì?
 
@@ -28,7 +28,8 @@ Cập nhật 15/12/2026.
 
 **Làm [bài bốn cặp SPI](Tung_07_Test_bon_cap_SPI.md), bắt đầu N0+N2.** Mỗi lượt
 kiểm hai CS, lấy và kiểm lại bias cho cả hai, rồi xoay riêng từng module. Chưa có
-cặp nào được chạy thật. N0 đã có bias đo riêng; không cần lặp cả hai quy trình
+cặp nào có file đo. Bạn đã gửi log Upload V3 thành công, có thể bắt đầu ghi cặp 02.
+N0 đã có bias đo riêng; không cần lặp cả hai quy trình
 cho cùng node. Nếu chưa chia được dây, [bài một module](Tung_06_Test_tung_module_SPI.md)
 là cách dự phòng.
 

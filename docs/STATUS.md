@@ -1,4 +1,4 @@
-# Trạng thái hiện tại — 15/12/2026
+# Trạng thái hiện tại — 17/12/2026
 
 [Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
 ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
@@ -12,8 +12,10 @@
 - [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
   Bài cặp V3 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/5/6/7/15/16/17/18
   theo thứ tự vật lý đầu J1. Đã kiểm bốn cặp mới và nhãn CSV/cue trên host,
-  chưa xác nhận trên phần cứng. Firmware và logger của bài cặp phải cùng V3.
-- [ ] Chưa build ESP32, chưa nạp firmware **hai node**, chưa có số đo nguồn tải hai node hay file thực nghiệm của các cặp dưới đây.
+  chưa xác nhận thu dữ liệu trên phần cứng. Firmware và logger của bài cặp phải cùng V3.
+- [x] USER LOG 17/12: đã pull V3 tới `c94c2f1`; PlatformIO báo Upload
+  `esp32s3_spi_pair SUCCESS` sau 47,52 giây, có dòng reset RTS.
+- [ ] Chưa có số đo nguồn tải hai node hay file thực nghiệm của các cặp dưới đây.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|

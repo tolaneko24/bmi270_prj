@@ -2,7 +2,8 @@
 
 **Bắt đầu N0 + N2 (`--pair 02`).** Bài này kiểm hai module có đọc đúng qua hai chân CS và khi xoay một module, tín hiệu thay đổi ở đúng node. Cùng lượt đo, Python lấy bias gyro riêng cho từng node, rồi kiểm trên đoạn tĩnh mới.
 
-**Trạng thái:** mã đã kiểm trên PC bằng mô phỏng hai chip; cả bốn cặp trên mạch thật vẫn **chưa thực hiện**. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
+**Trạng thái:** đã kiểm trên PC bằng mô phỏng hai chip, đã có log Upload V3 thành công;
+cả bốn cặp trên mạch thật vẫn **chưa thực hiện**. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
 
 ## 1. Cập nhật và đấu hai module
 

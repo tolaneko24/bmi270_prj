@@ -13,7 +13,8 @@ Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
 Bước hiện tại: [bốn cặp SPI](Tung/Tung_07_Test_bon_cap_SPI.md), mặc định env
 esp32s3_spi_pair (src/spi_pair.cpp + capture_spi_pair.py). Dùng chung MISO10/MOSI11/SCK12,
 CS cố định theo N0…N7: GPIO4/5/6/7/15/16/17/18, liền nhau ở J1. Firmware V3 giữ
-sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, chưa build/nạp/đo thật.
+sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, người dùng đã gửi
+log Upload thành công 17/12, chưa đo cặp thật.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
@@ -23,7 +24,10 @@ Quyết định hiện hành: dùng polling STATUS trước; INT1 chỉ thử kh
 thấy polling không đáp ứng. Chưa đấu INT1 hoặc hàng phụ SCX/SDX/INT2.
 Lộ trình hiện hành từ 11/12 ở docs/ROADMAP_2026_12.md; nguồn/ý nghĩa tham số và
 cách hướng dẫn/chấm bài ở docs/VALIDATION_REFERENCE_POLICY.md.
-Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md. Giữ tên
+Từ12/12 có **Tung/** dành riêng cho người dùng: đọc Tung/README.md.
+Từ17/12, lưu câu hỏi và lời giải thích kỹ thuật liên quan đến đồ án vào
+Tung/Hoi_dap_do_an/ theo chủ đề; cập nhật mục lục khi thêm chủ đề. Ghi phiên bản
+áp dụng nếu cần và tách câu hỏi lý thuyết khỏi bằng chứng phép đo. Giữ tên
 Tung + nội dung, tiếng Việt, file ngắn theo nhu cầu; không chép nhật ký/chi tiết
 agent sang đó. Khi tiến độ/vật tư/cách chạy đổi, tự cập nhật file đọc cho Tung
 cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không để hai nơi lệch trạng thái.
