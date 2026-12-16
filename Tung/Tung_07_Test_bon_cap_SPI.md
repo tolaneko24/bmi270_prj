@@ -2,8 +2,8 @@
 
 **Bắt đầu N0 + N2 (`--pair 02`).** Bài này kiểm hai module có đọc đúng qua hai chân CS và khi xoay một module, tín hiệu thay đổi ở đúng node. Cùng lượt đo, Python lấy bias gyro riêng cho từng node, rồi kiểm trên đoạn tĩnh mới.
 
-**Trạng thái:** cặp 02 đã đạt đọc SPI và bias tĩnh; chưa kiểm xoay riêng vì hai
-module cắm cùng bo. Ba cặp còn lại chưa đo. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
+**Trạng thái:** cặp 02 đã đạt đọc SPI và bias tĩnh. Lượt có chuyển động cho thấy
+hai module đều phản ứng; chưa đạt kiểm xoay riêng. Ba cặp còn lại chưa đo. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
 
 ## 1. Cập nhật và đấu hai module
 
@@ -76,8 +76,9 @@ py .\capture_spi_pair.py --port $port --pair 02 --out .\data\spi_pair_02_01
 
 Đợi hướng dẫn trên terminal. **3 giây chuẩn bị → BIAS 20 giây → VERIFY 20 giây**: giữ yên **cả hai**. Khi hiện **XOAY N0**, chỉ xoay N0 qua lại nhẹ vài lần trong 10 giây, rồi làm tương tự với **XOAY N2**. Dừng xoay khi chuyển pha. Đây là kiểm đúng kênh, không cần kê góc H/L. Đợi dòng **SAVED** rồi rút USB trước khi thay sang cặp khác.
 
-Lượt 02 đã được đối chiếu: `review` do giữ yên cả hai trong pha xoay. Khi tách
-được hai module, chạy lại lần 02 với `--out .\data\spi_pair_02_02`. Nếu chưa tách
+Hai lượt cặp 02 đã được đối chiếu: lượt tĩnh giữ yên hai module, lượt có chuyển
+động ghi nhận cả hai cùng phản ứng; cả hai vẫn `review`. Khi tách được hai module,
+chạy lại với `--out .\data\spi_pair_02_03` (hoặc một thư mục mới). Nếu chưa tách
 được, vẫn có thể lấy dữ liệu đọc/bias các cặp khác; giữ trạng thái chưa thử xoay.
 
 Nếu cặp 02 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware và cùng các đường chung**. Đấu lại hai dây CS theo bảng của từng cặp; không cần nạp lại giữa các cặp. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 02 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.

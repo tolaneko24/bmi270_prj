@@ -25,3 +25,13 @@ clock/data ở hàng phụ là SCX/SDX; Bosch gọi cặp AUX trên chip là ASC
 Nhãn module và tên chân IC cần phân biệt. Cách đấu hiện tại dùng SPI chính,
 để trống cả hàng phụ SCX/SDX/INT2.
 [Nguồn: Bosch, sơ đồ AUX](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf#page=138).
+
+## BMI270 mua rẻ có hoạt động đúng nguyên lý không?
+
+Xem dữ liệu trước, đừng kết luận theo giá. Đặt yên trên bàn thì độ lớn accel
+gần 1 g và tốc độ quay sau bù gần 0 °/s. Khi xoay, gyro phải phản ứng. Cặp N0+N2
+đã cho thấy các dấu hiệu đó trong [phiên dd9775df](../../docs/evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md).
+Mã chip 0x24 và đọc được mẫu là bằng chứng hoạt động tương thích ở phép thử này,
+không xác thực chính hãng hay độ chính xác. Muốn kiểm độ đúng cần mốc độc lập,
+chẳng hạn góc đã biết; muốn kiểm đọc đúng riêng từng node thì chỉ xoay một module,
+giữ module còn lại đứng yên.

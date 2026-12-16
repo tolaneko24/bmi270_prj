@@ -3,8 +3,9 @@
 ## Hiện tại — B5.1
 
 - SPI-001: tám module đã qua kiểm riêng. Firmware hai CS đã kiểm host, và log
-  máy người dùng báo Upload đạt 17/12. Cặp 02 đạt đọc và bias tĩnh; chưa kiểm
-  xoay riêng vì gắn chung bo. [Kết quả](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).
+  máy người dùng báo Upload đạt 17/12. Cặp 02 đạt đọc và bias tĩnh; chưa đạt bài
+  xoay riêng: lượt tĩnh giữ yên, [lượt chuyển động](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md)
+  có tín hiệu lớn ở cả hai node. Cần thử với hai module tách rời.
 - SPI-002: pilot cặp dùng ASCII460800, chưa CRC. Kiểm thiếu dòng bằng seq/tổng của MCU
   không xác nhận không lỗi bit hoặc không mất mẫu bên trong IMU.
 - SPI-003: ba chân SPI chung GPIO10–12; tám CS GPIO4/5/6/7/15/16/17/18 đã đưa vào bài cặp V3, chưa thử thật. Chưa kiểm nguồn đủ tải,
