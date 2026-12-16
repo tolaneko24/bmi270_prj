@@ -114,7 +114,7 @@ về kiểm riêng tám module. USER LOG 17/12: Upload `esp32s3_spi_pair` thành
 không chứng minh sensor đã đọc được. **Cặp 02 đã đo thật và đạt đọc, bias tĩnh**:
 [12.108 bản ghi được đối chiếu](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).
 Lượt giữ yên chưa thực hiện xoay riêng. [Lượt chuyển động dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md)
-có 12.107 bản ghi; cả hai gyro phản ứng nhưng chưa đạt gate xoay riêng. Cả hai
+có 12.107 bản ghi; hai gyro phản ứng khi xoay chung bo, chưa thực hiện xoay riêng. Cả hai
 report gốc là `review`. Chưa có dữ liệu đo cặp 13/46/57.
 Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
 Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.

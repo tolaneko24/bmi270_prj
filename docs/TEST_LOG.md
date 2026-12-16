@@ -1,10 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
-## 17/12/2026 — Cặp 02 có tín hiệu khi xoay, chưa đạt cách ly động
+## 17/12/2026 — Cặp 02 phản ứng khi xoay chung bo
 
 [Phiên dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md): đối chiếu ba file,
 12.107 bản ghi. Hai node đạt đọc và bias tĩnh. Gia tốc khi đứng yên xấp xỉ 1 g;
-gyro hai node tăng trong cả hai pha xoay nên gate xoay riêng vẫn không đạt.
+gyro hai node tăng khi xoay cả bo (người dùng xác nhận). Hai pha này kiểm được
+phản ứng khi xoay chung; bài xoay riêng chưa thực hiện, giữ report gốc `review`.
 Không dùng để xác thực nguồn gốc linh kiện hoặc đo độ chính xác tuyệt đối.
 
 ## 17/12/2026 — Cặp 02 đạt đọc và bias tĩnh; chưa thử xoay riêng

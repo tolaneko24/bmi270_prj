@@ -1,9 +1,9 @@
 # B5.1 V3 — N0 + N2 có tín hiệu khi xoay, phiên dd9775df
 
 **Kết luận:** Đọc SPI và bias tĩnh đạt lại; hai module đều phản ứng khi xoay.
-Gate cách ly động chưa đạt do hai node đều có tín hiệu quay lớn trong cả hai
-pha. Báo cáo `review`. Mẫu này phù hợp với việc chuyển động chung, nhưng cách
-gá/thao tác của phiên này chưa được xác nhận riêng. Phiên trước
+Người dùng xác nhận hai module gắn trên cùng một bo và xoay cả bo. Hai node
+cùng báo tốc độ quay là kết quả mong đợi. Bài xoay riêng chưa thực hiện; logger
+vẫn ghi `review` vì áp tiêu chí một node xoay, một node yên. Phiên trước
 [483de67d](B5_1_SPI_PAIR_02_STATIC_REVIEW.md) là lượt giữ yên đã xác nhận.
 
 Ba file nhận 17/12/2026: xác minh hash serial/CSV khớp report, đối chiếu 12.107
@@ -20,8 +20,8 @@ có lỗi firmware hoặc rail theo log. Số bản ghi: 6.083 ở N0 và 6.024 
 
 Độ lớn gia tốc được tính từ ba trục, quy đổi ở dải ±4 g theo
 [datasheet Bosch](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf#page=12).
-Hai giá trị P95 của node lẽ ra đứng yên lớn hơn ngưỡng pilot 5 °/s, nên phiên
-này không xác nhận cách ly. Các dữ liệu phù hợp hoạt động cơ bản của IMU; không
+Hai pha trong file mang tên “xoay N0/N2”, nhưng thao tác thực tế là xoay chung
+bo. Tiêu chí P95 dưới 5 °/s dành cho node đứng yên không áp dụng cho thao tác này. Các dữ liệu phù hợp hoạt động cơ bản của IMU; không
 xác minh hàng chính hãng, độ đúng góc, đồng bộ lấy mẫu hoặc hiệu năng đủ tám node.
 
 | File nhận | SHA-256 |
