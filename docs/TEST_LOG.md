@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Lỗi slot 0 cặp 13 lặp lại
+
+[Hai lượt thử lại](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) đều khớp file và
+dừng với `-3` ở slot 0/GPIO5, không tới N3. Người dùng xác nhận đã thử thay
+N1 bằng N0 từng hoạt động. Bước khoanh lỗi: chỉ cắm N0, so CS GPIO5 và GPIO4,
+giữ nguyên nguồn/GND/bus SPI. Chưa quy lỗi cho module hay chân ESP32.
+
 ## 18/12/2026 — Cặp 13 dừng ở khởi tạo N1
 
 [Phiên 5e674711](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md): ba file khớp, đúng V3,

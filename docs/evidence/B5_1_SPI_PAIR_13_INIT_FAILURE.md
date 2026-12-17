@@ -24,3 +24,33 @@ cắm lại và đo cặp 13 với thư mục `spi_pair_13_02` hoặc một tên
 Nếu vẫn lỗi slot 0, có thể thay N1 bằng một module đã đọc được để khoanh vùng
 đường đấu GPIO5; lượt thay module là kiểm chẩn đoán, không ghi nhận là dữ liệu N1.
 Không nạp lại chỉ vì lỗi này: log đã nhận đúng phiên bản và lệnh.
+
+## Hai lượt thử lại
+
+Các phiên `33a52999` và `91cd9a48` đều nhận đúng cặp 13, kết thúc
+`init_failed` ở slot 0/GPIO5 với `-3`, 0 mẫu. Hai bộ serial/CSV đều khớp hash
+trong report. Người dùng xác nhận đã thay bằng module N0 từng đọc được mà vẫn
+lỗi; log ghi slot logic, không xác thực module vật lý trong từng lượt. Kết quả
+chưa đủ để kết luận hỏng N1 hay hỏng GPIO5.
+
+| File nhận | SHA-256 |
+|---|---|
+| `serial(8).txt` | `fe5ae6323865ace3654cae523aad215e489b4cdcd29d043a0547c7468935f34b` |
+| `samples(8).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
+| `report(8).json` | `76db1a5db0ca86dd323604d8ce86c950ff970d2fe9cdf0daca376ef664e4c701` |
+| `serial(9).txt` | `53af82dd6c390f0eb5fc007eb61a740aeb64c98a05bff02df0af798698ea590e` |
+| `samples(9).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
+| `report(9).json` | `7972138cbeb7f8bc2c8773ad2e1987c3bccfc729c36215a85689cc54a0c54939` |
+
+### Thử khoanh lỗi tiếp theo
+
+1. Rút USB, tháo hẳn N3 khỏi bus. Giữ riêng module N0 đã biết hoạt động ở vị
+   trí slot 0 với CS GPIO5; giữ nguồn, GND và ba dây SPI. Chạy cặp 13 với tên
+   thư mục chẩn đoán mới. Nếu có `I,pre,0,36,1,0,1` và lỗi chuyển sang slot 1,
+   N0 đã khởi tạo được qua GPIO5; slot 1 lỗi là dự kiến vì không cắm node thứ hai.
+   Khi đó kiểm cách đấu N3 và ảnh hưởng lên bus/nguồn lúc cắm hai module.
+2. Nếu vẫn lỗi slot 0, rút USB rồi chuyển **chỉ dây CS** của N0 từ GPIO5 sang
+   GPIO4 và chạy cặp 02. Lỗi chuyển sang slot 1 nghĩa là giao tiếp hoạt động
+   trên GPIO4; kiểm jumper, vị trí tiếp xúc/hàng cắm và đường CS qua GPIO5.
+   Nếu cả hai cấu hình đều lỗi slot 0, ưu tiên kiểm lại nguồn, GND và bus chung.
+   Các lượt này chỉ khoanh lỗi, không tính làm kết quả đo cặp.
