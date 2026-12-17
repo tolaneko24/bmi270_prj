@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Đối chứng GPIO4 qua slot 0
+
+[Phiên 95de23c0](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) đọc ID 0x24 và
+khởi tạo slot 0 (GPIO4) thành công, lỗi chuyển sang slot 1. Đây là lượt
+khoanh lỗi, không có mẫu. So với các lượt GPIO5 dừng ở slot 0, cần ưu tiên
+kiểm dây và tiếp xúc GPIO5; chưa kết luận GPIO5 hỏng.
+
 ## 18/12/2026 — Lượt 9ad2911d vẫn dừng slot 0 qua GPIO5
 
 [Bộ file mới của cặp 13](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) có đúng V3,

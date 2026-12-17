@@ -69,3 +69,25 @@ chuyển CS sang GPIO4 và chạy `--pair 02`. Ghi nhận kết quả slot 0, kh
 | `serial(10).txt` | `c48e6696378597ad2320150a266dda76ed50d94fe707a4a2ac16d949704cc35c` |
 | `samples(10).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
 | `report(10).json` | `a8f0e2d8335a89a5019d15d024ac11088a29f46b4d13fab582890fbff4730565` |
+
+### Đối chứng GPIO4 — phiên `95de23c0`
+
+Ba file khớp. Phiên cặp 02 chọn CS GPIO4/GPIO6 và ghi
+`I,pre,0,36,1,0,1`: slot 0 qua khởi tạo, ID `0x24`.
+Sau đó phiên dừng ở slot 1 với `F,init,1,-3`. Nếu slot 1 cố ý để trống
+theo phép thử, đây là kết quả dự kiến. CSV không có mẫu vì firmware chỉ
+bắt đầu thu sau khi cả hai slot khởi tạo xong, nên không đánh dấu test cặp đạt.
+
+Kết quả đối chiếu với `9ad2911d` khoanh vùng đường CS GPIO5 nếu module, nguồn
+và bus chung được giữ nguyên. Chưa đủ để kết luận chân ESP32 hỏng. Bước tiếp:
+rút USB, dùng dây CS đã đọc được trên GPIO4 cắm vào đúng chân ghi GPIO5
+(thay dây/hàng bo test nếu cần), chỉ để N0, chạy lại `--pair 13` ở thư mục
+`diag_n0_cs5_02` hoặc tên mới. Nếu slot 0 qua và dừng ở slot 1 thì mới
+gắn lại đúng N1/N3 để thu cặp; nếu vẫn lỗi slot 0, kiểm tiếp xúc/đường dây
+GPIO5 trước khi cân nhắc đổi chân.
+
+| File nhận | SHA-256 |
+|---|---|
+| `serial(20261217-201435).txt` | `ab0bb9d6f7a72789182287d10dafe65b3bfe0c48ef7d08038f72b639a5a255d7` |
+| `samples(20261217-201435).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
+| `report(20261217-201435).json` | `ace3144af52ecfe2cad66d0628d0d712667894c37d10044b23e56488e11414d3` |
