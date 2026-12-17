@@ -78,3 +78,17 @@ py -m serial.tools.miniterm COM5 250000 --echo --eol LF
 Gõ `PROBE,7` rồi Enter, chờ dòng `CS_PROBE`. Thoát Miniterm theo tổ hợp phím
 hiện trên màn hình (mặc định Ctrl+]). Miniterm chỉ mở cổng serial, không thay
 PlatformIO để build hoặc nạp firmware.
+
+### Nếu monitor trả về `CS_PROBE,INVALID_GPIO`
+
+Đây là lệnh bị từ chối khi đọc tham số, trước khi truy cập SPI. GPIO7 thuộc
+bảng chân được phép thử; chưa kết luận lỗi cảm biến hay chân GPIO từ dòng này.
+Thoát Miniterm để nhả COM5, rồi gửi đúng byte ASCII và LF bằng PowerShell:
+
+```powershell
+py -c "import serial,time; s=serial.Serial('COM5',250000,timeout=4); time.sleep(2); s.reset_input_buffer(); s.write(b'\nPROBE,7\n'); s.flush(); print(s.read(512).decode('ascii','replace')); s.close()"
+```
+
+LF đầu giúp kết thúc dòng cũ nếu còn sót. Xem dòng `CS_PROBE` cuối: GPIO7 OK
+hoặc FAIL là kết quả thử; nếu vẫn INVALID_GPIO, giữ toàn bộ output để so với
+bản firmware đã nạp.
