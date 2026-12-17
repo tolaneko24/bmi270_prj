@@ -28,3 +28,18 @@ Bài test có ba phần: đọc SPI, bias tĩnh và kiểm xoay riêng. Để c�
 vẫn dùng được dữ liệu đọc và bias. Pha xoay cần một module chuyển động trong
 khi module còn lại đứng yên, nên lần này chưa thực hiện phần đó. `review`
 không có nghĩa là lỗi SPI. Xem [ví dụ cặp 02](../../docs/evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).
+
+## `failed`, `FAILED` và `firmware_failures` nghĩa là gì?
+
+- **`SAVED: … | failed`** từ logger: phiên đo có lỗi hoặc không kết thúc hợp
+  lệ. Mở `report.json`, xem `error` trước; nếu là `null`, xem `end.reason`,
+  `end.slot` và `firmware_failures`. Ví dụ, `init_failed` là lỗi khởi tạo;
+  `no_data` là không có mẫu mới trong thời gian chờ; `stopped` là phiên đã
+  dừng. `slot` 0/1 là node đầu/sau trong cặp. Lưu file và xem nguyên nhân
+  trước khi quy lỗi cho cảm biến.
+- **`firmware_failures: []`** chỉ là danh sách trống: không có dòng lỗi do
+  firmware gửi trong log. Vẫn xem `status` và các mục ở trên.
+- **`[FAILED]`** sau `pio run`: xem dòng lỗi cụ thể phía trên để biết lỗi
+  build hay upload. Dòng tổng kết riêng không đủ để xác định nguyên nhân.
+- **`review`**: phiên đã kết thúc hợp lệ nhưng chưa đạt đủ kiểm tra. Ví dụ,
+  cặp 02 đặt cùng bo và xoay chung chỉ kiểm được phản ứng khi xoay chung.
