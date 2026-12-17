@@ -19,6 +19,7 @@ struct PilotSerial {
     void begin(uint32_t value){baud=value;}
     int available(){return int(input.size());}
     int read(){int c=input.front();input.pop_front();return c;}
+    size_t write(const uint8_t* p,size_t len){output.append(reinterpret_cast<const char*>(p),len);return len;}
     void println(const char* p){output+=p;output+='\n';}
     void printf(const char* fmt,...){
         char buffer[2048];va_list args;va_start(args,fmt);

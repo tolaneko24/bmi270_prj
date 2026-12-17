@@ -1,0 +1,126 @@
+"""SPI8 cross-language firmware/logger check against an emulated bus."""
+import csv
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from capture_spi_eight import capture
+from protocol8 import cobs_decode, cobs_encode
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ByteSerial:
+    def __init__(self, wire):
+        self.wire = wire
+        self.position = 0
+        self.elapsed = 0
+        self.command = b""
+
+    def write(self, data):
+        self.command += data
+        return len(data)
+
+    @property
+    def in_waiting(self):
+        return min(73, len(self.wire)-self.position)
+
+    def clock(self):
+        return self.elapsed
+
+    def read(self, size):
+        self.elapsed += .0005 if self.in_waiting else .2
+        result = self.wire[self.position:self.position+size]
+        self.position += len(result)
+        return result
+
+
+@unittest.skipUnless(shutil.which("gcc") and shutil.which("g++"), "host compilers unavailable")
+class SPIEightTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        work = Path(cls.tmp.name)
+        cls.program = work/"spi_eight"
+        api = ROOT/"lib/BoschBMI270SensorAPI/src"
+        objs = []
+        for source in ("bmi2", "bmi270"):
+            obj = work/(source+".o")
+            subprocess.run(["gcc", "-std=c99", "-I", api, "-c", api/(source+".c"), "-o", obj], check=True)
+            objs.append(obj)
+        subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
+                        "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
+                        "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
+                        *objs, "-o", cls.program], check=True)
+        cls.normal = cls.run_firmware("normal")
+
+    @classmethod
+    def run_firmware(cls, mode):
+        return subprocess.run([cls.program, mode], check=True, capture_output=True).stdout
+
+    def run_capture(self, wire=None, nonce=0x1234abcd):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = Path(tmp.name)/"data"
+        port = ByteSerial(self.normal if wire is None else wire)
+        report = capture(port, out, nonce, port.clock, lambda _: None)
+        return report, out, port
+
+    def test_distinct_device_data_and_30s_transport(self):
+        report, out, port = self.run_capture()
+        self.assertEqual(port.command, b"\nRUN8,1234abcd\n")
+        self.assertEqual(report["status"], "complete", report)
+        self.assertEqual((out/"serial.bin").read_bytes(), self.normal)
+        seen = {}
+        ticks_n0 = []
+        with (out/"samples.csv").open(newline="") as data:
+            for row in csv.DictReader(data):
+                if row["node"] == "0":
+                    ticks_n0.append(int(row["sensor_time_ticks"]))
+                seen.setdefault(int(row["node"]), set()).add(int(row["gx_raw"]))
+        self.assertEqual(seen, {node: {-50+node} for node in range(8)})
+        self.assertTrue(any(right < left for left, right in zip(ticks_n0, ticks_n0[1:])))
+        self.assertTrue(all(r["zero_sensor_counter_deltas"] == 0 for r in report["nodes"].values()))
+        self.assertTrue(all(r["max_sensor_delta_ticks"] < 384 for r in report["nodes"].values()))
+
+    def test_no_data_status_and_invalid_chip_identify_node(self):
+        for mode, reason, node in (("bad_chip", "init_failed", 6),
+                                   ("disconnect", "status_error", 7),
+                                   ("stall", "no_data", 4)):
+            with self.subTest(mode=mode):
+                report, _, _ = self.run_capture(self.run_firmware(mode))
+                self.assertEqual(report["status"], "failed")
+                self.assertEqual(report["run_end"]["reason"], reason)
+                self.assertEqual(report["run_end"]["node"], node)
+                self.assertEqual(report["nodes"]["N0"]["records"] > 0, mode != "bad_chip")
+
+    def test_uart_faults_and_session_mismatch_fail(self):
+        blocks = self.normal.split(b"\0")
+        body = bytearray(cobs_decode(blocks[3]))
+        body[-5] ^= 1
+        corrupt = b"\0".join(blocks[:3]+[cobs_encode(body)]+blocks[4:])
+        missing = b"\0".join(blocks[:3]+blocks[4:])
+        for wire, nonce, error in ((corrupt, 0x1234abcd, "CRC mismatch"),
+                                    (missing, 0x1234abcd, "missing/duplicate packet"),
+                                    (self.normal, 12, "session mismatch"),
+                                    (b"R,BMI270_PAIR_V3\n", 0x1234abcd, "no SPI8 START"),
+                                    (self.normal[:-40], 0x1234abcd, "no SPI8 END")):
+            with self.subTest(error=error):
+                report, out, _ = self.run_capture(wire, nonce)
+                self.assertEqual(report["status"], "failed")
+                self.assertIn(error, report["error"])
+                self.assertTrue((out/"report.json").is_file())
+
+    def test_existing_output_is_kept(self):
+        _, path, _ = self.run_capture()
+        original = (path/"report.json").read_bytes()
+        with self.assertRaises(FileExistsError):
+            capture(ByteSerial(b""), path, 12)
+        self.assertEqual((path/"report.json").read_bytes(), original)
+
+
+if __name__ == "__main__":
+    unittest.main()

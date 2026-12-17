@@ -1,0 +1,98 @@
+// Exercise the real sketch and Bosch API against independent emulated SPI devices.
+#define TUNG_PAIR_TEST
+#include "../src/spi_eight.cpp"
+#include <cassert>
+#include <cstdio>
+#include <string>
+
+PilotSerial Serial;
+static uint64_t clock_us=0;
+static int selected=-1;
+static constexpr int physical_cs[]={4,8,6,7,15,16,17,18};
+static bool configured[8]={};
+static bool deselected[8]={};
+static std::string mode;
+
+struct Chip { uint8_t regs[256]={}; uint64_t last=0; uint32_t counter=0; };
+static Chip chips[8];
+static int nodeForPin(int pin) {
+    for (int i=0;i<8;++i) if (physical_cs[i]==pin) return i;
+    assert(false && "Unexpected CS GPIO");
+    return -1;
+}
+static void assertAllDeselected() {
+    for (int i=0;i<8;++i) assert(configured[i] && deselected[i]);
+}
+void pinMode(int pin,int mode_value) {
+    assert(mode_value==OUTPUT);
+    configured[nodeForPin(pin)]=true;
+}
+void digitalWrite(int pin,int state) {
+    const int node=nodeForPin(pin);
+    if (state==LOW) {
+        assert(selected==-1);
+        assertAllDeselected();
+        selected=node;
+        deselected[node]=false;
+    } else {
+        assert(selected==-1 || selected==node);
+        selected=-1;
+        deselected[node]=true;
+    }
+}
+void delay(uint32_t ms){clock_us+=uint64_t(ms)*1000;}
+void delayMicroseconds(uint32_t us){clock_us+=us;}
+int64_t esp_timer_get_time(){return int64_t(clock_us);}
+
+static void set16(Chip& chip,int reg,int value) {
+    chip.regs[reg]=uint8_t(value);
+    chip.regs[reg+1]=uint8_t(uint16_t(value)>>8);
+}
+uint8_t chipRead(uint8_t addr) {
+    assert(selected>=0);
+    clock_us+=8; // 1 MHz simulated byte clock; no emulated UART contention.
+    auto& chip=chips[selected];
+    if (addr==0x03) {
+        if (mode=="disconnect" && selected==7 && nodes[7].seq>30) return 255;
+        if (mode=="stall" && selected==4 && nodes[4].seq>30) return 0;
+        return (chip.regs[0x7d]&6)==6 && clock_us-chip.last>=10000 ? 0xc0:0;
+    }
+    if (addr==0x0c) {
+        chip.last=clock_us;
+        set16(chip,0x10,8192);
+        set16(chip,0x12,-50+selected);
+    }
+    if (addr==0x18) chip.counter=uint32_t((clock_us-start)*256/10000)+0xfff000u;
+    if (addr>=0x18 && addr<=0x1a) return uint8_t(chip.counter>>((addr-0x18)*8));
+    return chip.regs[addr];
+}
+void chipWrite(uint8_t addr,uint8_t value) {
+    assert(selected>=0);
+    clock_us+=8;
+    auto& chip=chips[selected];
+    chip.regs[addr]=value;
+    if (addr==0x7e && value==0xb6) {
+        const uint8_t id=chip.regs[0];
+        memset(chip.regs,0,sizeof(chip.regs));
+        chip.regs[0]=id;
+        chip.regs[0x7c]=1;
+        chip.regs[0x11]=0x20;
+        chip.regs[0x12]=8;
+    }
+    if (addr==0x59 && value==1) chip.regs[0x21]=1;
+}
+int main(int argc,char** argv) {
+    mode=argc>1?argv[1]:"normal";
+    for (auto& chip:chips) chip.regs[0]=0x24;
+    if (mode=="bad_chip") chips[6].regs[0]=0x42;
+    setup();
+    assert(Serial.baud==250000);
+    assertAllDeselected();
+    for (char c:std::string("RUN8,1234abcd\n")) Serial.input.push_back(uint8_t(c));
+    loop();
+    const uint64_t limit=clock_us+32000000;
+    while (running && clock_us<limit) loop();
+    assert(!running && selected==-1);
+    assertAllDeselected();
+    return fwrite(Serial.output.data(),1,Serial.output.size(),stdout)==Serial.output.size()?0:1;
+}

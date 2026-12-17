@@ -1,6 +1,6 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 15/12/2026. Đây là BOM vật tư/kế hoạch lắp, **chưa kiểm hệ 8 node đồng thời**.
+Cập nhật 18/12/2026. Đây là BOM vật tư/kế hoạch lắp; probe đạt 8/8, chưa thu đồng thời.
 [Ước lượng dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md): 45,5 cm giữa tâm hai đầu,
 dải khoảng 50–55 cm. Đo lại sau khi lắp; chưa chốt chiều dài dây. Không dùng 7×5 cm
 trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.
@@ -9,8 +9,8 @@ trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá th�
 
 - USER-REPORTED11/12: có đủ **8 BMI270 hỗ trợ SPI**, ESP32-S3 N16R8 và **fomex**.
   Tám module đã qua kiểm SPI riêng lẻ; [nhật ký](TEST_LOG.md) ghi kết quả và mapping từng lượt.
-- USER-REPORTED18/12: đã có đủ dây để lắp và đo tám node. Chưa xác nhận
-  đủ từng loại/màu trong đơn hoặc log khi cắm đủ tám module.
+- LOG 18/12: đã có đủ dây, 8 CS đều OK khi cả tám node gắn chung. Người dùng đo
+  3V3–GND trên bo không thấy sụt áp lúc probe. Chưa có số đo khi thu tám node.
 - USER-REPORTED12/12: có Dupont/đồng hồ, header đã hàn, nhãn chân đúng ảnh.
   Đã báo đo được 3,3 V trên cả tám BMI270; chưa kiểm nguồn khi chạy cùng lúc.
 - USER-REPORTED13/12: đã đặt ống co nhiệt và đã hàn header đực trên module.
@@ -45,7 +45,8 @@ và [bảng ánh xạ ngắt](https://www.bosch-sensortec.com/media/boschsensort
 Bài [hai CS V3](../Tung/Tung_07_Test_bon_cap_SPI.md) giữ MISO10/MOSI11/SCK12
 và 3V3/GND chung. Tám dây CS riêng theo thứ tự N0…N7: **GPIO4/8/6/7/15/16/17/18**
 (cùng đầu J1; GPIO8 thay GPIO5 cho N1). Đánh nhãn CS0…CS7 ở cả hai đầu. Mapping này đã đưa
-vào bài cặp 02/13/46/57; chưa thử trên mạch thật, chưa kiểm nguồn hoặc bus với bó dây cuối.
+vào bài cặp 02/13/46/57 và đã qua probe khi đủ tám node gắn chung; chưa xác nhận
+nguồn/bus dưới tải thu 8 luồng hoặc chiều dài bó dây cuối.
 
 Bài đầu dùng [Dupont, một SPI](../Tung/Tung_06_Test_tung_module_SPI.md): 3V3/GND,
 MISO10/MOSI11/SCK12/CS13 theo thứ tự header; INT/aux để trống. Đây chỉ là mapping pilot, chưa tám CS

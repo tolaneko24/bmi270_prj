@@ -14,12 +14,15 @@ không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
-Bước hiện tại: [tiền kiểm tám node gắn chung](Tung/Tung_08_Probe_tam_node.md), mặc định env
-esp32s3_spi_pair (src/spi_pair.cpp + capture_spi_pair.py). Dùng chung MISO10/MOSI11/SCK12,
+Bước hiện tại: [thu tĩnh tám node](Tung/Tung_09_Thu_tam_node_SPI.md), env chọn rõ
+esp32s3_spi_eight (src/spi_eight.cpp + capture_spi_eight.py). Bài cặp vẫn mặc định
+esp32s3_spi_pair. Dùng chung MISO10/MOSI11/SCK12,
 CS cố định theo N0…N7: GPIO4/8/6/7/15/16/17/18, ở J1; N1 chuyển sang GPIO8 sau đối chứng GPIO5/7. Firmware V3 giữ
 sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, người dùng đã gửi
 log Upload thành công 17/12. Cả bốn cặp đã đạt đọc/bias, 46 đạt khi đo lại;
-đủ dây để gắn tám module, chưa xác nhận PROBE,ALL đủ tám hoặc thu tám luồng.
+log PROBE,ALL đạt 8/8 khi đủ tám module gắn chung. User đo 3V3–GND trên bo không thấy
+sụt áp ở tiền kiểm. B5.2 đã có code/host; chưa có upload, thu tám luồng thật
+hoặc số đo nguồn khi thu. Không suy đồng bộ ADC từ timestamp đọc MCU.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
@@ -131,7 +134,7 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
 - Không yêu cầu đo lại X/Y đã đạt sơ bộ nếu không có thay đổi hoặc câu hỏi kiểm chứng mới.
 - Kiểm phù hợp thay đổi: `py -m unittest discover -s tests -v` cho codec/session/firmware
   logic. Bài dùng g++ chạy actual main với mocks, không phải ESP32 build/flash.
-- Hai env SPI ở gốc repo chọn nguồn tách biệt. Test SPI compile sketch
+- Ba env SPI ở gốc repo chọn nguồn tách biệt. Test SPI compile sketch
   với mô phỏng host; test CRC phát lại vector host của I²C V2 trong tests/fixtures.
   Kiểm host không thay ESP32 build/flash hoặc dữ liệu bo thật.
 - Ghi PASS/FAIL/skip và phạm vi. Không nới ngưỡng QC chỉ để PASS.
@@ -189,4 +192,3 @@ live EKF, latency, covariance consistency hoặc 8 SPI thật; không gọi đ�
 Giữ complementary làm baseline để so sánh; EKF triển khai trên PC trước, không
 mặc định chuyển tính toán lên ESP32. Đọc docs/PLAN_EKF.md trước bước bộ lọc.
 Không ghi EKF đã hoàn thành chỉ từ kế hoạch hoặc 104 tests của baseline cũ.
-

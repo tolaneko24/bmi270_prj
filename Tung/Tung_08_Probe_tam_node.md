@@ -1,5 +1,8 @@
 # Tung — kiểm đường SPI khi gắn đủ tám BMI270
 
+**Đã làm ngày 18/12:** log 8/8 CS OK; bạn đo 3V3–GND trên bo không thấy sụt áp
+lúc tiền kiểm. [Tiếp theo: thu 30 giây từ tám node](Tung_09_Thu_tam_node_SPI.md).
+
 Cả bốn cặp đo riêng đạt đọc SPI và bias tĩnh. Bước này kiểm tám đường CS
 **khi đủ tám module đang cắm**. Không cần xoay. Tắt nguồn/USB trước khi lắp
 hoặc đổi dây. Để trống INT1 và hàng SCX/SDX/INT2.

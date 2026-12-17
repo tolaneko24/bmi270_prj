@@ -1,10 +1,11 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-Cập nhật 17/12: dùng [hướng dẫn mẫu LaTeX và checklist rà bài Tung tự viết](REPORT_LATEX_GUIDE.md)
+Cập nhật 18/12: dùng [hướng dẫn mẫu LaTeX và checklist rà bài Tung tự viết](REPORT_LATEX_GUIDE.md)
 từ ZIP người dùng gửi lại. Hướng dẫn của thầy và ví dụ mẫu giúp viết/rà riêng, không đưa
 vào nội dung báo cáo. Theo [STATUS](STATUS.md) và [ma trận](REPORT_EVIDENCE_MATRIX.md)
-ở HEAD nhánh kỹ thuật: đã nạp bài cặp V3, cặp 02 đạt đọc và bias tĩnh, hai node
-phản ứng khi xoay chung bo; chưa thử xoay riêng và chưa thu cả tám node đồng thời.
+ở HEAD nhánh kỹ thuật: bốn cặp đạt đọc và bias tĩnh, đã probe 8/8 CS khi
+gắn chung. B5.2 thu tám luồng đã có mã và kiểm host; chưa có dữ liệu thật,
+đo nguồn khi thu hoặc xoay riêng. Chỉ mô tả kết quả trong phạm vi đó.
 Quy tắc user: bước chỉ được hướng dẫn mà chưa có report/file hoặc lời xác nhận
 đã làm thì **chưa thực hiện**, kể cả mục cũ chưa xác nhận. Code/host không thay
 thực nghiệm. Không lấp kết quả báo cáo bằng số dự kiến.

@@ -5,10 +5,10 @@ Cập nhật 18/12/2026.
 ## Hiện có gì?
 
 - ESP32-S3 DevKit N16R8, đủ **8 BMI270 hỗ trợ SPI**, bìa **fomex**.
-- Bạn đã báo **có đủ dây để lắp và đo tám module**. Chưa có log khi gắn đủ tám.
+- Bạn đã gắn đủ tám module và gửi log **8/8 CS khởi tạo OK**.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
-- Bạn báo đã đo được **3,3 V trên cả tám module**; nguồn dưới tải cả tám vẫn chưa thử.
+- Bạn đo 3V3–GND và không thấy sụt áp lúc probe; **chưa đo khi thu liên tục**.
 - **N0…N7 đạt kiểm chức năng khi thử riêng trên SPI v2:** đủ 24 file, 0 lỗi đọc.
   Chỉ N7 ghi nhầm nhãn 3; gán theo thư mục và xác nhận của bạn.
 
@@ -25,12 +25,10 @@ Cập nhật 18/12/2026.
 
 ## Bạn làm được ngay
 
-**Gắn đủ tám node và chạy [PROBE,ALL](Tung_08_Probe_tam_node.md).** Cả bốn cặp
-đã đạt đọc và bias tĩnh; lượt đo lại 46 đã đạt. Bước này probe từng CS khi cả tám
-cùng gắn, chưa đo tám luồng đồng thời. Xoay riêng để sau khi tách gá được.
-N0 đã có bias đo riêng; không cần lặp cả hai quy trình
-cho cùng node. Nếu chưa chia được dây, [bài một module](Tung_06_Test_tung_module_SPI.md)
-là cách dự phòng.
+**Chạy [bài thu 30 giây từ tám node](Tung_09_Thu_tam_node_SPI.md).** Cả bốn cặp
+đã đạt đọc và bias tĩnh theo từng phiên; probe tám CS đã đạt. Giữ nguyên dây,
+nạp đúng môi trường tám node và đo tĩnh. Sau khi có bộ file mới kiểm nhịp đọc,
+lỗi và dữ liệu từng node; xoay riêng và bias tám node cùng phiên để sau.
 
 Nếu làm dải mẫu: đánh dấu **6,5 cm giữa hai tâm liền kề**, từ N0 tới N7 là
 **45,5 cm**, dải khoảng **50–55 cm**. Đây là kích thước để thử gá trên mô hình;

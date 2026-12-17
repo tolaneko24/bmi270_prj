@@ -1,5 +1,19 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Probe đủ tám CS đạt trên bo; chuẩn bị thu B5.2
+
+- **Log người dùng:** tám module cùng cắm; `CS_PROBE_SUMMARY,OK=8,FAIL=0`.
+  GPIO4/8/6/7/15/16/17/18 đều OK, mỗi readback `36,1,0,1` (CHIP_ID 0x24,
+  trạng thái init có mã 1, ERR 0, kiểm tra cấu hình OK). Trường slot 0 được dùng
+  lại ở mỗi probe; dòng GPIO cho biết CS thực tế. [Bước tiền kiểm](../Tung/Tung_08_Probe_tam_node.md).
+- **Người dùng xác nhận:** 3V3–GND không thấy sụt áp trên bo lúc tiền kiểm,
+  chưa có số đo min/max, vị trí module xa nhất hoặc giá trị khi thu kéo dài.
+- **Code/host:** thêm env và logger [SPI8 v1](SPI_EIGHT_PILOT.md) để thu CRC
+  30 s; 154 bài kiểm host đạt, 0 skip (gồm bốn bài mới). Sketch thật + Bosch C được chạy bằng mô phỏng tám chip; không phải build
+  Xtensa, nạp ESP32, kiểm nguồn hay tốc độ UART thật.
+- **Chưa thực hiện:** thu tám node thật, nghiệm thu nguồn khi thu, thử xoay
+  riêng và bias tám node cùng phiên. [Lệnh đo](../Tung/Tung_09_Thu_tam_node_SPI.md).
+
 ## 18/12/2026 — Bias cặp 46 đạt khi đo lại; đủ dây cho tám node
 
 [Lượt đo lại](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) có 11.973 mẫu khớp
@@ -691,4 +705,3 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
   Mã/bảng dữ liệu/nguồn kỹ thuật không bị di chuyển hoặc xóa để tổ chức lại tài liệu.
 - Chỉ sửa Markdown và kiểm tên/đường dẫn/tính nhất quán, không chạy tests runtime
   hoặc đo mới. Các bộ file đo gốc vẫn lưu riêng theo quy tắc cũ.
-

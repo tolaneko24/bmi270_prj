@@ -1,12 +1,14 @@
 # Tung — đọc từ đây
 
-Cập nhật 17/12/2026. Thư mục này viết cho **bạn đọc hiểu và thực hiện**. Không cần
+Cập nhật 18/12/2026. Thư mục này viết cho **bạn đọc hiểu và thực hiện**. Không cần
 đọc hết tài liệu kỹ thuật trong docs/ để biết bước tiếp theo.
 
 | Bạn cần gì? | Mở file |
 |---|---|
 | Biết đã làm đến đâu, làm gì tiếp | [Tung_01_Hien_tai_va_buoc_tiep.md](Tung_01_Hien_tai_va_buoc_tiep.md) |
-| **Làm ngay: kiểm hai SPI, lần lượt 4 cặp** | [Tung_07_Test_bon_cap_SPI.md](Tung_07_Test_bon_cap_SPI.md) |
+| **Làm ngay: thu tĩnh tám BMI270** | [Tung_09_Thu_tam_node_SPI.md](Tung_09_Thu_tam_node_SPI.md) |
+| Xem lại cách probe khi gắn tám node | [Tung_08_Probe_tam_node.md](Tung_08_Probe_tam_node.md) |
+| Xem lại bài đo bốn cặp | [Tung_07_Test_bon_cap_SPI.md](Tung_07_Test_bon_cap_SPI.md) |
 | Đo riêng một module nếu chưa chia được dây | [Tung_06_Test_tung_module_SPI.md](Tung_06_Test_tung_module_SPI.md) |
 | Đọc lại câu hỏi và lời giải thích đã trao đổi | [Hỏi đáp đồ án](Hoi_dap_do_an/README.md) |
 | Tự viết hoặc rà báo cáo theo mẫu của thầy | [Khung LaTeX và checklist](../docs/REPORT_LATEX_GUIDE.md) |
@@ -15,7 +17,7 @@ Cập nhật 17/12/2026. Thư mục này viết cho **bạn đọc hiểu và th
 | Hiểu căn cứ kết luận và các file cần giữ | [Tung_04_Kiem_chung_va_luu_ket_qua.md](Tung_04_Kiem_chung_va_luu_ket_qua.md) |
 | Xem vật tư, dây và đế fomex | [Tung_05_Vat_tu_va_de_ga.md](Tung_05_Vat_tu_va_de_ga.md) |
 
-**Đọc file01 rồi làm file07.** Đã kiểm cả tám module khi cắm riêng; cặp 02 đã đạt đọc và bias tĩnh, chưa kiểm xoay riêng. Bước mới chỉ được
+**Đọc file 01 rồi làm file 09.** Đã kiểm riêng tám module, đo bốn cặp và probe 8/8 CS khi gắn chung; chưa thu tám node. Bước mới chỉ được
 hướng dẫn mà chưa có report hoặc xác nhận đã làm luôn ghi **chưa thực hiện**.
 Mình sẽ cập nhật cả thư mục này và hồ sơ kỹ thuật khi có thông tin/kết quả mới trong
 phiên làm việc. Agent vẫn dùng AGENTS.md và docs/ để kiểm nguồn/bằng chứng chi tiết.

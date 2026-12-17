@@ -1,9 +1,9 @@
 # Ma trận bằng chứng để viết báo cáo
 
-Cập nhật 14/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
+Cập nhật 18/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
 Nhánh hiện hành feat/b5-0-spi-one kế thừa B4.8. Bước chỉ mới hướng dẫn mà chưa
 có report/file hoặc lời xác nhận đã làm thì **chưa thực hiện**. N0…N7 đã đối chiếu khi thử riêng trên v2;
-thử hai/tám đồng thời còn chờ.
+cả bốn cặp đã đo thật, 8/8 đã probe khi gắn chung; chưa thu tám luồng.
 B4.8 trên nhánh `feat/b4-8-ekf`, từ base `e6f6c87`; thêm mã/validation EKF offline.
 Các mục E01–E14 giữ phạm vi/mốc bằng chứng trước B4.8, không nâng lại mức kiểm.
 Agent viết báo cáo phải ghi commit thực tế đã đọc và
@@ -121,3 +121,12 @@ report gốc là `review`. [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57
 Tất cả xoay chung bo, chưa đánh giá cách ly hoặc độ đúng góc.
 Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
 Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.
+
+### B5.2 — tiền kiểm trên phần cứng và phần mềm thu tám node
+
+**Log người dùng:** 8/8 CS qua khởi tạo khi gắn đủ tám; đo 3V3–GND trên bo
+không thấy sụt áp lúc tiền kiểm (người dùng xác nhận, chưa đo dưới tải thu).
+**CODE + HOST:** [SPI8 v1](SPI_EIGHT_PILOT.md) và logger có CRC chạy thử với
+tám chip mô phỏng, thuộc bộ 154 host tests. Chưa có upload/capture hệ tám node
+thật, số đo nguồn dưới tải, đồng bộ ADC, bias cùng phiên hoặc độ đúng đường cong.
+Xem [TEST_LOG](TEST_LOG.md) để lấy phạm vi đầy đủ.

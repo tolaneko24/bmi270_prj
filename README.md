@@ -3,18 +3,18 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
-**Bước hiện tại: [tiền kiểm SPI khi gắn đủ tám module](Tung/Tung_08_Probe_tam_node.md).**
+**Bước hiện tại: [thu tĩnh tám BMI270 trong 30 giây](Tung/Tung_09_Thu_tam_node_SPI.md).**
 Nhánh `feat/b5-0-spi-one`. Cả tám module đã qua kiểm riêng trên SPI v2; N0 có bias
 sơ bộ được đối chiếu. Mặc định PlatformIO chọn `esp32s3_spi_pair`; env SPI một node
 vẫn chọn riêng được. Pilot hai CS đã kiểm trên host; log máy người dùng báo Upload
-thành công. **Bốn cặp đạt đọc SPI và bias tĩnh. Chưa thu tám node đồng thời.** Xem [STATUS](docs/STATUS.md) và
+thành công. **Bốn cặp đạt đọc SPI và bias tĩnh; 8/8 CS qua probe khi gắn chung. B5.2 có mã và kiểm host, chưa thu tám node thật.** Xem [STATUS](docs/STATUS.md) và
 [hỏi đáp đồ án](Tung/Hoi_dap_do_an/README.md).
 Firmware I²C giữ trong lịch sử; Bosch, CRC và EKF vẫn ở repo.
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Bản phần cứng đã kiểm trước đó là
 **1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**. Ngày 11/12,
 người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**; ngày 18/12 đã báo đủ dây cho tám module.
-hai/tám node đồng thời và nguồn đủ tải chưa kiểm.
+Nguồn khi thu đủ tám node vẫn chưa được đo.
 
 **Ưu tiên hiện tại:** [lộ trình 11/12 → nộp/bảo vệ](docs/ROADMAP_2026_12.md):
 1 SPI → kiểm lần lượt 8 module → 2 SPI → 8 SPI → gá/tham chiếu ngoài → đánh giá.
@@ -55,8 +55,8 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 
 ## Bố cục
 
-`src/`, `include/`, `platformio.ini`: firmware SPI một node; `lib/`: Bosch SensorAPI.
-`capture_spi_one.py`: ghi ba file kiểm N0.
+`src/`, `include/`, `platformio.ini`: firmware SPI một node, cặp và tám node; `lib/`: Bosch SensorAPI.
+`capture_spi_one.py`: ghi ba file kiểm N0; `capture_spi_eight.py`: bài thu tám node CRC.
 `capture_crc.py`, `packet_stream.py`, `protocol8.py`: logger/decoder PC.
 `tests/`: kiểm host/mocks. `tools/`: demo giao thức và phân tích offline.
 `docs/`: bàn giao và bằng chứng nhỏ; raw data đặt riêng trong `data/` (Git bỏ qua).
@@ -119,4 +119,3 @@ Agent LaTeX bắt đầu ở [REPORT_HANDOFF](docs/REPORT_HANDOFF.md). Đã có 
 thật và mô phỏng để viết; EKF offline B4.8 đã có mã/kết quả, 8 SPI thật chưa chạy,
 B4.7.2 mới vẫn chờ xác nhận preview. Nguồn báo cáo LaTeX chưa được nhập vào repo;
 agent cần bộ mẫu để triển khai, không tự lấy thông tin bìa từ ví dụ.
-

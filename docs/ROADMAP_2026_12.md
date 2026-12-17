@@ -1,6 +1,6 @@
 # Lộ trình hiện hành — từ 8 module SPI đến demo có tham chiếu
 
-Mốc lịch gốc 11/12/2026; trạng thái đầu trang cập nhật 15/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa tháng 1/2027;
+Mốc lịch gốc 11/12/2026; trạng thái đầu trang cập nhật 18/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa tháng 1/2027;
 ngày chính thức chưa xác nhận. Lịch dưới đây là kế hoạch có điều kiện, không phải
 cam kết tiến độ hoặc kết quả đã đạt. STATUS là nơi ghi bằng chứng hiện hành.
 
@@ -12,14 +12,17 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 
 - [x] Người dùng xác nhận đã nhận đủ **8 BMI270 có SPI**, có ESP32-S3 N16R8 và bìa fomex.
 - [x] Dây dự kiến: nguồn 26 AWG đỏ/đen, tín hiệu 28 AWG trắng có nhãn hai đầu.
-- [ ] Dây AWG đang chờ; chưa có ngày nhận.
+- [x] Đã có đủ dây để thu thử tám module.
 - [x] User xác nhận12/12 có Dupont/đồng hồ, đúng nhãn chân, header đã hàn.
 - [x] Pilot `feat/b5-0-spi-one` đã có dữ liệu thật từ [N0…N7 thử riêng](TEST_LOG.md),
-  chưa chạy đồng thời. N0 đã kiểm bias tĩnh sơ bộ, N1…N7 chưa làm.
+  cả bốn cặp đã đạt đọc và bias theo phiên, chưa thử xoay riêng.
 - [x] Đã có bằng chứng một I²C, thu/truyền CRC, recovery, complementary offline/live,
   EKF offline và xử lý curve/bank8 mô phỏng. Giữ lại để tái sử dụng/đối chiếu.
-- [ ] Chưa kiểm nguồn đủ tải, thu hai/tám SPI cùng lúc, căn gá/hướng chung hoặc
-  độ đúng góc/đường cong so với mốc độc lập.
+- [x] 8/8 CS đã qua probe khi cả tám cùng gắn; người dùng báo không thấy sụt
+  3V3–GND lúc tiền kiểm.
+- [x] Env và logger thu CRC tám node đã kiểm host.
+- [ ] [Thu tĩnh B5.2 và đo điện áp khi thu](../Tung/Tung_09_Thu_tam_node_SPI.md);
+  sau đó kiểm xoay riêng, bias/verify theo phiên, căn gá/hướng chung và đánh giá với mốc độc lập.
 - [ ] [Dải demo dự kiến](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md): 45,5 cm giữa tâm hai đầu,
   dải 50–55 cm; đo lại bảy khoảng sau lắp, chưa chốt chiều dài dây.
 - [x] Mẫu TemplateDATN.zip đã được đọc trong phiên làm việc; người dùng yêu cầu giữ

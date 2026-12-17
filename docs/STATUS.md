@@ -1,9 +1,21 @@
-# Trạng thái hiện tại — 17/12/2026
+# Trạng thái hiện tại — 18/12/2026
 
 [Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
 ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
 
-## Hiện hành: kiểm bốn cặp SPI, gộp luôn bias và xoay riêng
+## Hiện hành: B5.2 — thu tĩnh tám BMI270 qua SPI
+
+- [x] LOG NGƯỜI DÙNG: tám BMI270 cùng cắm; từng CS GPIO4/8/6/7/15/16/17/18 qua
+  khởi tạo và đọc lại; tổng **8 OK, 0 FAIL**. Probe duyệt tuần tự.
+- [x] NGƯỜI DÙNG XÁC NHẬN: đo 3V3–GND trên bo không thấy sụt áp trong tiền kiểm.
+  Chưa có số điện áp dưới tải thu liên tục hoặc đo xung nguồn.
+- [x] CODE + HOST: env `esp32s3_spi_eight` và logger CRC, UART 250000, thu tĩnh
+  30 giây; [mô tả kiểm](SPI_EIGHT_PILOT.md).
+- [ ] CHƯA THỰC HIỆN: Upload và capture B5.2 trên hệ tám node thật; đo nguồn khi thu;
+  kiểm xoay riêng/xác nhận vị trí; bias/verify trong cùng phiên tám node.
+  [Lệnh chạy trên PC](../Tung/Tung_09_Thu_tam_node_SPI.md).
+
+## B5.1 — kiểm bốn cặp SPI, gộp bias và kiểm phản ứng khi xoay
 
 - [x] USER-DECISION: dùng chân phù hợp với DevKit/module thay vì bám pinout của bo tự thiết kế trong đề cương. Chọn N0+N2, N1+N3, N4+N6 và N5+N7 để thuận tiện đi dây trên bo test.
 - [x] USER-DECISION: ưu tiên polling (đọc thanh ghi STATUS qua SPI) cho bài cặp
@@ -21,7 +33,6 @@
   đối chiếu Serial/CSV/report. Người dùng báo probe các chân đã thử đều OK.
   [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md).
 - [x] USER-REPORTED 18/12: đã có đủ dây để lắp và đo tám module.
-- [ ] Chưa có log `PROBE,ALL`, thu tám node, số đo nguồn đủ tải hoặc xoay riêng.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|
@@ -30,8 +41,8 @@
 | N4 + N6 | Đạt, lượt đo lại 5.940 / 6.033 bản ghi | Đạt ở lượt đo lại | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP và lượt đo lại](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
 | N5 + N7 | Đạt, 5.990 / 6.093 bản ghi | Đạt | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
 
-Bias N0 đo riêng được giữ làm mốc. Tám node trong cùng một phiên, CRC trên SPI,
-căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện**.
+Bias N0 đo riêng được giữ làm mốc. Chưa có phiên thu CRC trên tám node thật,
+chưa căn gá và đánh giá bằng tham chiếu ngoài.
 
 ## Bằng chứng lũy kế trước bài hai CS
 
@@ -299,4 +310,3 @@ Xem [kế hoạch EKF](PLAN_EKF.md). Không cần đợi hàng SPI để bắt �
 
 Lần cập nhật này chỉ sửa tài liệu, không chạy phép đo mới, không đổi code/firmware
 và không tăng số tests. B4.7.2 vẫn chờ summary và xác nhận GUI từ người dùng.
-
