@@ -54,3 +54,18 @@ chưa đủ để kết luận hỏng N1 hay hỏng GPIO5.
    trên GPIO4; kiểm jumper, vị trí tiếp xúc/hàng cắm và đường CS qua GPIO5.
    Nếu cả hai cấu hình đều lỗi slot 0, ưu tiên kiểm lại nguồn, GND và bus chung.
    Các lượt này chỉ khoanh lỗi, không tính làm kết quả đo cặp.
+
+### Lượt mới `9ad2911d`: GPIO5 vẫn không qua khởi tạo slot 0
+
+Logger nhận đúng `PAIR 13` và CS 5/7, sau đó có `F,init,0,-3`.
+Chưa sang slot 1 và CSV không có mẫu. Hash Serial/CSV khớp report.
+Bộ file không chỉ ra module nào gắn vật lý hay N3 đã rút trong lượt này.
+Bước còn lại để đối chiếu: chỉ cắm N0, giữ nguyên nguồn/GND/MISO/MOSI/SCK,
+chuyển CS sang GPIO4 và chạy `--pair 02`. Ghi nhận kết quả slot 0, không
+đánh giá PASS toàn cặp khi slot 1 cố ý để trống.
+
+| File nhận | SHA-256 |
+|---|---|
+| `serial(10).txt` | `c48e6696378597ad2320150a266dda76ed50d94fe707a4a2ac16d949704cc35c` |
+| `samples(10).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
+| `report(10).json` | `a8f0e2d8335a89a5019d15d024ac11088a29f46b4d13fab582890fbff4730565` |

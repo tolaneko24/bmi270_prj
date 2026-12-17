@@ -1,5 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Lượt 9ad2911d vẫn dừng slot 0 qua GPIO5
+
+[Bộ file mới của cặp 13](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) có đúng V3,
+`init_failed`, mã `-3` và 0 mẫu. Chưa có kết quả đối chứng GPIO4 trong lượt
+chẩn đoán hiện tại. Chỉ đổi CS sang GPIO4, giữ các dây khác khi so sánh.
+
 ## 18/12/2026 — Lỗi slot 0 cặp 13 lặp lại
 
 [Hai lượt thử lại](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) đều khớp file và
