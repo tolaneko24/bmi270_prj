@@ -4,7 +4,11 @@
 
 Đọc README.md → docs/STATUS.md → docs/KNOWN_ISSUES.md → các mục liên quan trong
 docs/TEST_LOG.md. Chỉ mở docs/archive khi cần chi tiết lịch sử.
-Agent báo cáo đọc thêm docs/REPORT_HANDOFF.md và docs/REPORT_EVIDENCE_MATRIX.md;
+Agent báo cáo đọc docs/REPORT_LATEX_GUIDE.md trước, rồi docs/REPORT_HANDOFF.md
+và docs/REPORT_EVIDENCE_MATRIX.md. Dùng chỉ dẫn của thầy như quy tắc viết và rà;
+không đưa lời dặn hay ví dụ của mẫu LaTeX vào PDF. Khi Tung gửi bản tự viết,
+chỉ rõ vị trí, điều lệch chuẩn và cách sửa theo hướng dẫn; dùng bằng chứng
+ở HEAD nhánh kỹ thuật trước khi kết luận.
 BOM hiện hành ở docs/HARDWARE_BOM.md. Báo cáo làm trong report/ trên nhánh riêng,
 không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,

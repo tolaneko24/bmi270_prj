@@ -1,30 +1,29 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-Cập nhật 15/12: nhánh `feat/b5-0-spi-one` đã có bằng chứng N0…N7 qua kiểm
-SPI v2 **riêng từng module**, và bias sơ bộ N0. Bài cặp hai CS đã có code/host
-test; chưa build/nạp/đo thật. Đọc [STATUS](STATUS.md) và [ma trận](REPORT_EVIDENCE_MATRIX.md)
-ở HEAD nhánh kỹ thuật trước khi viết kết quả. Bốn cặp chưa phải một lần chạy tám node.
+Cập nhật 17/12: dùng [hướng dẫn mẫu LaTeX và checklist rà bài Tung tự viết](REPORT_LATEX_GUIDE.md)
+từ ZIP người dùng gửi lại. Hướng dẫn của thầy và ví dụ mẫu giúp viết/rà riêng, không đưa
+vào nội dung báo cáo. Theo [STATUS](STATUS.md) và [ma trận](REPORT_EVIDENCE_MATRIX.md)
+ở HEAD nhánh kỹ thuật: đã nạp bài cặp V3, cặp 02 đạt đọc và bias tĩnh, hai node
+phản ứng khi xoay chung bo; chưa thử xoay riêng và chưa thu cả tám node đồng thời.
 Quy tắc user: bước chỉ được hướng dẫn mà chưa có report/file hoặc lời xác nhận
 đã làm thì **chưa thực hiện**, kể cả mục cũ chưa xác nhận. Code/host không thay
 thực nghiệm. Không lấp kết quả báo cáo bằng số dự kiến.
 
-Bổ sung12/12: user xác nhận không bắt buộc chuẩn IEEE, nhưng kết quả cần căn cứ
-kiểm chứng/tham chiếu độc lập; không tự chọn ngưỡng để nhận là đúng. Bản dễ đọc cho
+Kết quả cần căn cứ kiểm chứng/tham chiếu độc lập; không tự chọn ngưỡng để nhận
+là đúng. Kiểu trích dẫn IEEE là yêu cầu riêng về trình bày trong mẫu. Bản dễ đọc cho
 user ở [Tung/](../Tung/README.md); agent vẫn đọc hồ sơ nguồn ở docs/ và cập nhật
 hai nơi khi trạng thái/cách làm đổi. Không dùng bản giản lược thay nguồn báo cáo.
 
-Cập nhật 11/12/2026 theo yêu cầu người dùng. Đây là điểm bắt đầu dành cho agent
-viết báo cáo; chưa phải báo cáo LaTeX hoàn chỉnh và chưa có mẫu LaTeX trong repo
-tại lần bàn giao này. Không tự lấy tên sinh viên/trường từ tài khoản hoặc đoán bìa.
+Đây là điểm bắt đầu dành cho agent viết báo cáo. Không tự lấy tên sinh viên/trường
+từ tài khoản hoặc đoán bìa.
 
-Mẫu **TemplateDATN.zip đã nhận/đọc trong phiên**, chưa nhập Git. User giữ khung LaTeX,
-viết nội dung có bằng chứng trước, danh mục/hình thức để sau; lỗi biên dịch/đánh số
-vẫn sửa khi cần. Chưa có PDF báo cáo đã biên dịch. Ngày11/12 user xác nhận đủ8 SPI
-và fomex, chờ AWG tại mốc đó. Số đo mới dùng STATUS và TEST_LOG.
+Mẫu hiện hành **Report_DATN_Tung20261.zip** giữ ngoài Git; quy tắc áp dụng ghi ở
+[REPORT_LATEX_GUIDE.md](REPORT_LATEX_GUIDE.md). Bước cập nhật này không viết hay
+biên dịch báo cáo. Không mang lời dặn hoặc dữ liệu minh họa của mẫu vào nội dung.
 
 ## Đọc gì trước?
 
-1. [AGENTS.md](../AGENTS.md) → [STATUS.md](STATUS.md) → [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+1. [Mẫu LaTeX và cách rà bài](REPORT_LATEX_GUIDE.md) → [AGENTS.md](../AGENTS.md) → [STATUS.md](STATUS.md) → [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 2. [REPORT_EVIDENCE_MATRIX.md](REPORT_EVIDENCE_MATRIX.md): phần được viết ngay,
    loại bằng chứng, nguồn và điều không được suy ra.
 3. [TEST_LOG.md](TEST_LOG.md), tài liệu evidence/validation được trỏ từ ma trận,
