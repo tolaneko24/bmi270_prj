@@ -106,11 +106,29 @@ void startPhase(int next) {
     Serial.printf("P,%d,%" PRIu32 "\n",phase,PHASE_US[phase]/1000);
 }
 
+void probeCs(const char* digits) {
+    // Only probe configured chip selects; never drive shared SPI or power pins.
+    const size_t len=strlen(digits);
+    if ((len==1 || len==2) && std::isdigit(static_cast<unsigned char>(digits[0])) &&
+        (len==1 || std::isdigit(static_cast<unsigned char>(digits[1])))) {
+        const unsigned pin=len==1?digits[0]-'0':10*(digits[0]-'0')+digits[1]-'0';
+        for (uint8_t cs:tung_pins::CS) {
+            if (pin!=cs) continue;
+            nodes[0].port={&bus,cs,SPI_HZ};
+            const bool ok=initialize(0);
+            Serial.printf("CS_PROBE,GPIO%u,%s\n",pin,ok?"OK":"FAIL");
+            return;
+        }
+    }
+    Serial.println("CS_PROBE,INVALID_GPIO");
+}
+
 void handle(const char* cmd) {
     if (phase>=0) {
         if (strcmp(cmd,"STOP")==0) finish("stopped");
         return;
     }
+    if (strncmp(cmd,"PROBE,",6)==0) { probeCs(cmd+6); return; }
     // Command: PAIR,<two node digits>,<eight hex characters>.
     if (strlen(cmd)!=16 || strncmp(cmd,"PAIR,",5)!=0 || cmd[7]!=',') return;
     bool supported=false;

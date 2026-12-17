@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Thêm probe một GPIO CS
+
+Người dùng muốn đối chứng GPIO7. Đã thêm lệnh `PROBE,<GPIO>` để khởi tạo một
+module qua GPIO đã nằm trong bảng CS mà không cần khởi tạo slot khác. Kết quả
+host kiểm GPIO5/7, lỗi ID và từ chối GPIO ngoài bảng; 148 bài kiểm host đạt. Chưa thử probe trên
+phần cứng; sơ đồ CS và logger V3 giữ nguyên.
+
 ## 18/12/2026 — GPIO5 thử lại vẫn dừng slot 0
 
 [Phiên 9075dc4c](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) vẫn lỗi `-3` khi

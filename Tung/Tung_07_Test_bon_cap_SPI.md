@@ -105,3 +105,35 @@ Compress-Archive -LiteralPath .\data\spi_pair_02_01 -DestinationPath .\spi_pair_
 ```
 
 Gửi nguyên thư mục cặp đo gồm **`report.json`, `samples.csv`, `serial.txt`** và báo nếu đã xoay nhầm, lỏng dây hoặc đổi module so với nhãn. Có thể gộp bốn thư mục vào một ZIP. Mình sẽ đối chiếu file và cập nhật Git. Có dòng `SAVED` nghĩa là đã lưu, còn kết quả bài đo nằm trong `report.json`. Bốn cặp đạt chỉ cho phép chuyển sang kiểm tích hợp nhiều node; chưa chứng minh tám node đã chạy cùng lúc.
+
+### Kiểm riêng GPIO7 hoặc GPIO5 bằng lệnh `PROBE`
+
+Chỉ dùng **một module đã biết hoạt động**, ví dụ N0. Rút USB để thay dây;
+giữ nguyên nguồn 3V3/GND, MISO10/MOSI11/SCK12 và cắm CS của N0 vào
+**GPIO7**. Tháo N3 và các module khác khi chẩn đoán. GPIO7 vẫn là CS của
+N3 trong bài đo chính; không nối hai module vào cùng một CS.
+
+Pull nhánh kỹ thuật và nạp bản `esp32s3_spi_pair` có lệnh `PROBE`. Đóng
+Serial Monitor trước khi nạp. Sau khi Upload báo thành công, mở monitor
+460800 baud (đổi COM nếu cần):
+
+```powershell
+git fetch origin
+git switch feat/b5-0-spi-one
+git pull --ff-only
+pio device list
+pio run -e esp32s3_spi_pair -t upload --upload-port COM5
+pio device monitor --port COM5 --baud 460800 --echo --eol LF
+```
+
+Trong **Serial Monitor**, gõ `PROBE,7` rồi Enter. `CS_PROBE,GPIO7,OK` nghĩa
+là module đã qua khởi tạo và kiểm cấu hình. `FAIL` nghĩa là chưa qua;
+đọc thêm dòng `F,init,...` hoặc readback ngay trên. Để đối chứng, tắt monitor
+và rút USB rồi chuyển **chỉ dây CS** sang GPIO5, mở lại monitor và gõ
+`PROBE,5`. Nếu 7 OK và 5 FAIL thì ưu tiên kiểm đường CS hoặc đầu cắm GPIO5;
+không xác định được riêng lỗi chân chip ESP32 từ phép thử này.
+Thoát monitor trước khi dùng lại logger Python.
+
+Lệnh chỉ chọn một trong các GPIO CS có sẵn, chạy lúc firmware đang rảnh
+và không bắt đầu thu cặp hay ghi CSV. Không dùng kết quả này để đánh dấu
+cặp 13 đã đo đạt.

@@ -47,3 +47,8 @@ Dữ liệu gốc để ngoài Git, theo chính sách repo. Mỗi cặp lưu ver
 slot→module, điều kiện đo, kết luận tách theo đọc/bias/giữ đúng kênh, vị trí file
 và SHA-256 khi đã review; giữ cả lượt không đạt. Sửa [STATUS](STATUS.md),
 nhật ký, ma trận báo cáo và hướng dẫn người dùng theo đúng mức bằng chứng trong cùng lần cập nhật.
+  
+Lệnh `PROBE,<GPIO>` dùng để kiểm riêng một chân CS đã có trong mapping lúc
+firmware rảnh. Lệnh dùng cùng quy trình Bosch init và readback với bài cặp
+nhưng trả `CS_PROBE,GPIOx,OK/FAIL` thay cho việc mở phiên đo. Chỉ nối một
+module khi dùng probe. Không đổi protocol của logger `BMI270_PAIR_V3`.

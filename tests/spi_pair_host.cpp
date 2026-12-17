@@ -82,24 +82,31 @@ void chipWrite(uint8_t addr,uint8_t value) {
 }
 int main(int argc,char** argv) {
     mode=argc>1?argv[1]:"normal";
-    chips[0].regs[0]=0x24;
+    chips[0].regs[0]=mode=="probe_bad_chip"?0x42:0x24;
     chips[1].regs[0]=mode=="bad_chip"?0x42:0x24;
-    const std::string pair=argc>2?argv[2]:"02";
-    if (mode!="invalid") {
-        assert(pair.size()==2);
-        expected_nodes[0]=pair[0]-'0';
-        expected_nodes[1]=pair[1]-'0';
+    const std::string arg=argc>2?argv[2]:"02";
+    const bool probe=mode=="probe" || mode=="probe_bad_chip" || mode=="probe_invalid";
+    if (probe) {
+        if (mode!="probe_invalid") {
+            expected_nodes[0]=nodeForPin(std::stoi(arg));
+            expected_nodes[1]=-1;
+        }
+    } else if (mode!="invalid") {
+        assert(arg.size()==2);
+        expected_nodes[0]=arg[0]-'0';
+        expected_nodes[1]=arg[1]-'0';
     }
     setup();
     assertAllDeselected();
-    const std::string cmd="PAIR,"+pair+",abc12345\n";
+    const std::string cmd=probe?"PROBE,"+arg+"\n":"PAIR,"+arg+",abc12345\n";
     for(char c:cmd)Serial.input.push_back(uint8_t(c));
     loop();
     const uint64_t limit=clock_us+68000000;
     while(phase>=0 && clock_us<limit)loop();
     assert(phase==-1 && active_cs==-1);
     assertAllDeselected();
-    if (mode=="invalid") assert(!observed_select[0] && !observed_select[1]);
+    if (mode=="invalid" || mode=="probe_invalid") assert(!observed_select[0] && !observed_select[1]);
+    else if (probe) assert(observed_select[0] && !observed_select[1]);
     else assert(observed_select[0] && observed_select[1]);
     return fwrite(Serial.output.data(),1,Serial.output.size(),stdout)==Serial.output.size()?0:1;
 }

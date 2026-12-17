@@ -43,3 +43,11 @@ không có nghĩa là lỗi SPI. Xem [ví dụ cặp 02](../../docs/evidence/B5_
   build hay upload. Dòng tổng kết riêng không đủ để xác định nguyên nhân.
 - **`review`**: phiên đã kết thúc hợp lệ nhưng chưa đạt đủ kiểm tra. Ví dụ,
   cặp 02 đặt cùng bo và xoay chung chỉ kiểm được phản ứng khi xoay chung.
+
+## Có thể thử GPIO7 khi GPIO5 bị lỗi trước không?
+
+Có. Sau khi nạp bản hỗ trợ probe, chỉ nối một module đã biết hoạt động và
+gõ `PROBE,7` trong Serial Monitor; lệnh không phải khởi tạo GPIO5 trước như
+bài cặp 13. Có thể đối chứng bằng `PROBE,5` sau khi chỉ đổi sợi CS.
+Nếu 7 OK và 5 FAIL thì lỗi đi theo đường GPIO5 trong cách đấu đó. Kết quả
+chưa phân biệt được giữa lỏng dây/header, đường qua bo test và chân ESP32.

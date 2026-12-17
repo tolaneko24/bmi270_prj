@@ -138,3 +138,15 @@ class PairTests(unittest.TestCase):
             self.assertIn("XOAY N1", terminal.getvalue())
             self.assertIn("XOAY N3", terminal.getvalue())
         self.assertEqual(sent, [b"PAIR,13,abc12345\n"])
+
+    def test_probe_reads_a_single_cs_and_leaves_capture_idle(self):
+        for pin in ("5", "7"):
+            with self.subTest(pin=pin):
+                self.assertEqual(self.transcript("probe", pin),
+                                 ["R,BMI270_PAIR_V3", "I,pre,0,36,1,0,1", f"CS_PROBE,GPIO{pin},OK"])
+        self.assertEqual(self.transcript("probe_bad_chip", "7"),
+                         ["R,BMI270_PAIR_V3", "F,init,0,-3", "CS_PROBE,GPIO7,FAIL"])
+        for value in ("12", "0", "7,4", ""):
+            with self.subTest(value=value):
+                self.assertEqual(self.transcript("probe_invalid", value),
+                                 ["R,BMI270_PAIR_V3", "CS_PROBE,INVALID_GPIO"])

@@ -111,3 +111,11 @@ Cặp 46/57 có thể tiến hành độc lập, không đánh dấu cặp 13 đ
 | `serial(20261217-201957).txt` | `de5003a8a1fb4011186771f9568d69c011f5e9c5347e103ad9b071fb4e05a2c5` |
 | `samples(20261217-201957).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
 | `report(20261217-201958).json` | `15c4c98f6e5d749f77ce8719a2bba8c708c482d640896372802bd6513b4be558` |
+  
+### Phép thử riêng GPIO7 tiếp theo
+
+Người dùng muốn thử GPIO7 để phân biệt lỗi ở đường GPIO5. Firmware có
+`PROBE,7` và `PROBE,5` chạy độc lập, không phụ thuộc thứ tự slot.
+Dùng N0 trên cùng bộ dây và chỉ thay dây CS; xem
+[hướng dẫn probe](../../Tung/Tung_07_Test_bon_cap_SPI.md#kiểm-riêng-gpio7-hoặc-gpio5-bằng-lệnh-probe).
+Chưa có log phần cứng cho probe; mapping đo cặp vẫn nguyên.
