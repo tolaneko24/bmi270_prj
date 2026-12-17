@@ -12,7 +12,7 @@
 namespace {
 constexpr char PROTOCOL[]="BMI270_PAIR_V3";
 constexpr char PAIR_CODES[][3]={"02","13","46","57"};
-constexpr uint32_t SPI_HZ=1000000, BAUD=460800;
+constexpr uint32_t SPI_HZ=1000000, BAUD=250000;
 constexpr uint32_t PHASE_US[]={3000000,20000000,20000000,10000000,10000000};
 constexpr uint64_t NO_DATA_US=1000000;
 SPIClass bus(FSPI);

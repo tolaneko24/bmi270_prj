@@ -17,9 +17,12 @@ từng hạng mục ở [STATUS](STATUS.md); nhật ký ở [TEST_LOG](TEST_LOG.
   Hai đối tượng Bosch `bmi2_dev` cùng bus, mỗi cái điều khiển một CS. Cấu hình và
   CHIP_ID/INTERNAL_STATUS/ERR_REG được đọc lại trước và sau khi ghi. CHIP_ID chung
   0x24 không xác nhận serial/UID của module. Ghi đúng node theo cặp người thao tác xác nhận.
-- ASCII UART **460800** chừa băng thông cho hai luồng; firmware ghi một sequence
-  và thời điểm MCU bắt đầu đọc riêng cho từng slot. Đếm dòng và so tổng MCU giúp
-  phát hiện thiếu dòng nhưng không thay CRC hoặc đo tính đồng bộ của ADC.
+- ASCII UART bài cặp hiện dùng **250000 baud** (firmware, monitor, logger phải
+  cùng mức). Với UART 8N1, ngân sách lý thuyết là 25.000 byte/s; log cặp 02
+  ở bản cũ có khoảng 608 kB trên 60 s (khoảng 10 kB/s), nên dự kiến đủ cho
+  bài hai node. Chưa đo thông lượng phần cứng ở mức mới; không áp ngân sách
+  này cho hệ tám node. Firmware ghi sequence và thời điểm MCU đọc theo slot;
+  kiểm thiếu dòng không thay CRC hoặc đo đồng bộ ADC.
 - Cùng một lượt: ổn định 3 s, bias tĩnh 20 s, verify tĩnh độc lập 20 s, xoay slot
   chẵn 10 s, xoay slot lẻ 10 s. Văn bản serial, CSV counts thô, report có hash của
   hai file; phần bias chỉ tính trên PC. Chưa hiệu chuẩn accel/gá/nhiệt, chưa kiểm

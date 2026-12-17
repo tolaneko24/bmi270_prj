@@ -15,7 +15,8 @@ void digitalWrite(int pin,int state);
 struct PilotSerial {
     std::deque<unsigned char> input;
     std::string output;
-    void begin(uint32_t){}
+    uint32_t baud=0;
+    void begin(uint32_t value){baud=value;}
     int available(){return int(input.size());}
     int read(){int c=input.front();input.pop_front();return c;}
     void println(const char* p){output+=p;output+='\n';}

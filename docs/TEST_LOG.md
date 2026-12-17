@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Hạ baud UART cho bài hai node
+
+Theo yêu cầu người dùng, firmware `esp32s3_spi_pair`, Serial Monitor và logger
+đổi từ 460800 xuống 250000. Không đổi baud Upload, SPI clock, ODR, mapping CS
+hay logic `PROBE`. Đã qua 148 bài kiểm host. Giữ nguyên các log phần cứng ở bản cũ; chưa thử trên bo ở
+250000 và không suy đủ băng thông cho tám node.
+
 ## 18/12/2026 — Thêm probe một GPIO CS
 
 Người dùng muốn đối chứng GPIO7. Đã thêm lệnh `PROBE,<GPIO>` để khởi tạo một

@@ -15,6 +15,8 @@
   firmware và logger của bài cặp phải cùng V3. Cặp 02 đã có lượt đo tĩnh thật.
 - [x] USER LOG 17/12: đã pull V3 tới `c94c2f1`; PlatformIO báo Upload
   `esp32s3_spi_pair SUCCESS` sau 47,52 giây, có dòng reset RTS.
+- [ ] Bản đang phát triển đã hạ UART bài cặp xuống 250000; chưa nạp/kiểm tốc độ
+  mới trên ESP32. Các dữ liệu đã đối chiếu trước đây dùng 460800.
 - [ ] Chưa có số đo nguồn khi cả hai node chạy; chưa hoàn tất bài xoay riêng hoặc đo đủ bốn cặp.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |

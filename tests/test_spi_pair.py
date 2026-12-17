@@ -125,7 +125,13 @@ class PairTests(unittest.TestCase):
             def reset_input_buffer(self):
                 pass
 
-        serial = types.SimpleNamespace(Serial=lambda *a, **kw: Port(), SerialException=OSError)
+        opened = []
+
+        def open_port(port, baud, **kwargs):
+            opened.append((port, baud))
+            return Port()
+
+        serial = types.SimpleNamespace(Serial=open_port, SerialException=OSError)
         with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()) as terminal:
             out = Path(temp) / "capture"
             args = ["capture_spi_pair.py", "--port", "COM5", "--pair", "13", "--out", str(out)]
@@ -138,6 +144,7 @@ class PairTests(unittest.TestCase):
             self.assertIn("XOAY N1", terminal.getvalue())
             self.assertIn("XOAY N3", terminal.getvalue())
         self.assertEqual(sent, [b"PAIR,13,abc12345\n"])
+        self.assertEqual(opened, [("COM5", 250000)])
 
     def test_probe_reads_a_single_cs_and_leaves_capture_idle(self):
         for pin in ("5", "7"):

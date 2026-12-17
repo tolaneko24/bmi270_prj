@@ -35,7 +35,8 @@ Mỗi module có **một dây CS riêng**. Tám chân CS nằm liền nhau trên
 
 Đây là các cặp của **firmware V3**, mỗi node vẫn giữ chân CS đã chốt. Ký hiệu
 `02` là cặp **N0 và N2**, không phải một node tên N02. Cần pull, build và nạp V3
-một lần trước khi dùng bộ lệnh mới; không dùng firmware V1/V2 với logger V3.
+một lần trước khi dùng bộ lệnh mới. Pair V3 hiện dùng UART 250000; firmware Pair V3 cũ
+460800 và logger mới không đọc lẫn được.
 Bài một module `esp32s3_spi_one` vẫn dùng GPIO13. Dùng polling, để trống ô
 INT1 và cả hàng phụ SCX/SDX/INT2; không đưa dây SPI chính sang hàng phụ.
 Giữ chân INT1 dễ tiếp cận để thử khi cần. [Giải thích tên chân](../docs/HARDWARE_BOM.md#dây-vật-tư-và-gá).
@@ -115,7 +116,7 @@ N3 trong bài đo chính; không nối hai module vào cùng một CS.
 
 Pull nhánh kỹ thuật và nạp bản `esp32s3_spi_pair` có lệnh `PROBE`. Đóng
 Serial Monitor trước khi nạp. Sau khi Upload báo thành công, mở monitor
-460800 baud (đổi COM nếu cần):
+**250000 baud** (đổi COM nếu cần):
 
 ```powershell
 git fetch origin
@@ -123,7 +124,7 @@ git switch feat/b5-0-spi-one
 git pull --ff-only
 pio device list
 pio run -e esp32s3_spi_pair -t upload --upload-port COM5
-pio device monitor --port COM5 --baud 460800 --echo --eol LF
+pio device monitor --port COM5 --baud 250000 --echo --eol LF
 ```
 
 Trong **Serial Monitor**, gõ `PROBE,7` rồi Enter. `CS_PROBE,GPIO7,OK` nghĩa

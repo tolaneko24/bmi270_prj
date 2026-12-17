@@ -132,6 +132,7 @@ class SPIPilotTests(unittest.TestCase):
         self.assertEqual((ROOT/cfg['platformio'].get('lib_dir', 'lib')).resolve(), (ROOT/'lib').resolve())
         self.assertFalse((ROOT/'spi_one_pilot/platformio.ini').exists())
         self.assertEqual(cfg['env:esp32s3_spi_one']['monitor_speed'],'115200')
+        self.assertEqual(cfg['env:esp32s3_spi_pair']['monitor_speed'],'250000')
         snapshot=json.loads((ROOT/'lib/BoschBMI270SensorAPI/SOURCE_SNAPSHOT.json').read_text())
         import hashlib
         for name,sha in snapshot['source_sha256'].items():

@@ -9,7 +9,7 @@ import statistics
 import time
 from pathlib import Path
 
-BAUD = 460800
+BAUD = 250000
 FW = "BMI270_PAIR_V3"
 NODE_CS = (4, 5, 6, 7, 15, 16, 17, 18)
 DURATIONS = (3, 20, 20, 10, 10)
@@ -202,7 +202,7 @@ def main():
                     buffer = bytearray()
                     while run.end is None:
                         if not run.started and time.monotonic() >= first_deadline:
-                            raise TimeoutError("không nhận firmware pair; kiểm tra đúng cổng và đã Upload bản mới nhất của env esp32s3_spi_pair")
+                            raise TimeoutError("không nhận firmware pair; kiểm tra đúng cổng và đã Upload env esp32s3_spi_pair bản baud 250000")
                         if time.monotonic() >= deadline:
                             raise TimeoutError("không nhận tín hiệu kết thúc")
                         chunk = port.read(max(1, min(port.in_waiting, 4096)))

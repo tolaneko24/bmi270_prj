@@ -97,6 +97,7 @@ int main(int argc,char** argv) {
         expected_nodes[1]=arg[1]-'0';
     }
     setup();
+    assert(Serial.baud==250000);
     assertAllDeselected();
     const std::string cmd=probe?"PROBE,"+arg+"\n":"PAIR,"+arg+",abc12345\n";
     for(char c:cmd)Serial.input.push_back(uint8_t(c));
