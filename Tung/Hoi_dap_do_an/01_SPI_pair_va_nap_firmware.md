@@ -46,11 +46,11 @@ không có nghĩa là lỗi SPI. Xem [ví dụ cặp 02](../../docs/evidence/B5_
 
 ## Có thể thử GPIO7 khi GPIO5 bị lỗi trước không?
 
-Có. Sau khi nạp bản hỗ trợ probe, chỉ nối một module đã biết hoạt động và
-gõ `PROBE,7` trong Serial Monitor; lệnh không phải khởi tạo GPIO5 trước như
-bài cặp 13. Có thể đối chứng bằng `PROBE,5` sau khi chỉ đổi sợi CS.
-Nếu 7 OK và 5 FAIL thì lỗi đi theo đường GPIO5 trong cách đấu đó. Kết quả
-chưa phân biệt được giữa lỏng dây/header, đường qua bo test và chân ESP32.
+Có. Trên sơ đồ cũ, thử một module bằng `PROBE,7` đã OK, còn cùng phép
+thử trên GPIO5 báo FAIL. Kết quả khoanh vào đường GPIO5 trong cách đấu đó,
+chưa phân biệt được lỏng dây/header, bo test hay chân ESP32.
+Bản mới đưa CS của N1 sang GPIO8 và giữ GPIO7 cho N3. Dùng `PROBE,8` để thử
+đường mới nếu cần; `PROBE,5` ở bản mới không còn được hỗ trợ.
 
 ## Menu Serial Monitor chỉ có tới 250000: dùng thế nào?
 
@@ -92,3 +92,10 @@ py -c "import serial,time; s=serial.Serial('COM5',250000,timeout=4); time.sleep(
 LF đầu giúp kết thúc dòng cũ nếu còn sót. Xem dòng `CS_PROBE` cuối: GPIO7 OK
 hoặc FAIL là kết quả thử; nếu vẫn INVALID_GPIO, giữ toàn bộ output để so với
 bản firmware đã nạp.
+  
+## Có nên probe các chân trước bài cặp không?
+
+Có, nhất là sau khi đổi GPIO hoặc đi lại dây. Cặp 13 hiện dùng GPIO8 và GPIO7;
+chạy hai probe đó trước. Khi đã gắn đủ tám module, dùng `PROBE,ALL` một lần
+để xem từng chân và tổng OK/FAIL. Bài cặp vẫn cần chạy để kiểm dữ liệu,
+bias và chuyển động; probe chỉ xác nhận khởi tạo/đọc cấu hình.

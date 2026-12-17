@@ -46,7 +46,7 @@ class PairTests(unittest.TestCase):
         return self.run_model.report()
 
     def test_all_four_labels_and_both_independent_slots(self):
-        for pair, cs in {"02": (4, 6), "13": (5, 7), "46": (15, 17), "57": (16, 18)}.items():
+        for pair, cs in {"02": (4, 6), "13": (8, 7), "46": (15, 17), "57": (16, 18)}.items():
             with self.subTest(pair=pair):
                 r = self.parse(self.transcript(pair=pair), pair)
                 self.assertTrue(r["read_gate"])
@@ -95,6 +95,16 @@ class PairTests(unittest.TestCase):
                     self.parse(lines[:start] + [row] + lines[start+1:])
                 self.assertFalse(self.run_model.started)
                 self.assertEqual(self.run_model.records, [[], []])
+
+    def test_pair_13_rejects_old_gpio5_map_before_capture(self):
+        lines = self.transcript(pair="13")
+        start = next(i for i, line in enumerate(lines) if line.startswith("B,"))
+        self.assertEqual(lines[start], "B,BMI270_PAIR_V3,abc12345,1,3,8,7")
+        lines[start] = "B,BMI270_PAIR_V3,abc12345,1,3,5,7"
+        with self.assertRaisesRegex(ValueError, "CS mapping mismatch"):
+            self.parse(lines, "13")
+        self.assertFalse(self.run_model.started)
+        self.assertEqual(self.run_model.records, [[], []])
 
     def test_firmware_leaves_bus_idle_for_unsupported_and_old_commands(self):
         for pair in ("01", "23", "45", "67", "70", "99", "0"):
@@ -147,13 +157,23 @@ class PairTests(unittest.TestCase):
         self.assertEqual(opened, [("COM5", 250000)])
 
     def test_probe_reads_a_single_cs_and_leaves_capture_idle(self):
-        for pin in ("5", "7"):
+        for pin in ("8", "7"):
             with self.subTest(pin=pin):
                 self.assertEqual(self.transcript("probe", pin),
                                  ["R,BMI270_PAIR_V3", "I,pre,0,36,1,0,1", f"CS_PROBE,GPIO{pin},OK"])
         self.assertEqual(self.transcript("probe_bad_chip", "7"),
                          ["R,BMI270_PAIR_V3", "F,init,0,-3", "CS_PROBE,GPIO7,FAIL"])
-        for value in ("12", "0", "7,4", ""):
+        for value in ("5", "12", "0", "7,4", ""):
             with self.subTest(value=value):
                 self.assertEqual(self.transcript("probe_invalid", value),
                                  ["R,BMI270_PAIR_V3", "CS_PROBE,INVALID_GPIO"])
+
+    def test_probe_all_summarizes_and_continues_after_a_failed_cs(self):
+        pins = (4, 8, 6, 7, 15, 16, 17, 18)
+        for mode, bad in (("probe_all", ()), ("probe_all_partial", (8,))):
+            with self.subTest(mode=mode):
+                reply = self.transcript(mode, "ALL")
+                results = [line for line in reply if line.startswith("CS_PROBE,")]
+                self.assertEqual(results, [f"CS_PROBE,GPIO{p},{'FAIL' if p in bad else 'OK'}" for p in pins])
+                self.assertEqual(reply[-1], f"CS_PROBE_SUMMARY,OK={8-len(bad)},FAIL={len(bad)}")
+                self.assertFalse(any(line.startswith(("B,", "D,", "E,")) for line in reply))

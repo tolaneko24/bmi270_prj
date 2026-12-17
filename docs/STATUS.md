@@ -10,9 +10,11 @@
   và hệ tám node. Giữ polling nếu đạt phép kiểm; INT1 là phương án dự phòng khi
   phép đo chỉ ra giới hạn do polling. Chưa cần dây INT1; để chân dễ tiếp cận.
 - [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
-  Bài cặp V3 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/5/6/7/15/16/17/18
-  theo thứ tự vật lý đầu J1. Đã kiểm bốn cặp mới và nhãn CSV/cue trên host,
-  firmware và logger của bài cặp phải cùng V3. Cặp 02 đã có lượt đo tĩnh thật.
+  Bài cặp V3 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/8/6/7/15/16/17/18
+  theo thứ tự node, tại đầu J1. N1 chuyển sang GPIO8 sau probe GPIO5 FAIL, GPIO7 OK.
+  Đã kiểm bốn cặp và nhãn CSV/cue trên host; chưa kiểm GPIO8 trên bo.
+  Trước khi đo cặp sau khi thay sơ đồ, probe các CS cần dùng; `PROBE,ALL`
+  dành cho lúc đã gắn đủ tám module. Cặp 02 đã có lượt đo tĩnh thật.
 - [x] USER LOG 17/12: đã pull V3 tới `c94c2f1`; PlatformIO báo Upload
   `esp32s3_spi_pair SUCCESS` sau 47,52 giây, có dòng reset RTS.
 - [x] USER LOG: UART 250000 hoạt động trong phép thử đơn `PROBE,7`; GPIO7 qua
@@ -22,7 +24,7 @@
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|
 | N0 + N2 | Đạt đọc SPI cả hai lượt | Đạt bias tĩnh cả hai lượt | Cả hai phản ứng khi xoay chung bo; chưa kiểm xoay riêng | [Giữ yên 483de67d](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md), [xoay chung bo dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md), đều `review` |
-| N1 + N3 | Dừng khi khởi tạo N1 (slot 0 / GPIO5); chưa tới N3 | Chưa đo | Chưa đo | [Đối chứng: GPIO4 và GPIO7 qua khởi tạo, chờ đối chứng PROBE GPIO5](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md), chưa thu cặp 13 |
+| N1 + N3 | Sơ đồ cũ dừng ở GPIO5; đã chuyển CS N1 sang GPIO8, chưa thử trên bo | Chưa đo | Chưa đo | [Đối chứng GPIO5 FAIL / GPIO7 OK](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) |
 | N4 + N6 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
 | N5 + N7 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
 

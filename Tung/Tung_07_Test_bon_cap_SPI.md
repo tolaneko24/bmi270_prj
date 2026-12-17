@@ -23,17 +23,18 @@ Nếu `Get-Item` không thấy `platformio.ini`, vào đúng thư mục gốc re
 Rút USB trước khi gắn/thay dây. Có thể chia năm đường chung trên breadboard; mỗi CS đi một dây riêng. Đặt hai module riêng trên bàn để xoay một cái mà không kéo cái còn lại.
 
 Dùng chung **3V3, GND, ADD/MISO → GPIO10, SDA/MOSI → GPIO11, SCL/SCLK → GPIO12**.
-Mỗi module có **một dây CS riêng**. Tám chân CS nằm liền nhau trên đầu J1 của DevKit,
+Mỗi module có **một dây CS riêng**. Các chân CS nằm trên đầu J1 của DevKit,
 đọc **số GPIO in cạnh chân** thay vì đếm vị trí từ đầu hàng.
 
 | Cặp | CS node đầu | CS node sau |
 |---|---|---|
 | 02 | N0 → **GPIO4** | N2 → **GPIO6** |
-| 13 | N1 → GPIO5 | N3 → GPIO7 |
+| 13 | N1 → **GPIO8** | N3 → GPIO7 |
 | 46 | N4 → GPIO15 | N6 → GPIO17 |
 | 57 | N5 → GPIO16 | N7 → GPIO18 |
 
-Đây là các cặp của **firmware V3**, mỗi node vẫn giữ chân CS đã chốt. Ký hiệu
+Đây là các cặp của **firmware V3 mới**. Riêng N1 chuyển từ GPIO5 sang **GPIO8**;
+các node khác giữ chân cũ. Ký hiệu
 `02` là cặp **N0 và N2**, không phải một node tên N02. Cần pull, build và nạp V3
 một lần trước khi dùng bộ lệnh mới. Pair V3 hiện dùng UART 250000; firmware Pair V3 cũ
 460800 và logger mới không đọc lẫn được.
@@ -107,12 +108,12 @@ Compress-Archive -LiteralPath .\data\spi_pair_02_01 -DestinationPath .\spi_pair_
 
 Gửi nguyên thư mục cặp đo gồm **`report.json`, `samples.csv`, `serial.txt`** và báo nếu đã xoay nhầm, lỏng dây hoặc đổi module so với nhãn. Có thể gộp bốn thư mục vào một ZIP. Mình sẽ đối chiếu file và cập nhật Git. Có dòng `SAVED` nghĩa là đã lưu, còn kết quả bài đo nằm trong `report.json`. Bốn cặp đạt chỉ cho phép chuyển sang kiểm tích hợp nhiều node; chưa chứng minh tám node đã chạy cùng lúc.
 
-### Kiểm riêng GPIO7 hoặc GPIO5 bằng lệnh `PROBE`
+### Kiểm CS trước khi chạy bài cặp
 
 Chỉ dùng **một module đã biết hoạt động**, ví dụ N0. Rút USB để thay dây;
 giữ nguyên nguồn 3V3/GND, MISO10/MOSI11/SCK12 và cắm CS của N0 vào
-**GPIO7**. Tháo N3 và các module khác khi chẩn đoán. GPIO7 vẫn là CS của
-N3 trong bài đo chính; không nối hai module vào cùng một CS.
+**GPIO8** để thử đường mới của N1. Tháo các module khác khi chẩn đoán;
+không nối hai module vào cùng một đường CS.
 
 Pull nhánh kỹ thuật và nạp bản `esp32s3_spi_pair` có lệnh `PROBE`. Đóng
 Serial Monitor trước khi nạp. Sau khi Upload báo thành công, mở monitor
@@ -127,14 +128,30 @@ pio run -e esp32s3_spi_pair -t upload --upload-port COM5
 pio device monitor --port COM5 --baud 250000 --echo --eol LF
 ```
 
-Trong **Serial Monitor**, gõ `PROBE,7` rồi Enter. `CS_PROBE,GPIO7,OK` nghĩa
-là module đã qua khởi tạo và kiểm cấu hình. `FAIL` nghĩa là chưa qua;
-đọc thêm dòng `F,init,...` hoặc readback ngay trên. Để đối chứng, tắt monitor
-và rút USB rồi chuyển **chỉ dây CS** sang GPIO5, mở lại monitor và gõ
-`PROBE,5`. Nếu 7 OK và 5 FAIL thì ưu tiên kiểm đường CS hoặc đầu cắm GPIO5;
-không xác định được riêng lỗi chân chip ESP32 từ phép thử này.
+Trong **Serial Monitor**, gõ `PROBE,8` rồi Enter. `CS_PROBE,GPIO8,OK` nghĩa
+là module đã qua khởi tạo và kiểm cấu hình trên đường CS mới. Nếu báo `FAIL`,
+đọc dòng `F,init,...` hoặc readback ngay trên. Có thể thử GPIO7 riêng bằng
+`PROBE,7` sau khi rút USB và đổi chỉ dây CS. GPIO5 đã bỏ khỏi mapping,
+nên bản mới sẽ trả `INVALID_GPIO` nếu gõ `PROBE,5`.
 Thoát monitor trước khi dùng lại logger Python.
 
-Lệnh chỉ chọn một trong các GPIO CS có sẵn, chạy lúc firmware đang rảnh
-và không bắt đầu thu cặp hay ghi CSV. Không dùng kết quả này để đánh dấu
-cặp 13 đã đo đạt.
+Sau khi đổi sơ đồ chân hoặc thay dây, **probe trước rồi mới chạy đo cặp**:
+
+- Nếu mới cắm N1 + N3: gõ `PROBE,8` và `PROBE,7`, mỗi lệnh một dòng.
+  Có thể kiểm cả hai bằng một lệnh PowerShell ở dưới. Chỉ chạy `--pair 13`
+  sau khi có `CS_PROBE,GPIO8,OK` và `CS_PROBE,GPIO7,OK`.
+- Nếu đã cắm đủ tám module đúng CS: gõ `PROBE,ALL` một lần. Firmware kiểm
+  cả tám đường, tiếp tục ngay cả khi một đường lỗi, rồi báo tổng
+  `CS_PROBE_SUMMARY,OK=8,FAIL=0` nếu đạt hết. Chân chưa cắm module có thể
+  báo FAIL, nên nếu chỉ đấu một cặp thì dùng hai probe riêng.
+
+Nếu dùng Python thay Monitor, đóng Monitor để nhả COM5. Cặp 13 dùng:
+
+```powershell
+py -c "import serial,time; s=serial.Serial('COM5',250000,timeout=6); time.sleep(2); s.reset_input_buffer(); s.write(b'\nPROBE,8\nPROBE,7\n'); s.flush(); print(s.read(2048).decode('ascii','replace')); s.close()"
+```
+
+Khi đã cắm đủ tám module, thay phần `b'\nPROBE,8\nPROBE,7\n'` bằng
+`b'\nPROBE,ALL\n'` và chạy một lượt. Probe chỉ xác nhận module khởi tạo
+và đọc lại cấu hình qua từng CS. Nó không ghi CSV, không đo bias hoặc chuyển
+động và không xác nhận thu tám luồng đồng thời.

@@ -1,5 +1,13 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Chuyển CS của N1 sang GPIO8
+
+[Log đối chứng](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md): GPIO7 đọc được mã
+0x24, GPIO5 trả `F,init,0,-3` và `CS_PROBE,GPIO5,FAIL`. Đổi CS N1 từ GPIO5
+sang GPIO8 trong firmware và logger; các GPIO khác và UART 250000 giữ nguyên.
+Đã thêm `PROBE,ALL` để kiểm các CS một lượt, tiếp tục sau lỗi riêng lẻ.
+150 bài kiểm host đạt. Chưa có log GPIO8/PROBE,ALL hoặc bản ghi cặp 13 theo sơ đồ mới.
+
 ## 18/12/2026 — Probe GPIO7 thành công ở UART 250000
 
 [Log người dùng](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) có readback `0x24`

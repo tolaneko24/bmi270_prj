@@ -106,7 +106,23 @@ void startPhase(int next) {
     Serial.printf("P,%d,%" PRIu32 "\n",phase,PHASE_US[phase]/1000);
 }
 
+bool probeOneCs(uint8_t cs) {
+    nodes[0].port={&bus,cs,SPI_HZ};
+    const bool ok=initialize(0);
+    Serial.printf("CS_PROBE,GPIO%u,%s\n",unsigned(cs),ok?"OK":"FAIL");
+    return ok;
+}
+
 void probeCs(const char* digits) {
+    if (strcmp(digits,"ALL")==0) {
+        unsigned passed=0,failed=0;
+        for (uint8_t cs:tung_pins::CS) {
+            if (probeOneCs(cs)) ++passed;
+            else ++failed;
+        }
+        Serial.printf("CS_PROBE_SUMMARY,OK=%u,FAIL=%u\n",passed,failed);
+        return;
+    }
     // Only probe configured chip selects; never drive shared SPI or power pins.
     const size_t len=strlen(digits);
     if ((len==1 || len==2) && std::isdigit(static_cast<unsigned char>(digits[0])) &&
@@ -114,9 +130,7 @@ void probeCs(const char* digits) {
         const unsigned pin=len==1?digits[0]-'0':10*(digits[0]-'0')+digits[1]-'0';
         for (uint8_t cs:tung_pins::CS) {
             if (pin!=cs) continue;
-            nodes[0].port={&bus,cs,SPI_HZ};
-            const bool ok=initialize(0);
-            Serial.printf("CS_PROBE,GPIO%u,%s\n",pin,ok?"OK":"FAIL");
+            probeOneCs(cs);
             return;
         }
     }

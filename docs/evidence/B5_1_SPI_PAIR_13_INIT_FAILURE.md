@@ -117,7 +117,7 @@ Cặp 46/57 có thể tiến hành độc lập, không đánh dấu cặp 13 đ
 Người dùng muốn thử GPIO7 để phân biệt lỗi ở đường GPIO5. Firmware có
 `PROBE,7` và `PROBE,5` chạy độc lập, không phụ thuộc thứ tự slot.
 Dùng N0 trên cùng bộ dây và chỉ thay dây CS; xem
-[hướng dẫn probe](../../Tung/Tung_07_Test_bon_cap_SPI.md#kiểm-riêng-gpio7-hoặc-gpio5-bằng-lệnh-probe).
+[hướng dẫn probe](../../Tung/Tung_07_Test_bon_cap_SPI.md#kiểm-cs-trước-khi-chạy-bài-cặp).
 Chưa có log phần cứng cho probe; mapping đo cặp vẫn nguyên.
 
 ### GPIO7 qua phép thử đơn ở 250000 baud
@@ -134,3 +134,17 @@ Khởi tạo/readback trên GPIO7 đạt; mã chip 36 (0x24). Kết quả xác n
 lượng trong phiên thu cặp. Không khẳng định GPIO5 hỏng. Giữ nguyên cùng module,
 nguồn và dây SPI, đổi duy nhất đầu CS từ GPIO7 sang GPIO5 rồi gửi `PROBE,5`
 để so trực tiếp qua cùng cách thử.
+
+### GPIO5 không qua PROBE; đổi CS N1 sang GPIO8
+
+Log người dùng 18/12/2026 khi gửi `PROBE,5` qua PySerial ở 250000 baud:
+
+```text
+F,init,0,-3
+CS_PROBE,GPIO5,FAIL
+```
+
+Đối chứng GPIO7 đã OK; bằng chứng khoanh vào đường GPIO5 của cấu hình thử,
+không xác minh được nguyên nhân vật lý. Đã đổi CS N1 sang GPIO8 trong firmware
+và logger. Cặp 13 hiện là N1/GPIO8, N3/GPIO7. Không dùng GPIO5 trong mapping
+hiện hành. Cần pull/upload lại; chưa có log GPIO8 hoặc lượt cặp 13 đạt.

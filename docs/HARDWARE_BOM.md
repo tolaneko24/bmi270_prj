@@ -42,8 +42,8 @@ Nguồn: [Bosch §7.1 và §7.3](https://www.bosch-sensortec.com/media/boschsens
 và [bảng ánh xạ ngắt](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf#page=112).
 
 Bài [hai CS V3](../Tung/Tung_07_Test_bon_cap_SPI.md) giữ MISO10/MOSI11/SCK12
-và 3V3/GND chung. Tám dây CS riêng theo thứ tự N0…N7: **GPIO4/5/6/7/15/16/17/18**
-(liền nhau tại đầu J1). Đánh nhãn CS0…CS7 ở cả hai đầu. Mapping này đã đưa
+và 3V3/GND chung. Tám dây CS riêng theo thứ tự N0…N7: **GPIO4/8/6/7/15/16/17/18**
+(cùng đầu J1; GPIO8 thay GPIO5 cho N1). Đánh nhãn CS0…CS7 ở cả hai đầu. Mapping này đã đưa
 vào bài cặp 02/13/46/57; chưa thử trên mạch thật, chưa kiểm nguồn hoặc bus với bó dây cuối.
 
 Bài đầu dùng [Dupont, một SPI](../Tung/Tung_06_Test_tung_module_SPI.md): 3V3/GND,

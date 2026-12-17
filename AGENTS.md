@@ -16,13 +16,15 @@ không được dùng dòng “chưa làm” cũ để phủ định bằng ch�
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
 Bước hiện tại: [bốn cặp SPI](Tung/Tung_07_Test_bon_cap_SPI.md), mặc định env
 esp32s3_spi_pair (src/spi_pair.cpp + capture_spi_pair.py). Dùng chung MISO10/MOSI11/SCK12,
-CS cố định theo N0…N7: GPIO4/5/6/7/15/16/17/18, liền nhau ở J1. Firmware V3 giữ
+CS cố định theo N0…N7: GPIO4/8/6/7/15/16/17/18, ở J1; N1 chuyển sang GPIO8 sau đối chứng GPIO5/7. Firmware V3 giữ
 sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, người dùng đã gửi
 log Upload thành công 17/12. Cặp 02 đã đạt đọc SPI và bias tĩnh; chưa xoay riêng.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
 sửa nguồn. I²C chỉ còn trong lịch sử (2127a5768230b6bf90e18765c4b6a6a5c214a26f).
+Sau khi đổi mapping/dây, probe từng CS trước bài cặp; dùng `PROBE,ALL` nếu đủ
+8 module. Không ghi kết quả probe thành đã thu 8 node đồng thời.
 Đọc docs/STATUS.md cho trạng thái từng cặp, docs/SPI_PAIR_PILOT.md cho cách chấm.
 Quyết định hiện hành: dùng polling STATUS trước; INT1 chỉ thử khi phép đo cho
 thấy polling không đáp ứng. Chưa đấu INT1 hoặc hàng phụ SCX/SDX/INT2.

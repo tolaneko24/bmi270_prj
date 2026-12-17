@@ -108,8 +108,8 @@ giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_
 ### B5.1 — bài hai CS / bốn cặp
 
 CODE + HOST: firmware và logger đã kiểm bằng hai chip giả lập độc lập. V3 chọn
-hai node trong sơ đồ CS 4/5/6/7/15/16/17/18; kiểm GPIO trong mô phỏng, chưa xác nhận
-đấu dây hoặc đo mạch thật. Không đổi E-B5.0
+hai node trong sơ đồ CS 4/8/6/7/15/16/17/18. GPIO8 thay GPIO5 của N1 sau đối chứng;
+đã kiểm phiên mở của cặp 13 trên host, chưa xác nhận GPIO8 trên bo. Không đổi E-B5.0
 về kiểm riêng tám module. USER LOG 17/12: Upload `esp32s3_spi_pair` thành công,
 không chứng minh sensor đã đọc được. **Cặp 02 đã đo thật và đạt đọc, bias tĩnh**:
 [12.108 bản ghi được đối chiếu](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).

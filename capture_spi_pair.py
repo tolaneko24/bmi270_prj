@@ -11,7 +11,7 @@ from pathlib import Path
 
 BAUD = 250000
 FW = "BMI270_PAIR_V3"
-NODE_CS = (4, 5, 6, 7, 15, 16, 17, 18)
+NODE_CS = (4, 8, 6, 7, 15, 16, 17, 18)
 DURATIONS = (3, 20, 20, 10, 10)
 PAIRS = {"02": (0, 2), "13": (1, 3), "46": (4, 6), "57": (5, 7)}
 READ_RATE = (80.0, 120.0)  # Screening gates for this pilot, not Bosch specifications.
