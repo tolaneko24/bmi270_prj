@@ -1,5 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Cặp 13 dừng ở khởi tạo N1
+
+[Phiên 5e674711](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md): ba file khớp, đúng V3,
+`init_failed` ở slot 0 với mã `-3`; dừng trước khi thử N3 và chưa có mẫu.
+Kiểm lại đường đấu N1 → GPIO5 và lưu lượt mới. Chưa kết luận module lỗi.
+
 ## 17/12/2026 — Cặp 02 phản ứng khi xoay chung bo
 
 [Phiên dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md): đối chiếu ba file,
