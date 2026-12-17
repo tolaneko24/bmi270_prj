@@ -15,14 +15,14 @@
   firmware và logger của bài cặp phải cùng V3. Cặp 02 đã có lượt đo tĩnh thật.
 - [x] USER LOG 17/12: đã pull V3 tới `c94c2f1`; PlatformIO báo Upload
   `esp32s3_spi_pair SUCCESS` sau 47,52 giây, có dòng reset RTS.
-- [ ] Bản đang phát triển đã hạ UART bài cặp xuống 250000; chưa nạp/kiểm tốc độ
-  mới trên ESP32. Các dữ liệu đã đối chiếu trước đây dùng 460800.
+- [x] USER LOG: UART 250000 hoạt động trong phép thử đơn `PROBE,7`; GPIO7 qua
+  khởi tạo/readback. Chưa đo thông lượng phiên thu cặp ở tốc độ mới.
 - [ ] Chưa có số đo nguồn khi cả hai node chạy; chưa hoàn tất bài xoay riêng hoặc đo đủ bốn cặp.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|
 | N0 + N2 | Đạt đọc SPI cả hai lượt | Đạt bias tĩnh cả hai lượt | Cả hai phản ứng khi xoay chung bo; chưa kiểm xoay riêng | [Giữ yên 483de67d](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md), [xoay chung bo dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md), đều `review` |
-| N1 + N3 | Dừng khi khởi tạo N1 (slot 0 / GPIO5); chưa tới N3 | Chưa đo | Chưa đo | [Đối chứng: GPIO4 qua slot 0, GPIO5 thử lại vẫn lỗi](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md), chưa thu cặp 13 |
+| N1 + N3 | Dừng khi khởi tạo N1 (slot 0 / GPIO5); chưa tới N3 | Chưa đo | Chưa đo | [Đối chứng: GPIO4 và GPIO7 qua khởi tạo, chờ đối chứng PROBE GPIO5](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md), chưa thu cặp 13 |
 | N4 + N6 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
 | N5 + N7 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
 

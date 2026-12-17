@@ -119,3 +119,18 @@ Người dùng muốn thử GPIO7 để phân biệt lỗi ở đường GPIO5. 
 Dùng N0 trên cùng bộ dây và chỉ thay dây CS; xem
 [hướng dẫn probe](../../Tung/Tung_07_Test_bon_cap_SPI.md#kiểm-riêng-gpio7-hoặc-gpio5-bằng-lệnh-probe).
 Chưa có log phần cứng cho probe; mapping đo cặp vẫn nguyên.
+
+### GPIO7 qua phép thử đơn ở 250000 baud
+
+Log người dùng gửi 18/12/2026 khi gửi chính xác `PROBE,7` bằng PySerial:
+
+```text
+I,pre,0,36,1,0,1
+CS_PROBE,GPIO7,OK
+```
+
+Khởi tạo/readback trên GPIO7 đạt; mã chip 36 (0x24). Kết quả xác nhận UART
+250000 truyền được lệnh và phản hồi trong phép thử đơn, chưa đánh giá thông
+lượng trong phiên thu cặp. Không khẳng định GPIO5 hỏng. Giữ nguyên cùng module,
+nguồn và dây SPI, đổi duy nhất đầu CS từ GPIO7 sang GPIO5 rồi gửi `PROBE,5`
+để so trực tiếp qua cùng cách thử.

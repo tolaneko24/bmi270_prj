@@ -1,5 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Probe GPIO7 thành công ở UART 250000
+
+[Log người dùng](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) có readback `0x24`
+và `CS_PROBE,GPIO7,OK`. Chỉ xác nhận probe một module, chưa đo thông lượng thu
+cặp. Bước đối chứng dùng cùng bộ dây và `PROBE,5` trước khi cân nhắc đổi CS.
+
 ## 18/12/2026 — Hạ baud UART cho bài hai node
 
 Theo yêu cầu người dùng, firmware `esp32s3_spi_pair`, Serial Monitor và logger
