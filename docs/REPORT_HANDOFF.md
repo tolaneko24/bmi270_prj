@@ -1,5 +1,13 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**Bắt đầu từ [khung LaTeX và checklist của thầy](https://github.com/tolaneko24/bmi270_prj/blob/feat/b5-0-spi-one/docs/REPORT_LATEX_GUIDE.md).**
+Tung đã gửi lại `Report_DATN_Tung20261.zip` ngày 17/12/2026. Dùng chỉ dẫn
+trong `main.tex` và `DanhGia.tex` để viết/rà, không đưa lời dặn hoặc ví dụ mẫu
+vào bản nộp. Khi Tung tự viết, báo đúng vị trí, quy tắc/bằng chứng và cách sửa.
+Đọc [trạng thái](https://github.com/tolaneko24/bmi270_prj/blob/feat/b5-0-spi-one/docs/STATUS.md), [ma trận bằng chứng](https://github.com/tolaneko24/bmi270_prj/blob/feat/b5-0-spi-one/docs/REPORT_EVIDENCE_MATRIX.md)
+và [bàn giao hiện hành](https://github.com/tolaneko24/bmi270_prj/blob/feat/b5-0-spi-one/docs/REPORT_HANDOFF.md) trên nhánh kỹ thuật trước
+khi trích kết quả. Các mốc và tên mẫu ở phần dưới chỉ lưu lịch sử bàn giao.
+
 Bổ sung12/12: user xác nhận không bắt buộc chuẩn IEEE, nhưng kết quả cần căn cứ
 kiểm chứng/tham chiếu độc lập; không tự chọn ngưỡng để nhận là đúng. Bản dễ đọc cho
 user ở [Tung/](../Tung/README.md); agent vẫn đọc hồ sơ nguồn ở docs/ và cập nhật
