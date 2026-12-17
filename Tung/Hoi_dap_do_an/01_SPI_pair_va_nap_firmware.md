@@ -51,3 +51,19 @@ gõ `PROBE,7` trong Serial Monitor; lệnh không phải khởi tạo GPIO5 trư
 bài cặp 13. Có thể đối chứng bằng `PROBE,5` sau khi chỉ đổi sợi CS.
 Nếu 7 OK và 5 FAIL thì lỗi đi theo đường GPIO5 trong cách đấu đó. Kết quả
 chưa phân biệt được giữa lỏng dây/header, đường qua bo test và chân ESP32.
+
+## Menu Serial Monitor chỉ có tới 250000: có cần đúng 460800 không?
+
+Firmware bài cặp V3 đặt Serial ở 460800 và logger Python mở COM ở cùng mức.
+Để gửi lệnh `PROBE`, monitor cần khớp baud firmware; chọn 250000 trong
+menu không tự đổi tốc độ trên ESP32. Nếu menu không liệt kê 460800, đóng
+monitor cũ và dùng Terminal PlatformIO:
+
+```powershell
+pio device monitor --port COM5 --baud 460800 --echo --eol LF
+```
+
+Nếu lệnh báo không đặt được baud, giữ nguyên log lỗi để xác định giới hạn.
+Khi cần giảm tốc độ thật, đổi đồng bộ firmware, cấu hình Monitor và logger
+rồi nạp lại. Phép thử GPIO chỉ gửi vài dòng, không cần băng thông cao.
+Tốc độ Upload là tùy chọn khác với tốc độ Serial Monitor.
