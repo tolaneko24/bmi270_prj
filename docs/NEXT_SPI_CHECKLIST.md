@@ -1,11 +1,10 @@
 # Bước kế — chuẩn bị tích hợp 8 BMI270 SPI
 
-Cập nhật 15/12/2026. Tám module đã kiểm SPI riêng trên v2, N0 có bias sơ bộ.
-**Hiện hành:** [bốn cặp SPI](../Tung/Tung_07_Test_bon_cap_SPI.md), cùng một bus ngắn
-và hai CS. Mỗi lượt gộp kiểm đọc, bias/verify và xoay riêng từng module.
-Code và host đã chuẩn bị; ESP32 build/nạp và cả bốn lượt thật **chưa thực hiện**.
-Xem [STATUS](STATUS.md) để đọc kết quả từng cặp và [lộ trình](ROADMAP_2026_12.md)
-cho mốc tăng lên tám node đồng thời. Các mục dưới là yêu cầu tích hợp cuối.
+Cập nhật 18/12/2026. Bốn cặp đã đạt đọc và bias ở lượt riêng; đã có đủ dây.
+**Hiện hành:** [gắn đủ tám module và chạy PROBE,ALL](../Tung/Tung_08_Probe_tam_node.md).
+Chưa có log probe khi cả tám gắn chung hoặc dữ liệu thu tám node đồng thời.
+Xem [STATUS](STATUS.md) và [lộ trình](ROADMAP_2026_12.md). Các mục dưới là
+yêu cầu tích hợp cuối.
 
 ## Thông tin đã có và phần còn kiểm
 

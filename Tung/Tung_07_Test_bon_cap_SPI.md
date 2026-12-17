@@ -2,8 +2,8 @@
 
 **Bắt đầu N0 + N2 (`--pair 02`).** Bài này kiểm hai module có đọc đúng qua hai chân CS và khi xoay một module, tín hiệu thay đổi ở đúng node. Cùng lượt đo, Python lấy bias gyro riêng cho từng node, rồi kiểm trên đoạn tĩnh mới.
 
-**Trạng thái:** cả bốn cặp đạt đọc SPI; cặp 02, 13 và 57 đạt bias tĩnh.
-Cặp 46 cần đo lại bias. Các lượt xoay chung bo cho tín hiệu quay ở cả hai node;
+**Trạng thái:** cả bốn cặp đạt đọc SPI và bias tĩnh; cặp 46 đạt ở lượt đo lại.
+Bạn đã có đủ dây; làm tiếp [tiền kiểm tám node](Tung_08_Probe_tam_node.md). Các lượt xoay chung bo cho tín hiệu quay ở cả hai node;
 chưa thử xoay riêng. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
 
 ## 1. Cập nhật và đấu hai module
@@ -182,7 +182,7 @@ Nếu tên thư mục đã tồn tại, đổi sang hậu tố lượt tiếp th
 Dùng `PROBE,ALL` khi đã gắn đủ tám module; với hai cặp rời, chỉ thử các
 chân đang cắm để tránh báo FAIL do không có module.
 
-### Đo lại bias cặp 46
+### Lệnh đo lại bias cặp 46 (đã đạt ở lượt 02)
 
 CS N4 → GPIO15, N6 → GPIO17. Đặt bo nằm yên **trước** khi mở logger; trong
 lượt chỉ kiểm bias có thể giữ yên cho đến `SAVED`, kể cả lúc máy nhắc xoay.

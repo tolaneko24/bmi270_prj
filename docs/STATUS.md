@@ -20,13 +20,14 @@
 - [x] REVIEWED: UART 250000 thu được đủ ba phiên 13, 46, 57; 35.975 bản ghi
   đối chiếu Serial/CSV/report. Người dùng báo probe các chân đã thử đều OK.
   [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md).
-- [ ] Chưa có số đo nguồn khi đủ tải tám node; chưa thử xoay riêng.
+- [x] USER-REPORTED 18/12: đã có đủ dây để lắp và đo tám module.
+- [ ] Chưa có log `PROBE,ALL`, thu tám node, số đo nguồn đủ tải hoặc xoay riêng.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|
 | N0 + N2 | Đạt đọc SPI cả hai lượt | Đạt bias tĩnh cả hai lượt | Cả hai phản ứng khi xoay chung bo; chưa kiểm xoay riêng | [Giữ yên 483de67d](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md), [xoay chung bo dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md), đều `review` |
 | N1 + N3 | Đạt ở GPIO8/GPIO7, 5.974 / 5.946 bản ghi | Đạt | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
-| N4 + N6 | Đạt, 5.939 / 6.033 bản ghi | Chưa đạt: đầu đoạn BIAS có chuyển động | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
+| N4 + N6 | Đạt, lượt đo lại 5.940 / 6.033 bản ghi | Đạt ở lượt đo lại | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP và lượt đo lại](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
 | N5 + N7 | Đạt, 5.990 / 6.093 bản ghi | Đạt | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
 
 Bias N0 đo riêng được giữ làm mốc. Tám node trong cùng một phiên, CRC trên SPI,
@@ -67,7 +68,7 @@ căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện*
 - [ ] Bias N1…N7, CRC SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-**Bước tiếp:** đo lại bias cặp 46 theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md).
+**Bước tiếp:** [gắn đủ tám module và chạy PROBE,ALL](../Tung/Tung_08_Probe_tam_node.md).
 Các bài xoay riêng để sau khi hai module tách gá.
 Giữ ba dây bus, đổi hai dây CS đúng chân của từng cặp. Nếu chỉ đấu được một module,
 [Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) là đường dự phòng để đo bias riêng;

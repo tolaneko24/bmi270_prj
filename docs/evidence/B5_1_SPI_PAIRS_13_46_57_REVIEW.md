@@ -55,3 +55,19 @@ Nếu chỉ kiểm lại bias, có thể giữ yên tới `SAVED`. Dùng thư m�
 | `spi_pair_57_02` | `report.json` | `042b4fa3a050000f0b3f319ba69c3bf6a6a0341dc26b1278e98c93dddbeeef1b` |
 | `spi_pair_57_02` | `samples.csv` | `628b19d1c9eef716569bb409f9c59d02fb89eda64058791eda83d4efe63cb3a4` |
 | `spi_pair_57_02` | `serial.txt` | `2a4c629394b841abe8da00bfa0b6b26d65f184a190b2732edc1f4f8697a17af3` |
+
+## Lượt đo lại 46 — đạt bias
+
+Ba file gửi sau khớp SHA-256 Serial/CSV trong report; 11.973 mẫu Serial
+khớp từng trường CSV; phát lại parser khớp report. Cả hai đạt đọc và bias
+tĩnh: N4 có 5.940 mẫu, dư tuyệt đối lớn nhất 0,00262 °/s; N6 có 6.033 mẫu,
+dư lớn nhất 0,00297 °/s, đều dưới ngưỡng 0,05 °/s. Độ lệch chuẩn lớn nhất
+theo trục là 0,04419/0,04059 °/s, đều dưới 0,15 °/s. Không có lỗi firmware
+hoặc giá trị chạm rail; giữ nguyên `review` vì chưa thực hiện xoay riêng.
+Lượt trước bias chưa đạt vẫn giữ để đối chiếu.
+
+| File nhận | SHA-256 |
+|---|---|
+| `serial(20261217-213629).txt` | `99212b4a445f9190170e6fd6ae1d4bf583d67e2504ea3fb731f52bd07aeaf54f` |
+| `samples(20261217-213629).csv` | `a88e6c30189b3ce25793606a8daa6914215b8aafa00d77b6dcae40ceeabce5cc` |
+| `report(20261217-213628).json` | `123a680efd5655f638f681e7df224f2f7004a0c6c071dcd8224b761de6dfa3ee` |

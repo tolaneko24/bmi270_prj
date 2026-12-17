@@ -1,12 +1,11 @@
 # Tung — hiện tại và bước tiếp
 
-Cập nhật 17/12/2026.
+Cập nhật 18/12/2026.
 
 ## Hiện có gì?
 
 - ESP32-S3 DevKit N16R8, đủ **8 BMI270 hỗ trợ SPI**, bìa **fomex**.
-- Bạn đã đặt vật tư cho bó dây. Dùng **Dupont và đồng hồ** có sẵn để tiếp tục
-  đo bias từng module; module mới đã hàn header theo bạn xác nhận.
+- Bạn đã báo **có đủ dây để lắp và đo tám module**. Chưa có log khi gắn đủ tám.
 - Một cảm biến I²C đã chạy và có dữ liệu kiểm; logger CRC và xem góc live đã có.
 - EKF offline, so sánh ba bộ lọc và dựng đường cong từ dữ liệu **mô phỏng** đã có.
 - Bạn báo đã đo được **3,3 V trên cả tám module**; nguồn dưới tải cả tám vẫn chưa thử.
@@ -26,10 +25,9 @@ Cập nhật 17/12/2026.
 
 ## Bạn làm được ngay
 
-**Đo lại bias N4+N6 theo [hướng dẫn](Tung_07_Test_bon_cap_SPI.md).** Cả bốn cặp
-đã đạt đọc theo từng phiên; 02, 13 và 57 đạt bias. Đặt yên bo trước khi mở
-logger cho cặp 46, giữ yên xuyên suốt BIAS và VERIFY. Xoay riêng từng node
-để sau khi tách gá được, chưa cần đo lại cặp đã đạt bias chỉ vì report còn `review`.
+**Gắn đủ tám node và chạy [PROBE,ALL](Tung_08_Probe_tam_node.md).** Cả bốn cặp
+đã đạt đọc và bias tĩnh; lượt đo lại 46 đã đạt. Bước này probe từng CS khi cả tám
+cùng gắn, chưa đo tám luồng đồng thời. Xoay riêng để sau khi tách gá được.
 N0 đã có bias đo riêng; không cần lặp cả hai quy trình
 cho cùng node. Nếu chưa chia được dây, [bài một module](Tung_06_Test_tung_module_SPI.md)
 là cách dự phòng.

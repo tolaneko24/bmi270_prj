@@ -14,12 +14,12 @@ không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
-Bước hiện tại: [bốn cặp SPI](Tung/Tung_07_Test_bon_cap_SPI.md), mặc định env
+Bước hiện tại: [tiền kiểm tám node gắn chung](Tung/Tung_08_Probe_tam_node.md), mặc định env
 esp32s3_spi_pair (src/spi_pair.cpp + capture_spi_pair.py). Dùng chung MISO10/MOSI11/SCK12,
 CS cố định theo N0…N7: GPIO4/8/6/7/15/16/17/18, ở J1; N1 chuyển sang GPIO8 sau đối chứng GPIO5/7. Firmware V3 giữ
 sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, người dùng đã gửi
-log Upload thành công 17/12. Đã đối chiếu cả bốn cặp đọc SPI; 02/13/57 đạt
-bias tĩnh, 46 cần đo lại bias; chưa xoay riêng.
+log Upload thành công 17/12. Cả bốn cặp đã đạt đọc/bias, 46 đạt khi đo lại;
+đủ dây để gắn tám module, chưa xác nhận PROBE,ALL đủ tám hoặc thu tám luồng.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không

@@ -84,7 +84,7 @@ giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_
 
 | ID | Nội dung | Trạng thái hiện tại | Có thể viết | Còn cần |
 |---|---|---|---|---|
-| P01 | Hệ cuối8SPI | Đã đọc đủ bốn cặp hai node riêng lượt; chưa thu tám node đồng thời | Vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping8CS/nguồn/capture thật, CRC/bias/verify SPI; nhận hàng không là PASS |
+| P01 | Hệ cuối8SPI | Bốn cặp đã đạt đọc/bias ở các lượt riêng; người dùng báo đủ dây, chưa thu tám node đồng thời | Vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping8CS/nguồn/capture thật, CRC/bias/verify SPI; nhận hàng không là PASS |
 | P02 | Bo/BOM/gá | Có8 SPI/fomex, Dupont/đồng hồ, nhãn chân/header hàn theo user12/12; AWG chờ, [BOM](HARDWARE_BOM.md) | Phương án nguồn/đế/dây, mapping pilot1SPI | Kiểm điện/nguồn/gá chưa thực hiện; không viết PETG bắt buộc hoặc hệ đã chạy |
 | P03 | EKF/Kalman | Bắt buộc, offline B4.8 đã có mã/kết quả (E15), phần còn lại đang làm | Mô hình, mã offline, so sánh có chuẩn mô phỏng và cả ca thất bại | Phase lag/nhiễu/consistency, live và SPI thật; không gọi 104 tests cũ là kiểm EKF hoặc temporal SD là accuracy |
 | P04 | Heading chung, hướng gá, 7 khoảng cách | Chưa hiệu chuẩn/đo cho gá thật | Mô hình và phương pháp dự kiến theo [contract](CURVE8_CONTRACT.md) | Gá thực tế, đo vật liệu, căn chỉnh và kiểm lại sau reset; không dùng kích thước demo hoặc bài kê cũ |
@@ -116,7 +116,8 @@ không chứng minh sensor đã đọc được. **Cặp 02 đã đo thật và 
 Lượt giữ yên chưa thực hiện xoay riêng. [Lượt chuyển động dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md)
 có 12.107 bản ghi; hai gyro phản ứng khi xoay chung bo, chưa thực hiện xoay riêng. Cả hai
 report gốc là `review`. [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md): cặp 13/46/57 đạt đọc ở UART 250000,
-35.975 bản ghi. 13/57 đạt bias tĩnh; 46 phải đo lại vì chuyển động đầu BIAS.
+35.975 bản ghi. 13/57 đạt bias tĩnh; lượt đầu 46 có chuyển động. Lượt đo lại
+46 có 11.973 mẫu và cả hai đạt bias.
 Tất cả xoay chung bo, chưa đánh giá cách ly hoặc độ đúng góc.
 Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
 Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.

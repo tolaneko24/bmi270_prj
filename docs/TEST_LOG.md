@@ -1,5 +1,12 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Bias cặp 46 đạt khi đo lại; đủ dây cho tám node
+
+[Lượt đo lại](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) có 11.973 mẫu khớp
+ba file. Dư bias tuyệt đối lớn nhất N4/N6 lần lượt 0,00262/0,00297 °/s; cả hai
+đạt. Cả bốn cặp đã có đọc và bias tĩnh đạt theo từng phiên. Người dùng báo
+đủ dây. Chưa có report probe đủ tám hoặc dữ liệu thu tám node.
+
 ## 18/12/2026 — Thu thật các cặp 13, 46 và 57 ở 250000 baud
 
 [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) `check_pair.zip`: 35.975 bản ghi khớp log/CSV/report, cả ba đạt đọc.

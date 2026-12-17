@@ -3,17 +3,17 @@
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
-**Bước hiện tại: [kiểm bốn cặp SPI và đo bias](Tung/Tung_07_Test_bon_cap_SPI.md).**
+**Bước hiện tại: [tiền kiểm SPI khi gắn đủ tám module](Tung/Tung_08_Probe_tam_node.md).**
 Nhánh `feat/b5-0-spi-one`. Cả tám module đã qua kiểm riêng trên SPI v2; N0 có bias
 sơ bộ được đối chiếu. Mặc định PlatformIO chọn `esp32s3_spi_pair`; env SPI một node
 vẫn chọn riêng được. Pilot hai CS đã kiểm trên host; log máy người dùng báo Upload
-thành công. **Bốn cặp đạt đọc SPI; còn đo lại bias cặp 46 và kiểm xoay riêng.** Xem [STATUS](docs/STATUS.md) và
+thành công. **Bốn cặp đạt đọc SPI và bias tĩnh. Chưa thu tám node đồng thời.** Xem [STATUS](docs/STATUS.md) và
 [hỏi đáp đồ án](Tung/Hoi_dap_do_an/README.md).
 Firmware I²C giữ trong lịch sử; Bosch, CRC và EKF vẫn ở repo.
 
 Demo dựng đường cong 3D bề mặt từ **8 BMI270 qua SPI**. Bản phần cứng đã kiểm trước đó là
 **1 BMI270 I²C + ESP32-S3 DevKitC-1 N16R8**. Ngày 11/12,
-người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**, đang chờ dây AWG;
+người dùng xác nhận đã có đủ **8 BMI270 có SPI và bìa fomex**; ngày 18/12 đã báo đủ dây cho tám module.
 hai/tám node đồng thời và nguồn đủ tải chưa kiểm.
 
 **Ưu tiên hiện tại:** [lộ trình 11/12 → nộp/bảo vệ](docs/ROADMAP_2026_12.md):

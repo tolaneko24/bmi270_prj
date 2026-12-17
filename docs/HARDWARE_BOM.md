@@ -9,7 +9,8 @@ trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá th�
 
 - USER-REPORTED11/12: có đủ **8 BMI270 hỗ trợ SPI**, ESP32-S3 N16R8 và **fomex**.
   Tám module đã qua kiểm SPI riêng lẻ; [nhật ký](TEST_LOG.md) ghi kết quả và mapping từng lượt.
-- Dây AWG đang chờ, chưa có ngày nhận; chưa xác nhận đã giao đủ từng loại/màu.
+- USER-REPORTED18/12: đã có đủ dây để lắp và đo tám node. Chưa xác nhận
+  đủ từng loại/màu trong đơn hoặc log khi cắm đủ tám module.
 - USER-REPORTED12/12: có Dupont/đồng hồ, header đã hàn, nhãn chân đúng ảnh.
   Đã báo đo được 3,3 V trên cả tám BMI270; chưa kiểm nguồn khi chạy cùng lúc.
 - USER-REPORTED13/12: đã đặt ống co nhiệt và đã hàn header đực trên module.
