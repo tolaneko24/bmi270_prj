@@ -83,7 +83,7 @@ Hai lượt cặp 02 đã được đối chiếu: lượt tĩnh giữ yên hai 
 chạy lại với `--out .\data\spi_pair_02_03` (hoặc một thư mục mới). Nếu chưa tách
 được, vẫn có thể lấy dữ liệu đọc/bias các cặp khác; giữ trạng thái chưa thử xoay.
 
-Nếu cặp 02 báo `pilot_pass`, chạy tiếp ba cặp với **cùng firmware và cùng các đường chung**. Đấu lại hai dây CS theo bảng của từng cặp; không cần nạp lại giữa các cặp. Nếu báo `review` hoặc `failed`, giữ file và gửi cặp 02 trước để tránh lặp một lỗi đấu dây hay thao tác trên cả bốn cặp.
+Các cặp chạy độc lập: có thể làm **46 và 57** trong lúc xử lý 13. Dùng chung firmware và ba dây SPI; rút USB để thay module/CS theo bảng. Probe đúng hai chân của cặp trước. Nếu cả hai `OK`, chạy đo cặp đó. Nếu chưa xoay riêng vì gắn chung bo, báo `review` vẫn có thể dùng cho kiểm đọc và bias khi các gate tương ứng đạt. Nếu một probe `FAIL` hoặc phiên đo bị lỗi, giữ log và kiểm lại cặp đó.
 
 ```powershell
 py .\capture_spi_pair.py --port $port --pair 13 --out .\data\spi_pair_13_01
@@ -155,3 +155,28 @@ Khi đã cắm đủ tám module, thay phần `b'\nPROBE,8\nPROBE,7\n'` bằng
 `b'\nPROBE,ALL\n'` và chạy một lượt. Probe chỉ xác nhận module khởi tạo
 và đọc lại cấu hình qua từng CS. Nó không ghi CSV, không đo bias hoặc chuyển
 động và không xác nhận thu tám luồng đồng thời.
+
+### Probe cặp 46 và 57 trước khi đo
+
+Không cần chờ kết quả cặp 13 hoặc nạp lại giữa hai cặp nếu bo đã có bản
+250000 baud hỗ trợ `PROBE`. Rút USB trước khi thay cặp, giữ nguyên GPIO10/11/12
+và nguồn/GND. Đóng Serial Monitor trước khi chạy các lệnh Python.
+
+**46:** CS N4 → GPIO15, CS N6 → GPIO17. Chạy dòng đầu, đợi cả hai probe
+`OK` rồi mới chạy dòng đo:
+
+```powershell
+py -c "import serial,time; s=serial.Serial('COM5',250000,timeout=6); time.sleep(2); s.reset_input_buffer(); s.write(b'\nPROBE,15\nPROBE,17\n'); s.flush(); print(s.read(2048).decode('ascii','replace')); s.close()"
+py .\capture_spi_pair.py --port COM5 --pair 46 --out .\data\spi_pair_46_01
+```
+
+**57:** CS N5 → GPIO16, CS N7 → GPIO18. Đổi cặp khi đã rút USB. Chạy từng dòng:
+
+```powershell
+py -c "import serial,time; s=serial.Serial('COM5',250000,timeout=6); time.sleep(2); s.reset_input_buffer(); s.write(b'\nPROBE,16\nPROBE,18\n'); s.flush(); print(s.read(2048).decode('ascii','replace')); s.close()"
+py .\capture_spi_pair.py --port COM5 --pair 57 --out .\data\spi_pair_57_01
+```
+
+Nếu tên thư mục đã tồn tại, đổi sang hậu tố lượt tiếp theo để giữ file cũ.
+Dùng `PROBE,ALL` khi đã gắn đủ tám module; với hai cặp rời, chỉ thử các
+chân đang cắm để tránh báo FAIL do không có module.
