@@ -65,3 +65,16 @@ pio device monitor --port COM5 --baud 250000 --echo --eol LF
 Đây là baud UART; tốc độ Upload và tốc độ lấy mẫu IMU là các thiết lập riêng.
 Thử GPIO chỉ cần vài dòng. Mức này dành cho bài cặp, chưa đo hoặc kết luận
 đủ cho hệ tám node.
+
+### Mở monitor khi PowerShell không nhận `pio`
+
+Nếu đã nạp firmware và đã cài PySerial để dùng logger, đóng monitor cũ rồi mở
+cổng trực tiếp từ PowerShell:
+
+```powershell
+py -m serial.tools.miniterm COM5 250000 --echo --eol LF
+```
+
+Gõ `PROBE,7` rồi Enter, chờ dòng `CS_PROBE`. Thoát Miniterm theo tổ hợp phím
+hiện trên màn hình (mặc định Ctrl+]). Miniterm chỉ mở cổng serial, không thay
+PlatformIO để build hoặc nạp firmware.
