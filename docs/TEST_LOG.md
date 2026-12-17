@@ -1,5 +1,11 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — GPIO5 thử lại vẫn dừng slot 0
+
+[Phiên 9075dc4c](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) vẫn lỗi `-3` khi
+khởi tạo slot 0, sau đối chứng qua được slot 0 trên GPIO4. Ưu tiên kiểm đường
+nối CS GPIO5; chưa kết luận hỏng vi điều khiển, chưa sửa firmware.
+
 ## 18/12/2026 — Đối chứng GPIO4 qua slot 0
 
 [Phiên 95de23c0](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) đọc ID 0x24 và

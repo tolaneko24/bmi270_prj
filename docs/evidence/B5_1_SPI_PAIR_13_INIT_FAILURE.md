@@ -91,3 +91,23 @@ GPIO5 trước khi cân nhắc đổi chân.
 | `serial(20261217-201435).txt` | `ab0bb9d6f7a72789182287d10dafe65b3bfe0c48ef7d08038f72b639a5a255d7` |
 | `samples(20261217-201435).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
 | `report(20261217-201435).json` | `ace3144af52ecfe2cad66d0628d0d712667894c37d10044b23e56488e11414d3` |
+
+### Thử lại GPIO5 sau đối chứng GPIO4 — phiên `9075dc4c`
+
+Bản tin V3 xác nhận cặp 13 chọn GPIO5/GPIO7. Slot 0 vẫn báo
+`F,init,0,-3` và dừng ngay; không tới GPIO7, không có mẫu. Ba file khớp hash
+và nội dung. Kết quả lặp lại khác với đối chứng GPIO4 đã qua khởi tạo slot 0.
+Nếu phép đấu giữ nguyên module và các dây khác, lỗi tập trung vào đường CS
+GPIO5, chưa thể phân biệt jumper/hàng breadboard/tiếp xúc header với chân ESP32.
+
+Không lặp lại nguyên cách đấu. Rút nguồn, kiểm tiếp xúc và thông mạch của dây
+CS giữa hai đầu; nếu còn đi qua breadboard, thử nối thẳng GPIO5 tới CS của N0.
+Giữ N3 tháo rời khi chẩn đoán. Nếu vẫn lỗi slot 0 sau khi xác nhận đường nối,
+cân nhắc dùng GPIO dự phòng, cập nhật cùng lúc firmware, logger và bảng dây.
+Cặp 46/57 có thể tiến hành độc lập, không đánh dấu cặp 13 đã đạt.
+
+| File nhận | SHA-256 |
+|---|---|
+| `serial(20261217-201957).txt` | `de5003a8a1fb4011186771f9568d69c011f5e9c5347e103ad9b071fb4e05a2c5` |
+| `samples(20261217-201957).csv` | `b7b45f3a0698d18ce8377e0375427960b96c1945c5d67e1ad7ed07a439e0ec92` |
+| `report(20261217-201958).json` | `15c4c98f6e5d749f77ce8719a2bba8c708c482d640896372802bd6513b4be558` |
