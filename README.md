@@ -7,7 +7,7 @@ Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ
 Nhánh `feat/b5-0-spi-one`. Cả tám module đã qua kiểm riêng trên SPI v2; N0 có bias
 sơ bộ được đối chiếu. Mặc định PlatformIO chọn `esp32s3_spi_pair`; env SPI một node
 vẫn chọn riêng được. Pilot hai CS đã kiểm trên host; log máy người dùng báo Upload
-thành công. **Cặp 02 đã đạt đọc và bias tĩnh; chưa kiểm xoay riêng.** Xem [STATUS](docs/STATUS.md) và
+thành công. **Bốn cặp đạt đọc SPI; còn đo lại bias cặp 46 và kiểm xoay riêng.** Xem [STATUS](docs/STATUS.md) và
 [hỏi đáp đồ án](Tung/Hoi_dap_do_an/README.md).
 Firmware I²C giữ trong lịch sử; Bosch, CRC và EKF vẫn ở repo.
 

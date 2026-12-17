@@ -2,8 +2,9 @@
 
 **Bắt đầu N0 + N2 (`--pair 02`).** Bài này kiểm hai module có đọc đúng qua hai chân CS và khi xoay một module, tín hiệu thay đổi ở đúng node. Cùng lượt đo, Python lấy bias gyro riêng cho từng node, rồi kiểm trên đoạn tĩnh mới.
 
-**Trạng thái:** cặp 02 đã đạt đọc SPI và bias tĩnh. Lượt có chuyển động cho thấy
-hai module đều phản ứng khi xoay chung bo; chưa thử xoay riêng. Ba cặp còn lại chưa đo. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
+**Trạng thái:** cả bốn cặp đạt đọc SPI; cặp 02, 13 và 57 đạt bias tĩnh.
+Cặp 46 cần đo lại bias. Các lượt xoay chung bo cho tín hiệu quay ở cả hai node;
+chưa thử xoay riêng. Xem [trạng thái và bằng chứng](../docs/STATUS.md).
 
 ## 1. Cập nhật và đấu hai module
 
@@ -180,3 +181,13 @@ py .\capture_spi_pair.py --port COM5 --pair 57 --out .\data\spi_pair_57_01
 Nếu tên thư mục đã tồn tại, đổi sang hậu tố lượt tiếp theo để giữ file cũ.
 Dùng `PROBE,ALL` khi đã gắn đủ tám module; với hai cặp rời, chỉ thử các
 chân đang cắm để tránh báo FAIL do không có module.
+
+### Đo lại bias cặp 46
+
+CS N4 → GPIO15, N6 → GPIO17. Đặt bo nằm yên **trước** khi mở logger; trong
+lượt chỉ kiểm bias có thể giữ yên cho đến `SAVED`, kể cả lúc máy nhắc xoay.
+Kiểm `static_bias_gate` của N4/N6; report vẫn có thể ghi `review` vì chưa xoay riêng.
+
+```powershell
+py .\capture_spi_pair.py --port COM5 --pair 46 --out .\data\spi_pair_46_02
+```

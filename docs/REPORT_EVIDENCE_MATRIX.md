@@ -84,7 +84,7 @@ giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_
 
 | ID | Nội dung | Trạng thái hiện tại | Có thể viết | Còn cần |
 |---|---|---|---|---|
-| P01 | Hệ cuối8SPI | USER-REPORTED có8 SPI; N0…N7 đạt khi thử riêng v2 (E20), chưa thử đồng thời | Vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping8CS/nguồn/capture thật, CRC/bias/verify SPI; nhận hàng không là PASS |
+| P01 | Hệ cuối8SPI | Đã đọc đủ bốn cặp hai node riêng lượt; chưa thu tám node đồng thời | Vật tư; [kế hoạch1→2→8](ROADMAP_2026_12.md) | Mapping8CS/nguồn/capture thật, CRC/bias/verify SPI; nhận hàng không là PASS |
 | P02 | Bo/BOM/gá | Có8 SPI/fomex, Dupont/đồng hồ, nhãn chân/header hàn theo user12/12; AWG chờ, [BOM](HARDWARE_BOM.md) | Phương án nguồn/đế/dây, mapping pilot1SPI | Kiểm điện/nguồn/gá chưa thực hiện; không viết PETG bắt buộc hoặc hệ đã chạy |
 | P03 | EKF/Kalman | Bắt buộc, offline B4.8 đã có mã/kết quả (E15), phần còn lại đang làm | Mô hình, mã offline, so sánh có chuẩn mô phỏng và cả ca thất bại | Phase lag/nhiễu/consistency, live và SPI thật; không gọi 104 tests cũ là kiểm EKF hoặc temporal SD là accuracy |
 | P04 | Heading chung, hướng gá, 7 khoảng cách | Chưa hiệu chuẩn/đo cho gá thật | Mô hình và phương pháp dự kiến theo [contract](CURVE8_CONTRACT.md) | Gá thực tế, đo vật liệu, căn chỉnh và kiểm lại sau reset; không dùng kích thước demo hoặc bài kê cũ |
@@ -109,12 +109,14 @@ giảm độ lớn sai lệch trung bình trên cả ba trục. [TEST_LOG](TEST_
 
 CODE + HOST: firmware và logger đã kiểm bằng hai chip giả lập độc lập. V3 chọn
 hai node trong sơ đồ CS 4/8/6/7/15/16/17/18. GPIO8 thay GPIO5 của N1 sau đối chứng;
-đã kiểm phiên mở của cặp 13 trên host, chưa xác nhận GPIO8 trên bo. Không đổi E-B5.0
+đã xác nhận GPIO8 thu thật cùng GPIO7 trong cặp 13. Không đổi E-B5.0
 về kiểm riêng tám module. USER LOG 17/12: Upload `esp32s3_spi_pair` thành công,
 không chứng minh sensor đã đọc được. **Cặp 02 đã đo thật và đạt đọc, bias tĩnh**:
 [12.108 bản ghi được đối chiếu](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md).
 Lượt giữ yên chưa thực hiện xoay riêng. [Lượt chuyển động dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md)
 có 12.107 bản ghi; hai gyro phản ứng khi xoay chung bo, chưa thực hiện xoay riêng. Cả hai
-report gốc là `review`. Chưa có dữ liệu đo cặp 13/46/57.
+report gốc là `review`. [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md): cặp 13/46/57 đạt đọc ở UART 250000,
+35.975 bản ghi. 13/57 đạt bias tĩnh; 46 phải đo lại vì chuyển động đầu BIAS.
+Tất cả xoay chung bo, chưa đánh giá cách ly hoặc độ đúng góc.
 Xem [trạng thái từng cặp](STATUS.md), [cách đo](SPI_PAIR_PILOT.md) và [nhật ký](TEST_LOG.md).
 Cả bốn cặp có đạt sau này vẫn chưa phải dữ liệu tám module cùng phiên hay đồng bộ ADC.

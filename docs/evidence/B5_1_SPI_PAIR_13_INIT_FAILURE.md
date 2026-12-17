@@ -148,3 +148,7 @@ CS_PROBE,GPIO5,FAIL
 không xác minh được nguyên nhân vật lý. Đã đổi CS N1 sang GPIO8 trong firmware
 và logger. Cặp 13 hiện là N1/GPIO8, N3/GPIO7. Không dùng GPIO5 trong mapping
 hiện hành. Cần pull/upload lại; chưa có log GPIO8 hoặc lượt cặp 13 đạt.
+
+**Kết quả sau đổi chân:** cặp 13 đã thu thật qua GPIO8/GPIO7 và đạt đọc/bias.
+Xem [đối chiếu ZIP](B5_1_SPI_PAIRS_13_46_57_REVIEW.md). Không dùng kết quả này
+để kết luận chân GPIO5 hỏng hoặc đã đo cách ly động.

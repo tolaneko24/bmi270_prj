@@ -12,21 +12,22 @@
 - [x] CODE + HOST-VERIFIED: đã có env `esp32s3_spi_pair`, logger và bài hai CS; [chi tiết](SPI_PAIR_PILOT.md).
   Bài cặp V3 giữ MISO10/MOSI11/SCK12; bảng CS N0…N7 là GPIO4/8/6/7/15/16/17/18
   theo thứ tự node, tại đầu J1. N1 chuyển sang GPIO8 sau probe GPIO5 FAIL, GPIO7 OK.
-  Đã kiểm bốn cặp và nhãn CSV/cue trên host; chưa kiểm GPIO8 trên bo.
+  Đã kiểm host và thu cặp 13 qua GPIO8 trên bo thật.
   Trước khi đo cặp sau khi thay sơ đồ, probe các CS cần dùng; `PROBE,ALL`
-  dành cho lúc đã gắn đủ tám module. Cặp 02 đã có lượt đo tĩnh thật.
+  dành cho lúc đã gắn đủ tám module. Bốn cặp đã có dữ liệu đọc SPI thật.
 - [x] USER LOG 17/12: đã pull V3 tới `c94c2f1`; PlatformIO báo Upload
   `esp32s3_spi_pair SUCCESS` sau 47,52 giây, có dòng reset RTS.
-- [x] USER LOG: UART 250000 hoạt động trong phép thử đơn `PROBE,7`; GPIO7 qua
-  khởi tạo/readback. Chưa đo thông lượng phiên thu cặp ở tốc độ mới.
-- [ ] Chưa có số đo nguồn khi cả hai node chạy; chưa hoàn tất bài xoay riêng hoặc đo đủ bốn cặp.
+- [x] REVIEWED: UART 250000 thu được đủ ba phiên 13, 46, 57; 35.975 bản ghi
+  đối chiếu Serial/CSV/report. Người dùng báo probe các chân đã thử đều OK.
+  [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md).
+- [ ] Chưa có số đo nguồn khi đủ tải tám node; chưa thử xoay riêng.
 
 | Cặp | Đọc thật / CS | Bias và verify thật | Xoay riêng thật | Bằng chứng |
 |---|---|---|---|---|
 | N0 + N2 | Đạt đọc SPI cả hai lượt | Đạt bias tĩnh cả hai lượt | Cả hai phản ứng khi xoay chung bo; chưa kiểm xoay riêng | [Giữ yên 483de67d](evidence/B5_1_SPI_PAIR_02_STATIC_REVIEW.md), [xoay chung bo dd9775df](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md), đều `review` |
-| N1 + N3 | Sơ đồ cũ dừng ở GPIO5; đã chuyển CS N1 sang GPIO8, chưa thử trên bo | Chưa đo | Chưa đo | [Đối chứng GPIO5 FAIL / GPIO7 OK](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md) |
-| N4 + N6 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
-| N5 + N7 | Chưa thực hiện | Chưa thực hiện | Chưa thực hiện | Chưa nhận file |
+| N1 + N3 | Đạt ở GPIO8/GPIO7, 5.974 / 5.946 bản ghi | Đạt | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
+| N4 + N6 | Đạt, 5.939 / 6.033 bản ghi | Chưa đạt: đầu đoạn BIAS có chuyển động | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
+| N5 + N7 | Đạt, 5.990 / 6.093 bản ghi | Đạt | Chưa thử riêng; cả hai phản ứng khi xoay chung | [Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) |
 
 Bias N0 đo riêng được giữ làm mốc. Tám node trong cùng một phiên, CRC trên SPI,
 căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện**.
@@ -66,7 +67,8 @@ căn gá và đánh giá bằng tham chiếu ngoài vẫn **chưa thực hiện*
 - [ ] Bias N1…N7, CRC SPI, hai/tám node đồng thời, nguồn đủ tải, gá/hướng chung:
   **chưa thực hiện**. Không dùng status complete của pilot để nâng thành accuracy PASS.
 
-**Bước tiếp:** khi tách được module, làm lại cặp N0+N2 để kiểm xoay riêng theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md). Có thể thu tĩnh các cặp khác trong lúc chuẩn bị dây.
+**Bước tiếp:** đo lại bias cặp 46 theo [Tung_07](../Tung/Tung_07_Test_bon_cap_SPI.md).
+Các bài xoay riêng để sau khi hai module tách gá.
 Giữ ba dây bus, đổi hai dây CS đúng chân của từng cặp. Nếu chỉ đấu được một module,
 [Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) là đường dự phòng để đo bias riêng;
 không yêu cầu làm cả hai quy trình cho cùng node. Sau cùng đo lại bias trên hệ đã lắp.

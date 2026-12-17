@@ -1,5 +1,13 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 18/12/2026 — Thu thật các cặp 13, 46 và 57 ở 250000 baud
+
+[Đối chiếu ZIP](evidence/B5_1_SPI_PAIRS_13_46_57_REVIEW.md) `check_pair.zip`: 35.975 bản ghi khớp log/CSV/report, cả ba đạt đọc.
+13 chạy qua GPIO8/GPIO7; 13 và 57 đạt bias tĩnh. Cặp 46 có gyro tăng trong
+giây đầu BIAS, dư Z sau bù vượt ngưỡng; đo lại bias. Người dùng xác nhận
+xoay cả bo nên chỉ chấm phản ứng chung, chưa xoay riêng. Chưa thu tám node
+đồng thời.
+
 ## 18/12/2026 — Chuyển CS của N1 sang GPIO8
 
 [Log đối chứng](evidence/B5_1_SPI_PAIR_13_INIT_FAILURE.md): GPIO7 đọc được mã

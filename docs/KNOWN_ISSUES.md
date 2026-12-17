@@ -6,9 +6,9 @@
   máy người dùng báo Upload đạt 17/12. Cặp 02 đạt đọc và bias tĩnh; chưa thực hiện bài
   xoay riêng: lượt tĩnh giữ yên, [lượt chuyển động](evidence/B5_1_SPI_PAIR_02_MOTION_REVIEW.md)
   xoay chung bo nên hai node cùng phản ứng như mong đợi. Cần thử với hai module tách rời.
-- SPI-002: pilot cặp dùng ASCII ở 250000 baud (probe đã thử, phiên thu cặp chưa thử), chưa CRC. Kiểm thiếu dòng bằng seq/tổng của MCU
+- SPI-002: pilot cặp dùng ASCII ở 250000 baud (13/46/57 đã thu thật), chưa CRC. Kiểm thiếu dòng bằng seq/tổng của MCU
   không xác nhận không lỗi bit hoặc không mất mẫu bên trong IMU.
-- SPI-003: ba chân SPI chung GPIO10–12; tám CS GPIO4/8/6/7/15/16/17/18 đã đưa vào bài cặp V3; GPIO8 cho N1 chưa thử trên bo. Chưa kiểm nguồn đủ tải,
+- SPI-003: ba chân SPI chung GPIO10–12; tám CS GPIO4/8/6/7/15/16/17/18 đã đưa vào bài cặp V3; GPIO8 cho N1 đã đọc được ở cặp 13. Chưa kiểm nguồn đủ tải,
   VDDIO/harness cuối. Nếu xoay kéo cả hai hoặc yếu quá, motion gate có thể không đạt
   dù cả hai đọc được; giữ file và xem bias, đọc, xoay theo từng hạng mục.
 - STATE-001: hướng dẫn/code/host không thay thế thao tác thật. Xác nhận thao tác
