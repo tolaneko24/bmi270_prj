@@ -1,5 +1,11 @@
 # Làm việc trong dự án Tung
 
+User19/12 báo còn một tuần và yêu cầu spec có số. Đọc
+[Tung_10](Tung/Tung_10_Checklist_7_ngay_cuoi.md), [SYSTEM_REQUIREMENTS](docs/SYSTEM_REQUIREMENTS.md).
+Spec v1 là đề xuấtthiết kế, không phải chuẩn/chứng nhận hay số đã đạt. Lịch19–25/12 tạm tính;
+không nới code gate hoặc ghiPASS vì lập plan. Chốt timing trong ngày 1, ưu tiên tích hợp8thật,
+viếtbáo cáosong song và giữmốc đóng băng. Không tựbỏ yêu cầuEKF/8 node/curve 3D.
+
 ## Bắt đầu
 
 Đọc README.md → docs/STATUS.md → docs/KNOWN_ISSUES.md → các mục liên quan trong
@@ -24,7 +30,7 @@ log Upload thành công 17/12. Cả bốn cặp đã đạt đọc/bias, 46 đ�
 log PROBE,ALL đạt 8/8 khi đủ tám module gắn chung. User đo 3V3–GND trên bo không thấy
 sụt áp ở tiền kiểm. B5.2 đã đối chiếu ba file thu tám node thật: 21.946 records/30,006652s,
 không CRC/sequence lỗi; user tự sửa Reason::TX. Capture lỗi trước giữ trong lịch sử.
-Nhịp đọc 89,47–93,06/s, gap tới26ms; bước kế đo thời gian SPI/poll/UART rồi tối ưu
+Nhịp đọc 89,47–93,06/s, gap tới26 ms; bước kế đo thời gian SPI/poll/UART rồi tối ưu
 có đối chứng, trước bias/verify tám node cùng phiên. Chưa có số đo nguồn khi thu. Không suy đồng bộ ADC từ timestamp đọc MCU.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
@@ -67,11 +73,11 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   không coi điện cực hoặc nút bấm là gá chống xoay, không khẳng định hơn Velcro.
   Chiều dài để sau theo yêu cầu người dùng; không hỏi lại link hoặc ép chốt chiều dài ngay.
 - B4.4V2 và bốn tình huống B4.5 đã kiểm đủfile: Ctrl+C/reset/rútUSB/chạy phiên mới.
-  Resume5933N0/60s,CRC/read/tx0, session/boot/bias mới; chỉ manualreconnect.
+  Resume5933N0/60 s,CRC/read/tx0, session/boot/bias mới; chỉ manualreconnect.
   STOPackCtrl+C/stale-timeout thực/reliability dài hạn chưa kiểm. Xem docs/STATUS.md.
   PR #1 là draft B4.5. B4.6.1 offline CRC đã có trên feat/b4-6-attitude-crc;
   Offline đã có ảnh từ PC người dùng. B4.6.2 liveCRC đã có code/56hosttests,
-  live_crc_01 thật đã kiểm đủ6file:5933N0,0CRC/read/tx,live-batchkhớp;
+  live_crc_01 thật đã kiểm đủ6file:5933N0,0 CRC/read/tx,live-batchkhớp;
   user xác nhậnGUIcậpnhật/lưuxong. Xem docs/evidence/B4_6_LIVE_CRC_01_REPORT.md.
   Firmware V2 không đổi; capturePC chỉ thêm observerhooks/stop tùy chọn.
 - Quaternions baseline Hamilton[w,x,y,z], sensor→world; W+Z lên. Sensor orientation
@@ -99,7 +105,7 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   attitude_core.py, bitwise parity đã kiểm. attitude_crc.py là offlineadapter;
   live_attitude_crc.py/attitude_live.py là viewerCRC mới; host/headless đãkiểm,
   Windowscapture+math đãđối chiếu; GUI là userreported, chưa latencychuẩn.
-  Không nâng mộtrunPASS thành angleaccuracy/8SPI.
+  Không nâng mộtrunPASS thành angleaccuracy/8 SPI.
 
 ## Thực hiện và báo kết quả
 
@@ -150,7 +156,7 @@ B4.5 ở feat/b4-5-recovery/PR#1draft; B4.6 ở feat/b4-6-attitude-crc dựa tr�
 B4.7 ở feat/b4-7-curve-pipeline từ8cdfaac, không thayB4.6/PR#1/main.
 B4.8 ở feat/b4-8-ekf từe6f6c87; đã có BOM/bàn giao trước đó, không đổi nhánh cũ.
 B5.0 ở feat/b5-0-spi-one từ2127a57; pilot ASCII riêng, không CRC/bias/AHRS.
-SPI **một node B5.0 v2** dùng MISO10/MOSI11/SCK12/CS13, mode0/1MHz, UART115200.
+SPI **một node B5.0 v2** dùng MISO10/MOSI11/SCK12/CS13, mode 0/1 MHz, UART115200.
 SPI **bài cặp B5.1 V3** dùng cặp 02/13/46/57, giữ CS theo node, xem include/spi_node_pins.h;
 chưa xác nhận nguồn/bus hoặc hệ tám node thật.
 Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.

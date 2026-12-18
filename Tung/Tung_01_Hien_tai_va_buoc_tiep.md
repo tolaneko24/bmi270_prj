@@ -1,5 +1,9 @@
 # Tung — hiện tại và bước tiếp
 
+**Còn một tuần:** đọc [Tung_10 — checklist và lịch](Tung_10_Checklist_7_ngay_cuoi.md)
+và [Tung_11 — spec có số](Tung_11_Spec_he_thong.md). Bắt đầu báo cáo ngay;
+bước kỹ thuật hiện hành vẫn là chẩn đoán nhịpSPI/poll/UART.
+
 **Mốc mới:** đã thu đủ tám node, ba file khớp 21.946 mẫu trong khoảng 30 giây.
 Đạt bài thu/truyền ban đầu. Nhịp đọc chưa đều (89–93 lượt/s, gap tới 26 ms).
 Bước tiếp hiện hành: mình chuẩn bị kiểm thời gian đọc SPI/gửi UART để tìm nút

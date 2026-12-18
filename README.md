@@ -1,5 +1,9 @@
 # Tung — ESP32-S3 / BMI270
 
+**Tuần cuối:** [checklist 7 ngày](Tung/Tung_10_Checklist_7_ngay_cuoi.md) và
+[spec số v1](Tung/Tung_11_Spec_he_thong.md). Spec tách mục tiêuđề xuất với kết quả đã đo;
+bắtđầu viếtbáo cáo song song, không chờ đủ mọi test.
+
 **Mốc hiện hành:** [lượt thu tám SPI thật đầu tiên đã đối chiếu](docs/evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
 21.946 records/30 s, không CRC/sequence lỗi trong file nhận; nhịp đọc 89–93/s,
 gap tới 26 ms. Bước kế là xác định nút thắt SPI/poll/UART, chưa hiệu chuẩn hoặc
@@ -26,7 +30,7 @@ Nguồn khi thu đủ tám node vẫn chưa được đo.
 [Nguồn tham số và quy tắc chấm](docs/VALIDATION_REFERENCE_POLICY.md) phân biệt
 tiêu chuẩn IEEE, thông số hãng, tham chiếu độc lập và ngưỡng kỹ thuật tự đặt.
 
-**Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60s, 98,88 reads/s,
+**Mốc đã kiểm:** B4.4 V2, phiên `crc_i2c_02`: 5933 N0 records/60 s, 98,88 reads/s,
 không CRC/read/tx lỗi trong đoạn ghi. N1…N7 OFFLINE. Chưa đạt hệ 8 node thật.
 
 **Mốc B4.8 kế thừa: `feat/b4-8-ekf`.** Đã có EKF sáu trục offline và so sánh
@@ -49,7 +53,7 @@ chạy lại vào thư mục mới để thay bản xem cũ; số liệu/thuật
 | Biết đã thử gì, tránh làm lại | [Nhật ký kiểm](docs/TEST_LOG.md) |
 | Biết lỗi và giới hạn | [Known issues](docs/KNOWN_ISSUES.md) |
 | Chạy 8 bộ lọc từ dữ liệu thô mô phỏng khi chờ SPI | [B4.7.2](docs/RUN_SYNTHETIC_AHRS8.md) |
-| Nối hướng8node vào đường cong, guardthiếunode | [B4.7](docs/RUN_CURVE8_PIPELINE.md) |
+| Nối hướng8 node vào đường cong, guardthiếunode | [B4.7](docs/RUN_CURVE8_PIPELINE.md) |
 | Xem hướng trực tiếp qua CRC | [B4.6.2](docs/RUN_LIVE_ATTITUDE_CRC.md) |
 | Tính hướng offline từ bộ file CRC | [B4.6.1](docs/RUN_ATTITUDE_CRC.md) |
 | Tái lập bài I²C cũ (dùng bản lưu) | [Hướng dẫn V2](docs/RUN_I2C_V2.md) |
@@ -80,13 +84,13 @@ Kiểm gồm g++ host, replay CRC bản I²C và NodeVM; xem [TEST_LOG](docs/TES
 Host/mocks không thay kiểm bo thật.
 
 **B4.5 hoàn tất bốn tình huống đã chọn:** Ctrl+C/reset/rútUSB và mở phiên mới.
-Resume5933N0/60s, CRC/read/tx0; giữ ranh giới boot/phiên. Không phải auto-reconnect
+Resume5933N0/60 s, CRC/read/tx0; giữ ranh giới boot/phiên. Không phải auto-reconnect
 hoặc reliability dài hạn. PR#1 là draft B4.5. **B4.6.1 đã có trên feat/b4-6-attitude-crc:**
 attitude_core.py giữ baseline; attitude_crc.py kiểm đủ4file rồi xuất góc/đồthịoffline.
 Offline đã được user chạy và gửiảnh. **B4.6.2 live_crc_01 đã kiểm đủ6file:**
-5933N0/60s,0CRC/read/tx,live/batchkhớp; user xác nhậnGUIcậpnhật/lưuxong.
+5933N0/60 s,0 CRC/read/tx,live/batchkhớp; user xác nhậnGUIcậpnhật/lưuxong.
 61hosttestsđạt. Xem [báo cáo](docs/evidence/B4_6_LIVE_CRC_01_REPORT.md).
-Không cần đo lại hoặc nạpfirmware. B4.8 thêm EKF offline; chưa angletruth/8SPI thật hoặc live EKF.
+Không cần đo lại hoặc nạpfirmware. B4.8 thêm EKF offline; chưa angletruth/8 SPI thật hoặc live EKF.
 Xem [hướng dẫn](docs/RUN_RECOVERY.md) và [trạng thái](docs/STATUS.md).
 Sau mỗi bước cập nhật STATUS/TEST_LOG/KNOWN_ISSUES. Đây là prototype, chưa đo độ đúng
 đường cong thật, ADC completeness, synchronization8 hoặc chẩn đoán.

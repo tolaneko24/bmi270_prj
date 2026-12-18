@@ -1,5 +1,11 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**Kế hoạch mới 19/12:** người dùng báo còn một tuần. Lịch làm việc tạm tính
+19–25/12, ưu tiên tích hợp8 SPI thật và báo cáo viết song song. Xem
+[checklist 7 ngày](../Tung/Tung_10_Checklist_7_ngay_cuoi.md) và
+[spec định lượng v1](SYSTEM_REQUIREMENTS.md). Các chỉ tiêuD là đề xuất thiết kế,
+chưa là yêu cầu số được GVHDphê duyệt hoặc kết quả đã đạt. Không thay gatecode trong lượt lập kếhoạch.
+
 [Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
 ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
 
@@ -66,7 +72,7 @@ chưa căn gá và đánh giá bằng tham chiếu ngoài.
   + Bosch C với emulator; CRC replay vector cũ, không build lại I²C.
 - [x] [Hướng dẫn Tung_06](../Tung/Tung_06_Test_tung_module_SPI.md) và
   [hồ sơ B5.0](RUN_SPI_ONE_PILOT.md): chân MISO10/MOSI11/SCK12/CS13,
-  1MHz/mode0, 100Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
+  1 MHz/mode 0, 100 Hz/±4g/±500dps, chờ3s/đo20s, ASCII UART115200 không CRC.
 - [x] REVIEWED: N0 SPI v1 đạt chức năng, 2.027 mẫu trong 19,981709 s, 0 lỗi đọc,
   0 raw rail; 3 file khớp. Chân v1: MISO13/MOSI11/SCK12/CS10. [Chi tiết](TEST_LOG.md).
 - [x] REVIEWED: N0 SPI v2 đạt chức năng với MISO10/MOSI11/SCK12/CS13.
@@ -187,14 +193,14 @@ Không thay firmware/Bosch/protocol/thu dữ liệu/QC/dependencies hoặc branc
 
 | Bài | Kết quả | Phạm vi |
 |---|---|---|
-| B4.4 crc_i2c_02 | PASS 5933N0/60s, CRC/read/tx0 trongrun | Phiên thường một I²C |
+| B4.4 crc_i2c_02 | PASS 5933N0/60 s, CRC/read/tx0 trongrun | Phiên thường một I²C |
 | B4.5.1 Ctrl+C | PASS giữ271N0/2,72884s, cancelled | 98byteEOFfragment; chưa STOPack |
 | B4.5.2 reset | PASS giữ2379N0/24,052859s, phát hiện boot mới | CSV không ghépboot;93COBSreject ởbiênreset |
 | B4.5.3 rútUSB | PASS giữ5742N0/58,059849s, serialexception | 64byteEOFfragment; không đi đường stale-timeout |
 | B4.5.4 mở phiên mới | PASS 5933N0/60,005948s, duration | Session/boot khác lượtUSB, bias/verify mới, không tựreconnect |
 
 B4.5.4 readspan59,996838s,98,871877reads/s;47464CSV/133event/6066góihoànchỉnh.
-0CRC/read/tx/reject/EOFfragment ở toàn bộ bộ file hiện có. CSV/raw/event/metadata/
+0 CRC/read/tx/reject/EOFfragment ở toàn bộ bộ file hiện có. CSV/raw/event/metadata/
 unit và mọi gateQC được tính/đối chiếu độc lập. N0thật, N1…N7OFFLINE.
 
 Báo cáo: [B4.4](evidence/B4_4_CRC_I2C_02_REPORT.md),
@@ -221,13 +227,13 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
    Người dùng đã chạy offline và gửiảnh phùhợp; đây là reportedPCrun/ảnh,
    không phải đối chiếu hashCSV mới trên máy người dùng.
    B4.6.2 live_crc_01 đã kiểm đủ6file:5933N0/47464rawCSV/5933derived, duration
-   60,005967s,0CRC/read/tx/reject/fragment. Live/batch nhấtquán tới precisionCSV.
+   60,005967s,0 CRC/read/tx/reject/fragment. Live/batch nhấtquán tới precisionCSV.
    User xác nhậnGUIcậpnhật và lưuxong. Counter24bitwrap1, handshakepreOPENcònnhãn
    cũ được phânloại đúng, mọi postOPENevent khớp. 61hosttests khôngskip.
    Không cần đo lại hoặc nạpfirmware. Xem evidence/B4_6_LIVE_CRC_01_REPORT.md.
    requirements_attitude.txt riêng cho NumPy/Matplotlib. Baseline B4.6 không phải EKF;
    backend EKF riêng được bổ sung ở B4.8.
-3. SPI đã về theo xác nhận11/12; kiểm1SPI→2SPI→8SPI theo pinout thật;
+3. SPI đã về theo xác nhận11/12; kiểm1SPI→2SPI→8 SPI theo pinout thật;
    bias/gá/heading chung và đo7khoảngcách. Chưa kiểm điện, bước chân và GPIO/CS.
    Không tự chuyển firmware hiện tại sang SPI.
 
@@ -237,7 +243,7 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
 - Không có auto-reconnect; user cắm lại rồi chạy script mở phiên mới.
 - STOPack sauCtrl+C, stale-timeout phầncứng và fsync/powerlossdurability chưa kiểm.
 - ReadintervalSD≈318,462µs ởlive (resume318,613µs), mốc<200µs chưa đạt; chưa quy nguồnjitter.
-- Không suy ADCcompleteness, yaw tuyệtđối, đồngbộ8 hoặc độđúngcurve từCRC PASS.
+- Không suy ADCcompleteness, yaw tuyệtđối, đồng bộ8 hoặc độđúngcurve từCRC PASS.
 - Bias/verify chỉ có summaryCRC, không có raw để độc lập fit lại. Chưa hiệu chuẩn
   accel scale/misalignment/temp đầy đủ. X/Y trước đây chỉ pilot gá tựlàm.
 - EKFoffline đã có ở B4.8, còn live EKF/latency; livecapture/math baseline đãkiểm trênfile thật,

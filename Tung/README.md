@@ -1,5 +1,9 @@
 # Tung — đọc từ đây
 
+**Bản tuần cuối:** [checklist 7 ngày](Tung_10_Checklist_7_ngay_cuoi.md) ·
+[spec định lượng v1](Tung_11_Spec_he_thong.md). Ngày 19/12 user báo còn một tuần;
+lịch 19–25/12 là giả định làmviệc, chưa phải hạnnộp đượcxác nhận.
+
 **Mốc hiện hành:** [lượt thu tám SPI thật đầu tiên đã đối chiếu](../docs/evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
 21.946 records/30 s, không CRC/sequence lỗi trong file nhận; nhịp đọc 89–93/s,
 gap tới 26 ms. Bước kế là xác định nút thắt SPI/poll/UART, chưa hiệu chuẩn hoặc

@@ -1,5 +1,14 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 19/12/2026 — kế hoạch một tuần và spec định lượng đề xuất
+
+User báo còn một tuần; lập lịch làm việc 19–25/12 (chưa có hạn nộp chính thức),
+[checklist](../Tung/Tung_10_Checklist_7_ngay_cuoi.md) và [spec v1](SYSTEM_REQUIREMENTS.md).
+Spec nêu số/căn cứ/cách chấm, tách thông số hãng với mục tiêu engineering.
+Chưa có chấp thuận của GVHD cho các chỉ tiêu số đề xuất; không gán chuẩn IEEE.
+Không sửa code, dữ liệu, cấu hình hoặc gate kiểm; không có phép đo mới hoặc test
+runtime trong lượt lập kế hoạch này. Tốc độ đã đo vẫn 89–93/s và hạn chế đã nêu.
+
 ## 19/12/2026 — đối chiếu lần thu tám SPI đầu tiên
 
 [Đủ ba file](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md) khớp 21.946 bản ghi,

@@ -1,5 +1,13 @@
 # Lộ trình hiện hành — từ 8 module SPI đến demo có tham chiếu
 
+**Kế hoạch mới 19/12:** người dùng báo còn một tuần. Lịch làm việc tạm tính
+19–25/12, ưu tiên tích hợp8 SPI thật và báo cáo viết song song. Xem
+[checklist 7 ngày](../Tung/Tung_10_Checklist_7_ngay_cuoi.md) và
+[spec định lượng v1](SYSTEM_REQUIREMENTS.md). Các chỉ tiêuD là đề xuất thiết kế,
+chưa là yêu cầu số được GVHDphê duyệt hoặc kết quả đã đạt. Không thay gatecode trong lượt lập kếhoạch.
+
+Lịch dài bên dưới giữ như kế hoạch gốc; trong tuần cuối ưu tiên lịch mới ở trên.
+
 Mốc lịch gốc 11/12/2026; trạng thái đầu trang cập nhật 18/12/2026. Mục tiêu nộp cuối tháng 12, bảo vệ giữa tháng 1/2027;
 ngày chính thức chưa xác nhận. Lịch dưới đây là kế hoạch có điều kiện, không phải
 cam kết tiến độ hoặc kết quả đã đạt. STATUS là nơi ghi bằng chứng hiện hành.
@@ -17,7 +25,7 @@ căn cứ kỹ thuật và tham chiếu độc lập, không tự chọn ngưỡ
 - [x] Pilot `feat/b5-0-spi-one` đã có dữ liệu thật từ [N0…N7 thử riêng](TEST_LOG.md),
   cả bốn cặp đã đạt đọc và bias theo phiên, chưa thử xoay riêng.
 - [x] Đã có bằng chứng một I²C, thu/truyền CRC, recovery, complementary offline/live,
-  EKF offline và xử lý curve/bank8 mô phỏng. Giữ lại để tái sử dụng/đối chiếu.
+  EKF offline và xử lý curve/bank 8 mô phỏng. Giữ lại để tái sử dụng/đối chiếu.
 - [x] 8/8 CS đã qua probe khi cả tám cùng gắn; người dùng báo không thấy sụt
   3V3–GND lúc tiền kiểm.
 - [x] Env và logger thu CRC tám node đã kiểm host.
@@ -53,7 +61,7 @@ lấy mẫu giữa các IMU.
 | 13–14/12 | Dùng đường 1 SPI kiểm lần lượt cả 8 module; sau đó 2 module cùng bus, CS riêng | Tám module có biên bản nhận dạng/khởi tạo; 2 node phản ứng riêng khi chỉ tác động một node; không nhân bản dữ liệu |
 | 15–17/12 | Tăng 2 → 8, kiểm nguồn và bus/harness; mở rộng firmware/capture/QC cho đa node | Raw8 thật + binary/events/metadata; bias và verify riêng từng node; read clocks/seq/lỗi/độ lệch thời gian được ghi rõ |
 | 18–20/12 | Hoàn thiện tám đế fomex, neo dây; hiệu chuẩn hướng gá/hướng chung; đo bảy khoảng cách; dựng mô hình tham chiếu | Kích thước/gá thực, nguồn tham chiếu và bất định; không dùng 7×5 cm hoặc H/L cũ |
-| 21–24/12 | Đo góc tĩnh nhiều tư thế có mốc; kiểm hướng chung; đo đường thẳng/C/S rồi mô hình không đồng phẳng nếu có tham chiếu 3D | Raw cùng kết quả tham chiếu độc lập, nhiều lượt đặt/gá lại; tính sai lệch và bất định. Chưa có chuẩn 3D thì chưa công bố accuracy3D |
+| 21–24/12 | Đo góc tĩnh nhiều tư thế có mốc; kiểm hướng chung; đo đường thẳng/C/S rồi mô hình không đồng phẳng nếu có tham chiếu 3D | Raw cùng kết quả tham chiếu độc lập, nhiều lượt đặt/gá lại; tính sai lệch và bất định. Chưa có chuẩn 3D thì chưa công bố accuracy 3D |
 | 25–27/12 | So gyro/complementary/EKF trên cùng dữ liệu tham chiếu; tích hợp live, đo thời gian đáp ứng và kiểm ngắt/reset | Cùng input/time/alignment; tách dữ liệu hiệu chỉnh và dữ liệu chấm; ghi cả ca kém/không đạt |
 | 28–31/12 | Đóng băng bản demo; hoàn thiện báo cáo theo mẫu, hình/bảng/citation; diễn tập và dự phòng | Commit/release nội bộ có mức kiểm rõ, raw lưu riêng, PDF kiểm biên dịch/bố cục, kịch bản demo chạy lại được |
 | 01–10/01/2027 | Chuẩn bị slide, hỏi đáp, diễn tập bảo vệ; sửa lỗi có kiểm | Mỗi kết luận có nguồn/bằng chứng; giữ bản demo ổn định trước ngày bảo vệ |

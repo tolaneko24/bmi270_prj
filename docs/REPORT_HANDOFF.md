@@ -1,5 +1,10 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**Deadline mới:** còn một tuần theo user 19/12. ViếtChương 1–3 ngay, Chương 4 cập nhật từ dữ liệu thật;
+PDFv1 trước 24/12, rà/bàn giao 25/12 (lịch tạm tính). Xem[checklist](../Tung/Tung_10_Checklist_7_ngay_cuoi.md).
+Spec v1 ở[SYSTEM_REQUIREMENTS](SYSTEM_REQUIREMENTS.md) là mục tiêuđề xuất, không đượcchép thành kết quảđạt.
+Phải nêu thay đổi DevKit/module so với bo tựthiết kế trong đềcương và yêu cầuGVHD nếu cònthiếu.
+
 **Bổ sung hiện hành 19/12:** đã đối chiếu [lần thu tám node thật đầu tiên](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
 Có thể viết kết quả transport pilot 21.946 records/30,006652 s, 0 CRC/seq lỗi
 trong file nhận. Tốc độ từng node 89,47–93,06/s và gap tới 26 ms là hạn chế
@@ -58,7 +63,7 @@ Mốc source của repo không tự chứng minh firmware đã nạp trên bo kh
 | Thiết kế hệ thống | Tách firmware thu/truyền và Python/HTML xử lý; kiến trúc mục tiêu 8 SPI; BOM | GPIO/CS cuối, nguồn đủ tải, kích thước gá và sơ đồ module chưa được xác nhận |
 | Triển khai đã có | Firmware I²C V2, logger/codec/session, offline/live baseline một node, curve/bank mô phỏng, EKF offline B4.8 | Driver/capture nhiều node SPI thật, live EKF, nhiễu/latency/covariance consistency |
 | Thực nghiệm một node thật | B4.4, bốn tình huống B4.5, B4.6.2 theo biên bản; giới hạn rõ | Không biến độ nhất quán live/batch thành độ chính xác góc |
-| Thực nghiệm phần mềm/mô phỏng | B4.7.1/B4.7.2/B4.8 tách khỏi đo phần cứng; B4.8 có sáu ca giải tích và bank8 smoke | B4.7.2 và B4.8 chưa có xác nhận GUI người dùng; ca phát triển không phải test mù |
+| Thực nghiệm phần mềm/mô phỏng | B4.7.1/B4.7.2/B4.8 tách khỏi đo phần cứng; B4.8 có sáu ca giải tích và bank 8 smoke | B4.7.2 và B4.8 chưa có xác nhận GUI người dùng; ca phát triển không phải test mù |
 | Thảo luận/kết luận giai đoạn | Kết quả đã kiểm, các giới hạn và việc còn thiếu | Không kết luận hoàn tất hệ 8 SPI hoặc đạt độ đúng đường cong thật |
 
 Không bắt đầu lại các bài X/Y hoặc yêu cầu đo mới chỉ để có hình đẹp cho báo cáo.
