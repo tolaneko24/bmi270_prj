@@ -1,5 +1,10 @@
 # Tung — ESP32-S3 / BMI270
 
+**Mốc hiện hành:** [lượt thu tám SPI thật đầu tiên đã đối chiếu](docs/evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
+21.946 records/30 s, không CRC/sequence lỗi trong file nhận; nhịp đọc 89–93/s,
+gap tới 26 ms. Bước kế là xác định nút thắt SPI/poll/UART, chưa hiệu chuẩn hoặc
+nghiệm thu nhịp 100 Hz. Các mốc chưa thu bên dưới là lịch sử.
+
 **Tung muốn đọc hiểu và biết làm gì tiếp:** mở [Tung/README.md](Tung/README.md).
 Thư mục riêng này viết ngắn bằng tiếng Việt; docs/ giữ hồ sơ chi tiết cho agent.
 
@@ -119,3 +124,4 @@ Agent LaTeX bắt đầu ở [REPORT_HANDOFF](docs/REPORT_HANDOFF.md). Đã có 
 thật và mô phỏng để viết; EKF offline B4.8 đã có mã/kết quả, 8 SPI thật chưa chạy,
 B4.7.2 mới vẫn chờ xác nhận preview. Nguồn báo cáo LaTeX chưa được nhập vào repo;
 agent cần bộ mẫu để triển khai, không tự lấy thông tin bìa từ ví dụ.
+

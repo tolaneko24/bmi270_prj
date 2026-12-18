@@ -14,16 +14,18 @@ không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
 Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
-Bước hiện tại: [thu tĩnh tám node](Tung/Tung_09_Thu_tam_node_SPI.md), env chọn rõ
+Bước hiện tại: kiểm nhịp đọc SPI/poll/UART sau lượt tám node thật; xem
+[Tung_01](Tung/Tung_01_Hien_tai_va_buoc_tiep.md). Env thu tám node chọn rõ
 esp32s3_spi_eight (src/spi_eight.cpp + capture_spi_eight.py). Bài cặp vẫn mặc định
 esp32s3_spi_pair. Dùng chung MISO10/MOSI11/SCK12,
 CS cố định theo N0…N7: GPIO4/8/6/7/15/16/17/18, ở J1; N1 chuyển sang GPIO8 sau đối chứng GPIO5/7. Firmware V3 giữ
 sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, người dùng đã gửi
 log Upload thành công 17/12. Cả bốn cặp đã đạt đọc/bias, 46 đạt khi đo lại;
 log PROBE,ALL đạt 8/8 khi đủ tám module gắn chung. User đo 3V3–GND trên bo không thấy
-sụt áp ở tiền kiểm. B5.2 đã có code/host; user build FAILED do TX trùng hằng Arduino, đã sửa TX_ERROR
-và kiểm host. Capture trước 0 packet; chưa có upload thành công, thu tám luồng thật
-hoặc số đo nguồn khi thu. Không suy đồng bộ ADC từ timestamp đọc MCU.
+sụt áp ở tiền kiểm. B5.2 đã đối chiếu ba file thu tám node thật: 21.946 records/30,006652s,
+không CRC/sequence lỗi; user tự sửa Reason::TX. Capture lỗi trước giữ trong lịch sử.
+Nhịp đọc 89,47–93,06/s, gap tới26ms; bước kế đo thời gian SPI/poll/UART rồi tối ưu
+có đối chứng, trước bias/verify tám node cùng phiên. Chưa có số đo nguồn khi thu. Không suy đồng bộ ADC từ timestamp đọc MCU.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở
 lượt một node được gán theo thư mục và xác nhận user do log lưu node_id 3; không
@@ -193,3 +195,4 @@ live EKF, latency, covariance consistency hoặc 8 SPI thật; không gọi đ�
 Giữ complementary làm baseline để so sánh; EKF triển khai trên PC trước, không
 mặc định chuyển tính toán lên ESP32. Đọc docs/PLAN_EKF.md trước bước bộ lọc.
 Không ghi EKF đã hoàn thành chỉ từ kế hoạch hoặc 104 tests của baseline cũ.
+

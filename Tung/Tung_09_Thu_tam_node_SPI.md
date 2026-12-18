@@ -1,5 +1,10 @@
 # Tung — thu 30 giây từ tám BMI270 qua SPI
 
+**Đã đối chiếu lượt mới:** đủ tám node, 21.946 records/30 s; ba file khớp,
+không lỗi CRC/sequence trong dữ liệu nhận. Nhịp đọc chưa đều 100 Hz.
+Hướng dẫn dưới đây để tái lập khi cần; **hiện chưa cần chạy lại**.
+Bước kế là kiểm thời gian SPI/poll/UART, rồi mới bias tám node cùng phiên.
+
 **Cập nhật 19/12:** bản trước lỗi Build `TX is ambiguous`. Đã đổi tên lỗi
 trong code thành TX_ERROR; không thay dây. Bạn đã thử capture nhưng chưa có
 START/mẫu nào. Lấy bản mới rồi build/upload lại theo lệnh dưới; chỉ đo sau
@@ -52,3 +57,4 @@ Gửi ZIP (gồm `serial.bin`, `samples.csv`, `report.json`) và số V nếu đ
 Nếu đo lại tiếp, đổi hậu tố `02` thành `03` ở cả lệnh đo và lệnh nén. Không đưa raw
 lên Git. Bước sau khi đối chiếu file: kiểm tác động riêng từng node để xác
 nhận nhãn/vị trí và lập quy trình bias cho phiên tám node.
+

@@ -3,7 +3,7 @@
 [Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
 ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
 
-## Hiện hành: B5.2 — thu tĩnh tám BMI270 qua SPI
+## Hiện hành: B5.2 — đã thu tám SPI, cần cải thiện nhịp đọc
 
 - [x] LOG NGƯỜI DÙNG: tám BMI270 cùng cắm; từng CS GPIO4/8/6/7/15/16/17/18 qua
   khởi tạo và đọc lại; tổng **8 OK, 0 FAIL**. Probe duyệt tuần tự.
@@ -14,9 +14,13 @@
 - [x] ĐÃ ĐỐI CHIẾU LỖI: người dùng đã thử capture (0 packet/CSV chỉ header) và
   gửi log build env tám node FAILED do tên TX trùng chân TX. Đã sửa code và
   kiểm host 154 tests đạt. [Nhật ký](TEST_LOG.md).
-- [ ] CHƯA XÁC NHẬN THÀNH CÔNG: build/upload và capture B5.2 sau sửa; đo nguồn khi thu;
-  kiểm xoay riêng/xác nhận vị trí; bias/verify trong cùng phiên tám node.
-  [Lệnh chạy trên PC](../Tung/Tung_09_Thu_tam_node_SPI.md).
+- [x] ĐÃ ĐỐI CHIẾU: [lượt thu tám node đầu tiên](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md),
+  21.946 records/30,006652 s; binary–CSV–report khớp, không lỗi CRC/sequence.
+  User sửa Reason::TX; chưa có hash source/binary của firmware thực tế.
+- [ ] ĐANG MỞ: nhịp đọc 89,47–93,06/s, gap tới 26 ms, chưa đều 100 Hz.
+  Bước kế là đo thời gian SPI/poll/UART và tối ưu có đối chứng trước bias tám node.
+- [ ] CHƯA THỰC HIỆN: đo nguồn lúc capture, xoay riêng/xác nhận vị trí,
+  bias/verify trong cùng phiên tám node, căn gá và đo độ đúng theo chuẩn ngoài.
 
 ## B5.1 — kiểm bốn cặp SPI, gộp bias và kiểm phản ứng khi xoay
 
@@ -313,3 +317,4 @@ Xem [kế hoạch EKF](PLAN_EKF.md). Không cần đợi hàng SPI để bắt �
 
 Lần cập nhật này chỉ sửa tài liệu, không chạy phép đo mới, không đổi code/firmware
 và không tăng số tests. B4.7.2 vẫn chờ summary và xác nhận GUI từ người dùng.
+

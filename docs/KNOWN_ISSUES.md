@@ -1,5 +1,16 @@
 # Lỗi và giới hạn hiện tại
 
+## B5.2 — lượt thu thật đã qua kiểm transport, nhịp đọc còn mở
+
+- SPI-006: ba file thật đã đối chiếu 21.946 records; không lỗi CRC/sequence.
+  Các giới hạn upload/capture chưa xác nhận ở mốc cũ đã được cập nhật.
+  [Biên bản](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
+- SPI-007: nhịp đọc 89,47–93,06/s và gap tới 26 ms dù ODR cấu hình 100 Hz.
+  Chưa xác định nút thắt; đo thời gian SPI/poll/UART trước khi đổi kiến trúc.
+  Gate 80–120/s hiện tại chỉ sàng lọc pilot, không chứng minh 100 mẫu ADC/s.
+- SPI-008: N5 norm trung bình 0,98429 g; chưa hiệu chuẩn scale/offset accel.
+  Không phải căn cứ đơn độc để kết luận module hỏng.
+
 ## B5.2 — lỗi build đã sửa, chờ kiểm trên ESP32
 
 - SPI-004: log người dùng xác nhận `TX is ambiguous` ở dòng 213 trên
@@ -117,5 +128,6 @@ không tuyên bố hết trôi yaw hoặc bù được xô dịch da/gá chỉ n
 - Chưa nhận mẫu LaTeX hoặc biên dịch báo cáo. Agent báo cáo phải phân biệt mã đã có,
   host/mô phỏng, dữ liệu một node đã review, GUI do user xác nhận và kế hoạch.
   Xem [BOM](HARDWARE_BOM.md), [bàn giao](REPORT_HANDOFF.md), [ma trận](REPORT_EVIDENCE_MATRIX.md).
+
 
 

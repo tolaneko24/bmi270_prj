@@ -1,5 +1,10 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**Bổ sung hiện hành 19/12:** đã đối chiếu [lần thu tám node thật đầu tiên](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
+Có thể viết kết quả transport pilot 21.946 records/30,006652 s, 0 CRC/seq lỗi
+trong file nhận. Tốc độ từng node 89,47–93,06/s và gap tới 26 ms là hạn chế
+phải trình bày; chưa phải kiểm đủ mẫu ADC, đồng bộ, bias cùng phiên hay độ đúng curve.
+
 Cập nhật 18/12: dùng [hướng dẫn mẫu LaTeX và checklist rà bài Tung tự viết](REPORT_LATEX_GUIDE.md)
 từ ZIP người dùng gửi lại. Hướng dẫn của thầy và ví dụ mẫu giúp viết/rà riêng, không đưa
 vào nội dung báo cáo. Theo [STATUS](STATUS.md) và [ma trận](REPORT_EVIDENCE_MATRIX.md)
@@ -112,3 +117,4 @@ Raw trong `data/` bị Git bỏ qua. Repo có công cụ và biên bản tổng 
 bộ đo gốc để agent mới tự phân tích lại. Cần biểu đồ đo mới thì xin đúng bộ file
 riêng; không nhúng liên kết ChatGPT riêng, ID file, boot/session hoặc raw vào Git.
 Tài liệu kế hoạch/draft cũ chỉ dùng cho định hướng, không thay trạng thái hiện hành.
+

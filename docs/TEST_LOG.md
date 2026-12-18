@@ -1,5 +1,16 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 19/12/2026 — đối chiếu lần thu tám SPI đầu tiên
+
+[Đủ ba file](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md) khớp 21.946 bản ghi,
+2.564 packet, 30,006652 s, không CRC/sequence lỗi trong file nhận. Đạt gate
+transport pilot. Tốc độ từng node 89,47–93,06 reads/s; gap tối đa 24,988–26 ms,
+19,49–29,56% gap >15 ms. Chưa đạt kiểm nhịp đều 100 Hz và chưa biết số mẫu ADC
+bị bỏ lỡ. N5 norm trung bình 0,98429 g cần giữ để đánh giá scale/bias.
+User sửa mã theo Reason::TX; không có source/binary hash bo thật.
+Bước kế: xác định thời gian đọc SPI/polling/gửi UART rồi tối ưu có đối chứng,
+chưa chuyển INT1 hoặc coi đây là hiệu chuẩn/bias tám node.
+
 ## 19/12/2026 — sửa lỗi biên dịch TX trong B5.2
 
 - Log PlatformIO người dùng xác nhận env esp32s3_spi_eight FAILED:
@@ -725,3 +736,4 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
   Mã/bảng dữ liệu/nguồn kỹ thuật không bị di chuyển hoặc xóa để tổ chức lại tài liệu.
 - Chỉ sửa Markdown và kiểm tên/đường dẫn/tính nhất quán, không chạy tests runtime
   hoặc đo mới. Các bộ file đo gốc vẫn lưu riêng theo quy tắc cũ.
+

@@ -1,5 +1,10 @@
 # Tung — hiện tại và bước tiếp
 
+**Mốc mới:** đã thu đủ tám node, ba file khớp 21.946 mẫu trong khoảng 30 giây.
+Đạt bài thu/truyền ban đầu. Nhịp đọc chưa đều (89–93 lượt/s, gap tới 26 ms).
+Bước tiếp hiện hành: mình chuẩn bị kiểm thời gian đọc SPI/gửi UART để tìm nút
+thắt; bạn giữ nguyên dây và file gốc, chưa cần đo lại hoặc hiệu chỉnh bias.
+
 Cập nhật 19/12/2026.
 
 ## Hiện có gì?
@@ -35,3 +40,4 @@ Nếu làm dải mẫu: đánh dấu **6,5 cm giữa hai tâm liền kề**, t�
 sau lắp đo lại bảy khoảng dọc dải, rồi mới nhập vào chương trình.
 
 Xem [đối chiếu đề cương gốc](../docs/DOI_CHIEU_NGUON_VA_CHIEU_DAI.md) và [lộ trình](../docs/ROADMAP_2026_12.md).
+

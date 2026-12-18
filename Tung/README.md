@@ -1,5 +1,10 @@
 # Tung — đọc từ đây
 
+**Mốc hiện hành:** [lượt thu tám SPI thật đầu tiên đã đối chiếu](../docs/evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
+21.946 records/30 s, không CRC/sequence lỗi trong file nhận; nhịp đọc 89–93/s,
+gap tới 26 ms. Bước kế là xác định nút thắt SPI/poll/UART, chưa hiệu chuẩn hoặc
+nghiệm thu nhịp 100 Hz. Các mốc chưa thu bên dưới là lịch sử.
+
 Cập nhật 18/12/2026. Thư mục này viết cho **bạn đọc hiểu và thực hiện**. Không cần
 đọc hết tài liệu kỹ thuật trong docs/ để biết bước tiếp theo.
 
@@ -36,3 +41,4 @@ Nếu chưa có nhánh local và Git không tự bám origin, dùng
 `git switch --track origin/feat/b5-0-spi-one`.
 Sau pull, mở thư mục **Tung** trong repo bằng VSCode hoặc đọc trực tiếp trên GitHub.
 Pull lấy mã/tài liệu mới; không tự chạy phép đo hoặc đổi HTML đã sinh từ lần trước.
+
