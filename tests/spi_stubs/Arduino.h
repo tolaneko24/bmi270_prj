@@ -8,6 +8,8 @@
 #define HIGH 1
 #define LOW 0
 #define OUTPUT 1
+// ESP32 Arduino exposes the default UART TX pin in the global namespace.
+static const uint8_t TX = 43;
 void delay(uint32_t ms);
 void delayMicroseconds(uint32_t us);
 void pinMode(int pin,int mode);

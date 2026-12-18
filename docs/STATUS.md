@@ -1,4 +1,4 @@
-# Trạng thái hiện tại — 18/12/2026
+# Trạng thái hiện tại — 19/12/2026
 
 [Đối chiếu đề cương gốc và kích thước dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md):
 ước lượng 45,5 cm từ tâm N0 đến tâm N7; chưa đưa vào cấu hình đo thật.
@@ -11,7 +11,10 @@
   Chưa có số điện áp dưới tải thu liên tục hoặc đo xung nguồn.
 - [x] CODE + HOST: env `esp32s3_spi_eight` và logger CRC, UART 250000, thu tĩnh
   30 giây; [mô tả kiểm](SPI_EIGHT_PILOT.md).
-- [ ] CHƯA THỰC HIỆN: Upload và capture B5.2 trên hệ tám node thật; đo nguồn khi thu;
+- [x] ĐÃ ĐỐI CHIẾU LỖI: người dùng đã thử capture (0 packet/CSV chỉ header) và
+  gửi log build env tám node FAILED do tên TX trùng chân TX. Đã sửa code và
+  kiểm host 154 tests đạt. [Nhật ký](TEST_LOG.md).
+- [ ] CHƯA XÁC NHẬN THÀNH CÔNG: build/upload và capture B5.2 sau sửa; đo nguồn khi thu;
   kiểm xoay riêng/xác nhận vị trí; bias/verify trong cùng phiên tám node.
   [Lệnh chạy trên PC](../Tung/Tung_09_Thu_tam_node_SPI.md).
 

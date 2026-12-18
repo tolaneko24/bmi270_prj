@@ -1,5 +1,15 @@
 # Lỗi và giới hạn hiện tại
 
+## B5.2 — lỗi build đã sửa, chờ kiểm trên ESP32
+
+- SPI-004: log người dùng xác nhận `TX is ambiguous` ở dòng 213 trên
+  esp32s3_spi_eight. Enum TX đụng hằng chân TX của Arduino. Đổi thành
+  TX_ERROR, giữ wire reason 5 và thêm TX toàn cục vào stub để kiểm hồi quy.
+  154 host tests đạt; build/upload ESP32 sau sửa chưa xác nhận.
+- SPI-005: spi8_static_01 chưa nhận START, report 0 packet và CSV 0 hàng;
+  người dùng báo binary trống. Không ghi thành hỏng tám node. Làm build/upload
+  thành công trước, thu vào thư mục mới và đối chiếu lại kết quả.
+
 ## Hiện tại — B5.1
 
 - SPI-001: tám module đã qua kiểm riêng. Firmware hai CS đã kiểm host, và log
@@ -107,4 +117,5 @@ không tuyên bố hết trôi yaw hoặc bù được xô dịch da/gá chỉ n
 - Chưa nhận mẫu LaTeX hoặc biên dịch báo cáo. Agent báo cáo phải phân biệt mã đã có,
   host/mô phỏng, dữ liệu một node đã review, GUI do user xác nhận và kế hoạch.
   Xem [BOM](HARDWARE_BOM.md), [bàn giao](REPORT_HANDOFF.md), [ma trận](REPORT_EVIDENCE_MATRIX.md).
+
 

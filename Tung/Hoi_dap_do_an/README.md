@@ -11,3 +11,6 @@ trả lời thay đổi, cập nhật mục cũ và ghi rõ bản áp dụng.
 
 Câu hỏi mới được bổ sung theo chủ đề; không đưa log thô hoặc thông tin ngoài
 đồ án vào đây. Tiến độ thực nghiệm theo [checklist](../../docs/STATUS.md).
+
+
+- [Lỗi Build TX trong firmware tám node](Tung_Loi_build_TX.md).

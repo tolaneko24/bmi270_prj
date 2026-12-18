@@ -1,6 +1,6 @@
 # Ma trận bằng chứng để viết báo cáo
 
-Cập nhật 18/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
+Cập nhật 19/12/2026. Dùng cùng [REPORT_HANDOFF.md](REPORT_HANDOFF.md).
 Nhánh hiện hành feat/b5-0-spi-one kế thừa B4.8. Bước chỉ mới hướng dẫn mà chưa
 có report/file hoặc lời xác nhận đã làm thì **chưa thực hiện**. N0…N7 đã đối chiếu khi thử riêng trên v2;
 cả bốn cặp đã đo thật, 8/8 đã probe khi gắn chung; chưa thu tám luồng.
@@ -130,3 +130,7 @@ không thấy sụt áp lúc tiền kiểm (người dùng xác nhận, chưa đ
 tám chip mô phỏng, thuộc bộ 154 host tests. Chưa có upload/capture hệ tám node
 thật, số đo nguồn dưới tải, đồng bộ ADC, bias cùng phiên hoặc độ đúng đường cong.
 Xem [TEST_LOG](TEST_LOG.md) để lấy phạm vi đầy đủ.
+
+Bổ sung 19/12: lượt B5.2 chưa thu được START, report/CSV đều không có mẫu.
+Log Build xác nhận lỗi trùng tên TX, đã sửa/host 154 tests PASS. Chưa có
+build/upload thật thành công sau sửa; không viết B5.2 đã đo tám luồng.

@@ -1,5 +1,10 @@
 # Tung — thu 30 giây từ tám BMI270 qua SPI
 
+**Cập nhật 19/12:** bản trước lỗi Build `TX is ambiguous`. Đã đổi tên lỗi
+trong code thành TX_ERROR; không thay dây. Bạn đã thử capture nhưng chưa có
+START/mẫu nào. Lấy bản mới rồi build/upload lại theo lệnh dưới; chỉ đo sau
+SUCCESS. Đổi tên output thành `spi8_static_02` để giữ lượt lỗi 01.
+
 **Đã làm:** gắn cả tám và chạy probe; log 8/8 CS OK. Bạn đo 3V3–GND trên bo,
 không thấy sụt áp lúc tiền kiểm. Giữ nguyên dây và để trống INT1/INT2/SCX/SDX.
 
@@ -27,7 +32,7 @@ có thể chọn môi trường **pair**. Chỉ chạy bước sau khi Upload đ
 
 ```powershell
 py -m pip install -r requirements.txt
-py .\capture_spi_eight.py --port COM5 --out .\data\spi8_static_01
+py .\capture_spi_eight.py --port COM5 --out .\data\spi8_static_02
 ```
 
 Khi thấy `DANG GHI 30 s`, giữ cả tám node nằm yên đến `SAVED`. Nếu đo nguồn,
@@ -40,10 +45,10 @@ xấp xỉ 3.000 lượt đọc mỗi node nếu thực chạy gần 100 Hz; kh�
 các khoảng hở. Nếu `failed`, giữ nguyên thư mục và gửi cả báo cáo lỗi.
 
 ```powershell
-Compress-Archive -Path .\data\spi8_static_01 -DestinationPath .\data\spi8_static_01.zip
+Compress-Archive -Path .\data\spi8_static_02 -DestinationPath .\data\spi8_static_02.zip
 ```
 
 Gửi ZIP (gồm `serial.bin`, `samples.csv`, `report.json`) và số V nếu đã đo.
-Nếu đo lại, đổi hậu tố `01` thành `02` ở cả lệnh đo và lệnh nén. Không đưa raw
+Nếu đo lại tiếp, đổi hậu tố `02` thành `03` ở cả lệnh đo và lệnh nén. Không đưa raw
 lên Git. Bước sau khi đối chiếu file: kiểm tác động riêng từng node để xác
 nhận nhãn/vị trí và lập quy trình bias cho phiên tám node.

@@ -14,7 +14,7 @@ constexpr uint32_t BAUD=250000, SPI_HZ=1000000, DURATION_US=30000000;
 constexpr uint64_t FLUSH_US=10000, NO_DATA_US=500000;
 constexpr uint8_t ALL_NODES=255;
 enum Msg : uint8_t { START=1, BATCH=2, END=3 };
-enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX=5, STOP=6, READBACK=7 };
+enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX_ERROR=5, STOP=6, READBACK=7 };
 
 SPIClass bus(FSPI);
 struct Node {
@@ -89,7 +89,7 @@ bool flushBatch() {
 
 void finish(Reason reason,uint8_t node,uint64_t elapsed) {
     running=false;
-    if (reason!=TX && !flushBatch()) { reason=TX; node=ALL_NODES; }
+    if (reason!=TX_ERROR && !flushBatch()) { reason=TX_ERROR; node=ALL_NODES; }
     uint8_t payload[10+2*N];
     size_t pos=0;
     tung8::put(payload,pos,elapsed,8);
@@ -119,7 +119,7 @@ void begin(uint32_t nonce) {
     tung8::put(payload,pos,DURATION_US,4);
     for (uint8_t cs:tung_pins::CS) tung8::put(payload,pos,cs,1);
     for (auto& n:nodes) n.last_sample=start;
-    if (!send(START,payload,pos)) { finish(TX,ALL_NODES,0); return; }
+    if (!send(START,payload,pos)) { finish(TX_ERROR,ALL_NODES,0); return; }
     running=true;
 }
 
@@ -174,7 +174,7 @@ bool sample(unsigned i) {
         finish(DATA,i,now()-start); return false;
     }
     if (used && (used==sizeof(records) || t-base_us>=FLUSH_US) && !flushBatch()) {
-        finish(TX,ALL_NODES,now()-start); return false;
+        finish(TX_ERROR,ALL_NODES,now()-start); return false;
     }
     if (!used) base_us=t;
     n.last_sample=t;
@@ -210,7 +210,7 @@ void loop() {
         } else {
             for (unsigned i=0;i<N && sample(i);++i) {}
             if (running && used && now()-base_us>=FLUSH_US && !flushBatch()) {
-                finish(TX,ALL_NODES,now()-start);
+                finish(TX_ERROR,ALL_NODES,now()-start);
             }
         }
     }

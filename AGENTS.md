@@ -21,7 +21,8 @@ CS cố định theo N0…N7: GPIO4/8/6/7/15/16/17/18, ở J1; N1 chuyển sang 
 sáu CS ngoài cặp ở mức HIGH; bài cặp có code + host test, người dùng đã gửi
 log Upload thành công 17/12. Cả bốn cặp đã đạt đọc/bias, 46 đạt khi đo lại;
 log PROBE,ALL đạt 8/8 khi đủ tám module gắn chung. User đo 3V3–GND trên bo không thấy
-sụt áp ở tiền kiểm. B5.2 đã có code/host; chưa có upload, thu tám luồng thật
+sụt áp ở tiền kiểm. B5.2 đã có code/host; user build FAILED do TX trùng hằng Arduino, đã sửa TX_ERROR
+và kiểm host. Capture trước 0 packet; chưa có upload thành công, thu tám luồng thật
 hoặc số đo nguồn khi thu. Không suy đồng bộ ADC từ timestamp đọc MCU.
 Firmware một node vẫn chọn env esp32s3_spi_one (src/main.cpp + capture_spi_one.py),
 đã kiểm riêng N0…N7 trên v2 (24 file), và N0 có bias sơ bộ cùng boot. Riêng N7 ở

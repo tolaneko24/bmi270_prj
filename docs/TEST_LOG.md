@@ -1,5 +1,25 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 19/12/2026 — sửa lỗi biên dịch TX trong B5.2
+
+- Log PlatformIO người dùng xác nhận env esp32s3_spi_eight FAILED:
+  dòng 213 `reference to 'TX' is ambiguous`, xung đột enum Reason với
+  `static const uint8_t TX = 43` của variant esp32s3, Arduino 2.0.17.
+- Tái hiện trên host bằng cách thêm hằng TX toàn cục vào Arduino stub:
+  bản trước lỗi đúng dòng 213. Đổi tên mã lỗi nội bộ TX → TX_ERROR, vẫn giữ
+  giá trị wire 5; không đổi GPIO, baud, schema, ngưỡng hoặc thuật toán.
+- Host sau sửa: 154 tests PASS, 0 skip. Các bài SPI compile với stub chứa TX.
+  Đây là kiểm hồi quy host, chưa phải build Xtensa/upload thật thành công.
+- Lượt capture trước đó: đã đối chiếu report status failed/packets 0 và CSV
+  chỉ có header; người dùng báo serial.bin trống, chưa có file bin để đối chiếu.
+  Report SHA256: 720f692fa93245b198af5e54f379c106a88b8bfe3f05b1e109bc4002e559e13c.
+  CSV SHA256: 0a7ebe9e08ddd33af445ddbb607c24648199b026b2066b32763d21f731c5a53c.
+  Nguồn: hai tệp đính kèm lượt spi8_static_01; không đưa raw lên Git.
+  Chưa có START nên chưa chấm bus/tám cảm biến hoặc tốc độ. Lỗi build cho thấy
+  chưa thể xác nhận firmware tám node đã được nạp; không tự kết luận là lỗi phần cứng.
+- Bước kế: pull, build/upload env tám node, chỉ chạy capture thư mục mới sau
+  SUCCESS. Chưa có upload/capture thành công sau sửa.
+
 ## 18/12/2026 — Probe đủ tám CS đạt trên bo; chuẩn bị thu B5.2
 
 - **Log người dùng:** tám module cùng cắm; `CS_PROBE_SUMMARY,OK=8,FAIL=0`.

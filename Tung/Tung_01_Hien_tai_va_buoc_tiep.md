@@ -1,6 +1,6 @@
 # Tung — hiện tại và bước tiếp
 
-Cập nhật 18/12/2026.
+Cập nhật 19/12/2026.
 
 ## Hiện có gì?
 
@@ -25,7 +25,7 @@ Cập nhật 18/12/2026.
 
 ## Bạn làm được ngay
 
-**Chạy [bài thu 30 giây từ tám node](Tung_09_Thu_tam_node_SPI.md).** Cả bốn cặp
+**Đã sửa lỗi Build TX ở bản tám node; pull và Upload lại, rồi chạy [bài thu 30 giây từ tám node](Tung_09_Thu_tam_node_SPI.md).** Cả bốn cặp
 đã đạt đọc và bias tĩnh theo từng phiên; probe tám CS đã đạt. Giữ nguyên dây,
 nạp đúng môi trường tám node và đo tĩnh. Sau khi có bộ file mới kiểm nhịp đọc,
 lỗi và dữ liệu từng node; xoay riêng và bias tám node cùng phiên để sau.
