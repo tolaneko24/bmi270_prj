@@ -1,5 +1,11 @@
 # Lỗi và giới hạn hiện tại
 
+**SPI-009 cập nhật — xử lý trên bo trắng đã có dữ liệu:** TX buffer 2048 làm
+mean UART write còn42,67 µs,max 50 µs; nhịp98,97–101,54/s,gap ≤13,297 ms.
+[Biên bản](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md). Không còn giữ lỗi “chưa có capture sau sửa” như trạng thái
+hiện hành. Chưa kiểm dây/gá cuối,10 phút,nguồn tải hoặc deliverylatency.
+N5 norm≈0,98479g giữ nguyên để đánh giá offset/scale sau.
+
 **SPI-009 — timing đã có bằng chứng:** Serial.write mean5,395 ms,max 9,417 ms,
 chiếm 46,37%window; không cộng lặp với scan. Thử TX buffer 2048 byte qua setter
 trước begin của HardwareSerial (UART0); chưa có kiểm hiệu quả trên bo.
@@ -50,7 +56,7 @@ Giả thuyết nghẽnUART/SPI/delay chưa được chốt.
 |---|---|---|
 | FW-001 | Đã sửa trongV2 | V1uint64timeout sau1gói; dùng post-I/O time+guard, có regression. [Chi tiết](archive/V2_TIMEOUT_FIX.md) |
 | TIM-001 | Còn mở | SDreadinterval≈319…320µs; mốc200µs là mục tiêu kỹ thuật cũ, không phải IEEE; chưa xác định nguồn jitter |
-| SRC-001 | Đã phân loại ở02 | 93blockCOBSreject trướcREADY;0trongrun. Giữ raw, chưa xác định chính xác nguồn byteboot |
+| SRC-001 | Đã phân loại ở02 | 93blockCOBSreject trướcREADY;0trong run. Giữ raw, chưa xác định chính xác nguồn byteboot |
 | CTRL-001 | Giới hạn thiết kế | ESP→PCpacket CRC; commandASCII PC→ESP chưaCRC hai chiều |
 | META-001 | Giới hạn | Boot/source flags không phải UID/xác thực; config/session/boot phải khớp trước chuyển đơn vị |
 | TIME-001 | Giới hạn | t_read là read-begin, sensor counter chưa chứng minh ADCtimestamp hay đồng bộ8node |
@@ -71,7 +77,7 @@ age/skew và noise EKF hiện tại có nguồn/phạm vi khác nhau, không ph�
 Fomex đã có nhưng chưa kiểm loại/độ dày, độ rơ, độ võng hoặc khả năng gá trên da.
 B4.5.1 Ctrl+C đạt lưu prefix và báo cancelled. B4.5.2 reset đạt phát hiện boot mới,
 không ghép CSV. 93 COBSreject của lượt reset nằm ở biên khởi động lại; không là
-lỗiCRCtrongprefixđo. B4.5.3 mấtUSB đạt xử lýserialexception/lưu prefix,64byteEOFfragment;
+lỗi CRCtrongprefixđo. B4.5.3 mấtUSB đạt xử lýserialexception/lưu prefix,64byteEOFfragment;
 B4.5.4 phiênmớisaucắmlại đã đạt; vẫn chưa xác nhận stale-timeout thực. ChuỗiPermissionError
 không tự xác định vấnđềquyềnadmin/GitHub. Bốn tìnhhuống đãchọn đạt không thay
 kiểm auto-reconnect/reliabilitydàihạn hoặc ADC/8SPI. Xem RUN_RECOVERY.md và TEST_LOG.md.
@@ -95,7 +101,7 @@ Modulo chỉ cho sensorcounter, không dùng để che lỗi MCUtimestamp/boot/s
 
 B4.7 pipelinehướng đã có; source/calibrationready là khai báo, không xác thực.
 5msreadskew/20msage là vídụengineering, chưa chốt bằng8SPIbench.
-Bộ8MEASURED chưa có7khoảngcách/mount/headingthật nên chưa dựngcurve thật.
+Bộ8MEASURED chưa có7 khoảngcách/mount/headingthật nên chưa dựngcurve thật.
 Giao diện đã kiểm bằng NodeVM và được người dùng xác nhận xem hết, hoạt động ổn;
 chưa kiểm render tự động trong trình duyệt.
 Chưa kiểm chứng 8 AHRS/SPI thật hoặc độ đúng góc/đường cong; EKF offline được bổ sung ở B4.8.

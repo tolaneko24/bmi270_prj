@@ -1,5 +1,10 @@
 # Tung — thử bộ đệm truyền UART sau khi đã đo timing
 
+**Đã thực hiện và audit:** spi8_txbuf_01 đạt transport/timing pilot,
+mean UART write42,67 µs,max 50 µs; nhịp98,97–101,54/s,max gap13,297 ms.
+Không yêu cầu lặp bài trên bo trắng; sang [Tung_15](Tung_15_Tach_node_va_kiem_day_cuoi.md).
+Các dòng “chưa đo” phía dưới là mốc hướng dẫn trước kết quả này.
+
 ## Kết luận và mục đích
 
 Hai lượt trước đủ file, không CRC/sequence lỗi. Chờ Serial.write chiếm 46,37%
@@ -7,7 +12,7 @@ window, có lần 9,417 ms; đọc một mẫu sensor khoảng0,288 ms.
 Bản thử thêm TX ringbuffer 2048 byte trước Serial.begin; giữ nguyênbaud 250000,
 SPI 1 MHz,ODR 100 Hz,range,CS và các gateQC. Chưa có đo thật chứng minh bản này tốt hơn.
 
-Đây là tối ưu phần gửi, không tăng tốc đường dây, không chứng minh đồng bộADC.
+Đây là tối ưu phần gửi, không tăng tốc đường dây, không chứng minh đồng bộ ADC.
 Có thể giảm thời gian chặn đọc nhưng tăng hàng đợi; cần kiểm cả timing và dữ liệu.
 
 ## Thao tác

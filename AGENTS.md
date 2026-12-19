@@ -1,8 +1,16 @@
 # Làm việc trong dự án Tung
 
+**Hiện hành 20/12:** đã audit spi8_txbuf_01:24.038 records/30,000663 s,
+98,97–101,54 reads/s/node,max gap13,297 ms,0 gap >15 ms,CRC/seq đúng.
+Serial.write mean42,67 µs/max 50 µs (trước5395/9417µs). Chốt tối ưu UART trên bo trắng.
+Bước kế [Tung_15](Tung/Tung_15_Tach_node_va_kiem_day_cuoi.md): dải/gá/dây thật,
+kiểm tĩnh30 s cùng firmware, đo nguồn và7 khoảng. Chưa có ảnh/số đo/dữ liệu dải cuối.
+Kiểm60 s/10 phút chưa làm; script hiện cố định30 s, không giao --seconds chưa có.
+Không gọi cadence này là ADC sync/completeness hoặc angle accuracy.
+
 User yêu cầu chỉ hỏi dữ kiện ảnh hưởng trực tiếp đến cách làm/chẩn đoán,
 không hỏi nhiều thông số không hữu ích. Khi nói “bước tiếp” tự làm task đã chốt.
-**Hiện hành20/12:** timing đã audit, UARTwrite chiếm 46,37%window. Code thử2048 byte
+**Hiện hành 20/12:** timing đã audit, UARTwrite chiếm 46,37%window. Code thử2048 byte
 TX buffer đã kiểm159 host tests, chưa có upload/capture thật. Đọc
 [Tung_14](Tung/Tung_14_Thu_TX_buffer_UART.md) và
 [review](docs/evidence/B5_2_1_SPI8_TIMING_REVIEW.md).
@@ -128,7 +136,7 @@ cùng hồ sơ kỹ thuật, index luôn trỏ bước hiện hành; không đ�
   attitude_core.py, bitwise parity đã kiểm. attitude_crc.py là offlineadapter;
   live_attitude_crc.py/attitude_live.py là viewerCRC mới; host/headless đãkiểm,
   Windowscapture+math đãđối chiếu; GUI là userreported, chưa latencychuẩn.
-  Không nâng mộtrunPASS thành angleaccuracy/8 SPI.
+  Không nâng mộtrunPASS thành angle accuracy/8 SPI.
 
 ## Thực hiện và báo kết quả
 

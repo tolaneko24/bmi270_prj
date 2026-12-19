@@ -1,6 +1,7 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
-Cập nhật 18/12/2026. Đây là BOM vật tư/kế hoạch lắp; probe đạt 8/8, chưa thu đồng thời.
+Cập nhật 20/12/2026. Tám module đã thu chung trên bo trắng và đạt pilot gần100 Hz sau TXbuffer.
+BOM/dải/gá cuối vẫn là kế hoạch lắp, chưa có ảnh hoặc biên bản dây cuối.
 [Ước lượng dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md): 45,5 cm giữa tâm hai đầu,
 dải khoảng 50–55 cm. Đo lại sau khi lắp; chưa chốt chiều dài dây. Không dùng 7×5 cm
 trong mô phỏng hoặc H/L của bài kê góc cũ làm kích thước gá thật.

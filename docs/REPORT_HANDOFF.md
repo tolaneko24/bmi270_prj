@@ -1,5 +1,11 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**Kết quả mới20/12:** [biên bảnTXbuffer](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md) đủ số liệu trước/sau để
+viết phần chẩn đoán và cải tiến triển khai: UART mean5,395 ms→42,67 µs,
+nhịp90,97–93,41→98,97–101,54/s,max gap 26→13,297 ms.
+Chỉ phép thử 30 s, không nhận đã đo dây cuối/10 phút/angle accuracy.
+Lượt này không đổi nội dung report/ hoặc chạy biên dịchLaTeX.
+
 **Kết quả mới20/12:** đã có [timing từ tám node thật](evidence/B5_2_1_SPI8_TIMING_REVIEW.md),
 control 22.061/profile 22.018records khớp; Serial.write chiếm 46,37%window.
 Có thể mô tả nút thắt quan sát và phương ánTX buffer; hiệu quả phương án chưa đo,

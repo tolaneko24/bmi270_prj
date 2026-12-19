@@ -1,10 +1,17 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**B5.2.2 — ĐÃ ĐỐI CHIẾU:** [TX buffer 2048](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md),24.038 records,
+2.960 packets,28 metric,0 CRC/seq lỗi. Nhịp98,97–101,54/s,max gap13,297 ms,0 gap >15 ms.
+UARTwrite mean42,67 µs/max 50 µs, giảm99,21% mean so với baseline profiling.
+**Đã chốt:** xử lý chờUART trên bo trắng trong lượt 30 s.
+**Chưa làm:** nghiệm thu60 s/10 phút, dây/gá cuối và nguồn dưới tải tại node xa.
+[Bước hiện hành](../Tung/Tung_15_Tach_node_va_kiem_day_cuoi.md); giữ firmware 6736346.
+
 **20/12 — đã audit control/timing:** [sáu file trong ZIP](evidence/B5_2_1_SPI8_TIMING_REVIEW.md)
 khớp 22.061/22.018records, không CRC/sequence lỗi. Serial.write chiếm 46,37%
 window, max 9,417 ms; sensorburst khoảng0,288 ms. Đây là nút thắt ưu tiên đã đo,
 không phải bằng chứng mọi gap chỉ do UART. Số metric đúng là28; văn bản ghi 29 đã sửa.
-**Code/host:** thử TX ringbuffer2048 byte trước Serial.begin,159 tests đạt.
+**Code/host:** thử TX ringbuffer 2048 byte trước Serial.begin,159 tests đạt.
 **Chưa thực hiện:** upload/thu thật sau thay đổi; [lệnh lượt mới](../Tung/Tung_14_Thu_TX_buffer_UART.md).
 Giữ baud/pinout/config/QC. Không ghi nhịp100 Hz đã đạt.
 
@@ -221,7 +228,7 @@ Không thay firmware/Bosch/protocol/thu dữ liệu/QC/dependencies hoặc branc
 
 | Bài | Kết quả | Phạm vi |
 |---|---|---|
-| B4.4 crc_i2c_02 | PASS 5933N0/60 s, CRC/read/tx0 trongrun | Phiên thường một I²C |
+| B4.4 crc_i2c_02 | PASS 5933N0/60 s, CRC/read/tx0 trong run | Phiên thường một I²C |
 | B4.5.1 Ctrl+C | PASS giữ271N0/2,72884s, cancelled | 98byteEOFfragment; chưa STOPack |
 | B4.5.2 reset | PASS giữ2379N0/24,052859s, phát hiện boot mới | CSV không ghépboot;93COBSreject ởbiênreset |
 | B4.5.3 rútUSB | PASS giữ5742N0/58,059849s, serialexception | 64byteEOFfragment; không đi đường stale-timeout |
@@ -262,7 +269,7 @@ capture_crc.py. Firmware/Bosch/config/protocol/gates/dependencies không đổi 
    requirements_attitude.txt riêng cho NumPy/Matplotlib. Baseline B4.6 không phải EKF;
    backend EKF riêng được bổ sung ở B4.8.
 3. SPI đã về theo xác nhận11/12; kiểm1SPI→2SPI→8 SPI theo pinout thật;
-   bias/gá/heading chung và đo7khoảngcách. Chưa kiểm điện, bước chân và GPIO/CS.
+   bias/gá/heading chung và đo7 khoảngcách. Chưa kiểm điện, bước chân và GPIO/CS.
    Không tự chuyển firmware hiện tại sang SPI.
 
 ## Giới hạn giữ mở

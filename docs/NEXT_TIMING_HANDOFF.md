@@ -1,5 +1,11 @@
 # Bàn giao task kế — profiling tám BMI270 SPI
 
+**Task timing hoàn tất ở mức pilot bo trắng:** đã audit run TX buffer mới,
+nhịp98,97–101,54/s,max gap13,297 ms,CRC/seq đúng.
+Không tiếp tục tăngbaud/đổiINT1 vì chưa có nút thắt cần giải quyết.
+Chuyển [Tung_15](../Tung/Tung_15_Tach_node_va_kiem_day_cuoi.md).
+Nghiệm thu dài/latency/dây cuối là phần còn mở, không tựtick từ run 30 s.
+
 **Mốc20/12:** đã audit đủ hai run. Bước profiling thật hoàn tất trong phạm vi
 ZIP được gửi; chờ Serial.write là nút thắt ưu tiên (46,37%window,max 9,417 ms).
 Đã chuẩn bị thửTX buffer 2048 byte/159 host tests, chưa đo bản đó. Bước kế là
@@ -23,7 +29,7 @@ Không đổi cả dây và firmware trong cùng phép đối chứng đầu ti�
 Đọc AGENTS, STATUS, KNOWN_ISSUES và
 [evidence](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md) trước khi sửa.
 Baseline mã: b4f7f45 (người dùng tự sửa Reason::TX; không có hash firmware bo);
-baseline audit: 3e7c609, spec/lịch:5f4c018. Phiên thật 21.946 records/30s,
+baseline audit: 3e7c609, spec/lịch:5f4c018. Phiên thật 21.946 records/30 s,
 89,47–93,06 reads/s/node; gap tới 26 ms, CRC/sequence đúng.
 Không dùng cấu hình hay code đã có để suy ra đã đạt accuracy/sync.
 Spec95–105/s là mục tiêu đề xuất, không phải gate pilot80–120/s hiện có.

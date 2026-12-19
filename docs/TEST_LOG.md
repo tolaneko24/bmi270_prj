@@ -1,5 +1,16 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 20/12/2026 — TXbuffer cải thiện rõ trên phần cứng; chuyển sang gá/dây cuối
+
+[Đủ ba file](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md) khớp 24.038 records/30,000663 s,2.960 packet,28 metric;
+CRC/seq đúng và không rail/counter delta 0. Nhịp98,97–101,54/s,max gap13,297 ms,
+0 gap >15 ms ở cả8. Mean Serial.write5,395 ms→0,042672ms,max 9,417 ms→0,050ms.
+Mean giảm 99,21%,records tăng 9,17% so với profiling trước.
+Chốt thử tối ưu UART trong phạm vi30 s trên bo trắng, không ép chạy thêm để đẹp số.
+Spec95–105/s được đáp ứng ở phiên30 s, chưa đủ điều kiện nghiệm thu60 s/10 phút.
+Bước kế: dải/gá/dây cuối, kiểm nguồn và mapping/timing, sau đó bias/căn hướng.
+Không có mã/QC đổi trong lượt audit, không cần lặp hosttests.
+
 ## 20/12/2026 — audit timing và chuẩn bị thử UART TX ringbuffer
 
 [Biên bản](evidence/B5_2_1_SPI8_TIMING_REVIEW.md): hai bộ đủ raw/CSV/report,
@@ -415,8 +426,8 @@ Complete của pilot chỉ hoàn tất ghi chức năng; chưa chấm accuracy/b
 |---|---|---|
 | Khởi tạo/nạp BMI270,6trục/đơn vị | Đã chạy trên1I²C | Giữ Bosch core/config baseline |
 | Xác định±X/Y/Z | Người dùng đã xác nhận | Chưa bộ hiệu chuẩn định lượng6mặt |
-| Bias60s + verify60s độc lập | Đã chạy theo phiên | Không dùng bias hằng cho module/boot mới |
-| Static60s và bản ghi10phút | Đã phân tích | Phút đầu10phút có userchạm; không coi toàn bộ là static sạch |
+| Bias60 s + verify60 s độc lập | Đã chạy theo phiên | Không dùng bias hằng cho module/boot mới |
+| Static60 s và bản ghi10 phút | Đã phân tích | Phút đầu10 phút có userchạm; không coi toàn bộ là static sạch |
 | Gyro/tiltX-Y, quaternion/replay/live1node | Chức năng pilot đã chạy | Chưa yaw tuyệt đối/latency chuẩn/angle accuracy đầy đủ |
 | GócX repeat03/04/05 | Đã đánh giá3lượt sơ bộ | Gá cũL16,2/H5,9; mean21,6835°,SD0,3947°; không tự dùng lại kích thước |
 | GócY01/02/04 | Đã đánh giá3lượt sơ bộ | Gá cũL10,8/H5,9; mean33,9880°,SD0,8867°;Y03rơi, chỉchẩnđoán |
@@ -439,8 +450,8 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 - 07/12/2026, đủ CSV/serial.bin/metadata/events.jsonl; nguồn/hashes trong evidence.
 - 5933rawN0 +41531OFFLINE rows=47464CSV;134events/6067acceptedpackets.
 - Mọi raw/status/counter/time/unit và event payload khớp binary; frame0…5932/read1…5933.
-- run_endduration60,000962s; readspan59,991852s;98,880095reads/s;0read/tx/CRC trongrun.
-- 93COBSreject đều trướcREADY; không là lỗi của đoạn ghi60s.
+- run_endduration60,000962s; readspan59,991852s;98,880095reads/s;0read/tx/CRC trong run.
+- 93COBSreject đều trướcREADY; không là lỗi của đoạn ghi60 s.
 - Mean gyro raw đoạn thứ ba sau trừ bias[-.003158,-.007119,+.001178]deg/s;
   không fit lại. Calibrationraw không log nên chỉ kiểm được summaryCRC của bias/verify.
 - Normmean1,008798920g, cótransientngắn; chưa noise-lab/angletruth.
@@ -450,7 +461,7 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 
 - V2:18raw-protocol+18live/session/actualmain-mock tests đã qua trước starter.
 - Regression I²C mock150µs status/750µs data: V1tái hiện1frame/no_data;
-  V2mock60s6000record/span59,9902s/duration; genuine starvation vẫn timeout>1s.
+  V2mock60 s6000record/span59,9902s/duration; genuine starvation vẫn timeout>1s.
 - Kiểm sau tổ chức thư mục sẽ ghi ở docs/validation/REPO_LAYOUT_VALIDATION.json.
   Source firmware/runtime được giữ nguyên; chỉ điều chỉnh đường dẫn test/demo.
 - Host g++ với realBoschheaders nhưng mockArduino/Wire/Boschcalls không thay ESP32 build/flash.
@@ -460,9 +471,9 @@ Xem [chi tiết sửa](archive/V2_TIMEOUT_FIX.md).
 - [x] B4.5.1 Ctrl+C/lưu prefix, recovery_cancel_01, reviewed hardware capture.
 - [x] B4.5.2 reset: phát hiện boot mới, giữ prefix, không ghép boot vào CSV.
 - [x] B4.5.3 mấtUSB: serialexception/lưu prefix trong lượt thử ngắtUSB.
-- [x] B4.5.4 phiên mới sau cắm lại:5933N0/60s, duration/transportQCđạt.
+- [x] B4.5.4 phiên mới sau cắm lại:5933N0/60 s, duration/transportQCđạt.
 - [ ] SPI1→2→8, nguồn/dây/CS/mapping và thông lượng thực.
-- [ ] Heading/gá chung,7khoảng cách, curve thật có chuẩn đối chiếu.
+- [ ] Heading/gá chung,7 khoảng cách, curve thật có chuẩn đối chiếu.
 - [ ] EKF offline so baseline trên cùng raw và chuẩn, tách tuning/test.
 
 Sau mỗi lần thử thêm mục có: mục đích → cấu hình/commit → thao tác → dữ liệu/hash →
@@ -499,13 +510,13 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
 - Mục đích: phát hiện ESP32 reset và không ghép boot mới vào CSV phiên cũ.
 - V2/config I²C giữ nguyên. Repo trước cập nhật ở eabec5a; capture không nhúng buildcommit.
 - Đủ4file và console failed/device reset-source change trongrecording.
-- Đối chiếu độc lập:2379N0/19032CSV;2512góihoànchỉnh(133event),0CRCerror.
+- Đối chiếu độc lập:2379N0/19032CSV;2512góihoànchỉnh(133event),0 CRCerror.
 - Frame/readseq liên tục, CSVraw/status/counter/time/unit khớpbinary; metadata và
   toàn bộJSONLevent khớp. READY mới có bootkhác, seq0, MCUclockkhởiđộnglại;
   không có bản ghi bootmới trongCSV.
 - 93COBSreject đều ởbiên sauframecũcuối và trướcREADYmới;0reject trongprefixđo,
-  EOFfragment0. Không coi chúng là93mẫuADCmất hoặc93CRCerror.
-- Giữ24,052859s dữliệu; không phải phiên60scomplete, chưa chứng minh mọiframephát
+  EOFfragment0. Không coi chúng là93mẫu ADCmất hoặc93CRCerror.
+- Giữ24,052859s dữliệu; không phải phiên60 scomplete, chưa chứng minh mọiframephát
   đãnhậnđủ hoặc latency từnhấnnútđếnpháthiện. Summarybias/verifyđạt, rawhaiđoạnkhônglog.
 - PASS phát hiện reset/lưu prefix/boot isolation. Không nâng thành mấtUSB/reconnectPASS.
 - Công cụ tools/analyze_reset_run.py dùng independent decode/require. Từ chối ba
@@ -518,7 +529,7 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
 - Baseline repo trước cập nhật 1ce13ca, V2/logger/config giữ nguyên.
 - Đủ4file và console failed/GetOverlappedResult-PermissionError, phase recording.
 - Đối chiếu độc lập5742N0/45936CSV, readspan58,059849s,98,88073reads/s.
-  5874góihoànchỉnh gồm132event,0CRCerror/rejectedblock;64byteEOFfragment.
+  5874góihoànchỉnh gồm132event,0 CRCerror/rejectedblock;64byteEOFfragment.
 - CSVraw/status/counter/time/unit vàJSONL/meta/config/biasverify/partial_capture
   khớp. Mộtboot, frame/readseq liên tục, không run_end/falsecomplete.
 - PASS xử lý serialexception và giữ prefix trong bài ngắtUSB đãhướngdẫn;
@@ -529,17 +540,17 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
 - Giới hạn: không chấm timeoutstale thực vì lượt này đi đườngserialexception,
   không fullstream/latency/fsync/autoreconnect/ADCcompleteness/8SPIclaim.
 - [Báo cáo tổng hợp](evidence/B4_5_UNPLUG_01_REPORT.md).
-- Bước kế B4.5.4 recovery_resume_01, freshbias/verify và ghi60s khônggiánđoạn.
+- Bước kế B4.5.4 recovery_resume_01, freshbias/verify và ghi60 s khônggiánđoạn.
 
 ## B4.5.4 — phiên mới sau cắm lại, review08/12/2026
 
-- Mục đích: mở phiên mới sau ngắtUSB, freshbias/verify và ghi60s bình thường.
+- Mục đích: mở phiên mới sau ngắtUSB, freshbias/verify và ghi60 s bình thường.
 - V2/configI²Cgiữ nguyên; repo trước cập nhật7ec539c, không có buildcommit nhúngtrongcapture.
 - Đủ4file:5933N0/47464CSV/133event/6066góihoànchỉnh. Session/bootkhác lượtUSB,
   bias summarykhác, createdtime sau; không dùng lại phiên/biascũ.
 - Duration60,005948s, readspan59,996838s,98,871877reads/s; SD318,613µs.
 - Mọi raw/status/counter/time/unit CSV, eventJSONL/meta/decoder/run_endcounts khớp
-  binary. Tính lại mọi gateQCđạt. 0CRC/read/tx/reject/EOFfragment; N1…N7OFFLINE.
+  binary. Tính lại mọi gateQCđạt. 0 CRC/read/tx/reject/EOFfragment; N1…N7OFFLINE.
 - Eventlog bắtđầu1 thayvì0, không giảđịnh READYđầuđãđượclog; sequence quan sát
   liên tục. Côngcụ thêm --prefix, defaultcrc02giữ. Tăng kiểm summariesbias/verify.
 - Baselinecrc02/cancel/reset/unplug vẫn qua. Ba bản sao sửa run_endcount/CSVunit/
@@ -565,7 +576,7 @@ kết quả → giới hạn → bước tiếp. Không chỉ ghi “PASS” thi
 - Sửa đónghandleCSV trong independentreviewer để tránh ResourceWarning/Windowslock;
   không thay gate hoặc runtime acquisition.
 - [Biên bản kiểm](validation/B4_6_OFFLINE_VALIDATION.json).
-- Chưa Windows GUI/liveCRC/EKF/newhardware/independent angleaccuracy.
+- Chưa Windows GUI/liveCRC/EKF/newhardware/independent angle accuracy.
 - Bước kế user chạy theo [hướng dẫn](RUN_ATTITUDE_CRC.md), xem PNG rồi B4.6.2live.
 
 
@@ -583,7 +594,7 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 - Progressbias/verify, counterLIVE/cuesX-Y, khối3D/đồthị, stale>1s giữ hìnhcuối.
 - Operatorstop/close là cancelled, không complete; reset/CRC/stale/IOerror vẫnfail.
 - Tracker vs offline trên resume đãcó: qdiff≤2,3e-16, Eulerdiff≤5,1e-13deg.
-  Đây là numericparity, không angleaccuracy.
+  Đây là numericparity, không angle accuracy.
 - 56 host tests, 0 skip, 0 ResourceWarning; 45 cũ + 11 mới. Có end-to-end worker với
  serialfixturecomplete/readerror/openerror, không là USB thật.
 - HeadlessGUIrender/cuestest đạt, chưa GUIWindows hoặc physicallive.
@@ -595,13 +606,13 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 
 - Đủ6file user cung cấp; user xác nhận GUI cậpnhật khi nghiêngX/Y và lưuxong.
 - 5933 N0/47464 raw CSV/5933 derived,133 event/6066 packet; duration60,005967s,
- readspan59,996862s,98,871838reads/s.0CRC/read/tx/reject/fragment.
+ readspan59,996862s,98,871838reads/s.0 CRC/read/tx/reject/fragment.
 - Đối chiếu độc lập binary/CSV/events/meta/units/QC, derivedhash/count/IDs/times.
   Batch từ raw+fixedbias khớp mọi quaternion/Euler/norm/gyro-only đãlưu tới precisionCSV.
 - TrướcOPEN có2eventidle/info nhãn cũ; sauOPENtấtcảkhớp phiênmới.
   Rawcounter24bitwrap1; sửa reviewer, không sửa measurement/meta hoặcgate.
 - 61 host tests,0 skip:56 cũ+5 mới cho wrap/preOPEN/postOPENfail và audit6file.
-- File có chuyểnđộng/gia tốcđộng, không dùng đánhnoise tĩnh hoặc angleaccuracy.
+- File có chuyểnđộng/gia tốcđộng, không dùng đánhnoise tĩnh hoặc angle accuracy.
   Yaw thayđổi không có mốc ngoài, không tự gọi toàn bộ làdrift.
 - [Báo cáo](evidence/B4_6_LIVE_CRC_01_REPORT.md). Hash/đồthị/chi tiết giữ riêng.
 - Chốt chức năng capture/live math một node; GUI là reporteduser, chưa latencychuẩn.
@@ -618,7 +629,7 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
  tíchphân; qWB/qSCnoncommuting đúngthứtự; dữliệu cũ/thiếunode/epoch/mixedsource
  không vẽcurve. Gásai cócờready vẫncóthểvẽsai: không chứng minh physicalcalibration.
 - Dùng6filelive_crc_01 đãaudit đểkiểm mộtframecuốiMEASURED: thiếuN1…N7/points0.
-  Không nhân bảnN0, không cấp7khoảngcách hoặcheadinggágiả.
+  Không nhân bảnN0, không cấp7 khoảngcách hoặcheadinggágiả.
 - NodeVM DOM/canvasstub kiểm174synthetic+1measured rendergate; không browser thật.
 - [Biên bản](validation/B4_7_PIPELINE_VALIDATION.json).
 - Bước user: RUN_CURVE8_PIPELINE.md, mởpreviewSYNTHETIC vàone-node, gửisummary/ảnh

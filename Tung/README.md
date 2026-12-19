@@ -1,5 +1,8 @@
 # Tung — đọc từ đây
 
+**Làm tiếp:** [Tung_15 — tách tám node và kiểm dây/gá cuối](Tung_15_Tach_node_va_kiem_day_cuoi.md).
+LượtTXbuffer đã kiểm đạt pilot gần100 Hz; chưa cần nạpcode mới.
+
 **Bước hiện hành:** [Tung_14 — thử TX buffer](Tung_14_Thu_TX_buffer_UART.md).
 BàiTung_13 đã có kết quả thật được đối chiếu; không cần chạy lại từ đầu.
 

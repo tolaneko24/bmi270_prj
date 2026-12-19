@@ -1,5 +1,10 @@
 # Tung — hiện tại và bước tiếp
 
+**Mốc mới:** đã kiểm TX buffer:24.038 mẫu,98,97–101,54 lượt/s/node,
+gap ≤13,297 ms,không CRC/seq lỗi. Bài timing trên bo trắng đã đạt phạm vi pilot 30 s.
+Bước hiện hành [Tung_15](Tung_15_Tach_node_va_kiem_day_cuoi.md): tách module,
+làm đế/dây cuối, giữ firmwaređã đo để kiểm nguồn và đường truyền. Chưa bias/căn hướng.
+
 **Làm ngay:** [Tung_14 — thử bộ đệm truyền UART](Tung_14_Thu_TX_buffer_UART.md).
 Hai lượt trước đã đối chiếu và đủ file. Chờ gửi UART chiếm gần46,4%thời gian;
 code mới chỉ thêm bộ đệmTX2048 byte. Chưa có kết quả đo cải thiện.

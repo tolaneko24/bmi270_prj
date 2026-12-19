@@ -1,9 +1,14 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**B5.2.2 — REVIEWED EIGHT-NODE:** [TXbuffer thật](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md),24.038 records,
+raw/CSV/report khớp,0 CRC/seq; UART wall-mean giảm99,21% ở hai phiên đối chứng.
+Nhịp98,97–101,54/s,max gap13,297 ms trong30 s; chưa nhận nghiệm thu60 s/10 phút,
+dây cuối, đồng bộ ADC, bias8phiên,accuracygóc/shape hoặc latency render.
+
 **B5.2.1 REVIEWED EIGHT-NODE:** [control/profile](evidence/B5_2_1_SPI8_TIMING_REVIEW.md)
 hai bộ tổng44.079records, khớp raw/CSV/report và timing. UARTwrite46,37%window,
 sensorburst≈0,288 ms; chưa có lợi ích TX buffer được đo. Không gọi đây là lỗibit
-trên đường UART hoặc samplingADC đã đủ. Code thửbuffer có159 host tests,
+trên đường UART hoặc sampling ADC đã đủ. Code thửbuffer có159 host tests,
 không đưa số giả lập hoặc mục tiêu tốc độ thành kết quả thực nghiệm.
 
 **B5.2.1 timing:** có mã và158 host tests, không có đo thực tế mới. Summary profiling
