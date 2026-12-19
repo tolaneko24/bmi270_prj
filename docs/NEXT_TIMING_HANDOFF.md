@@ -1,5 +1,11 @@
 # Bàn giao task kế — profiling tám BMI270 SPI
 
+**Trình tự phần cứng:** một lượt profiling có đối chứng trên bo trắng hiện có trước;
+sau đó chuyển sớm sang dải/dây cuối, giữ firmware/config để kiểm lại nguồn,
+lỗi và timing (60 s, rồi 10 phút khi ổn). Chỉ bias/căn hướng/kiểm curve sau
+khi gá cuối đã có. Làm đế/nhãn song song; chưa có xác nhận đã tách node.
+Không đổi cả dây và firmware trong cùng phép đối chứng đầu tiên.
+
 ## Trạng thái đầu vào
 
 Đọc AGENTS, STATUS, KNOWN_ISSUES và
