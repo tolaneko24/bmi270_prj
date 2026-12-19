@@ -1,5 +1,19 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## Cập nhật phạm vi theo người dùng — sau bản spec v1
+
+**Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
+không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
+riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
+thành điều kiện chặn tiến độ hiện tại. Hệ hiện tại không có từ kế; từ kế và
+ứng dụng điện thoại để mở rộng. Giữ chuyển EKF lên ESP32 ở cuối lộ trình sau
+khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc đo tài nguyên MCU.
+
+Đã lập [bàn giao timing](NEXT_TIMING_HANDOFF.md) và bản đọc cho Tung.
+Lượt này chỉ cập nhật quyết định/tài liệu; chưa sửa firmware, chạy profiling,
+đo lại bo hoặc triển khai EKF trên MCU. Giữ nguyên bằng chứng phiên tám node
+21.946 records, 89–93 reads/s và gap tới 26 ms.
+
 ## 19/12/2026 — kế hoạch một tuần và spec định lượng đề xuất
 
 User báo còn một tuần; lập lịch làm việc 19–25/12 (chưa có hạn nộp chính thức),

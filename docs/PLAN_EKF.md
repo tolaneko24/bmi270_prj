@@ -1,5 +1,16 @@
 # EKF sáu trục — offline đã triển khai, tiếp tục tích hợp/đánh giá
 
+**Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
+không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
+riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
+thành điều kiện chặn tiến độ hiện tại. Hệ hiện tại không có từ kế; từ kế và
+ứng dụng điện thoại để mở rộng. Giữ chuyển EKF lên ESP32 ở cuối lộ trình sau
+khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc đo tài nguyên MCU.
+
+## Bước cuối triển khai trên ESP32
+
+Giữ mục này trong lộ trình. Trước tiên hoàn tất adapter tám SPI thật → tám trạng thái EKF trên PC → đường cong/live → đối chiếu baseline và tham chiếu. Sau đó profile tải SPI, UART, CPU/RAM, cân nhắc chuyển core lên ESP32 trong ngân sách chu kỳ 10 ms khi ODR 100 Hz; kiểm parity cùng input, thời gian, mất dữ liệu và thời gian chạy trước khi nhận hoàn tất. Việc chuyển MCU không thay thế đánh giá góc/shape. Không chuyển trước chỉ để đổi vị trí tính toán và không tự ghi mục này là đã hoàn thành.
+
 Chốt với người dùng ngày 09/12/2026. Đồ án phải có phần triển khai và đánh giá
 EKF (Extended Kalman Filter), giữ complementary hiện có để so sánh. Không chỉ
 nhắc Kalman trong báo cáo mà chưa có mã và kết quả. B4.8 ngày 10/12/2026 đã có

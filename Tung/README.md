@@ -1,5 +1,8 @@
 # Tung — đọc từ đây
 
+**Điểm tiếp tục hiện hành:** [Tung_12 — bàn giao và bước tiếp](Tung_12_Ban_giao_buoc_tiep.md).
+Chưa có firmware profiling mới; chưa yêu cầu nạp/đo lại.
+
 **Bản tuần cuối:** [checklist 7 ngày](Tung_10_Checklist_7_ngay_cuoi.md) ·
 [spec định lượng v1](Tung_11_Spec_he_thong.md). Ngày 19/12 user báo còn một tuần;
 lịch 19–25/12 là giả định làmviệc, chưa phải hạnnộp đượcxác nhận.

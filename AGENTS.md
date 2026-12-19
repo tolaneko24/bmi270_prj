@@ -1,5 +1,14 @@
 # Làm việc trong dự án Tung
 
+**Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
+không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
+riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
+thành điều kiện chặn tiến độ hiện tại. Hệ hiện tại không có từ kế; từ kế và
+ứng dụng điện thoại để mở rộng. Giữ chuyển EKF lên ESP32 ở cuối lộ trình sau
+khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc đo tài nguyên MCU.
+
+Bàn giao task kế: [NEXT_TIMING_HANDOFF](docs/NEXT_TIMING_HANDOFF.md). Chỉ tài liệu được cập nhật ở lượt này; chưa có firmware profiling mới.
+
 User19/12 báo còn một tuần và yêu cầu spec có số. Đọc
 [Tung_10](Tung/Tung_10_Checklist_7_ngay_cuoi.md), [SYSTEM_REQUIREMENTS](docs/SYSTEM_REQUIREMENTS.md).
 Spec v1 là đề xuấtthiết kế, không phải chuẩn/chứng nhận hay số đã đạt. Lịch19–25/12 tạm tính;

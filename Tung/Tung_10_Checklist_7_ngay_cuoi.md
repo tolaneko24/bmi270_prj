@@ -1,5 +1,12 @@
 # Tung — checklist và lịch bảy ngày cuối
 
+**Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
+không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
+riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
+thành điều kiện chặn tiến độ hiện tại. Hệ hiện tại không có từ kế; từ kế và
+ứng dụng điện thoại để mở rộng. Giữ chuyển EKF lên ESP32 ở cuối lộ trình sau
+khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc đo tài nguyên MCU.
+
 Cập nhật 19/12/2026. Người dùng báo còn một tuần; lịch làm việc **19–25/12**
 là giả định để tổ chức công việc, chưa phải hạn nộp chính thức. Mục tiêu:
 demo tám BMI270 SPI dựng đường cong 3D bề mặt, có EKF và số liệu kiểm chứng,
@@ -47,9 +54,11 @@ báo cáo theo mẫu. Xem [spec số v1](Tung_11_Spec_he_thong.md).
    đúng phạm vi; nguồn/citationIEEE đúng; PDF biên dịch sạch, hình/bảng/nhãn đủ,
    kết luận phần đạt/chưa đạt. Xác nhận thông tin bìa và yêu cầu nộp/in thật.
    Nguồn LaTeX làm nhánh riêng; không nhận báo cáo xong khi chưa có PDF.
-10. [ ] **Chốt phạm vi phần cứng với GVHD:** đề cương có bo tự thiết kế; hiện dùng
-    DevKit/module. Cần ghi đúng thay đổi và xác nhận yêu cầu bàn giao, không mặc định
-    việc đổi được chấp nhận. Không hứa chế tạoPCB mới kịp một tuần.
+10. [x] **Chốt phương án phần cứng theo người dùng:** DevKit + module cho demo,
+    PCB riêng chưa debug được và để phát triển sau; người dùng tự báo thầy.
+11. [ ] **Bước cuối tối ưu:** sau khi PC-EKF và curve từ tám node thật đã được kiểm,
+    profile tài nguyên và cân nhắc chuyển EKF lên ESP32. Chưa chuyển và chưa có
+    thời gian chạy/RAM đo thật; không cho hạng mục này chặn hoàn thiện bản demo.
 
 ## Lịch bảy ngày
 
@@ -70,8 +79,9 @@ nếu chưa có thì ưu tiên adapter/căn hướng, hoãn giao diện đẹp v
 
 ## Để hướng phát triển, không mở thêm trong tuần cuối
 
-- Thiết kế lạiPCB nếu không là yêu cầu bàn giao bắt buộc đã chốt với thầy.
-- Chạy EKF trên ESP32, thêm từ kế/Wi-Fi/pin/app mobile.
+- Mạch tự thiết kế chưa debug: để phát triển sau theo quyết định người dùng.
+- Thêm từ kế, Wi-Fi, pin hoặc ứng dụng điện thoại. Hệ hiện tại chỉ accel/gyro.
+- Chuyển EKF lên ESP32 giữ ở bước cuối nêu trên, chỉ triển khai sau khi bản PC đã được kiểm.
 - INT1/FIFO chỉ mở khi timing chứng minh cần để giải quyết nút thắt, không đổi vì đoán.
 - Hiệu chuẩn nhiệt/Allan dài giờ, xác nhận lâm sàng, so trực tiếp xương/cột sống.
 - Accuracy yaw tuyệt đối/3D trên người khi không có hệ tham chiếu phù hợp.

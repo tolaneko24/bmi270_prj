@@ -1,0 +1,52 @@
+# Bàn giao task kế — profiling tám BMI270 SPI
+
+## Trạng thái đầu vào
+
+Đọc AGENTS, STATUS, KNOWN_ISSUES và
+[evidence](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md) trước khi sửa.
+Baseline mã: b4f7f45 (người dùng tự sửa Reason::TX; không có hash firmware bo);
+baseline audit: 3e7c609, spec/lịch:5f4c018. Phiên thật 21.946 records/30s,
+89,47–93,06 reads/s/node; gap tới26ms, CRC/sequence đúng.
+Không dùng cấu hình hay code đã có để suy ra đã đạt accuracy/sync.
+Spec95–105/s là mục tiêu đề xuất, không phải gate pilot80–120/s hiện có.
+
+**Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
+không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
+riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
+thành điều kiện chặn tiến độ hiện tại. Hệ hiện tại không có từ kế; từ kế và
+ứng dụng điện thoại để mở rộng. Giữ chuyển EKF lên ESP32 ở cuối lộ trình sau
+khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc đo tài nguyên MCU.
+
+## Nhiệm vụ được bàn giao, chưa thực hiện
+
+- [ ] Đọc actual src/spi_eight.cpp, include/spi_port.h và API Bosch; xác định
+  vùng cần profile, gồm STATUS, sensor burst, vòng quét, encode/gửi UART và delay.
+- [ ] Thêm thống kê thời gian nhẹ theo vùng/node, có mean/max và số lần nếu cần;
+  kiểm số đo monotonic trước/sau I/O, không uint64 underflow. Không printf từng
+  mẫu, không thêm log gây nghẽn UART rồi nhận đó là timing baseline.
+- [ ] Giữ ODR100Hz, ranges, 1MHz mode0, UART250000 và mapping hiện hành trước
+  lần đối chứng. Không vội đổi sang INT1/FIFO hoặc tăng baud.
+- [ ] Nếu format thay đổi, version/decoder/test và tài liệu phải nhất quán;
+  giữ lỗi/END/counts/session kiểm được, không âm thầm làm hỏng parser cũ.
+- [ ] Kiểm actual sketch với mocks và Bosch C; Arduino stub phải giữ TX toàn cục
+  để bắt lại lỗi build213. Host không thay ESP32 build/upload.
+- [ ] Chuẩn bị full code, lệnh Windows với đường dẫn PlatformIO đầy đủ, script
+  capture, tên output mới, thông báo pha và hướng dẫn gửi đủ raw/CSV/report.
+- [ ] Sau file thật mới đối chiếu thời gian, CRC/seq/gap/counts, kiểm hiệu ứng
+  profiling. Nếu chưa rõ nguyên nhân, ghi đúng giả thuyết; không khẳng định UART
+  hoặc GPIO hỏng chỉ từ biểu đồ.
+- [ ] Sửa nút thắt có căn cứ và so cùng điều kiện với baseline. Không nới QC/spec.
+  Không dành toàn bộ tuần để đuổi100Hz; tiếp tục tích hợp với timestamp thực và
+  giới hạn ghi rõ nếu cần. Chỉ tick đã đo khi có log/report xác nhận.
+
+## Sau task này
+
+Nguồn/dây/gá cuối → node identity → bias/verify8 → căn hướng chung →
+SPI8 adapter/EKF PC/curve/live → mốc ngoài → đóng băng/báo cáo.
+EKF MCU là bước triển khai cuối sau kiểm PC, có profiling và parity riêng.
+Báo cáo làm song song ở nhánh riêng theo REPORT_LATEX_GUIDE, không sửa raw/QC.
+
+## Bàn giao trong lượt này
+
+Chỉ có tài liệu và quyết định phạm vi. Chưa có firmware profiling, số timing,
+raw đối chứng mới, live8 thật hoặc EKF MCU. Người dùng chưa cần đo/nạp lại.

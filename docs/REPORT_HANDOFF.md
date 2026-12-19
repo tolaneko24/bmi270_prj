@@ -1,5 +1,14 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
+không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
+riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
+thành điều kiện chặn tiến độ hiện tại. Hệ hiện tại không có từ kế; từ kế và
+ứng dụng điện thoại để mở rộng. Giữ chuyển EKF lên ESP32 ở cuối lộ trình sau
+khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc đo tài nguyên MCU.
+
+Trong báo cáo trình bày phần cứng thực tế và hạn chế, không nhận PCB riêng đã chạy. Không biến hướng mở rộng từ kế/điện thoại hoặc MCU-EKF chưa làm thành tính năng đã có.
+
 **Deadline mới:** còn một tuần theo user 19/12. ViếtChương 1–3 ngay, Chương 4 cập nhật từ dữ liệu thật;
 PDFv1 trước 24/12, rà/bàn giao 25/12 (lịch tạm tính). Xem[checklist](../Tung/Tung_10_Checklist_7_ngay_cuoi.md).
 Spec v1 ở[SYSTEM_REQUIREMENTS](SYSTEM_REQUIREMENTS.md) là mục tiêuđề xuất, không đượcchép thành kết quảđạt.
