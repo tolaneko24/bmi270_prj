@@ -101,7 +101,7 @@ NIS / khoảng đọc tối đa & 9,21 / 50 ms & Gate residual / thời gian\\
 Ngưỡng NIS gần phân vị 99\% của $\chi^2$ hai bậc tự do, chỉ có ý nghĩa xác suất dưới giả thiết phù hợp; lọc nhiễu, gia tốc động hoặc mô hình sai có thể phá giả thiết. Các thông số trong Bảng \ref{tab:ekfparam} chưa được nhận dạng từ Allan deviation hoặc PSD của từng module; chưa có kiểm consistency trên dữ liệu thật.
 
 \subsection{Điều kiện đưa tám hướng vào dựng đường}
-Mỗi node cần bias, quaternion, timestamp và epoch riêng, cùng context boot/session/source. \texttt{attitude8.py} và \texttt{attitude8\_ekf.py} hiện chỉ nhận nguồn SYNTHETIC. \texttt{curve\_pipeline.py} kiểm ID, nguồn, tính mới, read skew, epoch, xác nhận khoảng cách/gá/heading trước khi tính công thức \eqref{eq:tangent}--\eqref{eq:curve}. Thiếu node, reset hoặc layout chưa sẵn sàng thì trả lỗi và mảng điểm rỗng, không giữ curve cũ. Guard ví dụ 20 ms tuổi mẫu, 5 ms read skew không chứng minh đồng bộ ADC. Layout thật cần xác nhận gá, heading và khoảng cách đo, không dùng giá trị demo.
+Mỗi node cần bias, quaternion, dấu thời gian và epoch riêng, cùng phiên và nguồn dữ liệu. Hai bank complementary và MEKF hiện chỉ nhận mô phỏng (SYNTHETIC). Pipeline kiểm ID, nguồn, tuổi mẫu, lệch thời gian đọc, epoch và layout trước khi tính theo \eqref{eq:tangent} và \eqref{eq:curve}. Thiếu node hoặc layout chưa sẵn sàng thì trả lỗi và mảng điểm rỗng. Guard ví dụ 20 ms tuổi mẫu, 5 ms lệch thời gian đọc không chứng minh đồng bộ ADC. Layout thật cần xác nhận gá, heading và khoảng cách đo; không dùng giá trị demo.
 
 \noindent\textbf{Tiểu kết.} MEKF và dựng hình đã triển khai trên PC, song ghép S8 vật lý và hiệu chuẩn gá vẫn cần kiểm nghiệm.
 
