@@ -1,8 +1,16 @@
 \clearpage
 \section*{KẾT LUẬN}
 \phantomsection\addcontentsline{toc}{section}{KẾT LUẬN}
-Đồ án đã xây dựng đường thu I²C một node có CRC và xử lý gián đoạn phiên, bộ lọc bổ sung offline/live, MEKF offline với ràng buộc trọng lực và pipeline dựng từ tám hướng. Trong số các mục tiêu Chương 1, các bước thử riêng tám BMI270 SPI, bốn cặp và probe 8/8 CS đã được ghi nhận bằng biên bản hoặc log người dùng. Đường thu S8 CRC đã có phiên tám luồng thật 21.946 record trong 30,006652 s, không CRC/sequence lỗi trong file nhận. Nhịp đọc 89,47--93,06 lần/s/node với gap tới 26 ms là hạn chế chưa khắc phục; profiling đã có mã/host, chưa có kết quả thực nghiệm được đối chiếu. Mục tiêu tích hợp toàn hệ chưa hoàn tất.
+\subsection*{Kết luận chung}
+\phantomsection\addcontentsline{toc}{subsection}{Kết luận chung}
+Đồ án đã xây dựng đường thu I²C một node có CRC và xử lý gián đoạn phiên, bộ lọc bổ sung offline/live, MEKF offline với ràng buộc trọng lực và pipeline dựng từ tám hướng. Riêng hệ SPI, tám BMI270 đã được kiểm riêng, kiểm bốn cặp, probe đủ tám CS và thu dữ liệu tám luồng. Phiên B5.2 đầu tiên cho 21.946 record trong 30,006652 s, nhịp đọc 89,47--93,06 lần/s/node. Đối chứng timing và tăng bộ đệm TX cải thiện nhịp đọc lên 98,97--101,54 lần/s/node trong một phiên 30 s (Bảng \ref{tab:txbuf}); không phát hiện lỗi CRC/sequence trong file nhận. Mục tiêu nhịp đọc đề xuất đã đạt ở điều kiện thử này, chưa phải nghiệm thu toàn hệ.
 
-Mô phỏng có chuẩn giải tích cho thấy MEKF có thể giảm sai lệch nghiêng ở một số tình huống, nhưng ca gia tốc chậm cho sai lệch lớn hơn complementary; yaw tuyệt đối vẫn không quan sát được từ IMU sáu trục. Chuỗi dựng hình từ tám quaternion có cơ chế từ chối dữ liệu thiếu điều kiện. Kết quả này không chứng minh độ chính xác đường cong vật lý và không cho phép tuyên bố thiết bị đo hoặc chẩn đoán cột sống.
+Mô phỏng có chuẩn giải tích cho thấy MEKF giảm sai lệch trong một số tình huống, nhưng ca gia tốc chậm cho sai lệch lớn hơn complementary; yaw tuyệt đối vẫn không quan sát được từ IMU sáu trục. Chuỗi dựng hình từ tám quaternion từ chối dữ liệu thiếu điều kiện. Chưa có phép đo hình học độc lập để kết luận độ chính xác đường cong vật lý, và chưa có căn cứ cho công dụng chẩn đoán.
 
-Hướng phát triển theo thứ tự: đối chứng timing và cải thiện nhịp đọc, kiểm lại khi chuyển gá cuối, đo nguồn khi thu, xác nhận từng vị trí/xoay riêng và bù bias trong cùng phiên; căn hệ trục và gá, đo khoảng cách dọc; tích hợp và đo trễ của MEKF live; cuối cùng chấm góc và đường cong với tham chiếu độc lập và bất định. Khi có kết quả, bổ sung hình/bảng theo từng phiên và giữ cả ca chưa đạt. Không có tuyên bố tuân thủ tiêu chuẩn IEEE hoặc chứng nhận độ chính xác ở bản thảo này.
+\subsection*{Hướng phát triển}
+\phantomsection\addcontentsline{toc}{subsection}{Hướng phát triển}
+Kiểm tra lại transport sau khi tách node lên dải gá cuối, đo nguồn khi thu và kiểm phiên dài; xác nhận vị trí, xoay riêng, bù bias trong cùng phiên; căn hệ trục gá, heading chung và đo bảy khoảng cách dọc. Tiếp theo tích hợp MEKF live, đo độ trễ, kiểm hướng và đường cong với tham chiếu độc lập, báo cáo bất định và phép đo lặp. PCB riêng, từ kế và ứng dụng điện thoại là hướng nghiên cứu tiếp theo.
+
+\subsection*{Kiến nghị và đề xuất}
+\phantomsection\addcontentsline{toc}{subsection}{Kiến nghị và đề xuất}
+Ưu tiên cố định chống xoay và neo dây vào gá để giảm sai lệch giữa cảm biến và vật liệu. Chỉ dùng khoảng cách đo thật khi dựng hình từ dữ liệu thật. Xác lập tiêu chí sai số định lượng cùng giảng viên hướng dẫn theo mục đích demo và khả năng tham chiếu; không gọi ngưỡng nội bộ là chuẩn IEEE. Lưu nguồn, cấu hình, điều kiện đo và cả các lần thử chưa đạt để kết quả có thể kiểm chứng.

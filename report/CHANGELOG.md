@@ -5,3 +5,10 @@
 - Thêm nội dung Ch1–4, tóm tắt, kết luận, 2 sơ đồ thiết kế, bảng bằng chứng và BibTeX. Không chạy lại test firmware hoặc audit raw; chỉ tổng hợp biên bản nguồn.
 - Không thay firmware, thuật toán, QC, dữ liệu hoặc merge.
 - PDF xem trước biên dịch được bằng XeLaTeX với chữ Liberation Serif và Latin Modern Math, tài liệu tham khảo số thủ công vì bộ T5/IEEEtran không có ở máy kiểm. Đường pdfLaTeX/IEEEtran theo mẫu chưa thử trong môi trường này. Không có lỗi unresolved label/cite; còn cảnh báo font toán bold thay dạng thường.\n
+
+## 20/12/2026 — v2 mẫu đầy đủ
+- Đọc HEAD kỹ thuật feat/b5-0-spi-one 39ea0d9001ab28ab95a9eefbc83e2bf0086b64e4; bổ sung phép đo timing và TXBUF 2048, phân biệt host test và đo thật.
+- Giữ các chương và kết quả v1, cập nhật phần đã có bằng chứng mới; ưu tiên nội dung chính theo yêu cầu mới nhất.
+- Chưa có accuracy góc/hình học thật, thử nghiệm gá/dây cuối, bias 8 node cùng phiên. Không sửa firmware, thuật toán, QC, raw hoặc merge.
+
+- Theo yêu cầu mới nhất: chỉ sửa nội dung chính, giữ bốn chương; chèn tiêu đề trống cho các mục chưa đủ bằng chứng, bổ sung tài liệu hãng và hồ sơ kỹ thuật được trích dẫn. Không thay các trang bìa, phiếu chấm, lời cam đoan trên Git.

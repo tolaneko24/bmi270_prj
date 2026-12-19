@@ -18,7 +18,7 @@ Các mục tiêu kỹ thuật gồm:
 \item Chuyển các hướng về một hệ chung, tích phân tiếp tuyến cùng bảy khoảng cách dọc vật liệu và hiển thị đường cong 3D; từ chối dựng nếu thiếu điều kiện.
 \item Kiểm tra từng module, từng cặp và toàn hệ; phân biệt tính đúng của chương trình, kết quả mô phỏng và độ chính xác vật lý.
 \end{enumerate}
-Phần thu I²C một node là giai đoạn nền đã đo. Tại mốc kỹ thuật 19/12/2026, SPI đã được thử riêng tám module, bốn cặp, tiền kiểm đủ tám CS và thu tám luồng trong một phiên 30 s đã đối chiếu. Nhịp đọc chưa đều và chưa đạt mục tiêu 100 Hz; chưa có chuẩn góc/đường cong độc lập hay đánh giá trên cơ thể. Các chỉ tiêu chấp nhận độ đúng cần được xác lập theo mục đích demo, căn cứ đo lường và bất định, không dựa trên việc tự đặt một ngưỡng rồi gọi là đạt chuẩn.
+Phần thu I²C một node là giai đoạn nền đã đo. Tại mốc kỹ thuật đã đọc ngày 20/12/2026, SPI đã được thử riêng tám module, bốn cặp, tiền kiểm đủ tám CS và thu tám luồng. Sau tối ưu bộ đệm truyền, một phiên 30 s trên bo trắng đạt khoảng nhịp đọc đề xuất 95--105 lần/s/node; chưa kiểm lặp trên gá cuối, chưa có chuẩn góc/đường cong độc lập hay đánh giá trên cơ thể. Các chỉ tiêu chấp nhận độ đúng cần được xác lập theo mục đích demo, căn cứ đo lường và bất định, không dựa trên việc tự đặt một ngưỡng rồi gọi là đạt chuẩn.
 
 \subsection{Bố cục đồ án}
 Chương 2 phân tích cảm biến, hệ trục, bộ lọc và hình học. Chương 3 trình bày kiến trúc thu dữ liệu, triển khai phần mềm và điều kiện dựng đường. Chương 4 tổng hợp thí nghiệm đã được đối chiếu, mô phỏng và các phép kiểm còn thiếu. Kết luận đối chiếu từng mục tiêu.
