@@ -1,5 +1,10 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**Thứ tự kiểm đã làm rõ:** giữ tám module trên bo trắng cho lượt chẩn đoán timing
+có đối chứng; kế đó chuyển sang dải/dây cuối và kiểm lại trước bias/căn hướng.
+Có thể làm đế song song. Chưa có profiling mới hoặc xác nhận đã tách gá;
+[giải thích cho Tung](../Tung/Hoi_dap_do_an/README.md).
+
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
 không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
 riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
