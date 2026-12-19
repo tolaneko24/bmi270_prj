@@ -1,5 +1,11 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
+**Đề xuất cắt thử mới:** nếu khoảng tâm 6,5 cm, dùng 10 cm dây giữa hai node
+liền kề (bảy đoạn khoảng 70 cm đường dây, chưa tính ESP32–N0). Thử một khoảng
+và uốn trước khi nhân bảy; chưa có kích thước/gá hoặc phép đo trên dây này.
+Đọc [cách giữ đế/neo dây và phân biệt chiều dài CS](../Tung/Tung_15_Tach_node_va_kiem_day_cuoi.md).
+Không coi chiều dài cắt thử là giới hạn SPI hoặc số đo hình học thật.
+
 Cập nhật 20/12/2026. Tám module đã thu chung trên bo trắng và đạt pilot gần100 Hz sau TXbuffer.
 BOM/dải/gá cuối vẫn là kế hoạch lắp, chưa có ảnh hoặc biên bản dây cuối.
 [Ước lượng dải mẫu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md): 45,5 cm giữa tâm hai đầu,
