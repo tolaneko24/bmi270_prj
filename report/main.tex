@@ -1,0 +1,76 @@
+% Adapted from TemplateDATN by SV Bui Van Anh and Thay Nguyen Tien Hoa.
+\documentclass{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Liberation Serif}
+  \setsansfont{Liberation Sans}
+  \setmonofont{Liberation Mono}
+\fi
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[paperheight=29.7cm,paperwidth=21cm,right=2cm,left=3cm,top=2cm,bottom=2.5cm,twoside]{geometry}
+\usepackage{amsmath}
+\ifPDFTeX\else
+  \usepackage{unicode-math}
+  \setmathfont{Latin Modern Math}
+\fi
+\usepackage{graphicx,float,tikz,indentfirst,booktabs}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\renewcommand{\baselinestretch}{1.2}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{1cm}
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\titlespacing*{\section}{0pt}{0pt}{30pt}
+\titleformat*{\section}{\fontsize{16pt}{19pt}\selectfont\bfseries\centering}
+\titlespacing*{\subsection}{0pt}{10pt}{0pt}
+\titleformat*{\subsection}{\fontsize{14pt}{17pt}\selectfont\bfseries}
+\titlespacing*{\subsubsection}{0pt}{10pt}{0pt}
+\titleformat*{\subsubsection}{\fontsize{13pt}{16pt}\selectfont\bfseries\itshape}
+\titlespacing*{\paragraph}{0pt}{10pt}{0pt}
+\titleformat*{\paragraph}{\fontsize{13pt}{16pt}\selectfont\itshape}
+\usepackage[font=bf]{caption}
+\captionsetup{labelsep=space,justification=raggedright,singlelinecheck=true}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\usepackage{tabularx}
+\renewcommand{\tabularxcolumn}[1]{>{\small}m{#1}}
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\newtheorem{theorem}{Định lý}[section]
+\newtheorem{defn}[theorem]{Định nghĩa}
+\newtheorem{corollary}[theorem]{Hệ quả}
+\newtheorem{lemma}[theorem]{Bổ đề}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+\usepackage[unicode,hidelinks]{hyperref}
+\newcommand{\chapterhead}[1]{\clearpage\refstepcounter{section}\section*{CHƯƠNG \thesection. #1}\addcontentsline{toc}{section}{CHƯƠNG \thesection. #1}}
+\newcommand{\pending}[1]{\textbf{[Cần bổ sung:} #1]}
+\begin{document}
+% Bia, DanhGia, LoiNoiDau, LoiCamDoan, Abbreviations and lists deferred.
+\pagenumbering{roman}
+% Bỏ comment khi hoàn thiện danh mục, giữ thứ tự mẫu.
+% \tableofcontents\clearpage
+% \input{Abbreviations}\clearpage
+% \listoffigures\clearpage
+% \listoftables\clearpage
+\input{Abstract}
+\clearpage
+\pagenumbering{arabic}
+\input{NoiDung}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+% Standard template: IEEEtran + BibTeX. Optional manual references for local preview.
+\ifdefined\ManualReferences
+  \input{References}
+\else
+  \bibliographystyle{IEEEtran}
+  \bibliography{MyRef}
+\fi
+\end{document}

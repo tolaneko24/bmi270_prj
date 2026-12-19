@@ -1,0 +1,151 @@
+\chapterhead{THÍ NGHIỆM VÀ KẾT QUẢ}
+Chương này tổng hợp biên bản và dữ liệu validation đã có trong Git, không trình bày như một lượt đo mới. Các mức chứng cứ gồm đo phần cứng được đối chiếu file, xác nhận/log người dùng, triển khai/kiểm host, và mô phỏng. Các mẫu gốc giữ ngoài Git; người viết bản thảo đọc biên bản chứ không nhận đã audit lại raw.
+
+\subsection{Đo một BMI270 I²C và truyền CRC}
+B4.4 \texttt{crc\_i2c\_02} là phiên phần cứng một N0, marker V2, trong khoảng 60 s. Biên bản độc lập giải mã COBS và CRC, đối chiếu binary/CSV/events/metadata, không dùng decoder logger. Bảng \ref{tab:i2c} tổng hợp kết quả.
+\begin{table}[htbp]
+\centering
+\caption{Kết quả B4.4 -- đo thật một node, phiên crc\_i2c\_02. Nguồn: B4\_4\_CRC\_I2C\_02\_REPORT.md.}
+\label{tab:i2c}
+\small
+\begin{tabular}{lr}
+\toprule Chỉ số & Giá trị\\\midrule
+Bản ghi N0 / dòng OFFLINE & 5.933 / 41.531\\
+Thời lượng MCU (s) & 60,000962\\
+Tốc độ đọc N0 (lần/s) & 98,880095\\
+Lỗi CRC/read/tx trong đoạn ghi & 0\\
+SD khoảng đọc ($\mu$s) & 320,232937\\
+Mean / SD norm accel (g) & 1,008799 / 0,001665\\
+Mean gyro sau bù X/Y/Z (độ/s) & $-0,00316/-0,00712/0,00118$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Có 93 block COBS bị loại trước READY, không thuộc đoạn ghi. Sai lệch norm trung bình khoảng 0,88\% so với 1 g chưa phải phép hiệu chuẩn scale. Mean ba trục trong đoạn ghi sau bù nhỏ về trị tuyệt đối; raw hai đoạn calibration không có nên chỉ kiểm được summary và đoạn thu thứ ba. SD khoảng đọc khoảng 320 $\mu$s chưa đạt mục tiêu kỹ thuật cũ 200 $\mu$s; không thay mục tiêu để kết luận đạt. Các kết quả hỗ trợ kết luận tính toàn vẹn file của phiên, không nói đầy đủ mẫu ADC.
+
+\subsection{Gián đoạn kết nối và nhất quán xử lý hướng}
+B4.5 có bốn thử nghiệm vật lý, mỗi thử một lượt. Bảng \ref{tab:recover} trình bày phần dữ liệu giữ được và điều kiện giới hạn.
+\begin{table}[htbp]
+\centering
+\caption{Kiểm phục hồi phiên B4.5 -- một I²C thật. Nguồn: các report CANCEL, RESET, UNPLUG và RESUME.}
+\label{tab:recover}
+\small
+\begin{tabularx}{\textwidth}{l r X}
+\toprule Trường hợp & N0 & Kết quả có căn cứ\\\midrule
+Ctrl+C & 271 & cancelled; giữ prefix 271; fragment 98 byte, chưa STOP ack\\
+Reset & 2.379 & phát hiện boot mới; không ghép boot; 93 COBS reject ở biên\\
+Rút USB & 5.742 & lỗi serial; giữ prefix; fragment 64 byte, chưa stale-timeout thật\\
+Mở phiên mới & 5.933 & duration 60,005948 s; phiên/boot/bias mới; thao tác thủ công\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Kết quả chứng minh phần mềm xử lý đúng bốn trường hợp đã thử theo biên bản, không phải độ bền dài hạn, không tự reconnect hoặc fsync/power-loss durability.
+
+B4.6.2 \texttt{live\_crc\_01} có 5.933 raw N0 và 5.933 hàng derived, không lỗi CRC/read/tx/reject/fragment trong bộ file. Đối chiếu live/batch sai khác tối đa thành phần quaternion ở cỡ $5,1\times10^{-13}$ và góc Euler cỡ $5,1\times10^{-11}$ độ (precision CSV). Người dùng xác nhận GUI cập nhật và lưu. Tính nhất quán số học không đồng nghĩa đúng hướng thật hoặc đã đo latency. Không có angle truth trong dữ liệu này.
+
+\subsection{Thử SPI một module và bốn cặp}
+\subsubsection{Thử riêng từng BMI270 (B5.0)}
+Ba file mỗi lượt được đối chiếu Serial/CSV/report; timestamp tăng, sequence liên tục, đọc lại cấu hình trước/sau, không lỗi đọc hoặc raw rail. Bảng \ref{tab:one} là các lượt v2 riêng rẽ trên cùng bộ dây, không có tám node chạy song song. N0 v1 có 2.027 mẫu trong 19,981709 s với sơ đồ cũ; v2 là lượt mới. N7 có nhãn file gốc 3, được ánh xạ theo thư mục và xác nhận người dùng, không sửa raw.
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu tám lượt SPI v2, mỗi lượt chỉ một module thật. Nguồn: TEST\_LOG ngày 14/12.}
+\label{tab:one}
+\small
+\begin{tabular}{rrrr}
+\toprule Module & Bản ghi & Khoảng đọc (s) & Lần đọc/s\\\midrule
+N0&2027&19,984710&101,378\\
+N1&1981&19,980710&99,096\\
+N2&2007&19,982710&100,387\\
+N3&1991&19,984710&99,576\\
+N4&1979&19,987710&98,961\\
+N5&1996&19,982710&99,836\\
+N6&2011&19,987710&100,562\\
+N7&2030&19,980712&101,548\\\midrule
+Tổng &16.022&--&--\\\bottomrule
+\end{tabular}
+\end{table}
+Hai lượt N0 v2 cùng boot, mỗi lượt 2.027 mẫu và không chồng thời gian, được dùng fit/verify bias sơ bộ offline. Mean sai lệch giảm ở cả ba trục trên lượt kiểm; không công bố hệ số riêng và không suy ổn định qua nhiệt hay khởi động lại. Một xung ngắn trong lượt fit đã ghi nhận, kết quả chính giữ trọn lượt, không bỏ mẫu.
+
+\subsubsection{Thử cặp trên bus chung (B5.1)}
+Bốn cặp có bằng chứng đọc thật và bias tĩnh. Hai lượt cặp 02 gồm 12.108 bản ghi khi giữ yên và 12.107 khi xoay chung bo. Ba lượt cặp 13/46/57 tổng 35.975 bản ghi được đối chiếu với file gốc, cặp 46 đo lại 11.973 mẫu. Bảng \ref{tab:pair} báo dư gyro lớn nhất theo trục sau bù từ cửa sổ VERIFY, không phải sai số góc.
+\begin{table}[htbp]
+\centering
+\caption{Dư bias gyro tuyệt đối lớn nhất theo node (độ/s), đo thật từng cặp SPI. Nguồn: các biên bản B5.1 V3.}
+\label{tab:pair}
+\small
+\begin{tabular}{llrrl}
+\toprule Cặp & Điều kiện & Node thứ nhất & Node thứ hai & Bias tĩnh\\\midrule
+02 & Giữ yên &0,00144&0,00394&Đạt pilot\\
+02 & Xoay chung bo &0,00463&0,00257&Đạt pilot\\
+13 & Lượt chính &0,00345&0,00801&Đạt pilot\\
+46 & Lượt đầu &0,12699&0,14408&Chưa đạt\\
+46 & Đo lại &0,00262&0,00297&Đạt pilot\\
+57 & Lượt chính &0,00131&0,04312&Đạt pilot\\
+\bottomrule
+\end{tabular}
+\end{table}
+Ở lượt đầu 46, gyro tăng trong giây đầu pha BIAS, SD Z khoảng 1,18 độ/s, vượt ngưỡng pilot tĩnh 0,15 độ/s. Dư verify vượt 0,05 độ/s. Khi đo lại trong điều kiện tĩnh, SD lớn nhất N4/N6 tương ứng 0,04419/0,04059 độ/s, dư giảm như bảng. Kết quả cũ được giữ nguyên. Hai cảm biến cùng gắn bo phản ứng khi xoay chung; chưa xác nhận cách ly khi xoay riêng. Các report gốc vẫn mang trạng thái review do bài xoay riêng chưa thực hiện đúng; không đổi thành PASS toàn cặp. Bốn cặp được thu ở các phiên khác nhau, không là hệ tám luồng đồng thời.
+
+\subsubsection{Tiền kiểm tám module gắn chung và B5.2}
+Theo log người dùng ngày 18/12, tám CS GPIO4/8/6/7/15/16/17/18 đều qua khởi tạo và đọc lại khi đủ tám module gắn chung, tổng 8 OK, 0 FAIL. Log readback có CHIP\_ID 0x24, init 1, ERR 0, kiểm cấu hình OK. Probe là tuần tự từng CS; không có tám luồng liên tiếp để chấm nhịp đọc, CRC, sai số thời gian hoặc nguồn khi thu. Người dùng xác nhận đo 3V3--GND trên bo không thấy sụt áp lúc probe; thiếu giá trị min/max, module xa và dạng sóng dưới tải.
+
+\subsubsection{Phiên thu tám luồng đầu tiên (B5.2)}
+Biên bản ngày 19/12 đã kiểm ba file binary, CSV và JSON: 2.564 packet (START, 2.562 batch, END), 21.946 record trong 30,006652 s; CRC, packet sequence, node read sequence và số đếm END khớp. Không raw rail hoặc delta counter bằng 0 trong file nhận. Firmware tham chiếu B5.2 ở mốc b4f7f45; người dùng tự sửa tên enum TX để giải xung đột biên dịch, chưa có hash source/binary của bo thật. Không gọi bản đang chạy là chính xác cùng commit. Bảng \ref{tab:eight} cho thấy hạn chế thực tế của nhịp đọc trong lượt này.
+\begin{table}[htbp]
+\centering
+\caption{Thu tám module cùng phiên 30 s -- đo thật B5.2. Nguồn: B5\_2\_SPI8\_FIRST\_CAPTURE\_REVIEW.md.}
+\label{tab:eight}
+\small
+\begin{tabular}{lrrrr}
+\toprule Node & Bản ghi & Lượt đọc/s & Gap tối đa (ms) & Gap $>15$ ms (\%)\\\midrule
+N0&2792&93,06&25,000&19,49\\
+N1&2732&91,07&25,967&22,52\\
+N2&2789&92,95&26,000&19,98\\
+N3&2737&91,24&26,000&22,26\\
+N4&2709&90,30&25,966&22,56\\
+N5&2741&91,35&26,000&22,52\\
+N6&2684&89,47&25,273&29,56\\
+N7&2762&92,23&24,988&23,72\\\midrule
+Tổng&21.946&--&26,000&--\\\bottomrule
+\end{tabular}
+\end{table}
+Phiên đạt sàng lọc transport pilot (80--120 lần đọc/s), nhưng không đạt mục tiêu đề xuất 95--105 lần đọc/s/node của spec v1 và chưa nghiệm thu nhịp 100 Hz. Gap tối đa 26 ms; tỷ lệ gap lớn hơn 15 ms từ 19,49 đến 29,56\%. Không suy số mẫu ADC mất từ sequence liên tục. Gia tốc norm trung bình các node 0,98429--1,00985 g; N5 thấp hơn 1 g khoảng 1,57\%, chưa hiệu chuẩn scale/offset nên không kết luận cảm biến hỏng. Chưa có số điện áp dưới tải thu hoặc phép xác định skew ADC.
+B5.2.1 đã chuẩn bị profiling và 158 kiểm host, 0 skip, tăng bốn bài so với 154; gồm actual sketch/Bosch giả lập, tương thích RUN8/PROF8, dữ liệu summary sai/trùng/thiếu và chờ UART giả lập. Chưa có control/profile trên bo được đối chiếu ở mốc đã đọc; nguyên nhân gap chưa được chứng minh. Cần giữ bo trắng/dây cho phép đối chứng, rồi kiểm lại khi chuyển gá cuối trước bias và căn hướng.
+
+\subsection{Mô phỏng chuỗi tám hướng và MEKF}
+\subsubsection{Dựng hình có điều kiện}
+B4.7.1 kiểm 12 scene/174 frame SYNTHETIC, gồm 167 OK và 7 từ chối có chủ đích. Input một N0 thật đã kiểm trả INSUFFICIENT\_NODES và 0 điểm, không clone N0 thành tám node. B4.7.2 có 725 raw frame, 5.800 record thô; 695 frame hướng (542 OK, 102 thiếu node, 51 epoch mismatch); 30 frame đầu là prefix thiết lập lại, không hiển thị. 104 host tests, 0 skip tại mốc đó. Hai cửa sổ bias 6 s và khoảng cách mô phỏng là điều kiện lý tưởng, không thay phép đo vật lý.
+
+\subsubsection{So sánh bộ lọc với quỹ đạo giải tích}
+B4.8 chạy sáu ca phát triển/hồi quy, mỗi ca 2.001 mẫu/20 s, cùng input, thời gian và khởi tạo. Chỉ số RMSE nghiêng là sai lệch hướng trọng lực ước lượng với hướng truth giải tích. Bảng \ref{tab:rmse} dùng số liệu đã tổng hợp trong validation; không có dữ liệu thật trong bảng.
+\begin{table}[htbp]
+\centering
+\caption{RMSE nghiêng (độ) trên sáu ca SYNTHETIC B4.8. Nguồn: B4\_8\_EKF\_VALIDATION.json, làm tròn 3 chữ số.}
+\label{tab:rmse}
+\small
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule Ca mô phỏng & Gyro-only & Complementary & MEKF\\\midrule
+Bias nghiêng tĩnh &2,582&0,110&0,014\\
+Nhiễu tĩnh &0,087&0,021&0,017\\
+Quay 3D, dt không đều &1,125&0,053&0,020\\
+Xung gia tốc &0,000&5,303&0,000\\
+Gia tốc giả trọng lực chậm &0,000&6,402&7,089\\
+Bias quay yaw &0,000&0,000&0,000\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Trong ca xung gia tốc, MEKF từ chối 200 phép cập nhật NIS; trong ca chuyển động chậm, hướng gia tốc sai dù norm gần 1 g, MEKF có RMSE lớn hơn cả complementary. Ca bias yaw cho RMSE quay 1,732 độ ở cả ba phương pháp. Vì vậy không kết luận MEKF luôn tốt hơn, không loại trôi yaw. Mô phỏng không có nhiễu/gá thực hoặc kiểm mù; tham số chưa hiệu chuẩn.
+
+B4.8 tổng 129 host tests gồm 104 trước đó và 25 mới (0 skip); bank8 SYNTHETIC 121 frame OK, khi mất N3 từ chối dựng (0 điểm). Hai bộ I²C thật trước đó, mỗi bộ 5.933 N0, đi qua adapter bốn file và ba backend offline không thay file gốc. Chúng có giá trị kiểm tích hợp/biến thiên trên cùng dữ liệu, không có chuẩn góc độc lập nên không báo RMSE góc đo thật. Số bài kiểm ở các mốc là tổng lũy tiến, không cộng 104+129+158.
+
+\subsection{Kế hoạch kiểm chứng vật lý độc lập}
+Đánh giá thiết bị cần các mốc không sinh từ chính IMU đang chấm. Với góc một trục, có thể dùng gá+thước hoặc dụng cụ góc đã biết hiệu chuẩn, đo lại cùng mốc hai điểm. Nếu chiều dài dọc đoạn là $L$ và chênh cao $h$ thì $\theta_{\mathrm{ref}}=\arcsin(h/L)$, không dùng công thức đó nếu $L$ là khoảng chiếu ngang. Với sai lệch $e_k=\theta_{\mathrm{est},k}-\theta_{\mathrm{ref},k}$ (xử lý wrap), tính
+\begin{equation}
+ \mathrm{RMSE}=\sqrt{\frac1n\sum_{k=1}^n e_k^2}.
+ \label{eq:rmse}
+\end{equation}
+Báo thêm mean, max tuyệt đối, SD, tư thế, số lượt và bất định. Tham chiếu chỉ tilt không dùng chấm yaw; với chuẩn hướng đầy đủ dùng góc quay tương đối quaternion. Với hình dạng 3D dùng các tọa độ nút chuẩn độc lập trong cùng hệ W, chấm lỗi Euclid từng nút, RMSE nút và lỗi đầu mút; mô hình phẳng không đủ kiểm 3D. Không fit lại alignment riêng cho từng đoạn chấm. GUM \cite{gum} cung cấp nguyên tắc tổng hợp và diễn giải bất định từ dụng cụ, độ phân giải, gá, lặp đặt và tương quan; không tự nhận bất định từ độ phân giải danh nghĩa.
+
+\pending{Ảnh gá đã lắp, bản vẽ/chân thực, biểu đồ đo tám luồng và kết quả profiling và control đã đối chiếu, dòng và áp khi tải, xoay riêng, hiệu chuẩn gá và heading, bảy khoảng cách đo thật, chuẩn hướng và chuẩn hình học độc lập, kết quả lặp, phase lag, latency và consistency.} Không dựng ảnh hoặc đường cong thực nghiệm giả để lấp phần này.
+
+\noindent\textbf{Tiểu kết.} Các bài đo cho phép kết luận về đọc và lưu dữ liệu một node, từng cặp, tiền kiểm tám CS và transport pilot tám luồng; nhịp đọc chưa đạt mục tiêu; mô phỏng cho phép kiểm logic orientation--curve và nhận diện thất bại MEKF. Chưa thể đánh giá độ chính xác góc, đồng bộ ADC hoặc đường cong thật của hệ hoàn chỉnh.
+

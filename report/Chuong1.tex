@@ -1,0 +1,27 @@
+\chapterhead{CHƯƠNG MỞ ĐẦU}
+\subsection{Đặt vấn đề}
+Việc mô tả hình dạng bề mặt lưng trong không gian đặt ra bài toán thu nhận thông tin hình học tại nhiều vị trí. Hệ thống đo quang học có thể cung cấp tọa độ và hướng trong một vùng quan sát, nhưng cần đường nhìn, bố trí camera và phép hiệu chuẩn. Cảm biến quán tính (inertial measurement unit -- IMU) nhỏ gọn, có thể bố trí dọc một dải vật liệu và đọc hướng tại từng vị trí mà không cần đường nhìn. Tuy nhiên, IMU không đo trực tiếp hình dạng của dải. Nếu chỉ tích phân tốc độ góc, sai lệch không đổi của con quay tích lũy theo thời gian; nếu chỉ dùng gia tốc kế, gia tốc chuyển động dễ bị hiểu nhầm thành trọng lực.
+
+Đồ án tiếp cận vấn đề bằng một chuỗi tám IMU BMI270, một bộ điều khiển ESP32-S3 và máy tính xử lý. Từ các hướng cục bộ, các phép quay gá và hệ quy chiếu chung, tính tiếp tuyến dọc dải rồi dựng tám điểm tương đối. Đích của hệ thống là minh họa đường cong ba chiều \emph{bề mặt lưng}; không suy ra hình dạng đốt sống, góc Cobb hay chẩn đoán bệnh từ dữ liệu này.
+
+\subsection{Nghiên cứu liên quan và lựa chọn phương pháp}
+Mahony và cộng sự \cite{mahony} trình bày bộ lọc bổ sung phi tuyến trên nhóm quay $SO(3)$, cho thấy lợi ích của việc kết hợp thông tin hướng từ gia tốc và tốc độ góc thay vì xử lý riêng từng góc Euler. Madgwick và cộng sự \cite{madgwick} sử dụng quaternion và gradient descent để ước lượng hướng IMU/MARG, so sánh với hệ tham chiếu quang học. Điều đáng tham khảo là phương pháp kiểm chứng độc lập, không phải sao chép sai số công bố của một thiết bị khác làm chuẩn nghiệm thu. Solà \cite{sola} hệ thống hóa quaternion, nhiễu quay và mô hình sai số nhân cho bộ lọc Kalman mở rộng. Các kết quả này định hướng cách biểu diễn quay, hiệu chỉnh hướng và kiểm thử thuật toán trong đồ án.
+
+Đồ án giữ bộ lọc bổ sung làm đối chứng và triển khai thêm MEKF sáu trạng thái sai số (multiplicative error-state extended Kalman filter). Hai bộ lọc được so sánh với tích phân gyro thuần trên cùng dữ liệu và đồng hồ. Phương pháp dựng hình sử dụng tích phân tiếp tuyến rời rạc thay vì tích phân hai lần gia tốc để suy vị trí, vì sai số gia tốc và sai lệch trọng lực có thể dẫn đến trôi vị trí lớn. Hình dựng là tương đối với nút đầu và cần khoảng cách vật lý đã biết.
+
+\newpage
+\subsection{Mục tiêu, phạm vi và yêu cầu kiểm chứng}
+Các mục tiêu kỹ thuật gồm:
+\begin{enumerate}
+\item Xây dựng hệ thu tám BMI270 qua SPI, phân biệt node vật lý và địa chỉ logic, lưu dữ liệu thô có dấu thời gian và cơ chế phát hiện lỗi truyền.
+\item Ước lượng hướng quaternion trên PC, bù sai lệch gyro theo từng node/phiên và đánh giá MEKF so với các phương pháp đối chứng.
+\item Chuyển các hướng về một hệ chung, tích phân tiếp tuyến cùng bảy khoảng cách dọc vật liệu và hiển thị đường cong 3D; từ chối dựng nếu thiếu điều kiện.
+\item Kiểm tra từng module, từng cặp và toàn hệ; phân biệt tính đúng của chương trình, kết quả mô phỏng và độ chính xác vật lý.
+\end{enumerate}
+Phần thu I²C một node là giai đoạn nền đã đo. Tại mốc kỹ thuật 19/12/2026, SPI đã được thử riêng tám module, bốn cặp, tiền kiểm đủ tám CS và thu tám luồng trong một phiên 30 s đã đối chiếu. Nhịp đọc chưa đều và chưa đạt mục tiêu 100 Hz; chưa có chuẩn góc/đường cong độc lập hay đánh giá trên cơ thể. Các chỉ tiêu chấp nhận độ đúng cần được xác lập theo mục đích demo, căn cứ đo lường và bất định, không dựa trên việc tự đặt một ngưỡng rồi gọi là đạt chuẩn.
+
+\subsection{Bố cục đồ án}
+Chương 2 phân tích cảm biến, hệ trục, bộ lọc và hình học. Chương 3 trình bày kiến trúc thu dữ liệu, triển khai phần mềm và điều kiện dựng đường. Chương 4 tổng hợp thí nghiệm đã được đối chiếu, mô phỏng và các phép kiểm còn thiếu. Kết luận đối chiếu từng mục tiêu.
+
+\noindent\textbf{Tiểu kết.} Bài toán được giới hạn ở ước lượng hình dạng bề mặt tương đối. Kết quả giao tiếp, hướng và hình học phải được đánh giá riêng, tránh dùng thành công ở một tầng để suy diễn sang tầng khác.
+

@@ -1,0 +1,8 @@
+\section*{TÓM TẮT ĐỒ ÁN (BẢN THẢO)}
+Đồ án hướng tới xây dựng hệ thống tám cảm biến quán tính BMI270 qua SPI với ESP32-S3 N16R8 để tái tạo đường cong ba chiều bề mặt lưng. Phương pháp sử dụng quaternion, bộ lọc bổ sung và bộ lọc Kalman mở rộng sai số nhân (MEKF) sáu trục, kết hợp tích phân tiếp tuyến rời rạc. Bằng chứng phần cứng gồm giai đoạn I²C một node có kiểm CRC/phục hồi phiên, kiểm riêng tám SPI, kiểm bốn cặp và tiền kiểm 8/8 CS. Phiên thu tám SPI đầu tiên đã đối chiếu 21.946 bản ghi trong 30,006652 s, không lỗi CRC/sequence trong file nhận, nhưng tốc độ đọc 89,47--93,06 lần/s/node, gap đến 26 ms. MEKF và chuỗi tám hướng đã kiểm offline trên mô phỏng; MEKF kém bộ lọc bổ sung trong một ca gia tốc giả trọng lực chậm. Chưa có kết quả profiling được đối chiếu, bias tám node cùng phiên, chuẩn góc hoặc chuẩn đường cong thật. Do đó chưa kết luận độ chính xác vật lý hoặc khả năng chẩn đoán.
+
+\noindent\textbf{Từ khóa:} BMI270, ESP32-S3, IMU, quaternion, MEKF, CRC, đường cong 3D.
+
+\noindent\textbf{Mốc nguồn kỹ thuật:} \texttt{feat/b5-0-spi-one}, SHA đầy đủ:\\
+\texttt{e304f74904d8731f28a3042ddc67b2658a6dea45}.\\
+Mốc lịch sử I²C/B4.8: \texttt{2127a5768230b6bf90e18765c4b6a6a5c214a26f}.
