@@ -33,3 +33,30 @@ căn hướng chung, EKF và đường cong. Trên dải cuối phải kiểm t�
 Có thể làm đế fomex/nhãn/đo khoảng cách song song trong lúc chuẩn bị code timing.
 Chưa cần gắn lên người để kiểm bus. Không trì hoãn hoàn thiện demo chỉ để đuổi100Hz
 trên dây thử. Hiện chỉ chốt trình tự; chưa có profiling hoặc xác nhận đã tách gá.
+
+## Chống xoay, neo dây và chiều dài cắt thử
+
+**Chống xoay:** module không được tự xoay/trượt so với đế khi dải uốn. Dùng hai
+điểm giữ cách nhau (hai lỗ PCB nếu có, hoặc hai dải giữ ở mép bo), không chỉ
+một chấm keo giữa bo. Đế vẫn có thể nghiêng cùng dải theo chuyển động cần đo.
+
+**Neo dây:** giữ bó dây vào đế/dải trước chỗ cắm module. Chừa một đoạn dây mềm
+hơi cong từ chỗ neo tới header, để lực kéo truyền vào đế thay vì chân cắm/mối
+hàn. Không siết dây căng hoặc để điểm neo kéo xoay module.
+
+**Chiều dài đề xuất, chưa đo thực tế:** nếu dùng khoảng tâm dự kiến 6,5 cm,
+cắt thử **10 cm cho đoạn dây giữa hai node liền kề**. Phần dư khoảng 3,5 cm
+dành cho đường đi tới đầu cắm/neo và uốn; chiều dài hữu dụng còn tùy cách bấm/hàn.
+Làm thử N0–N1 và uốn dải trước, thấy vừa mới nhân đủ bảy khoảng. Nếu tâm khác
+6,5 cm, đo đường đi thực qua hai điểm neo/đầu cắm rồi thêm phần chùng thích hợp,
+không áp cứng 10 cm.
+
+Bảy khoảng tâm dự kiến tổng 45,5 cm; bảy đoạn dây 10 cm tổng khoảng 70 cm,
+chưa tính từ ESP32 tới N0. Đây là chiều dài theo đường dây, không phải chiều
+dài hình học của dải. Cùng chiều dài đề xuất cho dây nguồn/bus đi dọc khoảng đó.
+Dây CS từ ESP32 đến node xa phải đủ cả tuyến đi tới node đó; không cắt mọi CS
+chỉ 10 cm và không nối chung các CS. Nhãn từng dây giữ nguyên.
+
+10 cm là kích thước lắp thử, không phải giới hạn tiêu chuẩn SPI hoặc cam kết
+đường truyền đã đạt. Kiểm lại nguồn/CRC/nhịp đọc trên bó dây thực theo Tung_15.
+Chưa có xác nhận người dùng đã cắt, làm đế hoặc kiểm chiều dài này.
