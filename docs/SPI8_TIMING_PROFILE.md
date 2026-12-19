@@ -15,7 +15,7 @@ Parser cũ từ chối loại 4; logger mới phải dùng --profile để nhậ
 Payload 27 byte little-endian <BBBIQIQ>:
 version u8=1, metric u8, node u8, calls u32, total_us_u64, max_us_u32, window_us_u64.
 Metric 0/1/2 lần lượt STATUS/sensor burst/node service với node 0…7;
-metric 3/4/5/6 lần lượt scan/delay/encode/serialwrite với node 255. Tổng29 metric,
+metric 3/4/5/6 lần lượt scan/delay/encode/serialwrite với node 255. Tổng28 metric,
 kể cả count0. Parser kiểm khóa, trùng khóa, window thống nhất, total/max/count,
 đủ metric và calls sensorburst khớp số record. Gói vẫn có CRC/nonce/packet seq.
 

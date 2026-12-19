@@ -1,5 +1,11 @@
 # Lỗi và giới hạn hiện tại
 
+**SPI-009 — timing đã có bằng chứng:** Serial.write mean5,395 ms,max 9,417 ms,
+chiếm 46,37%window; không cộng lặp với scan. Thử TX buffer 2048 byte qua setter
+trước begin của HardwareSerial (UART0); chưa có kiểm hiệu quả trên bo.
+Bản thử không dành cho USB CDC; nếu macroCDC được bật, không bắt đầu thu.
+SPI-010: văn bản ghi 29summary là lỗi đếm; đúng 28 (24node+4global), codec giữ nguyên.
+
 **B5.2.1:** đã có code profiling và158 host tests, chưa có run thật.
 Profiling phải dùng logger mới với --profile; parser cũ từ chối type 4.
 Không chạy --profile với firmware cũ (không hiểu PROF8, sẽ chờ START rồi timeout).
@@ -77,7 +83,7 @@ Không biến repeatability hoặc analytic/mockPASS thành accuracy thật.
 
 
 B4.6.2 live_crc_01 đã kiểm đủ6file thật,GUI user xác nhận; chưa đo latencyGUI hoặc
-độbềnWindows dài hạn. Không đổi nhịp100Hz thành20Hz vì dashboardrefresh20Hz.
+độbềnWindows dài hạn. Không đổi nhịp100 Hz thành20Hz vì dashboardrefresh20Hz.
 Dừng sớm có thể để lại parserqueue chưa thànhCSV; kiểm partial_capture riêng.
 Nguồn gốc thật vẫn cần đối chiếu thiết bị; nonsyntheticflag không là xác thực.
 

@@ -1,5 +1,8 @@
 # Tung — đọc từ đây
 
+**Bước hiện hành:** [Tung_14 — thử TX buffer](Tung_14_Thu_TX_buffer_UART.md).
+BàiTung_13 đã có kết quả thật được đối chiếu; không cần chạy lại từ đầu.
+
 **Làm ngay:** [Tung_13 — đo thời gian SPI/UART](Tung_13_Do_thoi_gian_SPI_UART.md).
 Mã mới đã kiểm host; cần nạp đúng env tám node rồi thu hai lượt 30 s trên bo trắng.
 Chưa thay dây hoặc làm bias trong bài này.

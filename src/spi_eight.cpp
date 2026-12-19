@@ -13,6 +13,8 @@ constexpr unsigned N=8, MAX_RECORDS=16, RECORD_BYTES=20;
 constexpr uint32_t BAUD=250000, SPI_HZ=1000000, DURATION_US=30000000;
 constexpr uint64_t FLUSH_US=10000, NO_DATA_US=500000;
 constexpr uint8_t ALL_NODES=255;
+constexpr size_t UART_TX_BUFFER=2048;
+bool tx_buffer_ready=false;
 enum Msg : uint8_t { START=1, BATCH=2, END=3, PROFILE=4 };
 enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX_ERROR=5, STOP=6, READBACK=7 };
 
@@ -161,6 +163,7 @@ void begin(uint32_t nonce,bool with_profile) {
     packet_seq=0;
     used=0;
     for (auto& n:nodes) n.seq=0;
+    if (!tx_buffer_ready) { finish(TX_ERROR,ALL_NODES,0); return; }
     const uint8_t zero=0;
     Serial.write(&zero,1);
     for (unsigned i=0;i<N;++i) {
@@ -251,6 +254,13 @@ bool sample(unsigned i) {
 } // namespace
 
 void setup() {
+    // HardwareSerial requires configuring its TX ring buffer before begin().
+    // The validated pilot uses UART0, not USB CDC.
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+    tx_buffer_ready=false;
+#else
+    tx_buffer_ready=Serial.setTxBufferSize(UART_TX_BUFFER)==UART_TX_BUFFER;
+#endif
     Serial.begin(BAUD);
     for (uint8_t pin:tung_pins::CS) {
         pinMode(pin,OUTPUT);
@@ -277,4 +287,5 @@ void loop() {
     }
     { Scope timer(delay_time); delay(1); }
 }
+
 

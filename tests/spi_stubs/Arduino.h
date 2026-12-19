@@ -16,11 +16,22 @@ void pinMode(int pin,int mode);
 void digitalWrite(int pin,int state);
 #ifdef TUNG_SPI8_PROFILE_TEST
 void pilotWriteDelay(size_t len);
+size_t pilotTxBufferSize(size_t requested);
 #endif
 struct PilotSerial {
     std::deque<unsigned char> input;
     std::string output;
     uint32_t baud=0;
+    size_t tx_buffer_size=0;
+    size_t setTxBufferSize(size_t value) {
+        if (baud) return 0;
+#ifdef TUNG_SPI8_PROFILE_TEST
+        tx_buffer_size=pilotTxBufferSize(value);
+#else
+        tx_buffer_size=value;
+#endif
+        return tx_buffer_size;
+    }
     void begin(uint32_t value){baud=value;}
     int available(){return int(input.size());}
     int read(){int c=input.front();input.pop_front();return c;}
@@ -37,4 +48,5 @@ struct PilotSerial {
     }
 };
 extern PilotSerial Serial;
+
 

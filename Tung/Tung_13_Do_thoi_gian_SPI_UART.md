@@ -66,9 +66,9 @@ Lượt profiling: report.timing chứa mean_us, max_us, calls, total_us:
 
 mean/max lớn ở vùng nào chỉ ra phần cần điều tra tiếp. Không cộng mọi mục vì có
 phần lồng nhau. Không dùng wall-time này để nhận CPU utilization hay đồng bộ ADC.
-Firmware chỉ gửi29 bảng timing sau khi dừng lấy mẫu và flush dữ liệu; không in
+Firmware chỉ gửi28 bảng timing sau khi dừng lấy mẫu và flush dữ liệu; không in
 thống kê liên tục trong giai đoạn thu.
 
-Kết quả mong đợi: hai bộ file đối chiếu được, đủ29 metric ở lượt profiling và
+Kết quả mong đợi: hai bộ file đối chiếu được, đủ 28 metric ở lượt profiling và
 có số định lượng để chọn phần cần sửa. Không bắt bài này phải đẹp hơn lượt trước.
 Sau khi audit mới sửa nút thắt rồi chuyển sang dải/gá cuối.

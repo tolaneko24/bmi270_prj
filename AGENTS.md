@@ -1,5 +1,13 @@
 # Làm việc trong dự án Tung
 
+User yêu cầu chỉ hỏi dữ kiện ảnh hưởng trực tiếp đến cách làm/chẩn đoán,
+không hỏi nhiều thông số không hữu ích. Khi nói “bước tiếp” tự làm task đã chốt.
+**Hiện hành20/12:** timing đã audit, UARTwrite chiếm 46,37%window. Code thử2048 byte
+TX buffer đã kiểm159 host tests, chưa có upload/capture thật. Đọc
+[Tung_14](Tung/Tung_14_Thu_TX_buffer_UART.md) và
+[review](docs/evidence/B5_2_1_SPI8_TIMING_REVIEW.md).
+Số metric là28, không 29. Không tự nhận đã đạt 100 Hz hoặc đổi QC.
+
 User yêu cầu nói “bước tiếp” là tự làm phần đã chốt, không chờ nhắc lại.
 Hiện đã chuẩn bị profiling B5.2.1 và kiểm host 158 tests; chưa upload/thu trên bo.
 Đọc [Tung_13](Tung/Tung_13_Do_thoi_gian_SPI_UART.md), [SPI8_TIMING_PROFILE](docs/SPI8_TIMING_PROFILE.md).

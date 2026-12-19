@@ -172,6 +172,13 @@ class SPIEightTests(unittest.TestCase):
             self.assertEqual(report["status"], "failed", variant)
             self.assertIn("invalid SPI8 profile metric", report["error"])
 
+    def test_rejected_tx_buffer_does_not_start_sensor_acquisition(self):
+        report, _, _ = self.run_capture(self.run_firmware("tx_buffer_rejected"))
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["run_end"]["reason"], "tx_error")
+        self.assertIsNone(report["start_mcu_us"])
+        self.assertEqual(report["run_end"]["counts"], [0]*8)
+
     def test_existing_output_is_kept(self):
         _, path, _ = self.run_capture()
         original = (path/"report.json").read_bytes()
@@ -182,4 +189,5 @@ class SPIEightTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

@@ -1,5 +1,10 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**Kết quả mới20/12:** đã có [timing từ tám node thật](evidence/B5_2_1_SPI8_TIMING_REVIEW.md),
+control 22.061/profile 22.018records khớp; Serial.write chiếm 46,37%window.
+Có thể mô tả nút thắt quan sát và phương ánTX buffer; hiệu quả phương án chưa đo,
+không ghi đã đạt 100 Hz. Giữ phạm vi và hash ở biên bản.
+
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
 không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
 riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó

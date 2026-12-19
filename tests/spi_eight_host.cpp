@@ -41,6 +41,9 @@ void digitalWrite(int pin,int state) {
         deselected[node]=true;
     }
 }
+size_t pilotTxBufferSize(size_t requested) {
+    return mode=="tx_buffer_rejected"?0:requested;
+}
 void pilotWriteDelay(size_t) {
     if (mode=="profile_uart" && collecting) clock_us+=4000;
 }
@@ -91,6 +94,7 @@ int main(int argc,char** argv) {
     if (mode=="bad_chip") chips[6].regs[0]=0x42;
     setup();
     assert(Serial.baud==250000);
+    assert(Serial.tx_buffer_size==(mode=="tx_buffer_rejected"?0:2048));
     assertAllDeselected();
     const bool profile=mode=="profile" || mode=="profile_uart";
     for (char c:std::string(profile?"PROF8,1234abcd\n":"RUN8,1234abcd\n")) Serial.input.push_back(uint8_t(c));
@@ -101,4 +105,5 @@ int main(int argc,char** argv) {
     assertAllDeselected();
     return fwrite(Serial.output.data(),1,Serial.output.size(),stdout)==Serial.output.size()?0:1;
 }
+
 

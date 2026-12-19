@@ -1,9 +1,21 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 20/12/2026 — audit timing và chuẩn bị thử UART TX ringbuffer
+
+[Biên bản](evidence/B5_2_1_SPI8_TIMING_REVIEW.md): hai bộ đủ raw/CSV/report,
+control 22.061records, profile 22.018records, CRC/seq đúng. Chờ Serial.write 13,914815 s
+trong 30,010040 s window (46,37%), max 9,417 ms. Profile có28 metric đúng schema;
+29 trong hướng dẫn cũ là lỗi đếm văn bản, không thiếu gói.
+Đã đối chiếu mã HardwareSerial chính thức tag2.0.17 và thử request2048 byte TX buffer
+trước begin; không đổi baud/delay/SPI/ODR/QC.159 host tests PASS,0 skip; có kiểm
+đúng thứ tự cấu hình buffer trước begin và từ chối thu nếu setter không chấp nhận.
+Host không đo lợi ích throughput thật. Chưa có ESP32 upload/capture bảnTX buffer mới.
+Nguồn ZIP và hash nằm trong biên bản; không đẩy raw lênGit.
+
 ## B5.2.1 — chuẩn bị bài đo timing, chưa có dữ liệu phần cứng mới
 
 Giữ source/config Bosch, pinout, SPI 1 MHz/ODR 100 Hz/UART 250000 và gate pilot.
-Thêm PROF8 và PROFILE type 4 chỉ khi yêu cầu; summary29 metric sau khi dừng mẫu,
+Thêm PROF8 và PROFILE type 4 chỉ khi yêu cầu; summary 29 metric sau khi dừng mẫu,
 không log mỗi mẫu. RUN8 vẫn có dữ liệu thường; parser cũ từ chối type 4.
 158 host tests PASS,0 skip; thêm4 ca: profiling actual sketch/Bosch, chờ UART 4 ms
 giả lập, tương thích thường/profile và summary sai/trùng/thiếu.
@@ -373,7 +385,7 @@ xác nhận đã làm thì **chưa thực hiện**. Code/host test của agent g
 
 Triển khai pilot riêng `spi_one_pilot/` + `capture_spi_one.py`, nhánh
 feat/b5-0-spi-one từ2127a57. Không thay root I²C/Bosch/CRC/filter. Mode0/1MHz,
-GPIO10–13, UART115200, cấu hình100Hz/±4g/±500dps, chờ3s/ghi20s, không CRC/bias/AHRS.
+GPIO10–13, UART115200, cấu hình100 Hz/±4g/±500dps, chờ3s/ghi20s, không CRC/bias/AHRS.
 Giữ raw ASCII/CSV/report; kiểm readback đầu/cuối, ID/init/error, boot/node/seq/time,
 kết thúc/count, từ chối ghi đè; giữ failed prefix.
 

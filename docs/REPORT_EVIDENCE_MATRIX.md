@@ -1,5 +1,11 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**B5.2.1 REVIEWED EIGHT-NODE:** [control/profile](evidence/B5_2_1_SPI8_TIMING_REVIEW.md)
+hai bộ tổng44.079records, khớp raw/CSV/report và timing. UARTwrite46,37%window,
+sensorburst≈0,288 ms; chưa có lợi ích TX buffer được đo. Không gọi đây là lỗibit
+trên đường UART hoặc samplingADC đã đủ. Code thửbuffer có159 host tests,
+không đưa số giả lập hoặc mục tiêu tốc độ thành kết quả thực nghiệm.
+
 **B5.2.1 timing:** có mã và158 host tests, không có đo thực tế mới. Summary profiling
 chỉ chờ thời gian gọi hàm, không chứng minh ADC/sync hoặc UART-to-render latency.
 Không đưa số4ms từ injected host test thành thời gianUART đo trên bo.

@@ -1,5 +1,10 @@
 # Tung — hiện tại và bước tiếp
 
+**Làm ngay:** [Tung_14 — thử bộ đệm truyền UART](Tung_14_Thu_TX_buffer_UART.md).
+Hai lượt trước đã đối chiếu và đủ file. Chờ gửi UART chiếm gần46,4%thời gian;
+code mới chỉ thêm bộ đệmTX2048 byte. Chưa có kết quả đo cải thiện.
+Giữ bo trắng, dây và baud; thu một lượt profiling mới, chưa bias/gắn dải.
+
 **Bước hiện hành:** [Tung_13 — hai lượt control/profiling](Tung_13_Do_thoi_gian_SPI_UART.md).
 Đã chuẩn bị mã và kiểm host 158 tests; chưa có dữ liệu đo mới.
 Giữ bo trắng/dây, nạp bản mới, làm theo lệnh và gửi ZIP. Không cần kiểm lại

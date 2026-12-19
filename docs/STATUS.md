@@ -1,5 +1,13 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**20/12 — đã audit control/timing:** [sáu file trong ZIP](evidence/B5_2_1_SPI8_TIMING_REVIEW.md)
+khớp 22.061/22.018records, không CRC/sequence lỗi. Serial.write chiếm 46,37%
+window, max 9,417 ms; sensorburst khoảng0,288 ms. Đây là nút thắt ưu tiên đã đo,
+không phải bằng chứng mọi gap chỉ do UART. Số metric đúng là28; văn bản ghi 29 đã sửa.
+**Code/host:** thử TX ringbuffer2048 byte trước Serial.begin,159 tests đạt.
+**Chưa thực hiện:** upload/thu thật sau thay đổi; [lệnh lượt mới](../Tung/Tung_14_Thu_TX_buffer_UART.md).
+Giữ baud/pinout/config/QC. Không ghi nhịp100 Hz đã đạt.
+
 **B5.2.1 — code/host đã có:** thêm bộ đo thời gian STATUS/sensor/node/scan,
 delay/encode/UART; gửi summary sau thu, logger nhận bằng --profile.
 158 host tests đạt, 0 skip; host không thay ESP32 build.

@@ -1,5 +1,10 @@
 # Bàn giao task kế — profiling tám BMI270 SPI
 
+**Mốc20/12:** đã audit đủ hai run. Bước profiling thật hoàn tất trong phạm vi
+ZIP được gửi; chờ Serial.write là nút thắt ưu tiên (46,37%window,max 9,417 ms).
+Đã chuẩn bị thửTX buffer 2048 byte/159 host tests, chưa đo bản đó. Bước kế là
+[Tung_14](../Tung/Tung_14_Thu_TX_buffer_UART.md), không lặpcontrol/profile cũ.
+
 **Kết quả chuẩn bị mới:** đã đọc sketch/driver/API; có firmware timer/counter,
 summary cuối run và logger --profile. 158 host tests đạt; lệnh Windows đã giao ở
 [Tung_13](../Tung/Tung_13_Do_thoi_gian_SPI_UART.md). Phần code/host đã hoàn thành.
@@ -37,7 +42,7 @@ khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc
 - [ ] Thêm thống kê thời gian nhẹ theo vùng/node, có mean/max và số lần nếu cần;
   kiểm số đo monotonic trước/sau I/O, không uint64 underflow. Không printf từng
   mẫu, không thêm log gây nghẽn UART rồi nhận đó là timing baseline.
-- [ ] Giữ ODR100Hz, ranges, 1MHz mode0, UART 250000 và mapping hiện hành trước
+- [ ] Giữ ODR 100 Hz, ranges, 1MHz mode0, UART 250000 và mapping hiện hành trước
   lần đối chứng. Không vội đổi sang INT1/FIFO hoặc tăng baud.
 - [ ] Nếu format thay đổi, version/decoder/test và tài liệu phải nhất quán;
   giữ lỗi/END/counts/session kiểm được, không âm thầm làm hỏng parser cũ.
@@ -49,7 +54,7 @@ khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc
   profiling. Nếu chưa rõ nguyên nhân, ghi đúng giả thuyết; không khẳng định UART
   hoặc GPIO hỏng chỉ từ biểu đồ.
 - [ ] Sửa nút thắt có căn cứ và so cùng điều kiện với baseline. Không nới QC/spec.
-  Không dành toàn bộ tuần để đuổi100Hz; tiếp tục tích hợp với timestamp thực và
+  Không dành toàn bộ tuần để đuổi100 Hz; tiếp tục tích hợp với timestamp thực và
   giới hạn ghi rõ nếu cần. Chỉ tick đã đo khi có log/report xác nhận.
 
 ## Sau task này
