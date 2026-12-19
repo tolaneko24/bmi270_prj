@@ -14,3 +14,22 @@ Câu hỏi mới được bổ sung theo chủ đề; không đưa log thô ho�
 
 
 - [Lỗi Build TX trong firmware tám node](Tung_Loi_build_TX.md).
+
+## Ưu tiên bo trắng hay tách tám node ra dải cuối?
+
+**Hỏi:** nên giữ tám BMI270 chung bo trắng để kiểm firmware, hay tách thành tám
+vị trí riêng trước?
+
+**Trả lời:** giữ bo trắng cho một lượt chẩn đoán timing có đối chứng với baseline,
+rồi chuyển sớm sang dải/dây cuối. Không đồng thời thay firmware và toàn bộ cách
+đấu khi chưa xác định nguyên nhân. Đây là lựa chọn trình tự kiểm, không phải kết
+luận bo trắng gây hoặc không gây gap.
+
+Sau khi chuyển, dùng cùng cấu hình/firmware để kiểm lại nguồn, lỗi và nhịp đọc
+trên dây thật (lượt 60 s; tiếp đó run dài 10 phút khi đã ổn), rồi mới bias/verify,
+căn hướng chung, EKF và đường cong. Trên dải cuối phải kiểm từng vị trí/node phản
+ứng đúng; bài xoay chung bo trước đó chưa kiểm tác động riêng.
+
+Có thể làm đế fomex/nhãn/đo khoảng cách song song trong lúc chuẩn bị code timing.
+Chưa cần gắn lên người để kiểm bus. Không trì hoãn hoàn thiện demo chỉ để đuổi100Hz
+trên dây thử. Hiện chỉ chốt trình tự; chưa có profiling hoặc xác nhận đã tách gá.
