@@ -1,5 +1,11 @@
 # Làm việc trong dự án Tung
 
+User yêu cầu nói “bước tiếp” là tự làm phần đã chốt, không chờ nhắc lại.
+Hiện đã chuẩn bị profiling B5.2.1 và kiểm host 158 tests; chưa upload/thu trên bo.
+Đọc [Tung_13](Tung/Tung_13_Do_thoi_gian_SPI_UART.md), [SPI8_TIMING_PROFILE](docs/SPI8_TIMING_PROFILE.md).
+Chạy control và --profile trên cùng firmware/dây; audit đủ file trước khi kết luận
+UART/SPI là nguyên nhân. Không thay QC, không đổi INT1/baud dựa trên giả thuyết.
+
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
 không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
 riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó

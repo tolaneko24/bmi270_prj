@@ -1,5 +1,12 @@
 # Bàn giao task kế — profiling tám BMI270 SPI
 
+**Kết quả chuẩn bị mới:** đã đọc sketch/driver/API; có firmware timer/counter,
+summary cuối run và logger --profile. 158 host tests đạt; lệnh Windows đã giao ở
+[Tung_13](../Tung/Tung_13_Do_thoi_gian_SPI_UART.md). Phần code/host đã hoàn thành.
+Còn mở: build/upload ESP32, hai lượt control/profile và audit thực tế, sửa nút thắt
+có đối chứng. Chưa xác nhận UART hoặc SPI gây gap. Các ô bên dưới giữ danh sách
+giao việc gốc; trạng thái hiện hành là đoạn cập nhật này.
+
 **Trình tự phần cứng:** một lượt profiling có đối chứng trên bo trắng hiện có trước;
 sau đó chuyển sớm sang dải/dây cuối, giữ firmware/config để kiểm lại nguồn,
 lỗi và timing (60 s, rồi 10 phút khi ổn). Chỉ bias/căn hướng/kiểm curve sau
@@ -12,7 +19,7 @@ Không đổi cả dây và firmware trong cùng phép đối chứng đầu ti�
 [evidence](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md) trước khi sửa.
 Baseline mã: b4f7f45 (người dùng tự sửa Reason::TX; không có hash firmware bo);
 baseline audit: 3e7c609, spec/lịch:5f4c018. Phiên thật 21.946 records/30s,
-89,47–93,06 reads/s/node; gap tới26ms, CRC/sequence đúng.
+89,47–93,06 reads/s/node; gap tới 26 ms, CRC/sequence đúng.
 Không dùng cấu hình hay code đã có để suy ra đã đạt accuracy/sync.
 Spec95–105/s là mục tiêu đề xuất, không phải gate pilot80–120/s hiện có.
 
@@ -30,7 +37,7 @@ khi bản PC chạy đúng với tám node thật; chưa có triển khai hoặc
 - [ ] Thêm thống kê thời gian nhẹ theo vùng/node, có mean/max và số lần nếu cần;
   kiểm số đo monotonic trước/sau I/O, không uint64 underflow. Không printf từng
   mẫu, không thêm log gây nghẽn UART rồi nhận đó là timing baseline.
-- [ ] Giữ ODR100Hz, ranges, 1MHz mode0, UART250000 và mapping hiện hành trước
+- [ ] Giữ ODR100Hz, ranges, 1MHz mode0, UART 250000 và mapping hiện hành trước
   lần đối chứng. Không vội đổi sang INT1/FIFO hoặc tăng baud.
 - [ ] Nếu format thay đổi, version/decoder/test và tài liệu phải nhất quán;
   giữ lỗi/END/counts/session kiểm được, không âm thầm làm hỏng parser cũ.

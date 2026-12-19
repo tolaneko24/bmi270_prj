@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from capture_spi_eight import capture
+from capture_spi_eight import capture, PROFILE, HEADER, PROFILE_KEYS
 from protocol8 import cobs_decode, cobs_encode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,12 +61,12 @@ class SPIEightTests(unittest.TestCase):
     def run_firmware(cls, mode):
         return subprocess.run([cls.program, mode], check=True, capture_output=True).stdout
 
-    def run_capture(self, wire=None, nonce=0x1234abcd):
+    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         out = Path(tmp.name)/"data"
         port = ByteSerial(self.normal if wire is None else wire)
-        report = capture(port, out, nonce, port.clock, lambda _: None)
+        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile)
         return report, out, port
 
     def test_distinct_device_data_and_30s_transport(self):
@@ -114,6 +114,64 @@ class SPIEightTests(unittest.TestCase):
                 self.assertIn(error, report["error"])
                 self.assertTrue((out/"report.json").is_file())
 
+    def test_profile_real_firmware_metrics_and_unchanged_normal_command(self):
+        report, _, port = self.run_capture(self.run_firmware("profile"), profile=True)
+        self.assertEqual(port.command, b"\nPROF8,1234abcd\n")
+        self.assertEqual(report["status"], "complete", report)
+        self.assertEqual(len(report["timing"]), len(PROFILE_KEYS))
+        for node in range(8):
+            timing = report["timing"][f"sensor_burst_N{node}"]
+            self.assertEqual(timing["calls"], report["nodes"][f"N{node}"]["records"])
+            self.assertGreater(timing["mean_us"], 0)
+            self.assertGreaterEqual(report["timing"][f"node_service_N{node}"]["mean_us"],
+                                    report["timing"][f"status_N{node}"]["mean_us"])
+        self.assertEqual(report["timing"]["serial_write"]["total_us"], 0)
+        report, _, _ = self.run_capture()
+        self.assertFalse(report["profiling_requested"])
+        self.assertEqual(report["timing"], {})
+
+    def test_injected_uart_wait_is_accounted_after_acquisition(self):
+        report, _, _ = self.run_capture(self.run_firmware("profile_uart"), profile=True)
+        self.assertIsNone(report["error"], report)
+        self.assertTrue(report["gates"]["profile_summary_complete"])
+        self.assertTrue(report["gates"]["profile_sample_counts_match"])
+        uart = report["timing"]["serial_write"]
+        self.assertEqual(uart["max_us"], 4000)
+        self.assertEqual(uart["total_us"], uart["calls"]*4000)
+        self.assertEqual(uart["mean_us"], 4000)
+
+    def test_profile_requires_new_firmware_and_all_summary_metrics(self):
+        report, _, _ = self.run_capture(profile=True)
+        self.assertEqual(report["status"], "failed")
+        self.assertFalse(report["gates"]["profile_summary_complete"])
+        report, _, _ = self.run_capture(self.run_firmware("profile"))
+        self.assertIn("unexpected SPI8 profile", report["error"])
+
+    def test_profile_duplicate_and_corrupt_statistics_are_rejected(self):
+        import struct
+        import zlib
+        blocks = self.run_firmware("profile").split(b"\0")
+        indices = [i for i, block in enumerate(blocks) if block and
+                   HEADER.unpack_from(cobs_decode(block))[2] == 4]
+        for variant in ("duplicate_key", "invalid_total", "window"):
+            copy = blocks[:]
+            i = indices[1]
+            body = bytearray(cobs_decode(copy[i]))
+            if variant == "duplicate_key":
+                original = cobs_decode(copy[indices[0]])
+                body[HEADER.size:HEADER.size+3] = original[HEADER.size:HEADER.size+3]
+            elif variant == "invalid_total":
+                # max_us > total_us is impossible.
+                struct.pack_into("<Q", body, HEADER.size+7, 0)
+                struct.pack_into("<I", body, HEADER.size+15, 1)
+            else:
+                struct.pack_into("<Q", body, HEADER.size+19, 1)
+            body[-4:] = struct.pack("<I", zlib.crc32(body[:-4]))
+            copy[i] = cobs_encode(body)
+            report, _, _ = self.run_capture(b"\0".join(copy), profile=True)
+            self.assertEqual(report["status"], "failed", variant)
+            self.assertIn("invalid SPI8 profile metric", report["error"])
+
     def test_existing_output_is_kept(self):
         _, path, _ = self.run_capture()
         original = (path/"report.json").read_bytes()
@@ -124,3 +182,4 @@ class SPIEightTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

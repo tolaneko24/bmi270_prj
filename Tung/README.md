@@ -1,5 +1,9 @@
 # Tung — đọc từ đây
 
+**Làm ngay:** [Tung_13 — đo thời gian SPI/UART](Tung_13_Do_thoi_gian_SPI_UART.md).
+Mã mới đã kiểm host; cần nạp đúng env tám node rồi thu hai lượt 30 s trên bo trắng.
+Chưa thay dây hoặc làm bias trong bài này.
+
 **Điểm tiếp tục hiện hành:** [Tung_12 — bàn giao và bước tiếp](Tung_12_Ban_giao_buoc_tiep.md).
 Chưa có firmware profiling mới; chưa yêu cầu nạp/đo lại.
 

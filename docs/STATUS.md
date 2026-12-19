@@ -1,5 +1,11 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**B5.2.1 — code/host đã có:** thêm bộ đo thời gian STATUS/sensor/node/scan,
+delay/encode/UART; gửi summary sau thu, logger nhận bằng --profile.
+158 host tests đạt, 0 skip; host không thay ESP32 build.
+**Chưa thực hiện:** upload, hai run control/profile trên bo trắng và audit.
+[Lệnh chạy](../Tung/Tung_13_Do_thoi_gian_SPI_UART.md). Chưa nhận nút thắt đã được sửa.
+
 **Thứ tự kiểm đã làm rõ:** giữ tám module trên bo trắng cho lượt chẩn đoán timing
 có đối chứng; kế đó chuyển sang dải/dây cuối và kiểm lại trước bias/căn hướng.
 Có thể làm đế song song. Chưa có profiling mới hoặc xác nhận đã tách gá;

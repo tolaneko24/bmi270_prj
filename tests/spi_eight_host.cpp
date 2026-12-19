@@ -1,5 +1,6 @@
 // Exercise the real sketch and Bosch API against independent emulated SPI devices.
 #define TUNG_PAIR_TEST
+#define TUNG_SPI8_PROFILE_TEST
 #include "../src/spi_eight.cpp"
 #include <cassert>
 #include <cstdio>
@@ -39,6 +40,9 @@ void digitalWrite(int pin,int state) {
         selected=-1;
         deselected[node]=true;
     }
+}
+void pilotWriteDelay(size_t) {
+    if (mode=="profile_uart" && collecting) clock_us+=4000;
 }
 void delay(uint32_t ms){clock_us+=uint64_t(ms)*1000;}
 void delayMicroseconds(uint32_t us){clock_us+=us;}
@@ -88,7 +92,8 @@ int main(int argc,char** argv) {
     setup();
     assert(Serial.baud==250000);
     assertAllDeselected();
-    for (char c:std::string("RUN8,1234abcd\n")) Serial.input.push_back(uint8_t(c));
+    const bool profile=mode=="profile" || mode=="profile_uart";
+    for (char c:std::string(profile?"PROF8,1234abcd\n":"RUN8,1234abcd\n")) Serial.input.push_back(uint8_t(c));
     loop();
     const uint64_t limit=clock_us+32000000;
     while (running && clock_us<limit) loop();
@@ -96,3 +101,4 @@ int main(int argc,char** argv) {
     assertAllDeselected();
     return fwrite(Serial.output.data(),1,Serial.output.size(),stdout)==Serial.output.size()?0:1;
 }
+

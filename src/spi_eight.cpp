@@ -13,7 +13,7 @@ constexpr unsigned N=8, MAX_RECORDS=16, RECORD_BYTES=20;
 constexpr uint32_t BAUD=250000, SPI_HZ=1000000, DURATION_US=30000000;
 constexpr uint64_t FLUSH_US=10000, NO_DATA_US=500000;
 constexpr uint8_t ALL_NODES=255;
-enum Msg : uint8_t { START=1, BATCH=2, END=3 };
+enum Msg : uint8_t { START=1, BATCH=2, END=3, PROFILE=4 };
 enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX_ERROR=5, STOP=6, READBACK=7 };
 
 SPIClass bus(FSPI);
@@ -24,13 +24,37 @@ struct Node {
     uint64_t last_sample;
 };
 Node nodes[N]={};
-bool running=false;
+bool running=false, profiling=false, collecting=false;
+struct Metric {
+    uint32_t count=0, maximum=0;
+    uint64_t total=0;
+    void add(uint64_t value) {
+        ++count; total+=value;
+        if (value>maximum) maximum=uint32_t(value);
+    }
+};
+Metric status_time[N], sensor_time[N], service_time[N];
+Metric scan_time, delay_time, encode_time, uart_time;
+
 uint32_t session=0, packet_seq=0;
 uint64_t start=0, base_us=0;
 uint8_t records[MAX_RECORDS*RECORD_BYTES];
 size_t used=0;
 
 uint64_t now() { return static_cast<uint64_t>(esp_timer_get_time()); }
+struct Scope {
+    Metric& metric;
+    bool enabled;
+    uint64_t began;
+    explicit Scope(Metric& m):metric(m),enabled(collecting),began(enabled?now():0) {}
+    ~Scope() { if (enabled && collecting) metric.add(now()-began); }
+};
+void resetMetrics() {
+    for (unsigned i=0;i<N;++i) {
+        status_time[i]=Metric{}; sensor_time[i]=Metric{}; service_time[i]=Metric{};
+    }
+    scan_time=Metric{}; delay_time=Metric{}; encode_time=Metric{}; uart_time=Metric{};
+}
 bool checkConfig(Node& n) {
     uint8_t chip=255,status=255,err=255;
     return tung_bmi270::readback(n.dev,chip,status,err);
@@ -53,6 +77,7 @@ bool send(Msg type,const uint8_t* payload,size_t len) {
     constexpr size_t MAX_BODY=12+9+sizeof(records)+4;
     uint8_t raw[MAX_BODY], wire[MAX_BODY+MAX_BODY/254+2];
     if (len>MAX_BODY-16) return false;
+    const uint64_t encoding_start=collecting?now():0;
     size_t pos=0;
     using tung8::put;
     put(raw,pos,'S',1); put(raw,pos,'8',1); put(raw,pos,1,1); put(raw,pos,type,1);
@@ -72,7 +97,11 @@ bool send(Msg type,const uint8_t* payload,size_t len) {
     }
     wire[code_at]=code;
     wire[count++]=0;
-    return Serial.write(wire,count)==count;
+    if (collecting) encode_time.add(now()-encoding_start);
+    const uint64_t tx_start=collecting?now():0;
+    const bool ok=Serial.write(wire,count)==count;
+    if (collecting) uart_time.add(now()-tx_start);
+    return ok;
 }
 
 bool flushBatch() {
@@ -87,9 +116,33 @@ bool flushBatch() {
     return ok;
 }
 
+bool sendMetric(uint8_t id,uint8_t node,const Metric& m,uint64_t window) {
+    uint8_t payload[27];
+    size_t pos=0;
+    using tung8::put;
+    put(payload,pos,1,1); put(payload,pos,id,1); put(payload,pos,node,1);
+    put(payload,pos,m.count,4); put(payload,pos,m.total,8);
+    put(payload,pos,m.maximum,4); put(payload,pos,window,8);
+    return send(PROFILE,payload,pos);
+}
+bool sendProfile(uint64_t window) {
+    for (uint8_t i=0;i<N;++i) {
+        if (!sendMetric(0,i,status_time[i],window) ||
+            !sendMetric(1,i,sensor_time[i],window) ||
+            !sendMetric(2,i,service_time[i],window)) return false;
+    }
+    return sendMetric(3,ALL_NODES,scan_time,window) &&
+           sendMetric(4,ALL_NODES,delay_time,window) &&
+           sendMetric(5,ALL_NODES,encode_time,window) &&
+           sendMetric(6,ALL_NODES,uart_time,window);
+}
+
 void finish(Reason reason,uint8_t node,uint64_t elapsed) {
     running=false;
     if (reason!=TX_ERROR && !flushBatch()) { reason=TX_ERROR; node=ALL_NODES; }
+    const uint64_t window=collecting?now()-start:0;
+    collecting=false;
+    if (profiling && window && !sendProfile(window)) { reason=TX_ERROR; node=ALL_NODES; }
     uint8_t payload[10+2*N];
     size_t pos=0;
     tung8::put(payload,pos,elapsed,8);
@@ -102,7 +155,8 @@ void finish(Reason reason,uint8_t node,uint64_t elapsed) {
     send(END,payload,pos);
 }
 
-void begin(uint32_t nonce) {
+void begin(uint32_t nonce,bool with_profile) {
+    profiling=with_profile; collecting=false; resetMetrics();
     session=nonce;
     packet_seq=0;
     used=0;
@@ -121,10 +175,11 @@ void begin(uint32_t nonce) {
     for (auto& n:nodes) n.last_sample=start;
     if (!send(START,payload,pos)) { finish(TX_ERROR,ALL_NODES,0); return; }
     running=true;
+    collecting=profiling;
 }
 
 void commands() {
-    static char chars[13];
+    static char chars[14];
     static unsigned count=0;
     static bool too_long=false;
     while (Serial.available()) {
@@ -144,23 +199,27 @@ void commands() {
             if (len==4 && memcmp(chars,"STOP",4)==0) finish(STOP,ALL_NODES,now()-start);
             continue;
         }
-        if (len!=13 || memcmp(chars,"RUN8,",5)!=0) continue;
+        const bool profile=len==14 && memcmp(chars,"PROF8,",6)==0;
+        if (!profile && (len!=13 || memcmp(chars,"RUN8,",5)!=0)) continue;
         uint32_t nonce=0;
         bool valid=true;
-        for (unsigned i=5;i<13;++i) {
+        for (unsigned i=profile?6:5;i<len;++i) {
             const char h=chars[i];
             if (h>='0' && h<='9') nonce=(nonce<<4)|(h-'0');
             else if (h>='a' && h<='f') nonce=(nonce<<4)|(h-'a'+10);
             else { valid=false; break; }
         }
-        if (valid) begin(nonce);
+        if (valid) begin(nonce,profile);
     }
 }
 
 bool sample(unsigned i) {
+    Scope service(service_time[i]);
     auto& n=nodes[i];
     uint8_t status=0;
-    if (bmi2_get_regs(BMI2_STATUS_ADDR,&status,1,&n.dev)!=BMI2_OK || status==255) {
+    int8_t status_result;
+    { Scope timer(status_time[i]); status_result=bmi2_get_regs(BMI2_STATUS_ADDR,&status,1,&n.dev); }
+    if (status_result!=BMI2_OK || status==255) {
         finish(STATUS,i,now()-start); return false;
     }
     const uint64_t t=now();
@@ -170,7 +229,9 @@ bool sample(unsigned i) {
         return true;
     }
     bmi2_sens_data d={};
-    if (bmi2_get_sensor_data(&d,&n.dev)!=BMI2_OK) {
+    int8_t data_result;
+    { Scope timer(sensor_time[i]); data_result=bmi2_get_sensor_data(&d,&n.dev); }
+    if (data_result!=BMI2_OK) {
         finish(DATA,i,now()-start); return false;
     }
     if (used && (used==sizeof(records) || t-base_us>=FLUSH_US) && !flushBatch()) {
@@ -208,11 +269,12 @@ void loop() {
             }
             finish(DURATION,ALL_NODES,elapsed);
         } else {
-            for (unsigned i=0;i<N && sample(i);++i) {}
+            { Scope timer(scan_time); for (unsigned i=0;i<N && sample(i);++i) {} }
             if (running && used && now()-base_us>=FLUSH_US && !flushBatch()) {
                 finish(TX_ERROR,ALL_NODES,now()-start);
             }
         }
     }
-    delay(1);
+    { Scope timer(delay_time); delay(1); }
 }
+

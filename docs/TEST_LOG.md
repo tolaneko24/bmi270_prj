@@ -1,5 +1,17 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## B5.2.1 — chuẩn bị bài đo timing, chưa có dữ liệu phần cứng mới
+
+Giữ source/config Bosch, pinout, SPI 1 MHz/ODR 100 Hz/UART 250000 và gate pilot.
+Thêm PROF8 và PROFILE type 4 chỉ khi yêu cầu; summary29 metric sau khi dừng mẫu,
+không log mỗi mẫu. RUN8 vẫn có dữ liệu thường; parser cũ từ chối type 4.
+158 host tests PASS,0 skip; thêm4 ca: profiling actual sketch/Bosch, chờ UART 4 ms
+giả lập, tương thích thường/profile và summary sai/trùng/thiếu.
+[Chi tiết](SPI8_TIMING_PROFILE.md). Chưa build/upload ESP32, chưa có control/profile
+thật hoặc nguyên nhân được xác nhận. Người dùng được giao hai lượt 30 s để đối
+chứng observer effect và giữ file trước khi sửa nút thắt. Không chạy lại test
+riêng từng module vì không có câu hỏi kiểm đó.
+
 ## Cập nhật phạm vi theo người dùng — sau bản spec v1
 
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
@@ -589,7 +601,7 @@ không tuyên bố đã hash/đối chiếu CSV hoặc summary mới từ PC use
 
 - Nhánh feat/b4-7-curve-pipeline từ8cdfaac, giữ B4.6/main nguyên.
 - Phục hồi nguyên curve_geometry.py và14bài toánB5; thêm12bài pipeline+1NodeVM.
-  Tổng88tests/0skip. Sửa đổi không chạm acquisition/firmware/Bosch/dependency.
+  Tổng88tests/0 skip. Sửa đổi không chạm acquisition/firmware/Bosch/dependency.
 -12scene/174frameSYNTHETIC,167OK/7reject cóchủđích. Truth giải tích tách khỏi
  tíchphân; qWB/qSCnoncommuting đúngthứtự; dữliệu cũ/thiếunode/epoch/mixedsource
  không vẽcurve. Gásai cócờready vẫncóthểvẽsai: không chứng minh physicalcalibration.

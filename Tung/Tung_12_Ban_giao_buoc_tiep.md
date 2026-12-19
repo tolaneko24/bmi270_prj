@@ -1,5 +1,9 @@
 # Tung — bàn giao và bước tiếp theo
 
+**Cập nhật:** đã chuẩn bị code profiling và host 158 tests. Các dòng “chưa có
+firmware profiling” bên dưới là trạng thái bàn giao trước khi làm.
+Hiện làm theo [Tung_13](Tung_13_Do_thoi_gian_SPI_UART.md); chưa có run thật.
+
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
 không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
 riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó

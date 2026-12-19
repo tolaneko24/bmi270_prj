@@ -1,5 +1,10 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**B5.2.1 timing:** có mã và158 host tests, không có đo thực tế mới. Summary profiling
+chỉ chờ thời gian gọi hàm, không chứng minh ADC/sync hoặc UART-to-render latency.
+Không đưa số4ms từ injected host test thành thời gianUART đo trên bo.
+Xem[SPI8_TIMING_PROFILE](SPI8_TIMING_PROFILE.md).
+
 ## B5.2 — bằng chứng mới nhất
 
 REVIEWED EIGHT-NODE TRANSPORT: [đủ ba file](evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md),
@@ -50,7 +55,7 @@ cập nhật ma trận riêng khi có thêm dữ liệu, không coi bảng này 
 ### E16 — pilot một SPI, mức code/host
 
 IMPLEMENTED + HOST: pilot riêng, actual sketch + vendored Bosch C chạy với SPI/
-register emulator;139 tests/0skip (10 mới). [Hồ sơ](RUN_SPI_ONE_PILOT.md),
+register emulator;139 tests/0 skip (10 mới). [Hồ sơ](RUN_SPI_ONE_PILOT.md),
 [validation](validation/B5_0_SPI_ONE_HOST_VALIDATION.json) của lần host ban đầu.
 ASCII không CRC/bias/AHRS. Complete chỉ là hoàn tất capture chức năng,
 không accuracy hoặc hệ8.

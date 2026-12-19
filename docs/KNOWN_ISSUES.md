@@ -1,5 +1,10 @@
 # Lỗi và giới hạn hiện tại
 
+**B5.2.1:** đã có code profiling và158 host tests, chưa có run thật.
+Profiling phải dùng logger mới với --profile; parser cũ từ chối type 4.
+Không chạy --profile với firmware cũ (không hiểu PROF8, sẽ chờ START rồi timeout).
+Giả thuyết nghẽnUART/SPI/delay chưa được chốt.
+
 ## B5.2 — lượt thu thật đã qua kiểm transport, nhịp đọc còn mở
 
 - SPI-006: ba file thật đã đối chiếu 21.946 records; không lỗi CRC/sequence.

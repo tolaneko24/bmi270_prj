@@ -1,5 +1,10 @@
 # Tung — hiện tại và bước tiếp
 
+**Bước hiện hành:** [Tung_13 — hai lượt control/profiling](Tung_13_Do_thoi_gian_SPI_UART.md).
+Đã chuẩn bị mã và kiểm host 158 tests; chưa có dữ liệu đo mới.
+Giữ bo trắng/dây, nạp bản mới, làm theo lệnh và gửi ZIP. Không cần kiểm lại
+từng module, chưa chuyển sang INT1 hoặc đổi baud.
+
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
 không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
 riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó
