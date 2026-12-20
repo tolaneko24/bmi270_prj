@@ -1,0 +1,14 @@
+\section*{LỜI NÓI ĐẦU}
+\thispagestyle{empty}
+
+Trong bối cảnh khoa học và công nghệ phát triển mạnh mẽ, các hệ thống cảm biến và thiết bị nhúng ngày càng được ứng dụng rộng rãi trong việc thu nhận, xử lý và tái tạo thông tin về chuyển động cũng như hình dạng của vật thể trong không gian. Đặc biệt, trong lĩnh vực theo dõi tư thế cơ thể, việc xác định đường cong bề mặt lưng có ý nghĩa trong nghiên cứu và phát triển các phương pháp hỗ trợ đánh giá tư thế. Các phương pháp sử dụng hệ thống camera có khả năng cung cấp thông tin hình học trực tiếp, tuy nhiên thường đòi hỏi điều kiện bố trí, hiệu chuẩn và đường nhìn phù hợp. Trong khi đó, cảm biến quán tính có ưu điểm nhỏ gọn và thuận tiện khi bố trí tại nhiều vị trí trên một dải đeo
+
+Tuy nhiên, việc sử dụng cảm biến quán tính để tái tạo đường cong ba chiều đặt ra nhiều thách thức. Sai lệch của con quay hồi chuyển có thể tích lũy theo thời gian, trong khi gia tốc do chuyển động có thể ảnh hưởng đến quá trình ước lượng hướng từ gia tốc kế. Khi sử dụng nhiều cảm biến, hệ thống còn cần bảo đảm tính toàn vẹn của dữ liệu, kiểm soát nhịp đọc, xác định tương quan giữa các hệ trục và vị trí lắp đặt. Những yếu tố này ảnh hưởng trực tiếp đến độ tin cậy của đường cong được tái tạo
+
+Xuất phát từ những vấn đề trên, đồ án “Thiết kế hệ thống dựng đường cong 3D bề mặt lưng bằng cảm biến BMI270 và ESP32-S3” được thực hiện với mục tiêu xây dựng hệ thống thu nhận dữ liệu từ tám cảm biến quán tính BMI270 thông qua bộ điều khiển ESP32-S3. Hệ thống sử dụng giao tiếp SPI để thu dữ liệu từ các cảm biến, đồng thời triển khai các phương pháp ước lượng hướng dựa trên quaternion, bộ lọc bổ sung và bộ lọc Kalman mở rộng sai số nhân. Từ thông tin hướng của từng cảm biến và khoảng cách giữa các vị trí, thuật toán dựng hình được xây dựng nhằm biểu diễn đường cong tương đối của bề mặt lưng trong không gian ba chiều
+
+Trong quá trình thực hiện, đồ án tập trung nghiên cứu đặc tính của cảm biến BMI270, thiết kế luồng truyền dữ liệu, triển khai thuật toán xử lý trên máy tính và kiểm tra hệ thống theo từng giai đoạn từ một cảm biến đến tám cảm biến. Các phép thử trên phần cứng và kết quả mô phỏng được sử dụng để đánh giá từng thành phần của hệ thống. Việc kiểm chứng độ chính xác hình học trên gá thực tế và trên bề mặt lưng vẫn là nội dung cần tiếp tục hoàn thiện
+
+Em xin chân thành cảm ơn thầy giáo hướng dẫn đã dành thời gian hướng dẫn, đóng góp ý kiến và hỗ trợ em trong quá trình thực hiện đồ án. Em cũng xin cảm ơn các thầy cô đã trang bị những kiến thức nền tảng, giúp em có điều kiện nghiên cứu và triển khai đề tài
+
+Mặc dù đã có nhiều cố gắng, đồ án khó tránh khỏi những hạn chế trong quá trình thiết kế và thực nghiệm. Em rất mong nhận được những ý kiến đóng góp của các thầy cô để tiếp tục hoàn thiện hệ thống và nâng cao chất lượng báo cáo
