@@ -1,5 +1,12 @@
 # Tung — ESP32-S3 / BMI270
 
+**Chạy tiếp từ dây/gá cuối:** [Tung_16 — toàn bộ lệnh tuần tự](Tung/Tung_16_Chay_tuan_tu_he_8_node.md)
+· [Tung_17 — debug và backup](Tung/Tung_17_Debug_va_backup_SPI8.md).
+Đã chuẩn bị env esp32s3_spi_eight_session cho 30–600 s và spi8_workflow.py cho
+identity/bias/MEKF/curve/reference; 168 host tests đạt, chưa đo phần cứng cuối.
+Tiếp tục từ harness 30 s, chỉ qua bài sau nếu PASS và thao tác đúng.
+Firmware 30 s đã đo thật vẫn là mốc dự phòng 6736346.
+
 **Tuần cuối:** [checklist 7 ngày](Tung/Tung_10_Checklist_7_ngay_cuoi.md) và
 [spec số v1](Tung/Tung_11_Spec_he_thong.md). Spec tách mục tiêuđề xuất với kết quả đã đo;
 bắtđầu viếtbáo cáo song song, không chờ đủ mọi test.

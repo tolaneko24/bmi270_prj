@@ -1,5 +1,12 @@
 # Lộ trình hiện hành — từ 8 module SPI đến demo có tham chiếu
 
+**20/12 — executable path now prepared:** [Tung_16](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md)
+from harness30 → session upload → static60 → isolated identity → 10min → actual
+layout → bias+MEKF live demo (3 restart trials) → independent angle/shape and
+recovery. [Tung_17](../Tung/Tung_17_Debug_va_backup_SPI8.md) for failures.
+No need to wait for agent between local PASS runs. All real steps above remain pending.
+MCU EKF last after PC validation; calibrated render latency remains open.
+
 **Kế hoạch mới 19/12:** người dùng báo còn một tuần. Lịch làm việc tạm tính
 19–25/12, ưu tiên tích hợp8 SPI thật và báo cáo viết song song. Xem
 [checklist 7 ngày](../Tung/Tung_10_Checklist_7_ngay_cuoi.md) và

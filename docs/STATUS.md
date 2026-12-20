@@ -1,5 +1,23 @@
 # Trạng thái hiện tại — 19/12/2026
 
+## 20/12 — B5.3–B5.6 prepared, no new physical measurement
+
+**CODE/HOST:** [runbook](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md),
+[debug](../Tung/Tung_17_Debug_va_backup_SPI8.md), [technical](SPI8_FINAL_WORKFLOW.md).
+168 tests passed, 0 skipped (host); full synthetic wire 152,000 records over
+190 s replayed and checked against CSV/report; 2,000 valid groups, static fixture,
+33.33 groups/s generated, not GUI or physical measurement. Modified CSV refused.
+User asked to continue straight through PASS milestones; preserve fail folders.
+- [ ] CHƯA THỰC HIỆN: harness30 profile on final wiring; actual power/spacings.
+- [ ] CHƯA THỰC HIỆN: session ESP32 build/upload; raw static60 and identity8.
+- [ ] CHƯA THỰC HIỆN: 10-min transport + far-node numeric DC.
+- [ ] CHƯA THỰC HIỆN: measured layout/physical mounting/heading confirmation.
+- [ ] CHƯA THỰC HIỆN: continuous physical 8 bias/verify, live EKF/shape, 3 restart demos.
+- [ ] CHƯA THỰC HIỆN: physical angle/shape independent reference and repeated trials;
+  recovery/reset/unplug of 8, display latency/calibrated clock and MCU port last.
+Only B5.2.2 below has reviewed 8-node real timing after TX buffer. Local workflow PASS
+is not independent accuracy or full acceptance. Historical snapshots below.
+
 **B5.2.2 — ĐÃ ĐỐI CHIẾU:** [TX buffer 2048](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md),24.038 records,
 2.960 packets,28 metric,0 CRC/seq lỗi. Nhịp98,97–101,54/s,max gap13,297 ms,0 gap >15 ms.
 UARTwrite mean42,67 µs/max 50 µs, giảm99,21% mean so với baseline profiling.

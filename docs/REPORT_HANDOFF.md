@@ -1,5 +1,13 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**20/12 — software ready for final harness, no new experiments:** code can be
+described as design/implementation: variable acquisition 30–600s, sequential
+identity & timing, same-session bias/MEKF+baseline, flat-fixture and measured
+arc spacing, curve group guard, replay and reference scoring. Host 168 tests;
+generated 190s fixture replay only. Do NOT put generated counts/accuracy or
+local gates in physical results chapter. Actual final hardware, reference data,
+GUI and MCU port pending. See [workflow](SPI8_FINAL_WORKFLOW.md) and [status](STATUS.md).
+
 **Kết quả mới20/12:** [biên bảnTXbuffer](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md) đủ số liệu trước/sau để
 viết phần chẩn đoán và cải tiến triển khai: UART mean5,395 ms→42,67 µs,
 nhịp90,97–93,41→98,97–101,54/s,max gap 26→13,297 ms.

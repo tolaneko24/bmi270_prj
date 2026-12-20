@@ -1,5 +1,20 @@
 # Lỗi và giới hạn hiện tại
 
+**20/12 — extended workflow prepared:** 
+- SPI-011: protocol v1 counts uint16; session caps at600s and returns count_limit
+  before overflow. 60/600s host tested; physical upload/long run pending.
+- SPI-012: group skew may exceed 5ms from independent ODR phases even if per-node
+  read rate is good. Strict group rejection; diagnostic10ms explicitly fails
+  strict spec. No real final harness group distribution yet.
+- SPI-013: PC eight-MEKF + Matplotlib may lag. Bounded queue retains raw if
+  processing overruns; use replay (binary/CSV/report audit) or record-only.
+  Actual GUI rate and MCU→render latency pending; no clock sync or latency claim.
+- SPI-014: initial heading depends on correctly aligned physical flat fixture,
+  no magnetometer. Wrong mount/soft-tissue motion not corrected by EKF.
+- SPI-015: host silence watchdog >2s after START, no auto-reconnect; STOP best effort.
+  Eight-node physical fault/recovery test pending. Separate pair probe/legacy30 fallback.
+[Operator debug](../Tung/Tung_17_Debug_va_backup_SPI8.md).
+
 **SPI-009 cập nhật — xử lý trên bo trắng đã có dữ liệu:** TX buffer 2048 làm
 mean UART write còn42,67 µs,max 50 µs; nhịp98,97–101,54/s,gap ≤13,297 ms.
 [Biên bản](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md). Không còn giữ lỗi “chưa có capture sau sửa” như trạng thái

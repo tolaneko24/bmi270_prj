@@ -96,10 +96,20 @@ int main(int argc,char** argv) {
     assert(Serial.baud==250000);
     assert(Serial.tx_buffer_size==(mode=="tx_buffer_rejected"?0:2048));
     assertAllDeselected();
-    const bool profile=mode=="profile" || mode=="profile_uart";
-    for (char c:std::string(profile?"PROF8,1234abcd\n":"RUN8,1234abcd\n")) Serial.input.push_back(uint8_t(c));
+    const bool profile=mode=="profile" || mode=="profile_uart" || mode=="long60";
+    std::string command=profile?"PROF8,1234abcd":"RUN8,1234abcd";
+    if (mode=="long60") command+=",60";
+    if (mode=="long600") command+=",600";
+    if (mode=="invalid_duration") command+=",601";
+    command+="\n";
+    for (char c:command) Serial.input.push_back(uint8_t(c));
     loop();
+#if defined(TUNG_SPI8_EXTENDED)
+    if (mode=="count_limit") { assert(running); nodes[0].seq=UINT16_MAX; }
+    const uint64_t limit=clock_us+(mode=="long600"?602000000ULL:mode=="long60"?62000000ULL:32000000ULL);
+#else
     const uint64_t limit=clock_us+32000000;
+#endif
     while (running && clock_us<limit) loop();
     assert(!running && selected==-1);
     assertAllDeselected();

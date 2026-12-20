@@ -1,0 +1,49 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>SPI8 — xem lại đường cong</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#f6f7fb;color:#182b42;margin:24px auto;max-width:1000px;padding:0 16px}
+canvas{width:100%;height:auto;background:white;border:1px solid #cad4dd;border-radius:10px}input{width:100%}
+button{padding:8px 18px} .legend{display:flex;gap:24px;flex-wrap:wrap}label{display:block;margin:8px 0}
+</style>
+<h1>Đường cong từ 8 node SPI — xem lại</h1>
+<p id="summary"></p><p>Gốc N0 cố định, trục Z hướng lên; không phải vị trí tuyệt đối. Các điểm/mốc tính từ hướng và khoảng cách đã khai báo. Không có tham chiếu ngoài trong viewer.</p>
+<canvas id="c" width="960" height="510"></canvas>
+<div class="legend"><span style="color:#126db1">● EKF</span><span style="color:#d87b22">● Complementary</span></div>
+<p id="state"></p><button id="play">Phát / dừng</button>
+<label>Thời điểm <input id="pos" type="range" min="0" value="0"></label>
+<label>Góc nhìn ngang <input id="az" type="range" min="-180" max="180" value="-45"></label>
+<label>Góc nhìn cao <input id="el" type="range" min="-80" max="80" value="28"></label>
+<script>
+"use strict";
+const data=/*__DATA__*/;
+const c=document.getElementById("c"),g=c.getContext("2d"),pos=document.getElementById("pos"),
+az=document.getElementById("az"),el=document.getElementById("el"),state=document.getElementById("state");
+document.getElementById("summary").textContent="Kết quả workflow: "+data.status+"; "+data.frames.length+" nhóm. Xem kết quả kiểm chi tiết trong workflow.json.";
+pos.max=data.frames.length-1;
+function project(p){
+ const a=+az.value*Math.PI/180,b=+el.value*Math.PI/180,scale=205/data.length;
+ const u=Math.cos(a)*p[0]+Math.sin(a)*p[1],v=-Math.sin(a)*p[0]+Math.cos(a)*p[1];
+ return [480+u*scale,255+(v*Math.sin(b)-p[2]*Math.cos(b))*scale];
+}
+function path(points,color,label){
+ if(!points||points.length!==8)return;
+ g.beginPath();g.strokeStyle=color;g.lineWidth=3;
+ points.forEach((p,i)=>{const [x,y]=project(p);if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.stroke();
+ points.forEach((p,i)=>{const [x,y]=project(p);g.fillStyle=color;g.beginPath();g.arc(x,y,4,0,7);g.fill();if(label)g.fillText("N"+i,x+7,y-8);});
+}
+function draw(){
+ const f=data.frames[+pos.value];g.clearRect(0,0,c.width,c.height);g.font="15px system-ui";
+ for(const [i,name] of ["X","Y","Z"].entries()){
+  const p=[0,0,0];p[i]=data.length;const a=project([0,0,0]),b=project(p);
+  g.strokeStyle="#a0acb7";g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.fillStyle="#526579";g.fillText(name,...b);
+ }
+ state.textContent=f.t_s.toFixed(2)+" s | "+f.status+" | spread đọc "+(f.read_span_us/1000).toFixed(2)+" ms";
+ if(f.status==="OK"){path(f.baseline_points_m,"#d87b22",false);path(f.points_m,"#126db1",true);}
+ else{g.fillStyle="#a12727";g.fillText("Không có nhóm hợp lệ — không vẽ lại điểm cũ",25,30);}
+}
+let timer=null;
+document.getElementById("play").onclick=()=>{if(timer!==null){clearTimeout(timer);timer=null;return;}
+ function step(){const i=+pos.value;if(i>=+pos.max){timer=null;return;}pos.value=i+1;draw();
+ timer=setTimeout(step,Math.max(5,1000*(data.frames[i+1].t_s-data.frames[i].t_s)));}
+ step();};
+[pos,az,el].forEach(x=>x.oninput=draw);draw();
+</script></html>

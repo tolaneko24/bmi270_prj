@@ -1,5 +1,20 @@
 # Làm việc trong dự án Tung
 
+**20/12 — current operator handoff:** user wants all following software prepared while
+assembling, with local PASS allowed to proceed without waiting. Read
+[Tung_16](Tung/Tung_16_Chay_tuan_tu_he_8_node.md) and [Tung_17](Tung/Tung_17_Debug_va_backup_SPI8.md);
+[technical workflow](docs/SPI8_FINAL_WORKFLOW.md). Latest physical evidence is B5.2.2
+TX buffer 30 s, now historical board baseline. New session env (30–600 s), identity,
+static60/endurance600, continuous fit/verify+EKF and common frame curve, offline replay,
+reference scoring and debug are code/host prepared. 168 host tests passed; additional
+152,000 generated records/190 s full replay validated, not physical data.
+User still needs harness 30 s, extended build/upload, all real tests, actual layout,
+reference and voltage evidence. No MCU EKF, calibrated latency or final performance
+acceptance yet. Do not ask user to await agent between PASS steps; on FAIL request
+only useful raw/log/physical context. Always save observed outcomes/hashes to Git.
+Legacy30/pair env and exact rollback worktree available. Do not use old next-step
+instructions below to repeat timing on breadboard; historical sections retained.
+
 **Hiện hành 20/12:** đã audit spi8_txbuf_01:24.038 records/30,000663 s,
 98,97–101,54 reads/s/node,max gap13,297 ms,0 gap >15 ms,CRC/seq đúng.
 Serial.write mean42,67 µs/max 50 µs (trước5395/9417µs). Chốt tối ưu UART trên bo trắng.

@@ -1,5 +1,12 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**20/12 code/host only:** B5.3–B5.6 [prepared workflow](SPI8_FINAL_WORKFLOW.md),
+168 host tests and synthetic full-session replay. Can describe firmware protocol
+duration extension/overflow guard, bias/verify methodology, quaternion alignment,
+EKF/baseline/curve and reference/QC policies as implementation. Cannot report
+final harness transport, isolated motion, actual bias/curve/reference/recovery or
+MCU EKF as achieved. Physical data still stops at B5.2.2.
+
 **B5.2.2 — REVIEWED EIGHT-NODE:** [TXbuffer thật](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md),24.038 records,
 raw/CSV/report khớp,0 CRC/seq; UART wall-mean giảm99,21% ở hai phiên đối chứng.
 Nhịp98,97–101,54/s,max gap13,297 ms trong30 s; chưa nhận nghiệm thu60 s/10 phút,

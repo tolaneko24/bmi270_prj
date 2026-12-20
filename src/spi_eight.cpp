@@ -11,12 +11,17 @@
 namespace {
 constexpr unsigned N=8, MAX_RECORDS=16, RECORD_BYTES=20;
 constexpr uint32_t BAUD=250000, SPI_HZ=1000000, DURATION_US=30000000;
+#if defined(TUNG_SPI8_EXTENDED)
+uint32_t run_duration_us=DURATION_US;
+#else
+constexpr uint32_t run_duration_us=DURATION_US;
+#endif
 constexpr uint64_t FLUSH_US=10000, NO_DATA_US=500000;
 constexpr uint8_t ALL_NODES=255;
 constexpr size_t UART_TX_BUFFER=2048;
 bool tx_buffer_ready=false;
 enum Msg : uint8_t { START=1, BATCH=2, END=3, PROFILE=4 };
-enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX_ERROR=5, STOP=6, READBACK=7 };
+enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX_ERROR=5, STOP=6, READBACK=7, COUNT_LIMIT=8 };
 
 SPIClass bus(FSPI);
 struct Node {
@@ -173,7 +178,7 @@ void begin(uint32_t nonce,bool with_profile) {
     uint8_t payload[12+N];
     size_t pos=0;
     tung8::put(payload,pos,start,8);
-    tung8::put(payload,pos,DURATION_US,4);
+    tung8::put(payload,pos,run_duration_us,4);
     for (uint8_t cs:tung_pins::CS) tung8::put(payload,pos,cs,1);
     for (auto& n:nodes) n.last_sample=start;
     if (!send(START,payload,pos)) { finish(TX_ERROR,ALL_NODES,0); return; }
@@ -182,7 +187,11 @@ void begin(uint32_t nonce,bool with_profile) {
 }
 
 void commands() {
+#if defined(TUNG_SPI8_EXTENDED)
+    static char chars[18]; // PROF8,<8 hex>,600
+#else
     static char chars[14];
+#endif
     static unsigned count=0;
     static bool too_long=false;
     while (Serial.available()) {
@@ -202,17 +211,38 @@ void commands() {
             if (len==4 && memcmp(chars,"STOP",4)==0) finish(STOP,ALL_NODES,now()-start);
             continue;
         }
-        const bool profile=len==14 && memcmp(chars,"PROF8,",6)==0;
-        if (!profile && (len!=13 || memcmp(chars,"RUN8,",5)!=0)) continue;
+        const bool profile=len>=14 && memcmp(chars,"PROF8,",6)==0;
+        if (!profile && (len<13 || memcmp(chars,"RUN8,",5)!=0)) continue;
+        const unsigned nonce_end=profile?14:13;
+#if defined(TUNG_SPI8_EXTENDED)
+        uint32_t seconds=30;
+        if (len!=nonce_end) {
+            if (len<=nonce_end+1 || chars[nonce_end]!=',') continue;
+            seconds=0;
+            bool digits=true;
+            for (unsigned i=nonce_end+1;i<len;++i) {
+                if (chars[i]<'0' || chars[i]>'9') { digits=false; break; }
+                seconds=seconds*10+uint32_t(chars[i]-'0');
+            }
+            if (!digits || seconds<30 || seconds>600) continue;
+        }
+#else
+        if (len!=nonce_end) continue;
+#endif
         uint32_t nonce=0;
         bool valid=true;
-        for (unsigned i=profile?6:5;i<len;++i) {
+        for (unsigned i=profile?6:5;i<nonce_end;++i) {
             const char h=chars[i];
             if (h>='0' && h<='9') nonce=(nonce<<4)|(h-'0');
             else if (h>='a' && h<='f') nonce=(nonce<<4)|(h-'a'+10);
             else { valid=false; break; }
         }
-        if (valid) begin(nonce,profile);
+        if (valid) {
+#if defined(TUNG_SPI8_EXTENDED)
+            run_duration_us=seconds*1000000;
+#endif
+            begin(nonce,profile);
+        }
     }
 }
 
@@ -226,11 +256,15 @@ bool sample(unsigned i) {
         finish(STATUS,i,now()-start); return false;
     }
     const uint64_t t=now();
-    if (t-start>=DURATION_US) return false;
+    if (t-start>=run_duration_us) return false;
     if ((status&0xc0)!=0xc0) {
         if (t-n.last_sample>NO_DATA_US) { finish(NO_DATA,i,t-start); return false; }
         return true;
     }
+#if defined(TUNG_SPI8_EXTENDED)
+    // SPI8 v1 uses uint16 sequences/counts. Never silently wrap on a long run.
+    if (n.seq==UINT16_MAX) { finish(COUNT_LIMIT,i,t-start); return false; }
+#endif
     bmi2_sens_data d={};
     int8_t data_result;
     { Scope timer(sensor_time[i]); data_result=bmi2_get_sensor_data(&d,&n.dev); }
@@ -273,7 +307,7 @@ void loop() {
     commands();
     if (running) {
         const uint64_t elapsed=now()-start;
-        if (elapsed>=DURATION_US) {
+        if (elapsed>=run_duration_us) {
             for (unsigned i=0;i<N;++i) {
                 if (!checkConfig(nodes[i])) { finish(READBACK,i,elapsed); return; }
             }

@@ -1,5 +1,23 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 20/12 — B5.3–B5.6 software preparation ahead of harness
+
+User requested autonomous local PASS progression and backup, while physical
+strip/harness being built. New session env supports explicit 30–600 s requests,
+legacy30 env retained; same original Bosch/API/config, 16bit count overflow guard,
+raw recorder 2s silence watchdog. Workflow runner strict read-rate/gap, timed
+identity, continuous 60s fit+60s verify, PC MEKF+complementary+gyro, measured layout
+declaration, valid-group curve, reference scoring, replay/HTML/debug/summary.
+Tests: python -m unittest discover -s tests -v: **168 passed, 0 skipped**.
+Includes 60/600s host real sketch + Bosch simulated SPI, limit/no data/CRC,
+identity false case, bias mismatch, known 30deg rotation/mount directions,
+skew rejection and independent reference scoring. One separate generated wire
+190s/152,000 records with static +Z and fixed biases was fully decoded and replayed:
+2,000 valid curve frames, 33.333/s, max span2100us; generated timings not physical
+evidence. Original binary/CSV/report audit reproduced; corrupted CSV refused.
+No ESP32 cross-build/upload, real new test, GUI latency or hardware acceptance.
+See SPI8_FINAL_WORKFLOW.md and Tung_16/17. Keep raw outside Git.
+
 ## 20/12/2026 — TXbuffer cải thiện rõ trên phần cứng; chuyển sang gá/dây cuối
 
 [Đủ ba file](evidence/B5_2_2_SPI8_TXBUF_REVIEW.md) khớp 24.038 records/30,000663 s,2.960 packet,28 metric;

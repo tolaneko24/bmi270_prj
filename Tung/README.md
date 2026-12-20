@@ -1,29 +1,11 @@
 # Tung — đọc từ đây
 
-**Làm tiếp:** [Tung_15 — tách tám node và kiểm dây/gá cuối](Tung_15_Tach_node_va_kiem_day_cuoi.md).
-LượtTXbuffer đã kiểm đạt pilot gần100 Hz; chưa cần nạpcode mới.
-
-**Bước hiện hành:** [Tung_14 — thử TX buffer](Tung_14_Thu_TX_buffer_UART.md).
-BàiTung_13 đã có kết quả thật được đối chiếu; không cần chạy lại từ đầu.
-
-**Làm ngay:** [Tung_13 — đo thời gian SPI/UART](Tung_13_Do_thoi_gian_SPI_UART.md).
-Mã mới đã kiểm host; cần nạp đúng env tám node rồi thu hai lượt 30 s trên bo trắng.
-Chưa thay dây hoặc làm bias trong bài này.
-
-**Điểm tiếp tục hiện hành:** [Tung_12 — bàn giao và bước tiếp](Tung_12_Ban_giao_buoc_tiep.md).
-Chưa có firmware profiling mới; chưa yêu cầu nạp/đo lại.
-
-**Bản tuần cuối:** [checklist 7 ngày](Tung_10_Checklist_7_ngay_cuoi.md) ·
-[spec định lượng v1](Tung_11_Spec_he_thong.md). Ngày 19/12 user báo còn một tuần;
-lịch 19–25/12 là giả định làmviệc, chưa phải hạnnộp đượcxác nhận.
-
-**Mốc hiện hành:** [lượt thu tám SPI thật đầu tiên đã đối chiếu](../docs/evidence/B5_2_SPI8_FIRST_CAPTURE_REVIEW.md).
-21.946 records/30 s, không CRC/sequence lỗi trong file nhận; nhịp đọc 89–93/s,
-gap tới 26 ms. Bước kế là xác định nút thắt SPI/poll/UART, chưa hiệu chuẩn hoặc
-nghiệm thu nhịp 100 Hz. Các mốc chưa thu bên dưới là lịch sử.
-
-Cập nhật 18/12/2026. Thư mục này viết cho **bạn đọc hiểu và thực hiện**. Không cần
-đọc hết tài liệu kỹ thuật trong docs/ để biết bước tiếp theo.
+**Điểm tiếp tục 20/12:** [Tung_16 — chạy tuần tự đến demo và đo mốc ngoài](Tung_16_Chay_tuan_tu_he_8_node.md).
+Mã mới đã chuẩn bị; làm xong dây/gá [Tung_15](Tung_15_Tach_node_va_kiem_day_cuoi.md) rồi chạy.
+PASS mỗi bài thì tự đi tiếp, FAIL xem [Tung_17 — debug và backup](Tung_17_Debug_va_backup_SPI8.md).
+Không phải hỏi agent giữa các lượt PASS; gửi đủ file sau hoặc theo nhóm.
+Kết quả thật mới nhất vẫn là TX buffer trên bo trắng 30 s (24.038 records), chưa có
+thực nghiệm dây cuối. Đọc [spec](Tung_11_Spec_he_thong.md) và [lịch](Tung_10_Checklist_7_ngay_cuoi.md).
 
 | Bạn cần gì? | Mở file |
 |---|---|
@@ -39,23 +21,7 @@ Cập nhật 18/12/2026. Thư mục này viết cho **bạn đọc hiểu và th
 | Hiểu căn cứ kết luận và các file cần giữ | [Tung_04_Kiem_chung_va_luu_ket_qua.md](Tung_04_Kiem_chung_va_luu_ket_qua.md) |
 | Xem vật tư, dây và đế fomex | [Tung_05_Vat_tu_va_de_ga.md](Tung_05_Vat_tu_va_de_ga.md) |
 
-**Đọc file 01 rồi làm file 09.** Đã kiểm riêng tám module, đo bốn cặp và probe 8/8 CS khi gắn chung; chưa thu tám node. Bước mới chỉ được
-hướng dẫn mà chưa có report hoặc xác nhận đã làm luôn ghi **chưa thực hiện**.
-Mình sẽ cập nhật cả thư mục này và hồ sơ kỹ thuật khi có thông tin/kết quả mới trong
-phiên làm việc. Agent vẫn dùng AGENTS.md và docs/ để kiểm nguồn/bằng chứng chi tiết.
 
-Để lấy bản mới khi đang có repo trên máy:
-
-```powershell
-git status
-git fetch origin
-git switch feat/b5-0-spi-one
-git pull --ff-only
-```
-
-Nếu Git báo thay đổi local/xung đột, giữ công việc và gửi thông báo; không reset --hard.
-Nếu chưa có nhánh local và Git không tự bám origin, dùng
-`git switch --track origin/feat/b5-0-spi-one`.
-Sau pull, mở thư mục **Tung** trong repo bằng VSCode hoặc đọc trực tiếp trên GitHub.
-Pull lấy mã/tài liệu mới; không tự chạy phép đo hoặc đổi HTML đã sinh từ lần trước.
-
+Các hướng dẫn cũ Tung_06…14 là lịch sử/backup theo scope riêng; không làm lại
+các bước đã kiểm nếu không có lỗi mới. Tất cả lệnh cập nhật nhánh, nạp, chạy, đo,
+đóng gói nằm trong Tung_16/17. Agent đọc AGENTS.md + docs/STATUS.md.

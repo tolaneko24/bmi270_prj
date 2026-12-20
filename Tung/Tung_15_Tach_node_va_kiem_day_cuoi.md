@@ -102,3 +102,8 @@ căn hướng chung, EKF/curve/live. N5 norm khoảng0,9848g sẽ đánh giá of
 không tự sửa raw để ép 1 g.
 
 Chỉ hướng dẫn không phải bằng chứng đã tách/gá/đo; chờ ảnh/số đo và file thật.
+
+## Chuyển ngay sang chuỗi tự kiểm
+Sau lắp dải, dùng [Tung_16](Tung_16_Chay_tuan_tu_he_8_node.md) từ bài harness.
+Bản 30 s cũ vẫn tương thích; sau PASS mới nạp env session cho bài dài.
+Nếu lỗi xem [Tung_17](Tung_17_Debug_va_backup_SPI8.md).

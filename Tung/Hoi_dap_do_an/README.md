@@ -60,3 +60,13 @@ chỉ 10 cm và không nối chung các CS. Nhãn từng dây giữ nguyên.
 10 cm là kích thước lắp thử, không phải giới hạn tiêu chuẩn SPI hoặc cam kết
 đường truyền đã đạt. Kiểm lại nguồn/CRC/nhịp đọc trên bó dây thực theo Tung_15.
 Chưa có xác nhận người dùng đã cắt, làm đế hoặc kiểm chiều dài này.
+
+## 20/12 — Có cần heartbeat, có cần chờ agent sau mỗi phép đo?
+BMI270 không cần heartbeat riêng. Mỗi luồng đọc đã có STATUS/no_data, CRC/sequence
+và số đếm. Bản logger mới có watchdog PC: mất gói hợp lệ hơn 2 s sau START thì
+FAIL, gửi STOP nếu còn cổng; không tự nối session cũ. Không gọi đây là kiểm
+heartbeat phần cứng đã qua thực nghiệm.
+User muốn chuẩn bị các phần sau khi đang làm dây/gá. Đã có chuỗi lệnh Tung_16
+và debug/backup Tung_17. PASS từng bài, đúng thao tác thì đi tiếp; chỉ cần liên
+hệ debug khi FAIL hoặc cần mốc ngoài chưa rõ. Giữ raw, report; agent audit và
+ghi kết quả vào Git sau khi nhận. Code/host PASS không là kết quả vật lý.

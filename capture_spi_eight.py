@@ -1,4 +1,4 @@
-"""B5.2: collect a 30 s eight-node SPI bench recording over UART at 250000."""
+"""B5.2: collect an eight-node SPI recording (30 s legacy; 30–600 s session firmware) over UART at 250000."""
 import argparse
 import csv
 import json
@@ -29,7 +29,7 @@ CRC = struct.Struct("<I")
 MAX_BODY = HEADER.size + BATCH.size + MAX_RECORDS * RECORD.size + CRC.size
 MAX_BLOCK = MAX_BODY + MAX_BODY // 254 + 1
 REASONS = ("duration", "init_failed", "status_error", "data_error",
-           "no_data", "tx_error", "stopped", "readback_failed")
+           "no_data", "tx_error", "stopped", "readback_failed", "count_limit")
 CSV_FIELDS = ("node", "cs_gpio", "read_seq", "mcu_read_begin_us", "sensor_time_ticks",
               "ax_raw", "ay_raw", "az_raw", "gx_raw", "gy_raw", "gz_raw")
 
@@ -61,19 +61,22 @@ class Decoder:
                 self.buffer.append(value)
 
 
-def summarize(rows, end):
+def summarize(rows, end, duration_us=DURATION_US):
     results = {}
     for node, samples in enumerate(rows):
         count = len(samples)
         span = (samples[-1][0] - samples[0][0]) / 1e6 if count >= 2 else 0
         hz = (count-1) / span if span else None
         gaps = [b[0]-a[0] for a, b in zip(samples, samples[1:])]
+        ordered_gaps = sorted(gaps)
+        p95 = ordered_gaps[math.ceil(.95*len(gaps))-1]/1000 if gaps else None
         ticks = [(b[1]-a[1]) & 0xffffff for a, b in zip(samples, samples[1:])]
         rails = sum(any(x in (-32768, 32767) for x in row[2]) for row in samples)
         norms = [math.sqrt(sum(x*x for x in row[2][:3]))/8192 for row in samples]
         results[f"N{node}"] = {
             "cs_gpio": CS[node], "records": count, "span_s": span, "observed_read_hz": hz,
             "max_read_gap_ms": max(gaps)/1000 if gaps else None,
+            "p95_read_gap_ms": p95,
             "intervals_over_15ms": sum(gap > 15_000 for gap in gaps),
             "max_sensor_delta_ticks": max(ticks, default=None),
             "zero_sensor_counter_deltas": ticks.count(0),
@@ -81,16 +84,20 @@ def summarize(rows, end):
         }
     gates = {
         "end_reason_duration": bool(end and end["reason"] == "duration"),
-        "reported_duration_at_least_30s": bool(end and end["duration_us"] >= DURATION_US),
+        ("reported_duration_at_least_30s" if duration_us == DURATION_US else "reported_duration_at_least_requested"): bool(end and end["duration_us"] >= duration_us),
         "all_counts_match": bool(end and end["counts"] == [len(s) for s in rows]),
-        "all_spans_at_least_95_percent": all(r["span_s"] >= .95 * DURATION_US / 1e6 for r in results.values()),
+        "all_spans_at_least_95_percent": all(r["span_s"] >= .95 * duration_us / 1e6 for r in results.values()),
         "all_read_rates_80_to_120_hz": all(80 <= (r["observed_read_hz"] or 0) <= 120 for r in results.values()),
         "no_saturated_rows": all(r["saturated_rows"] == 0 for r in results.values()),
     }
     return results, gates
 
 
-def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error=OSError, profile=False):
+def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error=OSError,
+            profile=False, seconds=30, on_start=None, on_batch=None, stop_event=None):
+    if type(seconds) is not int or not 30 <= seconds <= 600:
+        raise ValueError("seconds must be integer 30..600")
+    duration_us = seconds * 1_000_000
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     rows = [[] for _ in CS]
@@ -99,16 +106,22 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
     packets = 0
     metrics = {}
     profile_window = None
+    last_packet_clock = None
     with (out/"serial.bin").open("wb") as raw, (out/"samples.csv").open("w", newline="", encoding="utf-8") as data:
         csv_out = csv.writer(data)
         csv_out.writerow(CSV_FIELDS)
         try:
-            command = f"\n{'PROF8' if profile else 'RUN8'},{nonce:08x}\n".encode("ascii")
+            suffix = "" if seconds == 30 else f",{seconds}"
+            command = f"\n{'PROF8' if profile else 'RUN8'},{nonce:08x}{suffix}\n".encode("ascii")
             if serial.write(command) != len(command):
                 raise OSError("short UART command write")
             deadline = clock()+20
             notify("DANG KHOI TAO N0..N7. Dat bo nam yen.")
             while end is None:
+                if stop_event is not None and stop_event.is_set():
+                    raise KeyboardInterrupt
+                if start is not None and last_packet_clock is not None and clock()-last_packet_clock > 2:
+                    raise TimeoutError("no SPI8 END: no valid packet for >2 s")
                 if clock() >= deadline:
                     raise TimeoutError("no SPI8 END" if start is not None else
                                        "no SPI8 START: check firmware esp32s3_spi_eight, port and baud")
@@ -120,14 +133,18 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                     if got_nonce != nonce or seq != packets:
                         raise ValueError("session mismatch or missing/duplicate packet")
                     packets += 1
+                    last_packet_clock = clock()
                     if kind == 1:
                         if start is not None or len(payload) != START.size:
                             raise ValueError("invalid SPI8 START")
                         start, duration, *cs = START.unpack(payload)
-                        if tuple(cs) != CS or duration != DURATION_US:
+                        if tuple(cs) != CS or duration != duration_us:
                             raise ValueError("SPI8 config mismatch")
                         deadline = clock()+duration/1e6+8
-                        notify("DANG GHI 30 s" + (" + TIMING" if profile else "") + ". Giu ca tam node yen den khi bao SAVED.")
+                        notify(f"DANG GHI {seconds} s" + (" + TIMING" if profile else "") +
+                               (". Lam theo huong dan tung pha." if on_start else ". Giu ca tam node yen den khi bao SAVED."))
+                        if on_start:
+                            on_start(start)
                     elif kind == 2:
                         if metrics:
                             raise ValueError("SPI8 BATCH after profile summary")
@@ -136,9 +153,10 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                         base, count = BATCH.unpack_from(payload)
                         if not 1 <= count <= MAX_RECORDS or len(payload) != BATCH.size+count*RECORD.size:
                             raise ValueError("SPI8 batch size/count mismatch")
+                        accepted = []
                         for node, read_seq, delta, tick_bytes, *axes in RECORD.iter_unpack(payload[BATCH.size:]):
                             t = base+delta
-                            if (node >= len(CS) or not start <= t < start+DURATION_US or
+                            if (node >= len(CS) or not start <= t < start+duration_us or
                                     (last_read is not None and t < last_read)):
                                 raise ValueError("invalid node or read timestamp")
                             series = rows[node]
@@ -147,7 +165,11 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                             tick = int.from_bytes(tick_bytes, "little")
                             series.append((t, tick, axes))
                             last_read = t
-                            csv_out.writerow((node, CS[node], read_seq, t, tick, *axes))
+                            row = (node, CS[node], read_seq, t, tick, *axes)
+                            csv_out.writerow(row)
+                            accepted.append(row)
+                        if on_batch:
+                            on_batch(accepted)
                     elif kind == 4:
                         if not profile or start is None or len(payload) != PROFILE.size:
                             raise ValueError("unexpected SPI8 profile summary")
@@ -185,8 +207,12 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                 pass
         except (OSError, ValueError, serial_error) as exc:
             error = str(exc)
+            try:
+                serial.write(b"\nSTOP\n")
+            except (OSError, serial_error):
+                pass
 
-    node_results, gates = summarize(rows, end)
+    node_results, gates = summarize(rows, end, duration_us)
     gates["transport_integrity"] = error is None and start is not None and end is not None
     if profile:
         gates["profile_summary_complete"] = set(metrics) == PROFILE_KEYS
@@ -196,7 +222,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
     status = "complete" if all(gates.values()) else "failed"
     report = dict(status=status, error=error, protocol="SPI8 v1", baud=BAUD, packets=packets,
                   odr_config_hz=100, accel_range_g=4, gyro_range_dps=500,
-                  start_mcu_us=start, run_end=end, gates=gates, nodes=node_results,
+                  start_mcu_us=start, run_end=end, requested_seconds=seconds, gates=gates, nodes=node_results,
                   profiling_requested=profile, profile_window_us=profile_window,
                   timing={v["name"]: {k: value for k, value in v.items() if k != "name"}
                           for v in metrics.values()},
@@ -211,6 +237,8 @@ def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--port", required=True)
     args.add_argument("--out", type=Path, required=True)
+    args.add_argument("--seconds", type=int, choices=range(30,601), metavar="30..600", default=30,
+                      help=">30 requires esp32s3_spi_eight_session")
     args.add_argument("--profile", action="store_true", help="request firmware SPI/poll/UART timing")
     opts = args.parse_args()
     try:
@@ -223,7 +251,7 @@ def main():
         with serial.Serial(opts.port, BAUD, timeout=.15, write_timeout=2) as dev:
             time.sleep(2)
             dev.reset_input_buffer()
-            report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile)
+            report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile, seconds=opts.seconds)
     except OSError as exc:
         args.exit(1, f"Khong mo duoc cong/tep: {exc}\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))

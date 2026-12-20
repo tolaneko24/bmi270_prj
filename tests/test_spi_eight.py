@@ -55,18 +55,24 @@ class SPIEightTests(unittest.TestCase):
                         "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
                         "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
                         *objs, "-o", cls.program], check=True)
+        cls.extended = work/"spi_eight_session"
+        subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
+                        "-DTUNG_SPI8_EXTENDED=1",
+                        "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
+                        "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
+                        *objs, "-o", cls.extended], check=True)
         cls.normal = cls.run_firmware("normal")
 
     @classmethod
-    def run_firmware(cls, mode):
-        return subprocess.run([cls.program, mode], check=True, capture_output=True).stdout
+    def run_firmware(cls, mode, extended=False):
+        return subprocess.run([cls.extended if extended else cls.program, mode], check=True, capture_output=True).stdout
 
-    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False):
+    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False, seconds=30):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         out = Path(tmp.name)/"data"
         port = ByteSerial(self.normal if wire is None else wire)
-        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile)
+        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile, seconds=seconds)
         return report, out, port
 
     def test_distinct_device_data_and_30s_transport(self):
@@ -178,6 +184,32 @@ class SPIEightTests(unittest.TestCase):
         self.assertEqual(report["run_end"]["reason"], "tx_error")
         self.assertIsNone(report["start_mcu_us"])
         self.assertEqual(report["run_end"]["counts"], [0]*8)
+
+    def test_extended_60s_and_600s_preserve_wire_and_counts(self):
+        for seconds in (60,600):
+            with self.subTest(seconds=seconds):
+                report, _, port = self.run_capture(self.run_firmware(f"long{seconds}", extended=True),
+                                                    profile=seconds==60, seconds=seconds)
+                self.assertEqual(report["status"], "complete", report)
+                self.assertEqual(report["requested_seconds"], seconds)
+                self.assertTrue(all(95 <= r["observed_read_hz"] <= 105 for r in report["nodes"].values()))
+                self.assertTrue(all(0 < n < 65536 for n in report["run_end"]["counts"]))
+                self.assertTrue(port.command.endswith(f",{seconds}\n".encode()))
+
+    def test_old_firmware_rejects_long_duration_and_new_bounds(self):
+        self.assertEqual(self.run_firmware("long60"), b"")
+        self.assertEqual(self.run_firmware("invalid_duration", extended=True), b"")
+        report, _, _ = self.run_capture(self.normal, seconds=60)
+        self.assertEqual(report["status"], "failed")
+        self.assertIn("config mismatch", report["error"])
+
+    def test_count_limit_terminates_before_wrap(self):
+        # Inject count directly, so the deliberately short wire need not match its END count.
+        wire = self.run_firmware("count_limit", extended=True)
+        report, _, _ = self.run_capture(wire)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["run_end"]["reason"], "count_limit")
+        self.assertEqual(report["run_end"]["node"], 0)
 
     def test_existing_output_is_kept(self):
         _, path, _ = self.run_capture()

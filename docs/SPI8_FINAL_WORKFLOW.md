@@ -1,0 +1,85 @@
+# B5.3–B5.6 prepared workflow — code/host only (20/12)
+
+User explicitly requests prep ahead while assembling final harness, continue after
+local PASS without waiting, keep fallback/debug. Work in feat/b5-0-spi-one.
+[Tung_16](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md) is the operator runbook;
+[Tung_17](../Tung/Tung_17_Debug_va_backup_SPI8.md) the troubleshooting/rollback guide.
+The previous physical evidence remains B5.2.2 (TX buffer 30 s on breadboard).
+
+## Firmware
+
+Legacy env esp32s3_spi_eight remains selectable (same 30 s default; code common).
+New env esp32s3_spi_eight_session sets TUNG_SPI8_EXTENDED. Commands RUN8 or PROF8
+with eight-hex nonce and optional decimal seconds 30..600. No suffix = 30 s.
+S8 v1 START reports duration, existing BATCH/END formats/CRC unchanged.
+16-bit local read counts/sequence must never wrap: new END reason 8 count_limit
+halts if another sample would exceed 65535. At 600 s target 95–105 Hz fits.
+Sender keeps original SPI, config, checks, TX buffer, polling. Host rejects duration
+mismatch; missing valid packet >2 s after START ends capture; sends STOP best effort
+on errors/cancel. No STOP ACK/reconnect guarantee. No direct BMI heartbeat or
+automatic reconnection. A readback failure is still FAIL.
+
+## PC acquisition and stages
+
+capture_spi_eight.py remains raw recorder, plus requested_seconds, nearest-rank
+p95 gap; original 80–120 pilot gate preserved. spi8_workflow.py adds independent
+95–105, p95<=15 ms, max<=25 ms and zero counter repeat functional gates. Harness
+30 s (profile) only; 60 s static and 600 s endurance. User logs far-node DC voltage,
+not inferred from data. Identity per-node six-second moves, five-second central
+scoring windows, other seven still. Thresholds empirical functional gates.
+
+For demo/angle/shape require declared final measured layout (& 1 mm ruler resolution),
+orientation of each in-plane tangent axis, +Z up and flat alignment by physical
+fixture. Distances are along material, not wire. Continuous raw session: 5 s settle,
+fit 60 s, independent verify 60 s, settle5 s, motion. Mean fixed gyro bias once,
+no fit on verify. Stillness heuristics explicitly in static_stats; cannot prove
+no movement. EKF uses existing attitude_ekf.py (constrained MEKF six state);
+complementary P-only kp=2 and pure gyro integrated on same fixed bias/time.
+Alignment q_WB derived from initial tangent horizontal projection and declared
+fixture +X; q_SC in-plane mounting; exported orientation columns are **q_WC**
+(sensor mounting-frame to common world), not raw filter q_BS. No absolute yaw.
+Initial flat gate (Z>=.95g and |tangent.z|<=sin5°) only a check of declaration.
+Filters never reset inside session. CSV records post-fit orientations, gravity
+gate/reason. Group latest real samples at opportunities >=25 ms, waiting up to25 ms
+for read span<=5 ms, age<=50 ms. No interpolation/time remapping.
+Trapezoid integrator from curve_geometry, N0 anchored. Invalid groups empty points.
+Output rate uses full motion phase denominator, gap<=150ms operational guard;
+diagnostic 10ms never passes strict gate. These are observed MCU READ times, not
+sample/ADC sync. UI additionally rejects locally stale snapshots and shows no
+old curve while invalid. Bounded queue decouples raw reading and processing;
+overflow latches processing failure while preserving raw. GUI on main thread:
+counts distinct drawn frames, no calibrated read-to-render latency yet.
+Offline record-only/replay validates all raw hashes, binary decoding, CSV/report
+exact equivalence, and source mode/layout. No claim of live speed from replay.
+HTML offline viewer label status and shows both curves without fabricated truth.
+
+Angle/shape prompts supply time windows; independently measured references separate.
+Angle score uses mean Euler tilt per pose/node, signed error in common frame,
+RMSE/max across all 7 poses/8 nodes, baseline alongside. Shape means points during
+each hold, compare corresponding centers in declared frame, no fitted translation/
+rotation; report per-shape RMSE/max/endpoint. S09/S12 require separate independent
+measurements and 3 real remount trials. Three-dimensional pose qualitative.
+Reference tool stores declared uncertainty; must not substitute simulated data.
+summary refuses duplicate raw SHA within same mode/type, no inference of actual
+remounts or complete system acceptance. Source raw stays local; only evidence
+summaries/hashes to Git after review.
+
+## Gates and boundaries
+
+PASS is local to the mode, not certified accuracy. PENDING_REPLAY is raw-only.
+All actions on real final harness, extended ESP32 compilation/upload, source
+voltage, real eight-node identity/MEKF/curve, angle/reference, recovery, latency
+and repeatability are **not performed** until confirmed and audited. No MCU EKF
+port or performance claims; port is last after actual common-frame PC validation
+and explicit numerical parity/time/RAM budget. If not feasible before deadline,
+keep PC EKF demo and report future port. No magnetometer/phone/custom PCB required.
+
+## Backup
+
+Exact firmware baseline 67363466a1c9067c11ea4464d5f48af1c1e1d69d; separate worktree
+recipe. Pair env PROBE,ALL/individual for diagnosis. Legacy30 env selectable.
+Failure keeps raw/report. No force, no overwrites. See Tung_17 for commands.
+
+Host reproducibility: `python -m unittest discover -s tests -v`. Optional full
+generated 190s static fixture check: `python tools/check_spi8_workflow.py --out data/host_spi8_session_01`.
+The generated source and corrupt copy are **SYNTHETIC ONLY**, not physical evidence.
