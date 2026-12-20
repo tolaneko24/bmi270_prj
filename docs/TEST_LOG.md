@@ -1,5 +1,19 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 21/12 — prep single-enclosure mounting screen
+
+User is fabricating enclosures (headers downward), wants per-node evaluation
+before making others. Extended env MOUNT8 selects one final logical CS, no
+other sensor initialized/read; normal RUN8 resets all eight after a MOUNT8 in
+same boot. 30s single-node CRC/raw and score windows before/held/after.
+Runbook Tung_18; thresholds are functional engineering screening; reference
+plane and visual axis/retention remain operator checks. 
+Host: 176 tests PASS, 0 skipped; added 3 cross-language firmware/logger tests
+(selected only with seven absent, wrong node/bad init/legacy rejection, return to
+full8) and 5 numerical/decision tests (tilt, loaded/residual shift, noisy/missing
+window, unknown level/visual, transport). Single-node mock raw through scoring
+also checked; no physical hardware upload, angle calibration or box acceptance.
+
 ## 20/12 — B5.3–B5.6 software preparation ahead of harness
 
 User requested autonomous local PASS progression and backup, while physical

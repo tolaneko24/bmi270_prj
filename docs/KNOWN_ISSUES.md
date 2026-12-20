@@ -1,5 +1,11 @@
 # Lỗi và giới hạn hiện tại
 
+**21/12 — per-box mount screen limits:** SPI-016: gravity tilt combines sensor
+offset + base incline + mounting incline; cannot identify mechanical tilt uniquely
+or detect static yaw. High tilt prompts check of external reference/physical mount.
+Hand cable load not quantified; apparent shift may be whole box motion unless
+base confirmed fixed. Box height manual, no inference from IMU.
+
 **20/12 — extended workflow prepared:** 
 - SPI-011: protocol v1 counts uint16; session caps at600s and returns count_limit
   before overflow. 60/600s host tested; physical upload/long run pending.

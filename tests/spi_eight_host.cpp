@@ -92,6 +92,9 @@ int main(int argc,char** argv) {
     mode=argc>1?argv[1]:"normal";
     for (auto& chip:chips) chip.regs[0]=0x24;
     if (mode=="bad_chip") chips[6].regs[0]=0x42;
+    if (mode=="mount" || mode=="mount_bad_chip") {
+        for (int i=0;i<8;++i) if (i!=3 || mode=="mount_bad_chip") chips[i].regs[0]=0x42;
+    }
     setup();
     assert(Serial.baud==250000);
     assert(Serial.tx_buffer_size==(mode=="tx_buffer_rejected"?0:2048));
@@ -101,6 +104,8 @@ int main(int argc,char** argv) {
     if (mode=="long60") command+=",60";
     if (mode=="long600") command+=",600";
     if (mode=="invalid_duration") command+=",601";
+    if (mode=="mount" || mode=="mount_bad_chip" || mode=="mount_then_all") command="MOUNT8,3,1234abcd";
+    if (mode=="mount_bad_id") command="MOUNT8,8,1234abcd";
     command+="\n";
     for (char c:command) Serial.input.push_back(uint8_t(c));
     loop();
@@ -113,6 +118,21 @@ int main(int argc,char** argv) {
     while (running && clock_us<limit) loop();
     assert(!running && selected==-1);
     assertAllDeselected();
+#if defined(TUNG_SPI8_EXTENDED)
+    if (mode=="mount_then_all") {
+        assert(nodes[3].seq>0);
+        for (unsigned i=0;i<N;++i) if (i!=3) assert(nodes[i].seq==0);
+        // Run normal acquisition after mount in same boot. Discard first output
+        // only in the host fixture, not in the real firmware.
+        Serial.output.clear();
+        for (char c:std::string("RUN8,1234abcd\n")) Serial.input.push_back(uint8_t(c));
+        loop();
+        const uint64_t later=clock_us+32000000;
+        while (running && clock_us<later) loop();
+        assert(!running && selected==-1);
+        for (unsigned i=0;i<N;++i) assert(nodes[i].seq>0);
+    }
+#endif
     return fwrite(Serial.output.data(),1,Serial.output.size(),stdout)==Serial.output.size()?0:1;
 }
 

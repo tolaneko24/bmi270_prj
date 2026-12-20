@@ -107,3 +107,10 @@ Chỉ hướng dẫn không phải bằng chứng đã tách/gá/đo; chờ ản
 Sau lắp dải, dùng [Tung_16](Tung_16_Chay_tuan_tu_he_8_node.md) từ bài harness.
 Bản 30 s cũ vẫn tương thích; sau PASS mới nạp env session cho bài dài.
 Nếu lỗi xem [Tung_17](Tung_17_Debug_va_backup_SPI8.md).
+
+## Hộp fomex với đầu cắm phía dưới (21/12)
+Header dài hướng xuống; hai thanh đỡ cạnh PCB, giữ trục cố định, khoang dây dưới,
+rãnh ra ngang, có neo. Chiều cao hộp theo đầu cắm thực tế; chênh vài mm có thể
+chấp nhận, không tự quy định độ chính xác gia công. Độ nghiêng PCB so với đáy
+quan trọng hơn; dùng [Tung_18](Tung_18_Kiem_ga_tung_node.md) kiểm từng hộp trước
+harness. Không dùng gravity một tư thế để nhận sai lệch góc gá đã hiệu chuẩn.

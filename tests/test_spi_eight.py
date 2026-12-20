@@ -67,12 +67,12 @@ class SPIEightTests(unittest.TestCase):
     def run_firmware(cls, mode, extended=False):
         return subprocess.run([cls.extended if extended else cls.program, mode], check=True, capture_output=True).stdout
 
-    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False, seconds=30):
+    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False, seconds=30, mount_node=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         out = Path(tmp.name)/"data"
         port = ByteSerial(self.normal if wire is None else wire)
-        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile, seconds=seconds)
+        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile, seconds=seconds, mount_node=mount_node)
         return report, out, port
 
     def test_distinct_device_data_and_30s_transport(self):
@@ -210,6 +210,39 @@ class SPIEightTests(unittest.TestCase):
         self.assertEqual(report["status"], "failed")
         self.assertEqual(report["run_end"]["reason"], "count_limit")
         self.assertEqual(report["run_end"]["node"], 0)
+
+    def test_mount_reads_only_selected_node_even_with_seven_absent(self):
+        wire=self.run_firmware("mount",extended=True)
+        report,out,port=self.run_capture(wire,mount_node=3)
+        self.assertEqual(report["status"],"complete",report)
+        self.assertEqual(port.command,b"\nMOUNT8,3,1234abcd\n")
+        self.assertEqual(report["active_nodes"],[3])
+        self.assertTrue(report["gates"]["only_selected_node"])
+        self.assertGreater(report["run_end"]["counts"][3],2850)
+        self.assertTrue(all(n==0 for i,n in enumerate(report["run_end"]["counts"]) if i!=3))
+        from check_spi_mount import evaluate
+        from capture_spi_eight import CSV_FIELDS
+        with (out/"samples.csv").open(newline="") as f:
+            rows=[tuple(int(r[k]) for k in CSV_FIELDS) for r in csv.DictReader(f)]
+        self.assertEqual({r[0] for r in rows},{3})
+        score=evaluate(rows,report,3,True,True,True)
+        self.assertEqual(score["status"],"PASS",score)
+
+    def test_mount_rejects_wrong_node_bad_chip_and_old_firmware(self):
+        wire=self.run_firmware("mount",extended=True)
+        report,_,_=self.run_capture(wire,mount_node=2)
+        self.assertIn("mount node mismatch",report["error"])
+        self.assertEqual(report["status"],"failed")
+        bad,_,_=self.run_capture(self.run_firmware("mount_bad_chip",extended=True),mount_node=3)
+        self.assertEqual(bad["run_end"]["reason"],"init_failed")
+        self.assertEqual(bad["run_end"]["node"],3)
+        self.assertEqual(self.run_firmware("mount"),b"")
+        self.assertEqual(self.run_firmware("mount_bad_id",extended=True),b"")
+
+    def test_normal_acquisition_reselects_all_after_mount(self):
+        report,_,_=self.run_capture(self.run_firmware("mount_then_all",extended=True))
+        self.assertEqual(report["status"],"complete",report)
+        self.assertTrue(all(n>0 for n in report["run_end"]["counts"]))
 
     def test_existing_output_is_kept(self):
         _, path, _ = self.run_capture()

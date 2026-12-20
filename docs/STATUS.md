@@ -1,5 +1,12 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**21/12 — code/host, tiền kiểm từng hộp (trước B5.3):**
+[Tung_18](../Tung/Tung_18_Kiem_ga_tung_node.md) / [SPI8_MOUNT_SCREEN](SPI8_MOUNT_SCREEN.md).
+MOUNT8 selects one real CS; verify transport, near-horizontal apparent tilt
+and change while holding/releasing cable; operator confirms level plane,
+base fixed and visual axes/retention. No firmware upload or finished-box
+measurement confirmed. Individual PASS != final harness S06/S09/S12.
+
 ## 20/12 — B5.3–B5.6 prepared, no new physical measurement
 
 **CODE/HOST:** [runbook](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md),

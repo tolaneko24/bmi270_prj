@@ -6,6 +6,11 @@ không phải chờ agent. Nếu FAIL: giữ nguyên bộ file, xem
 [Tung_17 — debug và backup](Tung_17_Debug_va_backup_SPI8.md).
 PASS ở đây là gate kỹ thuật của từng phép kiểm, không đồng nghĩa nghiệm thu cả đồ án.
 
+**21/12:** Khi còn đang gia công từng hộp, làm trước
+[Tung_18 — kiểm gá từng node](Tung_18_Kiem_ga_tung_node.md).
+Nếu đã nạp session mới từ Tung_18 thì dùng tiếp cho harness và các bài dài;
+không cần upload lần nữa.
+
 ## 0. Chuẩn bị một lần
 Làm xong [đế, chống xoay, neo dây và cách đấu](Tung_15_Tach_node_va_kiem_day_cuoi.md).
 N0…N7 có CS lần lượt 4/8/6/7/15/16/17/18, MISO10 MOSI11 SCK12.

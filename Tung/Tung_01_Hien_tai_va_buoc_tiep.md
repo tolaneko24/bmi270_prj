@@ -1,5 +1,9 @@
 # Tung — hiện tại và bước tiếp (20/12)
 
+**21/12 bổ sung tiền kiểm thủ công:** [Tung_18](Tung_18_Kiem_ga_tung_node.md)
+cho từng hộp có đầu header hướng xuống. Chưa có lượt thật. Sau khi đủ tám hộp,
+chạy harness và các bước Tung_16. Dùng cùng session firmware.
+
 **Đã làm và kiểm:** 8 module SPI riêng, bốn cặp, probe tám CS, thu đồng thời
 tám node; TX buffer đã qua đối chiếu 24.038 mẫu/30s, nhịp98,97–101,54 lượt/s,
 gap lớn nhất13,297ms, CRC/seq đúng trên bo trắng.

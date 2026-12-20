@@ -1,5 +1,10 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**21/12:** per-box screening MOUNT8 + check_spi_mount.py prepared with host
+tests, no real enclosure measurements yet. Can describe functional assembly
+check on external flat reference/visual axes, not claim mount angle accuracy
+or actual boxes passed. See [technical procedure](SPI8_MOUNT_SCREEN.md).
+
 **20/12 — software ready for final harness, no new experiments:** code can be
 described as design/implementation: variable acquisition 30–600s, sequential
 identity & timing, same-session bias/MEKF+baseline, flat-fixture and measured

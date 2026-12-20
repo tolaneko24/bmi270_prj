@@ -1,5 +1,10 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**21/12 CODE/HOST ONLY:** one-node mounting screening prepared:
+MOUNT8, static before/held cable/after, thresholds and report.
+Real enclosure alignment, cable retention, height, reference and eight-node
+harness measurements remain pending. [Details](SPI8_MOUNT_SCREEN.md).
+
 **20/12 code/host only:** B5.3–B5.6 [prepared workflow](SPI8_FINAL_WORKFLOW.md),
 168 host tests and synthetic full-session replay. Can describe firmware protocol
 duration extension/overflow guard, bias/verify methodology, quaternion alignment,

@@ -1,5 +1,10 @@
 # Tung — ESP32-S3 / BMI270
 
+**Kiểm từng hộp fomex khi đang lắp:** [Tung_18 — lệnh kiểm gá 30s](Tung/Tung_18_Kiem_ga_tung_node.md).
+Nạp session mới một lần, chọn đúng CS theo node, không cần nối đủ tám.
+Chương trình phân biệt lỗi đọc, độ ổn định khi kéo dây và nghiêng biểu kiến.
+Code/host đã chuẩn bị; chờ file node thật.
+
 **Chạy tiếp từ dây/gá cuối:** [Tung_16 — toàn bộ lệnh tuần tự](Tung/Tung_16_Chay_tuan_tu_he_8_node.md)
 · [Tung_17 — debug và backup](Tung/Tung_17_Debug_va_backup_SPI8.md).
 Đã chuẩn bị env esp32s3_spi_eight_session cho 30–600 s và spi8_workflow.py cho

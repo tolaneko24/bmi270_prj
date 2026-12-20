@@ -1,5 +1,10 @@
 # Lộ trình hiện hành — từ 8 module SPI đến demo có tham chiếu
 
+**21/12:** new per-box screening step [Tung_18](../Tung/Tung_18_Kiem_ga_tung_node.md)
+during enclosure assembly, before harness30. No added mandatory re-tests of
+historical bench runs. PASS per box allows next one, needs real hardware
+evidence. Use same session firmware for subsequent full eight acquisition.
+
 **20/12 — executable path now prepared:** [Tung_16](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md)
 from harness30 → session upload → static60 → isolated identity → 10min → actual
 layout → bias+MEKF live demo (3 restart trials) → independent angle/shape and

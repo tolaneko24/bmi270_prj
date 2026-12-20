@@ -277,3 +277,12 @@ giá thấp nhất của listing nhiều biến thể làm giá đúng của 28 
 Đọc tiếp: [kiểm SPI 1 → 2 → 8](NEXT_SPI_CHECKLIST.md).
 Xem [lộ trình](ROADMAP_2026_12.md) và [nguồn/ý nghĩa tham số](VALIDATION_REFERENCE_POLICY.md).
 Kích thước vật tư/gá là đề xuất thiết kế, không được gắn nhãn chuẩn IEEE.
+
+### 21/12 — foam enclosure details and per-module screening
+User soldered straight male header with long pins downward. Support PCB edges
+with two raised fomex rails, leave clearance for female Dupont bodies and a
+gentle bend underneath, side exit notch and cable strain relief on the base.
+Same nominal height/size, allow small manual fabrication deviations; verify
+actual distances, height and plane mechanically. No exact height requirement
+inferred from illustration. Check each finished box with Tung_18 before
+complete harness. No confirmed assembled height or test data received yet.

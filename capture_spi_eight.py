@@ -61,7 +61,7 @@ class Decoder:
                 self.buffer.append(value)
 
 
-def summarize(rows, end, duration_us=DURATION_US):
+def summarize(rows, end, duration_us=DURATION_US, mount_node=None):
     results = {}
     for node, samples in enumerate(rows):
         count = len(samples)
@@ -82,19 +82,24 @@ def summarize(rows, end, duration_us=DURATION_US):
             "zero_sensor_counter_deltas": ticks.count(0),
             "saturated_rows": rails, "mean_accel_norm_g": sum(norms)/count if count else None,
         }
+    selected = list(results.values()) if mount_node is None else [results[f"N{mount_node}"]]
     gates = {
         "end_reason_duration": bool(end and end["reason"] == "duration"),
         ("reported_duration_at_least_30s" if duration_us == DURATION_US else "reported_duration_at_least_requested"): bool(end and end["duration_us"] >= duration_us),
         "all_counts_match": bool(end and end["counts"] == [len(s) for s in rows]),
-        "all_spans_at_least_95_percent": all(r["span_s"] >= .95 * duration_us / 1e6 for r in results.values()),
-        "all_read_rates_80_to_120_hz": all(80 <= (r["observed_read_hz"] or 0) <= 120 for r in results.values()),
+        "all_spans_at_least_95_percent": all(r["span_s"] >= .95 * duration_us / 1e6 for r in selected),
+        "all_read_rates_80_to_120_hz": all(80 <= (r["observed_read_hz"] or 0) <= 120 for r in selected),
         "no_saturated_rows": all(r["saturated_rows"] == 0 for r in results.values()),
     }
+    if mount_node is not None:
+        gates["only_selected_node"] = all(not records for i, records in enumerate(rows) if i != mount_node)
     return results, gates
 
 
 def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error=OSError,
-            profile=False, seconds=30, on_start=None, on_batch=None, stop_event=None):
+            profile=False, seconds=30, on_start=None, on_batch=None, stop_event=None, mount_node=None):
+    if mount_node is not None and (type(mount_node) is not int or mount_node not in range(8) or profile or seconds != 30):
+        raise ValueError("mount_node must be 0..7, 30 s, no profile")
     if type(seconds) is not int or not 30 <= seconds <= 600:
         raise ValueError("seconds must be integer 30..600")
     duration_us = seconds * 1_000_000
@@ -113,10 +118,13 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
         try:
             suffix = "" if seconds == 30 else f",{seconds}"
             command = f"\n{'PROF8' if profile else 'RUN8'},{nonce:08x}{suffix}\n".encode("ascii")
+            if mount_node is not None:
+                command = f"\nMOUNT8,{mount_node},{nonce:08x}\n".encode("ascii")
             if serial.write(command) != len(command):
                 raise OSError("short UART command write")
             deadline = clock()+20
-            notify("DANG KHOI TAO N0..N7. Dat bo nam yen.")
+            notify("DANG KHOI TAO N0..N7. Dat bo nam yen." if mount_node is None else
+                   f"DANG KHOI TAO N{mount_node}, CS GPIO{CS[mount_node]}.")
             while end is None:
                 if stop_event is not None and stop_event.is_set():
                     raise KeyboardInterrupt
@@ -124,7 +132,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                     raise TimeoutError("no SPI8 END: no valid packet for >2 s")
                 if clock() >= deadline:
                     raise TimeoutError("no SPI8 END" if start is not None else
-                                       "no SPI8 START: check firmware esp32s3_spi_eight, port and baud")
+                                       "no SPI8 START: check firmware (esp32s3_spi_eight_session for MOUNT8), port and baud")
                 chunk = serial.read(min(4096, max(1, serial.in_waiting)))
                 raw.write(chunk)
                 for kind, got_nonce, seq, payload in decoder.feed(chunk):
@@ -159,6 +167,8 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                             if (node >= len(CS) or not start <= t < start+duration_us or
                                     (last_read is not None and t < last_read)):
                                 raise ValueError("invalid node or read timestamp")
+                            if mount_node is not None and node != mount_node:
+                                raise ValueError(f"mount node mismatch: expected N{mount_node}, got N{node}")
                             series = rows[node]
                             if read_seq != len(series)+1 or (series and t <= series[-1][0]):
                                 raise ValueError(f"N{node}: invalid sequence or nonincreasing read timestamp")
@@ -212,7 +222,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
             except (OSError, serial_error):
                 pass
 
-    node_results, gates = summarize(rows, end, duration_us)
+    node_results, gates = summarize(rows, end, duration_us, mount_node)
     gates["transport_integrity"] = error is None and start is not None and end is not None
     if profile:
         gates["profile_summary_complete"] = set(metrics) == PROFILE_KEYS
@@ -229,6 +239,9 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                   interpretation=("Bench transport QC. 80–120 Hz and time-span gates are pilot criteria. "
                                   "MCU read times and local counters do not establish ADC completeness, "
                                   "synchronization, angle accuracy, or power stability."))
+    if mount_node is not None:
+        report.update(mount_node=mount_node, active_nodes=[mount_node],
+                      interpretation="Single-node mounting screening transport; other nodes intentionally not sampled. Not an eight-node transport acceptance.")
     (out/"report.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
     return report
 

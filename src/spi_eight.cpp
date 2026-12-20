@@ -13,8 +13,10 @@ constexpr unsigned N=8, MAX_RECORDS=16, RECORD_BYTES=20;
 constexpr uint32_t BAUD=250000, SPI_HZ=1000000, DURATION_US=30000000;
 #if defined(TUNG_SPI8_EXTENDED)
 uint32_t run_duration_us=DURATION_US;
+uint8_t active_mask=0xff;
 #else
 constexpr uint32_t run_duration_us=DURATION_US;
+constexpr uint8_t active_mask=0xff;
 #endif
 constexpr uint64_t FLUSH_US=10000, NO_DATA_US=500000;
 constexpr uint8_t ALL_NODES=255;
@@ -66,6 +68,7 @@ bool checkConfig(Node& n) {
     uint8_t chip=255,status=255,err=255;
     return tung_bmi270::readback(n.dev,chip,status,err);
 }
+bool active(unsigned i) { return (active_mask & (1u<<i))!=0; }
 bool initialize(unsigned i) {
     auto& n=nodes[i];
     n=Node{};
@@ -172,7 +175,7 @@ void begin(uint32_t nonce,bool with_profile) {
     const uint8_t zero=0;
     Serial.write(&zero,1);
     for (unsigned i=0;i<N;++i) {
-        if (!initialize(i)) { finish(INIT,i,0); return; }
+        if (active(i) && !initialize(i)) { finish(INIT,i,0); return; }
     }
     start=now();
     uint8_t payload[12+N];
@@ -184,6 +187,17 @@ void begin(uint32_t nonce,bool with_profile) {
     if (!send(START,payload,pos)) { finish(TX_ERROR,ALL_NODES,0); return; }
     running=true;
     collecting=profiling;
+}
+
+bool parseNonce(const char* chars,unsigned first,unsigned end,uint32_t& nonce) {
+    nonce=0;
+    for (unsigned i=first;i<end;++i) {
+        const char h=chars[i];
+        if (h>='0' && h<='9') nonce=(nonce<<4)|(h-'0');
+        else if (h>='a' && h<='f') nonce=(nonce<<4)|(h-'a'+10);
+        else return false;
+    }
+    return true;
 }
 
 void commands() {
@@ -211,6 +225,20 @@ void commands() {
             if (len==4 && memcmp(chars,"STOP",4)==0) finish(STOP,ALL_NODES,now()-start);
             continue;
         }
+#if defined(TUNG_SPI8_EXTENDED)
+        // Single selected logical node using its final CS. Other CS pins stay HIGH.
+        // The raw wire format is unchanged; only N<id> records may appear.
+        if (len==17 && memcmp(chars,"MOUNT8,",7)==0 &&
+                chars[7]>='0' && chars[7]<='7' && chars[8]==',') {
+            uint32_t nonce=0;
+            if (parseNonce(chars,9,17,nonce)) {
+                run_duration_us=DURATION_US;
+                active_mask=uint8_t(1u<<(chars[7]-'0'));
+                begin(nonce,false);
+            }
+            continue;
+        }
+#endif
         const bool profile=len>=14 && memcmp(chars,"PROF8,",6)==0;
         if (!profile && (len<13 || memcmp(chars,"RUN8,",5)!=0)) continue;
         const unsigned nonce_end=profile?14:13;
@@ -230,15 +258,9 @@ void commands() {
         if (len!=nonce_end) continue;
 #endif
         uint32_t nonce=0;
-        bool valid=true;
-        for (unsigned i=profile?6:5;i<nonce_end;++i) {
-            const char h=chars[i];
-            if (h>='0' && h<='9') nonce=(nonce<<4)|(h-'0');
-            else if (h>='a' && h<='f') nonce=(nonce<<4)|(h-'a'+10);
-            else { valid=false; break; }
-        }
-        if (valid) {
+        if (parseNonce(chars,profile?6:5,nonce_end,nonce)) {
 #if defined(TUNG_SPI8_EXTENDED)
+            active_mask=0xff; // a subsequent normal run must read all eight again
             run_duration_us=seconds*1000000;
 #endif
             begin(nonce,profile);
@@ -309,11 +331,13 @@ void loop() {
         const uint64_t elapsed=now()-start;
         if (elapsed>=run_duration_us) {
             for (unsigned i=0;i<N;++i) {
-                if (!checkConfig(nodes[i])) { finish(READBACK,i,elapsed); return; }
+                if (active(i) && !checkConfig(nodes[i])) { finish(READBACK,i,elapsed); return; }
             }
             finish(DURATION,ALL_NODES,elapsed);
         } else {
-            { Scope timer(scan_time); for (unsigned i=0;i<N && sample(i);++i) {} }
+            { Scope timer(scan_time); for (unsigned i=0;i<N;++i) {
+                if (active(i) && !sample(i)) break;
+            } }
             if (running && used && now()-base_us>=FLUSH_US && !flushBatch()) {
                 finish(TX_ERROR,ALL_NODES,now()-start);
             }

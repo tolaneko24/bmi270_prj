@@ -70,3 +70,13 @@ User muốn chuẩn bị các phần sau khi đang làm dây/gá. Đã có chu�
 và debug/backup Tung_17. PASS từng bài, đúng thao tác thì đi tiếp; chỉ cần liên
 hệ debug khi FAIL hoặc cần mốc ngoài chưa rõ. Giữ raw, report; agent audit và
 ghi kết quả vào Git sau khi nhận. Code/host PASS không là kết quả vật lý.
+
+## 21/12 — Hộp fomex và kiểm từng node
+Header dài cắm xuống dưới: kê hai mép PCB, để khoang dưới cho Dupont, dây thoát
+ra ngang và neo ở đế; không cấn đầu cắm hoặc tạo nghiêng do dây. Hộp chênh vài mm
+có thể chấp nhận cho demo nếu gá chắc, đo lại tâm; module bị nghiêng/xoay ảnh
+hưởng trực tiếp hướng tiếp tuyến. Mục tiêu sàng lọc 1–2° là đề xuất kỹ thuật,
+không là chuẩn. MOUNT8 + check_spi_mount.py kiểm 30s, đo nghiêng biểu kiến và
+thay đổi hướng khi giữ/thả dây. Cao hơn 2° cần xác minh mặt ngang, offset
+accelerometer và gá; không tự suy phải làm lại cả hộp. Gravity tĩnh không đo yaw,
+không suy độ cao. Xem [Tung_18](../Tung_18_Kiem_ga_tung_node.md).

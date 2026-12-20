@@ -1,5 +1,13 @@
 # Làm việc trong dự án Tung
 
+**21/12 — user wants screen each foam enclosure immediately:** use
+[Tung_18](Tung/Tung_18_Kiem_ga_tung_node.md), [technical description](docs/SPI8_MOUNT_SCREEN.md).
+MOUNT8 in extended session firmware selects one actual CS; all other CS HIGH.
+30s before/loaded/after, explicit physical-reference/retention confirmations.
+This precedes harness30 in Tung_16; one case PASS permits next box. Apparent tilt
+includes accel offset/plane slope; don't order rebuild just from a high raw tilt.
+No angle/height/yaw accuracy claim. No real finished-box results yet.
+
 **20/12 — current operator handoff:** user wants all following software prepared while
 assembling, with local PASS allowed to proceed without waiting. Read
 [Tung_16](Tung/Tung_16_Chay_tuan_tu_he_8_node.md) and [Tung_17](Tung/Tung_17_Debug_va_backup_SPI8.md);

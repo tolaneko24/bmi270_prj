@@ -1,5 +1,9 @@
 # Tung — đọc từ đây
 
+**Đang làm hộp fomex:** [Tung_18 — kiểm từng node đã dán, 30 giây](Tung_18_Kiem_ga_tung_node.md).
+Chọn đúng node; kiểm gá và dây trước khi nhân đủ 8. PASS thì chuyển hộp kế;
+nghiêng cao cần xác minh cơ khí trước khi chỉnh. Sau lắp đủ tiếp tục Tung_16.
+
 **Điểm tiếp tục 20/12:** [Tung_16 — chạy tuần tự đến demo và đo mốc ngoài](Tung_16_Chay_tuan_tu_he_8_node.md).
 Mã mới đã chuẩn bị; làm xong dây/gá [Tung_15](Tung_15_Tach_node_va_kiem_day_cuoi.md) rồi chạy.
 PASS mỗi bài thì tự đi tiếp, FAIL xem [Tung_17 — debug và backup](Tung_17_Debug_va_backup_SPI8.md).
