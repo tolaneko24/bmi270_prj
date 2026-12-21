@@ -1,5 +1,10 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**21/12 USER-REPORTED (partial):** one post-solder screen reports both static
+windows PASS and six axis-response gates True. No node label, overall verdict,
+raw files or hashes received. Do not report overall or 8-node PASS; no angle truth.
+See TEST_LOG. Actual eight-node reviewed evidence remains B5.2.2.
+
 **21/12 CODE/HOST ONLY:** one-node mounting screening prepared:
 MOUNT8, static before/held cable/after, thresholds and report.
 Real enclosure alignment, cable retention, height, reference and eight-node

@@ -1,5 +1,18 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 21/12 — log điện sau hàn do người dùng cung cấp (chưa audit)
+
+Node, thư mục và firmware hash chưa rõ. Lượt đầu before 178,09° tĩnh PASS,
+after 178,44° tĩnh FAIL; người dùng hỏi về rung tay. Lượt mới: `ĐÃ LƯU RAW; đã đóng COM.`
+- Before: 179,36°, tĩnh PASS.
+- After: 179,55°, tĩnh PASS.
+- ACC X/Y/Z: [True, True, True]; GYRO X/Y/Z: [True, True, True].
+
+Các gate tĩnh/phản hồi được báo đạt. Chưa có dòng KẾT QUẢ, raw/report để xác nhận
+transport, verdict tổng và định danh node. 180° gần hướng −Z lên; điện-only không
+chấm góc nghiêng. Chưa nhận tám kết quả, chưa kiểm gá, chưa nghiệm thu góc.
+Lưu file gốc và gửi báo cáo theo node; nếu kết quả tổng PASS, chuyển module tiếp theo.
+
 **21/12 — post-solder electrical check:** reused MOUNT8, added host-only
 `--electrical-only` in check_spi_mount.py. Focused 8 tests PASS (5 existing
 mount, 3 added electrical), including insufficient rotation/one missing gyro

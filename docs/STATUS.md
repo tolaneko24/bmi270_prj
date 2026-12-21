@@ -1,5 +1,13 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**21/12 — USER-REPORTED, kiểm điện sau hàn:** một lượt không rõ node có before
+179,36°/tĩnh PASS, after 179,55°/tĩnh PASS, cả 3 ACC và 3 GYRO phản hồi True;
+script báo đã lưu raw/đóng COM. Lượt trước after tĩnh FAIL. Chưa nhận dòng `KẾT QUẢ`,
+raw/report, tên node hoặc hash: chưa chốt PASS transport/tổng hay hoàn thành 8/8.
+Hướng cảm biến gần −Z lên; độ lệch biểu kiến so với −Z khoảng 0,64°/0,45°.
+Không suy ra độ nghiêng gá. Nếu lắp −Z lên, cần hỗ trợ hướng gá đó trước bài cơ khí/layout
+(hiện mặc định +Z lên). Tiếp tục sàng lọc điện từng node khi kết quả tổng PASS.
+
 **21/12 — post-solder electrical screen prepared:** user intends long
 headers UP instead of down. New --electrical-only mode on existing session
 firmware checks transport, static behavior, response of all six axes, writes

@@ -1,5 +1,12 @@
 # Lỗi và giới hạn hiện tại
 
+**21/12 — SPI-017 (orientation):** user reports apparent tilt near 180° in
+post-solder electrical screening. Electrical-only gates do not depend on +Z up.
+Mechanical mount evaluate and layout v1 currently assume sensor +Z up. If the
+final mounting has −Z up, declare signed mounting normal plus tangent and implement/
+verify proper rotations before using those scores. No blanket inversion of three
+axes. Do not classify a −Z-up board as defective for this orientation alone.
+
 **21/12 — per-box mount screen limits:** SPI-016: gravity tilt combines sensor
 offset + base incline + mounting incline; cannot identify mechanical tilt uniquely
 or detect static yaw. High tilt prompts check of external reference/physical mount.

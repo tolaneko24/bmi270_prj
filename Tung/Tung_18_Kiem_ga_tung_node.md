@@ -1,5 +1,12 @@
 # Tung — kiểm hộp fomex ngay khi làm xong từng node (21/12/2026)
 
+**Kết quả bạn gửi 21/12:** trước/sau đều tĩnh PASS, cả sáu trục True.
+Góc biểu kiến 179,36° và 179,55° phù hợp PCB gần úp (−Z hướng lên), không
+phải sai số góc 179°. Nhìn dòng cuối `KẾT QUẢ: PASS` để quyết định chuyển node;
+chưa xác nhận kết quả tổng và tên node của lượt này. Giữ file theo đúng node.
+Nếu bạn thực sự gá −Z lên, báo hướng đó trước bài cơ khí/layout: phần chấm gá
+hiện giả định +Z lên; cần cập nhật phép đổi hệ trục nếu giữ cách gá này.
+
 **21/12 — cập nhật:** bạn quyết định hàn lại header dài hướng lên trên cho dễ làm gá.
 Các mô tả header hướng xuống bên dưới giữ như phương án cũ. Sau hàn từng module,
 kiểm mối hàn/không chập khi đã tắt nguồn, trước khi dán hộp. Dùng cùng firmware

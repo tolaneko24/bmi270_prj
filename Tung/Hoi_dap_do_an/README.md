@@ -86,3 +86,14 @@ Trước khi dán hộp, kiểm SPI, tĩnh và phản ứng accel/gyro 6 trục 
 check_spi_mount.py --electrical-only. ESP32 vẫn dùng MOUNT8 session, chọn đúng
 CS. Chỉ PASS sàng lọc chức năng; không suy đã hiệu chuẩn hoặc chắc chắn không
 có lỗi tiềm ẩn. Lưu electrical_report.json cùng raw. Xem Tung_18.
+
+## Lật PCB và tĩnh FAIL khi kiểm sau hàn
+
+Hàn đổi hướng header không đổi trục cảm biến; lật PCB 180° quanh X thì Y/Z đổi
+dấu, X giữ nguyên (quanh Y thì X/Z đổi dấu). Góc biểu kiến gần 180° khi −Z lên
+không phải lỗi điện. Electrical-only dùng độ lớn/phản hồi, không chấm +Z up;
+kiểm cơ khí và layout hiện giả định +Z lên, cần xử lý hướng gá cuối nếu đổi.
+Khi giữ bằng tay, rung nhỏ có thể khiến RETEST_STATIC. Đặt module trên bàn
+trong hai cửa sổ tĩnh, xoay trong pha chuyển động; tĩnh FAIL không tự chứng minh
+hư hỏng. Cả sáu trục True xác nhận có phản hồi theo gate; xem KẾT QUẢ tổng để
+quyết định chuyển node.

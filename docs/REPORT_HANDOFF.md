@@ -1,5 +1,10 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**21/12 — log người dùng, chưa audit:** một lượt kiểm điện sau hàn, hai cửa sổ
+tĩnh PASS và phản hồi cả sáu trục True, chưa rõ node/verdict tổng/raw. Không ghi
+sàng lọc đủ 8 hoặc độ đúng góc. Xem TEST_LOG. Hướng gần −Z lên; nếu là hướng gá
+cuối, cần khai báo phép quay gá đúng trước cơ khí/dựng đường cong.
+
 **21/12:** user plans resolder header upward; added electrical-only
 post-solder screening code/host checks, no new real acceptance. Do not claim
 rework complete or passed until actual results. See Tung_18.
