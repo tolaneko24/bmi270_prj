@@ -1,5 +1,11 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
+**21/12 change proposed by user:** re-solder male header with long
+pins upward for easier enclosure fabrication, superseding downward layout
+proposal. Project should verify each board electrically after rework, before
+glue/mount (Tung_18 --electrical-only). Still keep clearance, same orientation,
+strain relief. No confirmed completion or measurement.
+
 **Đề xuất cắt thử mới:** nếu khoảng tâm 6,5 cm, dùng 10 cm dây giữa hai node
 liền kề (bảy đoạn khoảng 70 cm đường dây, chưa tính ESP32–N0). Thử một khoảng
 và uốn trước khi nhân bảy; chưa có kích thước/gá hoặc phép đo trên dây này.

@@ -1,5 +1,10 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+**21/12 — post-solder electrical check:** reused MOUNT8, added host-only
+`--electrical-only` in check_spi_mount.py. Focused 8 tests PASS (5 existing
+mount, 3 added electrical), including insufficient rotation/one missing gyro
+axis, bad static or failed transport. No firmware change or upload; physical data pending.
+
 ## 21/12 — prep single-enclosure mounting screen
 
 User is fabricating enclosures (headers downward), wants per-node evaluation

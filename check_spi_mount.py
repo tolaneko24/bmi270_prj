@@ -80,6 +80,64 @@ def window_stats(rows, start, interval):
                 stillness_gate=still)
 
 
+def transport_gates(rows, raw, node):
+    n=raw.get("nodes",{}).get(f"N{node}",{})
+    return dict(raw_complete=raw.get("status")=="complete" and raw.get("mount_node")==node,
+        rate_95_to_105=95<=(n.get("observed_read_hz") or 0)<=105,
+        p95_gap_le_15ms=n.get("p95_read_gap_ms") is not None and n["p95_read_gap_ms"]<=15,
+        max_gap_le_25ms=n.get("max_read_gap_ms") is not None and n["max_read_gap_ms"]<=25,
+        counter_no_repeat=n.get("zero_sensor_counter_deltas")==0,
+        no_rails=n.get("saturated_rows")==0,
+        rows_match=len(rows)==n.get("records") and all(r[0]==node and r[1]==CS[node] for r in rows))
+
+
+
+def electrical_cue(t):
+    if t<5: return "Đặt module mặt +Z hướng lên, giữ yên."
+    if t<12: return "Đo tĩnh — không chạm module."
+    if t<16: return "Nghiêng gần 45–90° quanh X, nhẹ nhàng, không giật dây."
+    if t<20: return "Nghiêng gần 45–90° quanh Y."
+    if t<25: return "Quay chậm quanh Z rồi đặt module nằm yên."
+    return "Giữ yên tới khi lưu xong."
+
+
+def evaluate_electrical(rows, raw, node):
+    """Screen communication, static behavior and six-axis response after soldering."""
+    gates=transport_gates(rows,raw,node)
+    result=dict(schema="tung.spi8.post_solder_screen.v1",node=node,cs_gpio=CS[node],
+                transport_gates=gates,
+                interpretation="Functional screening on one node. No calibrated angle, bias or mounting acceptance.")
+    if not all(gates.values()):
+        result.update(status="FAIL_TRANSPORT",action="Kiểm lại nguồn, mối hàn, chạm chân, dây và CS.",
+                      raw_error=raw.get("error"),run_end=raw.get("run_end"))
+        return result
+    start=raw["start_mcu_us"]
+    # Independent static windows before/after moving all three axes.
+    static={"before":window_stats(rows,start,(5,12)),"after":window_stats(rows,start,(26,30))}
+    result["windows"]=static
+    if not all(v["stillness_gate"] for v in static.values()):
+        result.update(status="RETEST_STATIC",action="Kiểm hai đoạn giữ yên; nếu đã giữ yên thật mà vẫn lỗi, kiểm lại cảm biến.")
+        return result
+    motion=[row for row in rows if 12<=(row[3]-start)/1e6<25]
+    if len(motion)<1100:
+        result.update(status="RETEST_MOTION",action="Thiếu mẫu trong pha chuyển động; thực hiện lại.")
+        return result
+    acc_span=[(max(row[5+i] for row in motion)-min(row[5+i] for row in motion))/8192. for i in range(3)]
+    bias=static["before"]["gyro_mean_dps"]
+    gyro_peak=[max(abs(row[8+i]/65.536-bias[i]) for row in motion) for i in range(3)]
+    gyro_active=[sum(abs(row[8+i]/65.536-bias[i])>5 for row in motion) for i in range(3)]
+    response=dict(accel_span_g=acc_span,gyro_peak_dps=gyro_peak,gyro_active_samples=gyro_active,
+                  accel_axes_responded=[v>=.1 for v in acc_span],
+                  gyro_axes_responded=[p>=10 and n>=20 for p,n in zip(gyro_peak,gyro_active)])
+    result["motion_response"]=response
+    result["motion_thresholds"]=dict(accel_span_g=.1,gyro_peak_dps=10,gyro_active_above_dps=5,gyro_active_min_samples=20)
+    if not all(response["accel_axes_responded"]+response["gyro_axes_responded"]):
+        result.update(status="RETEST_MOTION",action="Chưa đủ đáp ứng cả sáu trục. Xoay/nghiêng đủ X, Y, Z rồi thử lại; chưa kết luận hỏng.")
+    else:
+        result.update(status="PASS",action="Đọc SPI/tĩnh/đáp ứng sáu trục đạt sàng lọc sau hàn. Có thể làm gá node.")
+    return result
+
+
 def evaluate(rows, raw, node, level_confirmed, base_fixed, axis_aligned):
     """Use raw-approved windows, with different decisions for electrical vs mechanical issues."""
     result=dict(schema="tung.spi8.mount_screen.v1",node=node,cs_gpio=CS[node],
@@ -91,14 +149,7 @@ def evaluate(rows, raw, node, level_confirmed, base_fixed, axis_aligned):
                 interpretation=("Functional mounting screening; gravity tilt includes accelerometer offset "
                     "and reference slope. Static yaw cannot be measured. Hand cable load not quantified. "
                     "No mechanical angle calibration or eight-node acceptance."))
-    n=raw.get("nodes",{}).get(f"N{node}",{})
-    transport=dict(raw_complete=raw.get("status")=="complete" and raw.get("mount_node")==node,
-        rate_95_to_105=95<=(n.get("observed_read_hz") or 0)<=105,
-        p95_gap_le_15ms=n.get("p95_read_gap_ms") is not None and n["p95_read_gap_ms"]<=15,
-        max_gap_le_25ms=n.get("max_read_gap_ms") is not None and n["max_read_gap_ms"]<=25,
-        counter_no_repeat=n.get("zero_sensor_counter_deltas")==0,
-        no_rails=n.get("saturated_rows")==0,
-        rows_match=len(rows)==n.get("records") and all(r[0]==node and r[1]==CS[node] for r in rows))
+    transport=transport_gates(rows,raw,node)
     result["transport_gates"]=transport
     if not all(transport.values()):
         result.update(status="FAIL_TRANSPORT",action="Kiểm nguồn/CS/dây/COM và firmware; chưa kết luận hộp cần làm lại.",
@@ -148,14 +199,18 @@ def main():
     p.add_argument("--node",type=int,choices=range(8),required=True)
     p.add_argument("--out",required=True,type=Path)
     p.add_argument("--height-mm",type=float,help="Optional measured base contact plane to PCB upper face")
+    p.add_argument("--electrical-only",action="store_true",help="30 s post-solder electrical and six-axis response check")
     a=p.parse_args()
     if a.out.exists():p.error("Thư mục đã tồn tại; dùng _02, _03... để giữ raw")
     if a.height_mm is not None and (not math.isfinite(a.height_mm) or a.height_mm<=0):p.error("Chiều cao thực đo phải dương và hữu hạn")
     print(f"N{a.node} — GPIO{CS[a.node]}; MISO10/MOSI11/SCK12. Đặt mặt +Z sensor lên trên.")
-    print("Kiểm mặt phẳng ngang độc lập (thước thủy/công cụ level đã kiểm); không dùng chính IMU làm chuẩn.")
+    describe=electrical_cue if a.electrical_only else cue
+    level=False
     try:
-        level=input("Đã kiểm bề mặt ngang? Gõ YES nếu có, ENTER nếu chưa: ").strip().upper()=="YES"
-        input("Sẵn sàng? Đặt hộp và dây yên. Nhấn Enter bắt đầu; theo các nhắc thao tác 30 s.")
+        if not a.electrical_only:
+            print("Kiểm mặt phẳng ngang độc lập (thước thủy/công cụ level đã kiểm); không dùng chính IMU làm chuẩn.")
+            level=input("Đã kiểm bề mặt ngang? Gõ YES nếu có, ENTER nếu chưa: ").strip().upper()=="YES"
+        input("Sẵn sàng? Đặt module và dây yên. Enter để bắt đầu 30 s.")
     except (KeyboardInterrupt,EOFError):
         return 1
     rows=[]
@@ -164,12 +219,12 @@ def main():
     def on_start(us):
         nonlocal start
         start=us
-        print(cue(0),flush=True)
+        print(describe(0),flush=True)
     def on_batch(batch):
         nonlocal last_cue
         rows.extend(batch)
         t=(batch[-1][3]-start)/1e6
-        message=cue(t)
+        message=describe(t)
         if message!=last_cue:
             print(f"[{t:5.1f} s] {message}",flush=True)
             last_cue=message
@@ -185,24 +240,32 @@ def main():
     print("ĐÃ LƯU RAW; đã đóng COM.")
     base_fixed=False
     axis_aligned=None
-    if raw["status"]=="complete":
+    if raw["status"]=="complete" and not a.electrical_only:
         try:
             base_fixed=input("Bạn đã giữ đáy hộp yên và thực hiện đủ các pha kéo/thả nhẹ? YES nếu đúng: ").strip().upper()=="YES"
             answer=input("Kiểm bằng mắt: PCB chắc, trục dọc đúng dấu, nắp/đáy không chạm đầu cắm? YES/NO, ENTER nếu chưa kiểm: ").strip().upper()
             axis_aligned=True if answer=="YES" else False if answer=="NO" else None
         except (KeyboardInterrupt,EOFError):
             pass
-    result=evaluate(rows,raw,a.node,level,base_fixed,axis_aligned)
-    result["pcb_height_mm_user_measured"]=a.height_mm
+    if a.electrical_only:
+        result=evaluate_electrical(rows,raw,a.node)
+        filename="electrical_report.json"
+    else:
+        result=evaluate(rows,raw,a.node,level,base_fixed,axis_aligned)
+        result["pcb_height_mm_user_measured"]=a.height_mm
+        filename="mount_report.json"
     result["raw_sha256"]={name:digest(a.out/name) for name in ("serial.bin","samples.csv","report.json")}
-    (a.out/"mount_report.json").write_text(json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False)+"\n",encoding="utf-8")
+    (a.out/filename).write_text(json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False)+"\n",encoding="utf-8")
     for name,phase in result.get("windows",{}).items():
         if "apparent_tilt_deg" in phase:
             print(f"{name}: nghiêng biểu kiến {phase['apparent_tilt_deg']:.2f}°; tĩnh {'PASS' if phase['stillness_gate'] else 'FAIL'}")
     if "loaded_direction_change_deg" in result:
         print(f"Lệch khi giữ dây: {result['loaded_direction_change_deg']:.2f}°; sau thả: {result['after_direction_change_deg']:.2f}°")
+    if "motion_response" in result:
+        r=result["motion_response"]
+        print("ACC X/Y/Z:",r["accel_axes_responded"],"| GYRO X/Y/Z:",r["gyro_axes_responded"])
     print("\nKẾT QUẢ:",result["status"],"—",result["action"])
-    print("SAVED:",a.out/"mount_report.json")
+    print("SAVED:",a.out/filename)
     return int(result["status"]!="PASS")
 
 

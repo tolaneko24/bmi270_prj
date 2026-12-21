@@ -1,5 +1,11 @@
 # Trạng thái hiện tại — 19/12/2026
 
+**21/12 — post-solder electrical screen prepared:** user intends long
+headers UP instead of down. New --electrical-only mode on existing session
+firmware checks transport, static behavior, response of all six axes, writes
+electrical_report.json. No new physical results or soldering completion confirmed.
+Mount screen remains separate. See Tung_18.
+
 **21/12 — code/host, tiền kiểm từng hộp (trước B5.3):**
 [Tung_18](../Tung/Tung_18_Kiem_ga_tung_node.md) / [SPI8_MOUNT_SCREEN](SPI8_MOUNT_SCREEN.md).
 MOUNT8 selects one real CS; verify transport, near-horizontal apparent tilt

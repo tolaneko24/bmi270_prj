@@ -1,5 +1,9 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**21/12:** user plans resolder header upward; added electrical-only
+post-solder screening code/host checks, no new real acceptance. Do not claim
+rework complete or passed until actual results. See Tung_18.
+
 **21/12:** per-box screening MOUNT8 + check_spi_mount.py prepared with host
 tests, no real enclosure measurements yet. Can describe functional assembly
 check on external flat reference/visual axes, not claim mount angle accuracy

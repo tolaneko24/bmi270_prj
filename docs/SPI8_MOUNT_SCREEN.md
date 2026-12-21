@@ -1,5 +1,15 @@
 # Mounting screen for each foam box — 21/12/2026
 
+**21/12 update:** user now intends to resolder long header pins upward.
+After resolder, before mounting, use `--electrical-only` on existing session.
+Static windows [5,12), [26,30); motion [12,25), cues X/Y/Z. Require transport
+and stillness checks as above; accel range >=0.1g each axis, corrected gyro
+peak >=10dps and >=20 samples above5dps each axis. These are proposed
+response screening thresholds; no calibrated motion or accuracy, no claim
+all latent damage detectable. Insufficient motion/static requires repeat,
+not automatic hardware failure. Report electrical_report.json + raw hashes.
+No firmware change; no real result yet.
+
 Requested while assembling final enclosures (long male header pins point down).
 Prepared code and host verification, physical testing pending. User runbook:
 [Tung_18](../Tung/Tung_18_Kiem_ga_tung_node.md).

@@ -57,4 +57,36 @@ class MountTests(unittest.TestCase):
         raw["nodes"]["N3"]["records"]=len(rows)
         self.assertEqual(m.evaluate(rows,raw,3,True,True,True)["status"],"RETEST")
 
+class ElectricalTests(unittest.TestCase):
+    def samples(self,dead_axis=None):
+        rows,raw=fixture()
+        for k,row in enumerate(rows):
+            t=k*.01
+            if 12<=t<25:
+                i=min(2,int((t-12)//4))
+                acc=[4096,4096,5792]
+                if k%2:acc=[0,0,8192]
+                gyro=[12,-18,3]
+                if i!=dead_axis:gyro[i]+=1300
+                rows[k]=(*row[:5],*acc,*gyro)
+        return rows,raw
+
+    def test_all_axes_and_transport_pass(self):
+        rows,raw=self.samples()
+        r=m.evaluate_electrical(rows,raw,3)
+        self.assertEqual(r["status"],"PASS",r)
+        self.assertEqual(r["motion_response"]["gyro_axes_responded"],[True]*3)
+
+    def test_insufficient_motion_or_dead_axis_requires_retest(self):
+        rows,raw=self.samples(dead_axis=2)
+        self.assertEqual(m.evaluate_electrical(rows,raw,3)["status"],"RETEST_MOTION")
+        rows,raw=fixture()
+        self.assertEqual(m.evaluate_electrical(rows,raw,3)["status"],"RETEST_MOTION")
+
+    def test_bad_static_or_transport_never_passes(self):
+        rows,raw=fixture(noisy=True)
+        self.assertEqual(m.evaluate_electrical(rows,raw,3)["status"],"RETEST_STATIC")
+        raw["status"]="failed"
+        self.assertEqual(m.evaluate_electrical(rows,raw,3)["status"],"FAIL_TRANSPORT")
+
 if __name__=="__main__":unittest.main()

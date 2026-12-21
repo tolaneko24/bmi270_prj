@@ -1,5 +1,27 @@
 # Tung — kiểm hộp fomex ngay khi làm xong từng node (21/12/2026)
 
+**21/12 — cập nhật:** bạn quyết định hàn lại header dài hướng lên trên cho dễ làm gá.
+Các mô tả header hướng xuống bên dưới giữ như phương án cũ. Sau hàn từng module,
+kiểm mối hàn/không chập khi đã tắt nguồn, trước khi dán hộp. Dùng cùng firmware
+esp32s3_spi_eight_session (MOUNT8), thêm chế độ kiểm riêng sau hàn:
+
+```powershell
+git pull --ff-only
+$pio = "$env:USERPROFILE\.platformio\penv\Scripts\platformio.exe"
+& $pio run -e esp32s3_spi_eight_session -t upload --upload-port COM5
+py .\check_spi_mount.py --port COM5 --node 7 --electrical-only --out .\data\resolder_N7_01
+```
+Nếu đã nạp session có MOUNT8 ở eb0aea9, chỉ pull Python, không cần upload lại.
+N7 CS GPIO18. Thay node/CS đúng bảng ở dưới khi đổi module; tắt USB trước khi
+tháo/hàn/đổi dây. Enter bắt đầu; 0–12s giữ yên, 12–16s nghiêng quanh X,
+16–20s nghiêng quanh Y, 20–25s quay Z và đặt yên, 25–30s giữ yên.
+Theo thông báo màn hình, không giật dây. PASS khi transport đạt, tĩnh ổn,
+cả sáu trục có phản ứng. RETEST_STATIC/MOTION cần thực hiện lại đúng thao tác,
+không tự kết luận hỏng. FAIL_TRANSPORT kiểm mối hàn, nguồn, dây/CS. Lưu toàn bộ
+raw và electrical_report.json, không ghi đè. Sau đó làm gá và chạy lại chế độ
+mặc định (không --electrical-only) để kiểm cơ khí. Đây là sàng lọc chức năng,
+không phải hiệu chuẩn góc hoặc phát hiện mọi hư hỏng tiềm ẩn.
+
 **Mục đích:** sàng lọc một hộp: đọc điện/SPI có ổn, PCB có nằm gần ngang khi đáy
 hộp nằm ngang, có thay đổi hướng khi tác động dây nhẹ không.
 Không cần nối cả tám node. Có thể kiểm N0 vừa làm xong rồi nhân bản tiếp nếu đạt.

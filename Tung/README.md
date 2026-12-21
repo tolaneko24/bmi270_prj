@@ -1,5 +1,8 @@
 # Tung — đọc từ đây
 
+**Hàn lại header hướng lên:** [Tung_18](Tung_18_Kiem_ga_tung_node.md)
+có thêm lệnh --electrical-only kiểm 30s sau hàn, trước khi dán gá.
+
 **Đang làm hộp fomex:** [Tung_18 — kiểm từng node đã dán, 30 giây](Tung_18_Kiem_ga_tung_node.md).
 Chọn đúng node; kiểm gá và dây trước khi nhân đủ 8. PASS thì chuyển hộp kế;
 nghiêng cao cần xác minh cơ khí trước khi chỉnh. Sau lắp đủ tiếp tục Tung_16.

@@ -1,5 +1,11 @@
 # Làm việc trong dự án Tung
 
+**21/12 — update after user decision:** re-solder header long pins UP
+for easier enclosures (not yet confirmed done). Before mounting, run
+check_spi_mount.py --electrical-only with MOUNT8 session; raw/response gates and
+static windows. Same firmware as eb0aea9, no reflash if already loaded.
+Do not infer re-soldered nodes healthy before real results. See Tung_18.
+
 **21/12 — user wants screen each foam enclosure immediately:** use
 [Tung_18](Tung/Tung_18_Kiem_ga_tung_node.md), [technical description](docs/SPI8_MOUNT_SCREEN.md).
 MOUNT8 in extended session firmware selects one actual CS; all other CS HIGH.

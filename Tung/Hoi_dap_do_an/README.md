@@ -80,3 +80,9 @@ không là chuẩn. MOUNT8 + check_spi_mount.py kiểm 30s, đo nghiêng biểu 
 thay đổi hướng khi giữ/thả dây. Cao hơn 2° cần xác minh mặt ngang, offset
 accelerometer và gá; không tự suy phải làm lại cả hộp. Gravity tĩnh không đo yaw,
 không suy độ cao. Xem [Tung_18](../Tung_18_Kiem_ga_tung_node.md).
+
+## 21/12 — Kiểm sau khi hàn lại header hướng lên
+Trước khi dán hộp, kiểm SPI, tĩnh và phản ứng accel/gyro 6 trục với
+check_spi_mount.py --electrical-only. ESP32 vẫn dùng MOUNT8 session, chọn đúng
+CS. Chỉ PASS sàng lọc chức năng; không suy đã hiệu chuẩn hoặc chắc chắn không
+có lỗi tiềm ẩn. Lưu electrical_report.json cùng raw. Xem Tung_18.
