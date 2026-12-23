@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**23/12 — cơ sở lý thuyết:** [Tung_19](../Tung/Tung_19_Ly_thuyet_uoc_luong_va_dung_duong_cong_3D.md) đối chiếu code và đề cương, trình bày cơ chế đầy đủ từ IMU tới curve/đánh giá. Bản demo dùng hình thang (không nhận Hermite đã chạy), MEKF gravity-constrained trên PC, layout +Z lên hiện hành. Bản này chỉ tài liệu, không đổi code/test/kết quả.
+
 **21/12 — log người dùng, chưa audit:** một lượt kiểm điện sau hàn, hai cửa sổ
 tĩnh PASS và phản hồi cả sáu trục True, chưa rõ node/verdict tổng/raw. Không ghi
 sàng lọc đủ 8 hoặc độ đúng góc. Xem TEST_LOG. Hướng gần −Z lên; nếu là hướng gá

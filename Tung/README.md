@@ -14,6 +14,8 @@ Không phải hỏi agent giữa các lượt PASS; gửi đủ file sau hoặc 
 Kết quả thật mới nhất vẫn là TX buffer trên bo trắng 30 s (24.038 records), chưa có
 thực nghiệm dây cuối. Đọc [spec](Tung_11_Spec_he_thong.md) và [lịch](Tung_10_Checklist_7_ngay_cuoi.md).
 
+**Cơ sở lý thuyết từ đầu đến cuối:** [Tung_19 — IMU, MEKF, hệ tọa độ và dựng đường cong 3D](Tung_19_Ly_thuyet_uoc_luong_va_dung_duong_cong_3D.md). Có công thức, giải thích thuật ngữ và phân biệt lý thuyết/triển khai/thực nghiệm.
+
 | Bạn cần gì? | Mở file |
 |---|---|
 | Biết đã làm đến đâu, làm gì tiếp | [Tung_01_Hien_tai_va_buoc_tiep.md](Tung_01_Hien_tai_va_buoc_tiep.md) |
