@@ -176,3 +176,6 @@ Bổ sung 19/12: lượt B5.2 chưa thu được START, report/CSV đều không
 Log Build xác nhận lỗi trùng tên TX, đã sửa/host 154 tests PASS. Chưa có
 build/upload thật thành công sau sửa; không viết B5.2 đã đo tám luồng.
 
+## Bảng báo cáo chuẩn bị 24/12/2026
+
+Xem [REPORT_TABLES](REPORT_TABLES.md): 19 bảng theo evidence đã ghi, bao gồm thử riêng/cặp/8 node trên bo/TX buffer, 2 bảng mô phỏng MEKF, và khung cho kiểm dải cuối, bias, heading, nhóm frame, góc, shape, phục hồi, S01–S14. Nguồn từng bảng và trường JSON ghi rõ. Bảng này không thay đổi kết luận hoặc trạng thái phép đo. Đọc [STATUS](STATUS.md) và [TEST_LOG](TEST_LOG.md) cập nhật trước khi sử dụng; dòng lịch sử B5.2 chưa có START bên trên thuộc lượt cũ, không phủ định các lượt đo 30 s sau đó. Chưa có bộ kết quả dải cuối hoàn chỉnh, không dùng số bo trắng hoặc synthetic để điền bảng thật.

@@ -34,3 +34,5 @@ thực nghiệm dây cuối. Đọc [spec](Tung_11_Spec_he_thong.md) và [lịch
 Các hướng dẫn cũ Tung_06…14 là lịch sử/backup theo scope riêng; không làm lại
 các bước đã kiểm nếu không có lỗi mới. Tất cả lệnh cập nhật nhánh, nạp, chạy, đo,
 đóng gói nằm trong Tung_16/17. Agent đọc AGENTS.md + docs/STATUS.md.
+
+**Báo cáo — 24/12/2026:** [Prompt để giao agent báo cáo](Tung_20_Prompt_agent_bao_cao.md), [yêu cầu chi tiết bốn chương](../docs/REPORT_CONTENT_REQUIREMENTS.md), [bảng kết quả chuẩn bị sẵn](../docs/REPORT_TABLES.md). Số đã có từ evidence, ô chưa có dữ liệu giữ trống có chú thích. Chưa sửa bản thảo ở nhánh báo cáo.

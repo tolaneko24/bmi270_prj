@@ -262,3 +262,6 @@ Giữ complementary làm baseline để so sánh; EKF triển khai trên PC trư
 mặc định chuyển tính toán lên ESP32. Đọc docs/PLAN_EKF.md trước bước bộ lọc.
 Không ghi EKF đã hoàn thành chỉ từ kế hoạch hoặc 104 tests của baseline cũ.
 
+## Yêu cầu báo cáo bổ sung — 24/12/2026
+
+Tung yêu cầu viết đầy đủ lý thuyết từ IMU đến MEKF và đường cong 3D; giữ phương trình chính, giả thiết, định nghĩa biến, ý nghĩa và giới hạn ở thân bài, đưa chứng minh dài vào phụ lục. Xem [yêu cầu nội dung và checklist theo chương](docs/REPORT_CONTENT_REQUIREMENTS.md), [19 bảng Chương 4 có truy vết](docs/REPORT_TABLES.md), [khối LaTeX](docs/report_templates/RESULTS_TABLES.tex), [prompt giao agent](Tung/Tung_20_Prompt_agent_bao_cao.md). Giữ kết quả thật, mô phỏng và mục chưa đo riêng biệt; không tự đặt số hoặc thay cờ PASS. Agent báo cáo làm trên docs/report-latex và tra HEAD nhánh kỹ thuật; không sửa firmware/đo thật. Khối bảng đã kiểm cấu trúc, chưa biên dịch PDF do thiếu LaTeX format/packages ở môi trường hiện tại; agent báo cáo cần compile và rà bản PDF khi tích hợp.

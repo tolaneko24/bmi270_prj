@@ -167,3 +167,6 @@ bộ đo gốc để agent mới tự phân tích lại. Cần biểu đồ đo 
 riêng; không nhúng liên kết ChatGPT riêng, ID file, boot/session hoặc raw vào Git.
 Tài liệu kế hoạch/draft cũ chỉ dùng cho định hướng, không thay trạng thái hiện hành.
 
+## Yêu cầu báo cáo bổ sung — 24/12/2026
+
+Tung yêu cầu viết đầy đủ lý thuyết từ IMU đến MEKF và đường cong 3D; giữ phương trình chính, giả thiết, định nghĩa biến, ý nghĩa và giới hạn ở thân bài, đưa chứng minh dài vào phụ lục. Xem [yêu cầu nội dung và checklist theo chương](REPORT_CONTENT_REQUIREMENTS.md), [19 bảng Chương 4 có truy vết](REPORT_TABLES.md), [khối LaTeX](report_templates/RESULTS_TABLES.tex), [prompt giao agent](../Tung/Tung_20_Prompt_agent_bao_cao.md). Giữ kết quả thật, mô phỏng và mục chưa đo riêng biệt; không tự đặt số hoặc thay cờ PASS. Agent báo cáo làm trên docs/report-latex và tra HEAD nhánh kỹ thuật; không sửa firmware/đo thật. Khối bảng đã kiểm cấu trúc, chưa biên dịch PDF do thiếu LaTeX format/packages ở môi trường hiện tại; agent báo cáo cần compile và rà bản PDF khi tích hợp.
