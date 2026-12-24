@@ -1,3 +1,11 @@
+# 24/12/2026 — v3
+
+- Nguồn kỹ thuật a8416861e22f90ed6bb850747b8e9d623b394008; base báo cáo 75ed936e0307aa4740b4ec2f00bc4dcfb6d542b3.
+- Mở rộng Chương 2 từ BMI270, bias, quaternion, MEKF sai số nhân đến dựng tiếp tuyến; thêm phụ lục chứng minh và danh mục thuật ngữ.
+- Cập nhật B5.3–B5.6 theo trạng thái code/host và log 21/12 chưa đủ chứng cứ; lấy 19 bảng từ template kỹ thuật, giữ ô chưa đo.
+- Tám tài liệu tham khảo bên ngoài, nguồn nội bộ nằm trong EVIDENCE_MATRIX.md.
+- Giữ lời nói đầu, khuôn định dạng và nội dung đã có, không sửa firmware/QC/raw.
+
 # Nhật ký báo cáo
 ## 20/12/2026 — v1 nội dung
 - Đọc mốc cũ feat/b4-8-ekf 2127a5768230b6bf90e18765c4b6a6a5c214a26f và mốc mới feat/b5-0-spi-one e304f74904d8731f28a3042ddc67b2658a6dea45. Cập nhật kết quả SPI 1→2→8; B5.2.1 có mã/host nhưng chưa có đo thật được đối chiếu.
@@ -12,3 +20,4 @@
 - Chưa có accuracy góc/hình học thật, thử nghiệm gá/dây cuối, bias 8 node cùng phiên. Không sửa firmware, thuật toán, QC, raw hoặc merge.
 
 - Theo yêu cầu mới nhất: chỉ sửa nội dung chính, giữ bốn chương; chèn tiêu đề trống cho các mục chưa đủ bằng chứng, bổ sung tài liệu hãng và hồ sơ kỹ thuật được trích dẫn. Không thay các trang bìa, phiếu chấm, lời cam đoan trên Git.
+

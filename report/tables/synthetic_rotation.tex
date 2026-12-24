@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption{RMSE góc quay 3D (độ) trong sáu ca mô phỏng}
+\label{tab:report-synthetic_rotation}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ca giải tích} & \textbf{Gyro} & \textbf{Bù bổ sung} & \textbf{MEKF} \\
+\midrule
+Bias dư tĩnh & 2,829 & 1,160 & 1,155 \\
+Nhiễu tĩnh & 0,088 & 0,025 & 0,022 \\
+Quay 3D, dt không đều & 1,151 & 0,249 & 0,089 \\
+Xung gia tốc ngang & 0,000 & 5,303 & 0,000 \\
+Gia tốc ngang chậm & 0,000 & 6,402 & 7,089 \\
+Bias yaw không quan sát & 1,732 & 1,732 & 1,732 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize MÔ PHỎNG; 6 ca phát triển/hồi quy, không phải đánh giá mù độc lập hay độ đúng trên BMI270 thật. MEKF kém baseline ở ca gia tốc ngang chậm; yaw vẫn không quan sát được từ trọng lực. Không suy ra MEKF luôn tốt hơn.
+\end{minipage}
+\end{table}

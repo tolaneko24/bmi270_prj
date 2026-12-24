@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption{Thử khởi động, hiển thị và phục hồi lỗi}
+\label{tab:report-restart}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Lượt/tình huống} & \textbf{Init / bias} & \textbf{Curve hợp lệ} & \textbf{Render (khung/s)} & \textbf{p95 latency (ms)} & \textbf{Kết quả} \\
+\midrule
+Khởi động 1 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Khởi động 2 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Khởi động 3 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Mất node & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Reset ESP32 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Rút USB & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Mục tiêu ba lần khởi động độc lập không sửa code/dây; lỗi phải chặn curve và phiên mới không trộn dữ liệu cũ. Không ghi auto-reconnect nếu chưa có.
+\end{minipage}
+\end{table}

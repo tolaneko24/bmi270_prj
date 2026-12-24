@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\caption{Nhịp đọc và khoảng đọc trên dải cảm biến hoàn chỉnh}
+\label{tab:report-harness}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Node} & \textbf{Bản ghi} & \textbf{Span (s)} & \textbf{Lần đọc/s} & \textbf{p95 gap (ms)} & \textbf{Max gap (ms)} \\
+\midrule
+N0 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N1 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N2 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N3 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N4 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N5 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N6 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N7 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Mục tiêu 95–105 lượt/s, p95 \ensuremath{\leq}15 ms, max \ensuremath{\leq}25 ms; xét đúng thời lượng. Tiêu chí đọc MCU, không suy đầy đủ ADC. Lưu record/gap/counter/rail theo node trong phụ lục.
+\end{minipage}
+\end{table}

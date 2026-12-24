@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\caption{Đối chứng thời gian xử lý trước và sau khi thêm bộ đệm truyền UART}
+\label{tab:report-uart}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Trước} & \textbf{Sau} \\
+\midrule
+Số bản ghi & 22018 & 24038 \\
+Serial.write trung bình (ms) & 5,395 & 0,042672 \\
+Serial.write lớn nhất (ms) & 9,417 & 0,050 \\
+Tổng thời gian Serial.write (s) & 13,914815 & 0,125030 \\
+Serial.write/cửa sổ (\%) & 46,37 & 0,417 \\
+Scan trung bình (ms) & 3,009 & 0,845 \\
+Scan lớn nhất (ms) & 17,019 & 2,491 \\
+Gap lớn nhất (ms) & 26,000 & 13,297 \\
+Gap > 15 ms & Có & 0 \\
+Lỗi CRC/seq & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Thời gian gọi hàm truyền trung bình giảm 99,21\%; bản ghi tăng 9,17\% trong một cặp phép thử. Các vùng thời gian lồng nhau, không cộng tổng scan với Serial.write. Không phải độ trễ hiển thị.
+\end{minipage}
+\end{table}

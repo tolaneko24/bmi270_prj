@@ -1,5 +1,5 @@
 \chapterhead{THÍ NGHIỆM VÀ KẾT QUẢ}
-Chương này tổng hợp biên bản và dữ liệu validation đã có trong Git, không trình bày như một lượt đo mới. Các mức chứng cứ gồm đo phần cứng được đối chiếu file, xác nhận/log người dùng, triển khai/kiểm host, và mô phỏng. Các mẫu gốc giữ ngoài Git; người viết bản thảo đọc biên bản chứ không nhận đã audit lại raw.
+Chương này tổng hợp biên bản và dữ liệu validation đã có trong Git, không trình bày như một lượt đo mới. Các mức chứng cứ gồm đo phần cứng được đối chiếu file, xác nhận/log người dùng, triển khai/kiểm host, và mô phỏng. Các mẫu gốc giữ ngoài Git; người viết bản thảo đọc biên bản chứ không nhận đã audit lại raw
 
 \subsection{Đo một BMI270 I²C và truyền CRC}
 B4.4 \texttt{crc\_i2c\_02} là phiên phần cứng một N0, marker V2, trong khoảng 60 s. Biên bản độc lập giải mã COBS và CRC, đối chiếu binary/CSV/events/metadata, không dùng decoder logger. Bảng \ref{tab:i2c} tổng hợp kết quả.
@@ -20,7 +20,7 @@ Mean gyro sau bù X/Y/Z (độ/s) & $-0,00316/-0,00712/0,00118$\\
 \bottomrule
 \end{tabular}
 \end{table}
-Có 93 block COBS bị loại trước READY, không thuộc đoạn ghi. Sai lệch norm trung bình khoảng 0,88\% so với 1 g chưa phải phép hiệu chuẩn scale. Mean ba trục trong đoạn ghi sau bù nhỏ về trị tuyệt đối; raw hai đoạn calibration không có nên chỉ kiểm được summary và đoạn thu thứ ba. SD khoảng đọc khoảng 320 $\mu$s chưa đạt mục tiêu kỹ thuật cũ 200 $\mu$s; không thay mục tiêu để kết luận đạt. Các kết quả hỗ trợ kết luận tính toàn vẹn file của phiên, không nói đầy đủ mẫu ADC.
+Có 93 block COBS bị loại trước READY, không thuộc đoạn ghi. Sai lệch norm trung bình khoảng 0,88\% so với 1 g chưa phải phép hiệu chuẩn scale. Mean ba trục trong đoạn ghi sau bù nhỏ về trị tuyệt đối; raw hai đoạn calibration không có nên chỉ kiểm được summary và đoạn thu thứ ba. SD khoảng đọc khoảng 320 $\mu$s chưa đạt mục tiêu kỹ thuật cũ 200 $\mu$s; không thay mục tiêu để kết luận đạt. Các kết quả hỗ trợ kết luận tính toàn vẹn file của phiên, không nói đầy đủ mẫu ADC
 
 \subsection{Gián đoạn kết nối và nhất quán xử lý hướng}
 B4.5 có bốn thử nghiệm vật lý, mỗi thử một lượt. Bảng \ref{tab:recover} trình bày phần dữ liệu giữ được và điều kiện giới hạn.
@@ -38,58 +38,26 @@ Mở phiên mới & 5.933 & duration 60,005948 s; phiên/boot/bias mới; thao t
 \bottomrule
 \end{tabularx}
 \end{table}
-Kết quả chứng minh phần mềm xử lý đúng bốn trường hợp đã thử theo biên bản, không phải độ bền dài hạn, không tự reconnect hoặc fsync/power-loss durability.
+Kết quả hỗ trợ nhận định phần mềm xử lý đúng bốn trường hợp đã thử theo biên bản, không phải độ bền dài hạn, không tự reconnect hoặc fsync/power-loss durability
 
-B4.6.2 \texttt{live\_crc\_01} có 5.933 raw N0 và 5.933 hàng derived, không lỗi CRC/read/tx/reject/fragment trong bộ file. Đối chiếu live/batch sai khác tối đa thành phần quaternion ở cỡ $5,1\times10^{-13}$ và góc Euler cỡ $5,1\times10^{-11}$ độ (precision CSV). Người dùng xác nhận GUI cập nhật và lưu. Tính nhất quán số học không đồng nghĩa đúng hướng thật hoặc đã đo latency. Không có angle truth trong dữ liệu này.
+B4.6.2 \texttt{live\_crc\_01} có 5.933 raw N0 và 5.933 hàng derived, không lỗi CRC/read/tx/reject/fragment trong bộ file. Đối chiếu live/batch sai khác tối đa thành phần quaternion ở cỡ $5,1\times10^{-13}$ và góc Euler cỡ $5,1\times10^{-11}$ độ (precision CSV). Người dùng xác nhận GUI cập nhật và lưu. Tính nhất quán số học không đồng nghĩa đúng hướng thật hoặc đã đo latency. Không có angle truth trong dữ liệu này
 
 \subsection{Thử SPI một module và bốn cặp}
 \subsubsection{Thử riêng từng BMI270 (B5.0)}
-Ba file mỗi lượt được đối chiếu Serial/CSV/report; timestamp tăng, sequence liên tục, đọc lại cấu hình trước/sau, không lỗi đọc hoặc raw rail. Bảng \ref{tab:one} là các lượt v2 riêng rẽ trên cùng bộ dây, không có tám node chạy song song. N0 v1 có 2.027 mẫu trong 19,981709 s với sơ đồ cũ; v2 là lượt mới. N7 có nhãn file gốc 3, được ánh xạ theo thư mục và xác nhận người dùng, không sửa raw.
-\begin{table}[htbp]
-\centering
-\caption[Đối chiếu tám lượt SPI riêng lẻ]{Đối chiếu tám lượt SPI v2, mỗi lượt chỉ một module thật. Nguồn: TEST\_LOG ngày 14/12.}
-\label{tab:one}
-\small
-\begin{tabular}{rrrr}
-\toprule Module & Bản ghi & Khoảng đọc (s) & Lần đọc/s\\\midrule
-N0&2027&19,984710&101,378\\
-N1&1981&19,980710&99,096\\
-N2&2007&19,982710&100,387\\
-N3&1991&19,984710&99,576\\
-N4&1979&19,987710&98,961\\
-N5&1996&19,982710&99,836\\
-N6&2011&19,987710&100,562\\
-N7&2030&19,980712&101,548\\\midrule
-Tổng &16.022&--&--\\\bottomrule
-\end{tabular}
-\end{table}
-Hai lượt N0 v2 cùng boot, mỗi lượt 2.027 mẫu và không chồng thời gian, được dùng fit/verify bias sơ bộ offline. Mean sai lệch giảm ở cả ba trục trên lượt kiểm; không công bố hệ số riêng và không suy ổn định qua nhiệt hay khởi động lại. Một xung ngắn trong lượt fit đã ghi nhận, kết quả chính giữ trọn lượt, không bỏ mẫu.
+Ba file mỗi lượt được đối chiếu Serial/CSV/report; timestamp tăng, sequence liên tục, đọc lại cấu hình trước/sau, không lỗi đọc hoặc raw rail. Bảng \ref{tab:report-single} là các lượt v2 riêng rẽ trên cùng bộ dây, không có tám node chạy song song. N0 v1 có 2.027 mẫu trong 19,981709 s với sơ đồ cũ; v2 là lượt mới. N7 có nhãn file gốc 3, được ánh xạ theo thư mục và xác nhận người dùng, không sửa raw.
+\input{tables/single}
+Hai lượt N0 v2 cùng boot, mỗi lượt 2.027 mẫu và không chồng thời gian, được dùng fit/verify bias sơ bộ offline. Mean sai lệch giảm ở cả ba trục trên lượt kiểm; không công bố hệ số riêng và không suy ổn định qua nhiệt hay khởi động lại. Một xung ngắn trong lượt fit đã ghi nhận, kết quả chính giữ trọn lượt, không bỏ mẫu
 
 \subsubsection{Thử cặp trên bus chung (B5.1)}
-Bốn cặp có bằng chứng đọc thật và bias tĩnh. Hai lượt cặp 02 gồm 12.108 bản ghi khi giữ yên và 12.107 khi xoay chung bo. Ba lượt cặp 13/46/57 tổng 35.975 bản ghi được đối chiếu với file gốc, cặp 46 đo lại 11.973 mẫu. Bảng \ref{tab:pair} báo dư gyro lớn nhất theo trục sau bù từ cửa sổ VERIFY, không phải sai số góc.
-\begin{table}[htbp]
-\centering
-\caption[Dư bias gyro đo thật từng cặp SPI]{Dư bias gyro tuyệt đối lớn nhất theo node (độ/s), đo thật từng cặp SPI. Nguồn: các biên bản B5.1 V3.}
-\label{tab:pair}
-\small
-\begin{tabular}{llrrl}
-\toprule Cặp & Điều kiện & Node thứ nhất & Node thứ hai & Bias tĩnh\\\midrule
-02 & Giữ yên &0,00144&0,00394&Đạt pilot\\
-02 & Xoay chung bo &0,00463&0,00257&Đạt pilot\\
-13 & Lượt chính &0,00345&0,00801&Đạt pilot\\
-46 & Lượt đầu &0,12699&0,14408&Chưa đạt\\
-46 & Đo lại &0,00262&0,00297&Đạt pilot\\
-57 & Lượt chính &0,00131&0,04312&Đạt pilot\\
-\bottomrule
-\end{tabular}
-\end{table}
-Ở lượt đầu 46, gyro tăng trong giây đầu pha BIAS, SD Z khoảng 1,18 độ/s, vượt ngưỡng pilot tĩnh 0,15 độ/s. Dư verify vượt 0,05 độ/s. Khi đo lại trong điều kiện tĩnh, SD lớn nhất N4/N6 tương ứng 0,04419/0,04059 độ/s, dư giảm như bảng. Kết quả cũ được giữ nguyên. Hai cảm biến cùng gắn bo phản ứng khi xoay chung; chưa xác nhận cách ly khi xoay riêng. Các report gốc vẫn mang trạng thái review do bài xoay riêng chưa thực hiện đúng; không đổi thành PASS toàn cặp. Bốn cặp được thu ở các phiên khác nhau, không là hệ tám luồng đồng thời.
+Bốn cặp có bằng chứng đọc thật và bias tĩnh. Hai lượt cặp 02 gồm 12.108 bản ghi khi giữ yên và 12.107 khi xoay chung bo. Ba lượt cặp 13/46/57 tổng 35.975 bản ghi được đối chiếu với file gốc, cặp 46 đo lại 11.973 mẫu. Bảng \ref{tab:report-pair} báo dư gyro lớn nhất theo trục sau bù từ cửa sổ VERIFY, không phải sai số góc.
+\input{tables/pair}
+Ở lượt đầu 46, gyro tăng trong giây đầu pha BIAS, SD Z khoảng 1,18 độ/s, vượt ngưỡng pilot tĩnh 0,15 độ/s. Dư verify vượt 0,05 độ/s. Khi đo lại trong điều kiện tĩnh, SD lớn nhất N4/N6 tương ứng 0,04419/0,04059 độ/s, dư giảm như bảng. Kết quả cũ được giữ nguyên. Hai cảm biến cùng gắn bo phản ứng khi xoay chung; chưa xác nhận cách ly khi xoay riêng. Các report gốc vẫn mang trạng thái review do bài xoay riêng chưa thực hiện đúng; không đổi thành PASS toàn cặp. Bốn cặp được thu ở các phiên khác nhau, không là hệ tám luồng đồng thời
 
 \subsubsection{Tiền kiểm tám module gắn chung và B5.2}
-Theo log người dùng ngày 18/12, tám CS GPIO4/8/6/7/15/16/17/18 đều qua khởi tạo và đọc lại khi đủ tám module gắn chung, tổng 8 OK, 0 FAIL. Log readback có CHIP\_ID 0x24, init 1, ERR 0, kiểm cấu hình OK. Probe là tuần tự từng CS; không có tám luồng liên tiếp để chấm nhịp đọc, CRC, sai số thời gian hoặc nguồn khi thu. Người dùng xác nhận đo 3V3--GND trên bo không thấy sụt áp lúc probe; thiếu giá trị min/max, module xa và dạng sóng dưới tải.
+Theo log người dùng ngày 18/12, tám CS GPIO4/8/6/7/15/16/17/18 đều qua khởi tạo và đọc lại khi đủ tám module gắn chung, tổng 8 OK, 0 FAIL. Log readback có CHIP\_ID 0x24, init 1, ERR 0, kiểm cấu hình OK. Probe là tuần tự từng CS; không có tám luồng liên tiếp để chấm nhịp đọc, CRC, sai số thời gian hoặc nguồn khi thu. Người dùng xác nhận đo 3V3--GND trên bo không thấy sụt áp lúc probe; thiếu giá trị min/max, module xa và dạng sóng dưới tải
 
 \subsubsection{Phiên thu tám luồng đầu tiên (B5.2)}
-Biên bản ngày 19/12 \cite{spi8first} đã kiểm ba file binary, CSV và JSON: 2.564 packet (START, 2.562 batch, END), 21.946 record trong 30,006652 s; CRC, packet sequence, node read sequence và số đếm END khớp. Không raw rail hoặc delta counter bằng 0 trong file nhận. Firmware tham chiếu B5.2 ở mốc b4f7f45; người dùng tự sửa tên enum TX để giải xung đột biên dịch, chưa có hash source/binary của bo thật. Không gọi bản đang chạy là chính xác cùng commit. Bảng \ref{tab:eight} cho thấy hạn chế thực tế của nhịp đọc trong lượt này.
+Biên bản ngày 19/12  đã kiểm ba file binary, CSV và JSON: 2.564 packet (START, 2.562 batch, END), 21.946 record trong 30,006652 s; CRC, packet sequence, node read sequence và số đếm END khớp. Không raw rail hoặc delta counter bằng 0 trong file nhận. Firmware tham chiếu B5.2 ở mốc b4f7f45; người dùng tự sửa tên enum TX để giải xung đột biên dịch, chưa có hash source/binary của bo thật. Không gọi bản đang chạy là chính xác cùng commit. Bảng \ref{tab:eight} cho thấy hạn chế thực tế của nhịp đọc trong lượt này.
 \begin{table}[htbp]
 \centering
 \caption[Thu tám module cùng phiên 30 s, B5.2]{Thu tám module cùng phiên 30 s -- đo thật B5.2. Nguồn: B5\_2\_SPI8\_FIRST\_CAPTURE\_REVIEW.md.}
@@ -108,82 +76,89 @@ N7&2762&92,23&24,988&23,72\\\midrule
 Tổng&21.946&--&26,000&--\\\bottomrule
 \end{tabular}
 \end{table}
-Phiên đạt sàng lọc transport pilot (80--120 lần đọc/s), nhưng không đạt mục tiêu đề xuất 95--105 lần đọc/s/node của spec v1 và chưa nghiệm thu nhịp 100 Hz. Gap tối đa 26 ms; tỷ lệ gap lớn hơn 15 ms từ 19,49 đến 29,56\%. Không suy số mẫu ADC mất từ sequence liên tục. Gia tốc norm trung bình các node 0,98429--1,00985 g; N5 thấp hơn 1 g khoảng 1,57\%, chưa hiệu chuẩn scale/offset nên không kết luận cảm biến hỏng. Chưa có số điện áp dưới tải thu hoặc phép xác định skew ADC.
+Phiên đạt sàng lọc transport pilot (80--120 lần đọc/s), nhưng không đạt mục tiêu đề xuất 95--105 lần đọc/s/node của spec v1 và chưa nghiệm thu nhịp 100 Hz. Gap tối đa 26 ms; tỷ lệ gap lớn hơn 15 ms từ 19,49 đến 29,56\%. Không suy số mẫu ADC mất từ sequence liên tục. Gia tốc norm trung bình các node 0,98429--1,00985 g; N5 thấp hơn 1 g khoảng 1,57\%, chưa hiệu chuẩn scale/offset nên không kết luận cảm biến hỏng. Chưa có số điện áp dưới tải thu hoặc phép xác định skew ADC
 \subsubsection{Đối chứng timing và cải thiện bộ đệm truyền (B5.2.1--B5.2.2)}
-Hai lượt control và profile trên bo trắng cho phép so sánh nhịp đọc trước cải tiến. Biên bản B5.2.1 \cite{timing} ghi 22.061 và 22.018 record; cả hai không ghi nhận lỗi CRC hoặc sequence. Lượt profile gồm 28 metric, trong đó tổng thời gian lời gọi \texttt{Serial.write} là 13,914815 s trên cửa sổ 30,010040 s (46,37\%); trung bình 5,395 ms, tối đa 9,417 ms. Đọc burst từng cảm biến trung bình khoảng 287--290 $\mu$s, encode trung bình 64,62 $\mu$s. Điều này xác định chờ truyền nối tiếp là một điểm nghẽn lớn trong điều kiện đã đo. Các thời gian bao hàm nhau không được cộng lại để suy tải CPU.
+Hai lượt control và profile trên bo trắng cho phép so sánh nhịp đọc trước cải tiến. Biên bản B5.2.1  ghi 22.061 và 22.018 record; cả hai không ghi nhận lỗi CRC hoặc sequence. Lượt profile gồm 28 metric, trong đó tổng thời gian lời gọi \texttt{Serial.write} là 13,914815 s trên cửa sổ 30,010040 s (46,37\%); trung bình 5,395 ms, tối đa 9,417 ms. Đọc burst từng cảm biến trung bình khoảng 287--290 $\mu$s, encode trung bình 64,62 $\mu$s. Điều này xác định chờ truyền nối tiếp là một điểm nghẽn lớn trong điều kiện đã đo. Các thời gian bao hàm nhau không được cộng lại để suy tải CPU
 
-\begin{table}[H]
+\input{tables/transport}
+\input{tables/uart}
+\begin{figure}[htbp]
 \centering
-\caption[So sánh nhịp đọc trước và sau tăng bộ đệm TX]{So sánh nhịp đọc trước và sau tăng bộ đệm TX. Nguồn: B5.2.1 timing review và B5.2.2 TXBUF review (đo thật).}
-\label{tab:txbuf}
-\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
-\toprule
-Chỉ số & Control & Profile & TXBUF\\
-\midrule
-Thời lượng (s) &30,001651&30,007651&30,000663\\
-Số record &22.061&22.018&24.038\\
-Số packet &2.594&2.609&2.960\\
-Nhịp đọc min--max (lần/s/node)&90,01--92,87&90,97--93,41&98,97--101,54\\
-Gap lớn nhất (ms)&26&26&13,297\\
-Lỗi CRC / sequence&0 / 0&0 / 0&0 / 0\\
-\bottomrule
-\end{tabularx}
-\end{table}
+\begin{tikzpicture}[x=0.60cm,y=0.65cm,>=stealth]
+\fill[gray!12] (7,0.6) rectangle (17,4.4);
+\draw[->] (0,0.5)--(17.5,0.5) node[right]{\scriptsize lần/s};
+\foreach \x in {0,2,4,6,8,10,12,14,16}{
+  \draw (\x,0.5)--(\x,0.37) node[below]{\scriptsize\pgfmathparse{int(88+\x)}\pgfmathresult};
+}
+\foreach \y/\n/\a/\b in {4/Ban đầu/1.47/5.06,3/Control/2.01/4.87,2/Timing/2.97/5.41,1/TX 2048/10.97/13.54}{
+ \node[left] at (0,\y){\small\n};
+ \draw[very thick] (\a,\y)--(\b,\y);
+ \fill (\a,\y) circle (2pt);\fill (\b,\y) circle (2pt);
+}
+\draw[dashed] (7,0.6)--(7,4.4);
+\node[font=\scriptsize,align=center] at (12,4){Mục tiêu đề xuất\\95--105 lần/s};
+\end{tikzpicture}
+\caption{Dải nhịp đọc giữa các node theo từng lượt đo 30 s trên bo thử (tổng hợp từ Bảng \ref{tab:report-transport})}
+\label{fig:rate}
+\end{figure}
 
-Sau tăng bộ đệm TX \cite{txbuf}, trung bình thời gian gọi \texttt{Serial.write} còn 42,67 $\mu$s, tối đa 50 $\mu$s (giảm trung bình khoảng 99,21\% so với lượt profile); số record tăng 9,17\%. Không có gap lớn hơn 15 ms trong phiên TXBUF, không phát hiện rail hoặc delta counter bằng 0. Bảng \ref{tab:txbuf} hỗ trợ kết luận cải thiện nhịp đọc và vận chuyển dữ liệu ở thử nghiệm 30 s. B5.2.2 có 159 bài kiểm host, không skip; đây là bằng chứng phần mềm riêng. N5 vẫn có norm trung bình khoảng 0,98479 g, cần đánh giá hiệu chuẩn. Chưa có kiểm thử độ bền phiên dài, kết quả khi thay dây/gá cuối, thời điểm lấy mẫu ADC hoặc độ trễ đầu cuối. Firmware tham chiếu B5.2.2 là 6736346, chưa xác nhận hash firmware thực nạp trên bo.
+Sau tăng bộ đệm TX , trung bình thời gian gọi \texttt{Serial.write} còn 42,67 $\mu$s, tối đa 50 $\mu$s (giảm trung bình khoảng 99,21\% so với lượt profile); số record tăng 9,17\%. Không có gap lớn hơn 15 ms trong phiên TXBUF, không phát hiện rail hoặc delta counter bằng 0. Bảng \ref{tab:report-uart} hỗ trợ kết luận cải thiện nhịp đọc và vận chuyển dữ liệu ở thử nghiệm 30 s. B5.2.2 có 159 bài kiểm host, không skip; đây là bằng chứng phần mềm riêng. N5 vẫn có norm trung bình khoảng 0,98479 g, cần đánh giá hiệu chuẩn. Chưa có kiểm thử độ bền phiên dài, kết quả khi thay dây/gá cuối, thời điểm lấy mẫu ADC hoặc độ trễ đầu cuối. Firmware tham chiếu B5.2.2 là 6736346, chưa xác nhận hash firmware thực nạp trên bo
 
 \subsection{Mô phỏng chuỗi tám hướng và MEKF}
 \subsubsection{Dựng hình có điều kiện}
-B4.7.1 kiểm 12 scene/174 frame SYNTHETIC, gồm 167 OK và 7 từ chối có chủ đích. Input một N0 thật đã kiểm trả INSUFFICIENT\_NODES và 0 điểm, không clone N0 thành tám node. B4.7.2 có 725 raw frame, 5.800 record thô; 695 frame hướng (542 OK, 102 thiếu node, 51 epoch mismatch); 30 frame đầu là prefix thiết lập lại, không hiển thị. 104 host tests, 0 skip tại mốc đó. Hai cửa sổ bias 6 s và khoảng cách mô phỏng là điều kiện lý tưởng, không thay phép đo vật lý.
+B4.7.1 kiểm 12 scene/174 frame SYNTHETIC, gồm 167 OK và 7 từ chối có chủ đích. Input một N0 thật đã kiểm trả INSUFFICIENT\_NODES và 0 điểm, không clone N0 thành tám node. B4.7.2 có 725 raw frame, 5.800 record thô; 695 frame hướng (542 OK, 102 thiếu node, 51 epoch mismatch); 30 frame đầu là prefix thiết lập lại, không hiển thị. 104 host tests, 0 skip tại mốc đó. Hai cửa sổ bias 6 s và khoảng cách mô phỏng là điều kiện lý tưởng, không thay phép đo vật lý
 
 \subsubsection{So sánh bộ lọc với quỹ đạo giải tích}
-Nguồn dữ liệu mô phỏng: \cite{ekfvalidation}.
-B4.8 chạy sáu ca phát triển/hồi quy, mỗi ca 2.001 mẫu/20 s, cùng input, thời gian và khởi tạo. Chỉ số RMSE nghiêng là sai lệch hướng trọng lực ước lượng với hướng truth giải tích. Bảng \ref{tab:rmse} dùng số liệu đã tổng hợp trong validation; không có dữ liệu thật trong bảng.
-\begin{table}[htbp]
-\centering
-\caption[RMSE nghiêng trên sáu ca mô phỏng B4.8]{RMSE nghiêng (độ) trên sáu ca SYNTHETIC B4.8. Nguồn: B4\_8\_EKF\_VALIDATION.json, làm tròn 3 chữ số.}
-\label{tab:rmse}
-\small
-\begin{tabularx}{\textwidth}{Xrrr}
-\toprule Ca mô phỏng & Gyro-only & Complementary & MEKF\\\midrule
-Bias nghiêng tĩnh &2,582&0,110&0,014\\
-Nhiễu tĩnh &0,087&0,021&0,017\\
-Quay 3D, dt không đều &1,125&0,053&0,020\\
-Xung gia tốc &0,000&5,303&0,000\\
-Gia tốc giả trọng lực chậm &0,000&6,402&7,089\\
-Bias quay yaw &0,000&0,000&0,000\\
-\bottomrule
-\end{tabularx}
-\end{table}
-Trong ca xung gia tốc, MEKF từ chối 200 phép cập nhật NIS; trong ca chuyển động chậm, hướng gia tốc sai dù norm gần 1 g, MEKF có RMSE lớn hơn cả complementary. Ca bias yaw cho RMSE quay 1,732 độ ở cả ba phương pháp. Vì vậy không kết luận MEKF luôn tốt hơn, không loại trôi yaw. Mô phỏng không có nhiễu/gá thực hoặc kiểm mù; tham số chưa hiệu chuẩn.
+Dữ liệu dưới đây là mô phỏng có quỹ đạo giải tích.
+B4.8 chạy sáu ca phát triển/hồi quy, mỗi ca 2.001 mẫu/20 s, cùng input, thời gian và khởi tạo. Chỉ số RMSE nghiêng là sai lệch hướng trọng lực ước lượng với hướng truth giải tích. Bảng \ref{tab:report-synthetic_tilt} dùng số liệu đã tổng hợp trong validation; không có dữ liệu thật trong bảng.
+\input{tables/synthetic_rotation}
+\input{tables/synthetic_tilt}
+Trong ca xung gia tốc, MEKF từ chối 200 phép cập nhật NIS; trong ca chuyển động chậm, hướng gia tốc sai dù norm gần 1 g, MEKF có RMSE lớn hơn cả complementary. Ca bias yaw cho RMSE quay 1,732 độ ở cả ba phương pháp. Vì vậy không kết luận MEKF luôn tốt hơn, không loại trôi yaw. Mô phỏng không có nhiễu/gá thực hoặc kiểm mù; tham số chưa hiệu chuẩn
 
-B4.8 tổng 129 host tests gồm 104 trước đó và 25 mới (0 skip); bank8 SYNTHETIC 121 frame OK, khi mất N3 từ chối dựng (0 điểm). Hai bộ I²C thật trước đó, mỗi bộ 5.933 N0, đi qua adapter bốn file và ba backend offline không thay file gốc. Chúng có giá trị kiểm tích hợp/biến thiên trên cùng dữ liệu, không có chuẩn góc độc lập nên không báo RMSE góc đo thật. Số bài kiểm ở các mốc là tổng lũy tiến, không cộng 104+129+158.
+B4.8 tổng 129 host tests gồm 104 trước đó và 25 mới (0 skip); bank8 SYNTHETIC 121 frame OK, khi mất N3 từ chối dựng (0 điểm). Hai bộ I²C thật trước đó, mỗi bộ 5.933 N0, đi qua adapter bốn file và ba backend offline không thay file gốc. Chúng có giá trị kiểm tích hợp/biến thiên trên cùng dữ liệu, không có chuẩn góc độc lập nên không báo RMSE góc đo thật. Số bài kiểm ở các mốc là tổng lũy tiến, không cộng 104+129+158
 
-\newpage
+\subsubsection{Kiểm tích hợp phần mềm phiên tám node}
+Tại mốc nguồn 24/12/2026, quy trình B5.3--B5.6 gồm kiểm nhận dạng, thu tĩnh, kiểm độ bền, hiệu chỉnh bias từng node, phát lại và dựng hình đã có mã. Tổng 168 bài kiểm trên máy tính (host tests) đã qua, không bỏ qua bài nào. Một bộ dữ liệu tổng hợp 152.000 bản ghi trong 190 s được phát lại qua đường truyền mô phỏng và đối chiếu CSV/report; tạo 2.000 nhóm hợp lệ tại đoạn tĩnh, nhịp nhóm 33,33 nhóm/s. Chương trình từ chối CSV bị sửa so với dữ liệu gốc. Đây là bằng chứng kiểm tích hợp bằng dữ liệu sinh, không phải nhịp hiển thị GUI (Graphical User Interface, giao diện đồ họa) hay đo phần cứng
+
+Ngày 21/12 có log người dùng về thử sàng lọc điện sau hàn của một node chưa định danh: lần sau cả sáu trục phản hồi và hai cửa sổ tĩnh đều báo PASS, lần trước có cửa sổ không đạt. Chưa có raw/report, mã node và kết quả tổng; không đưa vào thống kê số node đã đạt. Các bảng kiểm gá cuối phía sau vẫn chưa có kết quả xác nhận
+
 \subsection{Kế hoạch kiểm chứng vật lý độc lập}
 Đánh giá thiết bị cần các mốc không sinh từ chính IMU đang chấm. Với góc một trục, có thể dùng gá+thước hoặc dụng cụ góc đã biết hiệu chuẩn, đo lại cùng mốc hai điểm. Nếu chiều dài dọc đoạn là $L$ và chênh cao $h$ thì $\theta_{\mathrm{ref}}=\arcsin(h/L)$, không dùng công thức đó nếu $L$ là khoảng chiếu ngang. Với sai lệch $e_k=\theta_{\mathrm{est},k}-\theta_{\mathrm{ref},k}$ (xử lý wrap), tính
 \begin{equation}
  \mathrm{RMSE}=\sqrt{\frac1n\sum_{k=1}^n e_k^2}.
- \label{eq:rmse}
+ \label{eq:rmse_plan}
 \end{equation}
-Báo thêm mean, max tuyệt đối, SD, tư thế, số lượt và bất định. Tham chiếu chỉ tilt không dùng chấm yaw; với chuẩn hướng đầy đủ dùng góc quay tương đối quaternion. Với hình dạng 3D dùng các tọa độ nút chuẩn độc lập trong cùng hệ W, chấm lỗi Euclid từng nút, RMSE nút và lỗi đầu mút; mô hình phẳng không đủ kiểm 3D. Không fit lại alignment riêng cho từng đoạn chấm. GUM \cite{gum} cung cấp nguyên tắc tổng hợp và diễn giải bất định từ dụng cụ, độ phân giải, gá, lặp đặt và tương quan; không tự nhận bất định từ độ phân giải danh nghĩa.
+Báo thêm mean, max tuyệt đối, SD, tư thế, số lượt và bất định. Tham chiếu chỉ tilt không dùng chấm yaw; với chuẩn hướng đầy đủ dùng góc quay tương đối quaternion. Với hình dạng 3D dùng các tọa độ nút chuẩn độc lập trong cùng hệ W, chấm lỗi Euclid từng nút, RMSE nút và lỗi đầu mút; mô hình phẳng không đủ kiểm 3D. Không fit lại alignment riêng cho từng đoạn chấm. GUM \cite{gum} cung cấp nguyên tắc tổng hợp và diễn giải bất định từ dụng cụ, độ phân giải, gá, lặp đặt và tương quan; không tự nhận bất định từ độ phân giải danh nghĩa
 
-\subsection{Kết quả thử nghiệm hệ tám cảm biến trên gá cuối}
-\subsubsection{Kiểm tra nguồn điện và tính ổn định truyền dữ liệu}
-% Chờ đo lại khi chuyển dây/gá cuối và thử nghiệm phiên dài.
-\subsubsection{Kiểm tra nhận dạng vị trí và xoay riêng từng node}
-% Chờ kết quả đo.
-\subsubsection{Hiệu chuẩn bias và căn chỉnh hệ trục tám cảm biến}
-% Chờ dữ liệu bias/verify cùng phiên và hiệu chuẩn gá.
-\subsection{Đánh giá độ chính xác và kết quả dựng đường cong 3D}
+\subsection{Kết quả còn chờ trên gá cuối}
+Các bảng dưới đây giữ cấu trúc ghi kết quả. Dấu gạch ngang thể hiện chưa có số đo phù hợp. Phần mềm và kết quả kiểm trên dữ liệu tổng hợp không thay thế các phép đo này
+
+\clearpage\subsubsection{Nguồn, gá và nhận dạng}
+\input{tables/mount}
+\input{tables/layout}
+\input{tables/harness}
+\input{tables/identity}
+\clearpage\subsubsection{Bias, căn trục và ghép nhóm}
+\input{tables/bias}
+\input{tables/heading}
+\input{tables/groups}
+\clearpage\subsubsection{Độ bền và khởi động}
+\input{tables/endurance}
+\input{tables/restart}
+\clearpage\subsection{Đánh giá độ chính xác và kết quả dựng đường cong 3D}
 \subsubsection{Sai số góc và độ lặp lại}
-% Chờ tham chiếu góc độc lập.
-\subsubsection{Sai số hình dạng đường cong và vị trí đầu mút}
-% Chờ hình dạng tham chiếu độc lập.
-\subsubsection{Độ trễ và khả năng hiển thị thời gian thực}
-% Chờ tích hợp đo thật và phép đo latency.
+\input{tables/anglepose}
+\input{tables/anglescore}
+\subsubsection{Sai số hình dạng và vị trí đầu mút}
+\input{tables/shapescore}
+\subsubsection{Độ trễ và khả năng hiển thị}
+Chưa có phép đo độ trễ đầu cuối trên gá cuối. Cần ghi mốc kích thích và mốc hiển thị trên cùng cơ sở thời gian, báo trung vị và phân vị 95\% của độ trễ cùng số lượt. Nhịp xuất và độ trễ là hai chỉ số riêng
 \subsubsection{Đánh giá trên bề mặt lưng}
-% Chưa có kết quả thực nghiệm trên người.
+Chưa có kết quả trên người. Hình dạng dải ngoài da chịu ảnh hưởng của vị trí dán, trượt và biến dạng mô mềm. Nếu thực hiện thử nghiệm trên người, cần tuân thủ quy trình đồng thuận và yêu cầu của cơ sở thực hiện
+\subsection{Đối chiếu chỉ tiêu thiết kế}
+Bảng \ref{tab:report-spec} đối chiếu các chỉ tiêu đề xuất với mức chứng cứ hiện có. Các ngưỡng thuộc đặc tả kỹ thuật của nguyên mẫu. Chúng chưa là chuẩn đo lường hoặc ngưỡng lâm sàng
+\input{tables/spec}
 \subsection*{Tiểu kết chương}
- Các bài đo cho phép kết luận về đọc và lưu dữ liệu một node, từng cặp, tiền kiểm tám CS và transport pilot tám luồng; phiên sau tối ưu đạt nhịp đọc đề xuất trên bo trắng nhưng chưa xác nhận trên gá cuối; mô phỏng cho phép kiểm logic orientation--curve và nhận diện thất bại MEKF. Chưa thể đánh giá độ chính xác góc, đồng bộ ADC hoặc đường cong thật của hệ hoàn chỉnh.
+ Các bài đo cho phép kết luận về đọc và lưu dữ liệu một node, từng cặp, tiền kiểm tám CS và transport pilot tám luồng; phiên sau tối ưu đạt nhịp đọc đề xuất trên bo trắng nhưng chưa xác nhận trên gá cuối; mô phỏng cho phép kiểm logic orientation--curve và nhận diện thất bại MEKF. Chưa thể đánh giá độ chính xác góc, đồng bộ ADC hoặc đường cong thật của hệ hoàn chỉnh
+
 

@@ -1,8 +1,8 @@
-\chapterhead{THUẬT TOÁN}
-Chương này trình bày kiến trúc và triển khai B4.4--B5.2.2, phân biệt các luồng thu một, hai và tám node cùng phần tích hợp còn thiếu.
+\chapterhead{THIẾT KẾ VÀ TRIỂN KHAI HỆ THỐNG}
+Chương này trình bày kiến trúc và triển khai B4.4--B5.6, phân biệt các luồng thu một, hai và tám node cùng phần tích hợp còn thiếu
 
 \subsection{Kiến trúc hệ thống và phần cứng}
-Bản demo dùng ESP32-S3 DevKitC-1 N16R8 và tám module BMI270 vì mạch riêng chưa debug. Từ kế, ứng dụng điện thoại và EKF trên MCU là hướng mở rộng. ESP32-S3 có ngoại vi SPI và UART \cite{esp32}; ESP32-S3 khởi tạo BMI270 qua API Bosch \cite{boschapi}, kiểm ID/cấu hình, đọc raw và truyền UART. PC lưu file, kiểm phiên, lọc hướng và dựng hình. Hình \ref{fig:arch} mô tả ranh giới tích hợp; adapter SPI8 thật tới AHRS còn thiếu.
+Bản demo dùng ESP32-S3 DevKitC-1 N16R8 và tám module BMI270 vì mạch riêng chưa debug. Từ kế, ứng dụng điện thoại và EKF trên MCU là hướng mở rộng. ESP32-S3 có ngoại vi SPI và UART \cite{esp32}; ESP32-S3 khởi tạo BMI270 qua API Bosch \cite{boschapi}, kiểm ID/cấu hình, đọc raw và truyền UART. PC lưu file, kiểm phiên, lọc hướng và dựng hình. Hình \ref{fig:arch} mô tả kiến trúc mục tiêu. Bộ tiếp hợp tám luồng SPI trên PC đã có mã triển khai, nhưng chưa có phép đo hình dạng trên gá cuối
 
 \begin{figure}[htbp]
 \centering
@@ -10,18 +10,18 @@ Bản demo dùng ESP32-S3 DevKitC-1 N16R8 và tám module BMI270 vì mạch riê
 \node[block] (s) {BMI270\\N0--N7};
 \node[block,right=7mm of s] (m) {ESP32-S3\\polling SPI};
 \node[block,right=7mm of m] (p) {PC: logger\\raw + QC};
-\node[block,below=12mm of p] (f) {PC: 8 AHRS\\quaternion};
+\node[block,below=12mm of p] (f) {PC: 8 hướng\\quaternion};
 \node[block,left=7mm of f] (c) {Căn hệ/gá\\và 7 khoảng cách};
 \node[block,left=7mm of c] (d) {Dựng 3D\\8 điểm};
 \draw[->,thick] (s)--(m);\draw[->,thick](m)--(p);
-\draw[->,dashed,thick](p)--node[right,align=left]{\scriptsize tích hợp\\[-1pt]\scriptsize còn thiếu}(f);
+\draw[->,dashed,thick](p)--node[right,align=left]{\scriptsize đường xử lý\\[-1pt]\scriptsize trên PC}(f);
 \draw[->,thick](f)--(c);\draw[->,thick](c)--(d);
 \end{tikzpicture}
 \caption[Kiến trúc mục tiêu và ranh giới tích hợp]{Kiến trúc mục tiêu và ranh giới tích hợp (sơ đồ thiết kế). Nguồn: README, SPI\_EIGHT\_PILOT và CURVE8\_CONTRACT.}
 \label{fig:arch}
 \end{figure}
 
-SPI chọn từng chip bằng CS riêng, trong khi các đường clock, MOSI, MISO được dùng chung. Cấu hình hiện tại dùng polling bit STATUS sẵn sàng dữ liệu cả accel và gyro; INT1 là phương án sau nếu đo cho thấy polling gây hạn chế. Bảng \ref{tab:pins} là sơ đồ V3 và SPI8 hiện hành, không phải sơ đồ pilot một node v1/v2. Đường CS N1 đã được đổi GPIO5 sang GPIO8 sau thử đối chứng; không kết luận GPIO5 hỏng.
+I²C sử dụng hai đường SDA (dữ liệu) và SCL (xung đồng hồ), phân biệt thiết bị bằng địa chỉ. SPI chọn từng chip bằng CS (Chip Select) riêng, trong khi SCK (Serial Clock), MOSI (Master Out Slave In, dữ liệu từ bộ điều khiển) và MISO (Master In Slave Out, dữ liệu về bộ điều khiển) được dùng chung. Với tám chip cùng loại, tám đường CS cho phép chọn độc lập mà không cần đổi địa chỉ I²C. Cấu hình hiện tại dùng polling bit STATUS sẵn sàng dữ liệu cả accel và gyro; INT1 là phương án sau nếu đo cho thấy polling gây hạn chế. Bảng \ref{tab:pins} là sơ đồ V3 và SPI8 hiện hành, không phải sơ đồ pilot một node v1/v2. Đường CS N1 đã được đổi GPIO5 sang GPIO8 sau thử đối chứng; không kết luận GPIO5 hỏng
 
 \begin{table}[htbp]
 \centering
@@ -41,80 +41,66 @@ VCC / GND & 3,3 V / GND & Nguồn và mốc chung\\
 \end{tabular}
 \end{table}
 
-SPI mode 0, clock 1 MHz, ODR 100 Hz, dải đo theo phương trình \eqref{eq:scale}. Mẫu thử sử dụng fomex có sẵn, dây nguồn và tín hiệu phân biệt bằng nhãn, ưu tiên chống xoay và neo dây, chưa chốt kích thước gá. BOM ghi ước lượng tâm N0--N7 là 45,5 cm từ đề cương/dải mẫu, \emph{chưa phải khoảng cách đo trên gá thực}. Không dùng con số này hoặc khoảng cách tổng 35 cm của demo mô phỏng để dựng dữ liệu thật. Nguồn mục tiêu 3,3 V từ DevKit; chưa đánh giá nguồn khi cả tám node thu liên tục.
+SPI mode 0, clock 1 MHz, ODR 100 Hz, dải đo theo phương trình \eqref{eq:scale}. Mẫu thử sử dụng fomex có sẵn, dây nguồn và tín hiệu phân biệt bằng nhãn, ưu tiên chống xoay và neo dây, chưa chốt kích thước gá. BOM ghi ước lượng tâm N0--N7 là 45,5 cm từ đề cương/dải mẫu, \emph{chưa phải khoảng cách đo trên gá thực}. Không dùng con số này hoặc khoảng cách tổng 35 cm của demo mô phỏng để dựng dữ liệu thật. Nguồn mục tiêu 3,3 V từ DevKit; chưa đánh giá nguồn khi cả tám node thu liên tục
+
+\subsection{Định dạng truyền và ngân sách đường truyền}
+Giao thức S8 phiên bản 1 dùng thứ tự byte little endian. Mỗi gói có hai byte nhận dạng S8, một byte phiên bản, một byte loại, mã phiên 32 bit, số thứ tự gói 32 bit, tải và CRC32 bốn byte. CRC (Cyclic Redundancy Check, kiểm tra dư tuần hoàn) phát hiện nhiều dạng lỗi truyền. COBS (Consistent Overhead Byte Stuffing, mã hóa byte để phân cách gói) loại byte 0 trong khối mã hóa; byte 0 kết thúc khối. Bộ giải mã dùng độ dài và CRC để từ chối gói sai
+
+START mô tả phiên, BATCH mang bản ghi, END báo kết thúc; PROFILE phục vụ đo thời gian theo yêu cầu. BATCH có mốc MCU 64 bit và số record một byte. Mỗi record gồm ID một byte, sequence 16 bit, độ lệch thời gian đọc 16 bit, counter cảm biến 24 bit và sáu số nguyên có dấu 16 bit. Thời điểm đọc là tổng mốc và độ lệch, theo microsecond. Bộ đếm cảm biến có bước 39,0625 microsecond và quay vòng sau $2^{24}$ tick. Bộ đếm này không tự tạo một đồng hồ chung đã hiệu chuẩn giữa các node
+
+Với tối đa 16 record, thân gói lớn nhất có $12+9+16\cdot20+4=345$ byte trước COBS. Cấu hình UART (Universal Asynchronous Receiver/Transmitter, bộ truyền nhận nối tiếp không đồng bộ) 250000 baud, 8N1 gồm 8 bit dữ liệu, không parity và một bit dừng, cần 10 bit cho mỗi byte. Tải danh nghĩa là 25000 byte/s. Nếu mỗi node đọc 100 lần/s thì tám node tạo 16000 byte/s chỉ tính record. Header, CRC, COBS, kích thước batch và gói điều khiển làm tăng tải thực. Thời gian gọi hàm truyền còn phụ thuộc bộ đệm và lập lịch, không phải phép đo độ trễ đầu cuối
 
 \subsection{Các đường thu dữ liệu và kiểm toàn vẹn}
 \subsubsection{Nền I²C một node B4.4--B4.6}
-Giai đoạn nền được mô tả tại hồ sơ bàn giao \cite{repoa}.
-Ở mốc B4.4, firmware I²C V2 đọc một N0 vật lý, đặt N1--N7 trạng thái OFFLINE trong khung RAW8. Giao thức khung nhị phân little endian gồm header, mã phiên/boot, chỉ số khung và tám record; COBS phân cách bằng byte 0, CRC32 kiểm toàn vẹn. Các giá trị placeholder trên đường truyền không phải số đo 0, CSV để trống trường đo OFFLINE. PC lưu binary, CSV, JSONL sự kiện và metadata. Cùng bộ đếm khung, bộ đếm đọc và thời gian đọc được dùng để phát hiện khoảng trống, lặp, thay boot hoặc hủy phiên. MCU đo hai cửa sổ bias/verify 60 s độc lập; raw của hai cửa sổ này không được lưu đầy đủ, nên không thể tính lại calibration từ raw của chính chúng.
+Giai đoạn nền dùng một node I²C để kiểm tra đường thu và xử lý hướng.
+Ở mốc B4.4, firmware I²C V2 đọc một N0 vật lý, đặt N1--N7 trạng thái OFFLINE trong khung RAW8. Giao thức khung nhị phân little endian gồm header, mã phiên/boot, chỉ số khung và tám record; COBS phân cách bằng byte 0, CRC32 kiểm toàn vẹn. Các giá trị placeholder trên đường truyền không phải số đo 0, CSV để trống trường đo OFFLINE. PC lưu binary, CSV, JSONL sự kiện và metadata. Cùng bộ đếm khung, bộ đếm đọc và thời gian đọc được dùng để phát hiện khoảng trống, lặp, thay boot hoặc hủy phiên. MCU đo hai cửa sổ bias/verify 60 s độc lập; raw của hai cửa sổ này không được lưu đầy đủ, nên không thể tính lại calibration từ raw của chính chúng
 
-B4.5 bảo toàn prefix khi Ctrl+C, reset hoặc rút USB và mở phiên mới thủ công. Không nối dữ liệu qua boot/session hay gia tốc bị mất; không tuyên bố tự reconnect. B4.6 đưa đường hướng offline và live cho một node; chuyển raw sang g và độ/s, trừ bias cố định đúng một lần rồi xử lý theo thời gian MCU.
+B4.5 bảo toàn prefix khi Ctrl+C, reset hoặc rút USB và mở phiên mới thủ công. Không nối dữ liệu qua boot/session hay gia tốc bị mất; không tuyên bố tự reconnect. B4.6 đưa đường hướng offline và live cho một node; chuyển raw sang g và độ/s, trừ bias cố định đúng một lần rồi xử lý theo thời gian MCU
 
 \subsubsection{Pilot SPI một node và cặp}
-Cấu hình SPI tám node và các bài thử chuyển tiếp tham chiếu hồ sơ kỹ thuật \cite{repob}.
-B5.0 dùng SPI ASCII để kiểm chức năng một chip, thay từng module trên bộ dây. Thử nghiệm v2 dùng MISO10/MOSI11/SCK12/CS13 cho mỗi lượt riêng. Log kiểm ID, cấu hình trước/sau, timestamp tăng, sequence liên tục, read error và rail. Không có CRC trên giao thức ASCII này; kết quả không chứng minh toàn vẹn mọi bit.
+Cấu hình SPI được phát triển qua các bước thử riêng, thử cặp và thu tám luồng.
+B5.0 dùng SPI ASCII để kiểm chức năng một chip, thay từng module trên bộ dây. Thử nghiệm v2 dùng MISO10/MOSI11/SCK12/CS13 cho mỗi lượt riêng. Log kiểm ID, cấu hình trước/sau, timestamp tăng, sequence liên tục, read error và rail. Không có CRC trên giao thức ASCII này; kết quả không chứng minh toàn vẹn mọi bit
 
-B5.1 V3 đưa bốn cặp 02, 13, 46, 57 vào cùng bus với CS tương ứng. Tất cả CS được kéo HIGH trước khởi tạo, chỉ hai node được đọc trong mỗi lượt. Sau 3 s chờ, thu 20 s BIAS, 20 s VERIFY, rồi hai pha 10 s yêu cầu xoay riêng từng node. BIAS lấy trung bình riêng từng node theo phương trình \eqref{eq:bias}; VERIFY trừ bias đã cố định. Chỉ tiêu pilot là trị tuyệt đối dư mean nhỏ hơn 0,05 độ/s và SD từng trục dưới 0,15 độ/s trong pha tĩnh. P95 độ lớn gyro sau bù được dùng để sàng lọc phản ứng chuyển động theo hướng dẫn; không chấm độc lập khi cả hai module gắn cùng bo và xoay chung. Các ngưỡng là quyết định vận hành dự án, không phải chuẩn accuracy. Lỗi và report gốc vẫn giữ nguyên khi có pha chưa thực hiện đúng.
+B5.1 V3 đưa bốn cặp 02, 13, 46, 57 vào cùng bus với CS tương ứng. Tất cả CS được kéo HIGH trước khởi tạo, chỉ hai node được đọc trong mỗi lượt. Sau 3 s chờ, thu 20 s BIAS, 20 s VERIFY, rồi hai pha 10 s yêu cầu xoay riêng từng node. BIAS lấy trung bình riêng từng node theo phương trình \eqref{eq:bias}; VERIFY trừ bias đã cố định. Chỉ tiêu pilot là trị tuyệt đối dư mean nhỏ hơn 0,05 độ/s và SD từng trục dưới 0,15 độ/s trong pha tĩnh. P95 độ lớn gyro sau bù được dùng để sàng lọc phản ứng chuyển động theo hướng dẫn; không chấm độc lập khi cả hai module gắn cùng bo và xoay chung. Các ngưỡng là quyết định vận hành dự án, không phải chuẩn accuracy. Lỗi và report gốc vẫn giữ nguyên khi có pha chưa thực hiện đúng
 
 \subsubsection{Thu tám luồng B5.2, profiling và tối ưu bộ đệm TX}
-Env \texttt{esp32s3\_spi\_eight} và \texttt{capture\_spi\_eight.py} sử dụng giao thức S8 v1 riêng với START/BATCH/END, nonce phiên, sequence gói, CRC32 và COBS+NUL. Mỗi record dài 20 byte chứa node, read sequence, độ lệch thời điểm đọc với mốc MCU 64 bit của batch, counter cảm biến 24 bit và sáu số nguyên 16 bit. Batch tối đa 16 record hoặc flush từ 10 ms. UART 250000 baud, 8N1 có tải danh nghĩa $250000/10=25000$ byte/s; nếu 800 record/s thì payload record là 16000 byte/s trước overhead. Đó là ngân sách truyền dự kiến, chưa phải thông lượng đo trên bo.
-Logger ghi byte gốc, CSV và JSON kiểm. Dữ liệu chỉ được xem là phiên trọn khi các điều kiện schema/nonce/seq/CRC, lý do END, số lượng sample, rail và thời gian từng node phù hợp. Ngưỡng sàng lọc nhịp đọc 80--120 lần/s và khoảng quan sát ít nhất 95\% thời lượng là điều kiện pilot. Dấu thời gian ghi ngay trước burst là lịch đọc MCU, không phải mốc lấy mẫu ADC đồng bộ. Phiên B5.2 đã được đối chiếu trên phần cứng (Chương 4); chưa có bias/verify tám node cùng phiên hoặc adapter thật tới MEKF.\par B5.2.1 bổ sung lệnh PROF8 và gói PROFILE loại 4, chỉ gửi sau khi dừng thu mẫu, thống kê 28 metric về thời gian các lời gọi STATUS, đọc sensor, phục vụ node, scan, delay, encode và serial write. Đường RUN8 vẫn giữ cũ. Các metric có phạm vi bao hàm nhau, không cộng như thời gian CPU độc lập; thời gian serial write không bằng độ trễ đầu cuối. Phải so với lượt control cùng firmware/dây để đánh giá ảnh hưởng profiling. Cặp phép đo control/profile đã được đối chiếu trên cùng cấu hình. B5.2.2 yêu cầu bộ đệm TX 2048 byte trước \texttt{Serial.begin}, giữ nguyên baud 250000, clock SPI 1 MHz, ODR 100 Hz và điều kiện sàng lọc dữ liệu. Kết quả thực tế được trình bày tại Chương 4; bộ đệm không đồng nghĩa đồng bộ lấy mẫu ADC, cũng không đo được trễ đầu cuối.
+Môi trường \texttt{esp32s3\_spi\_eight} và logger \texttt{capture\_spi\_eight.py} thực hiện giao thức S8 đã mô tả ở trên. Batch giữ tối đa 16 record hoặc phát khi đủ 10 ms. 
+Logger ghi byte gốc, CSV và JSON kiểm. Dữ liệu chỉ được xem là phiên trọn khi các điều kiện schema/nonce/seq/CRC, lý do END, số lượng sample, rail và thời gian từng node phù hợp. Ngưỡng sàng lọc nhịp đọc 80--120 lần/s và khoảng quan sát ít nhất 95\% thời lượng là điều kiện pilot. Dấu thời gian ghi ngay trước burst là lịch đọc MCU, không phải mốc lấy mẫu ADC đồng bộ. Phiên B5.2 đã được đối chiếu trên phần cứng (Chương 4); chưa có bằng chứng đo bias/verify và dựng đường trên gá cuối cho tám node cùng phiên.\par B5.2.1 bổ sung lệnh PROF8 và gói PROFILE loại 4, chỉ gửi sau khi dừng thu mẫu, thống kê 28 metric về thời gian các lời gọi STATUS, đọc sensor, phục vụ node, scan, delay, encode và serial write. Đường RUN8 vẫn giữ cũ. Các metric có phạm vi bao hàm nhau, không cộng như thời gian CPU độc lập; thời gian serial write không bằng độ trễ đầu cuối. Phải so với lượt control cùng firmware/dây để đánh giá ảnh hưởng profiling. Cặp phép đo control/profile đã được đối chiếu trên cùng cấu hình. B5.2.2 yêu cầu bộ đệm TX 2048 byte trước \texttt{Serial.begin}, giữ nguyên baud 250000, clock SPI 1 MHz, ODR 100 Hz và điều kiện sàng lọc dữ liệu. Kết quả thực tế được trình bày tại Chương 4; bộ đệm không đồng nghĩa đồng bộ lấy mẫu ADC, cũng không đo được trễ đầu cuối
 
-\subsection{Triển khai MEKF có ràng buộc trọng lực}
-Backend \texttt{mekf6\_gravity\_constrained\_v1} ở \texttt{attitude\_ekf.py} chạy offline trên PC. Trạng thái $q$ khởi tạo nghiêng từ accel đầu, yaw bằng 0; bias dư khởi tạo bằng 0. Lấy trung bình gyro đã trừ bias cố định ở hai đầu khoảng đọc rồi đổi rad/s và trừ bias dư. Dự báo bằng phương trình \eqref{eq:exp} và \eqref{eq:p}; $Q_d$ tính theo Gauss--Legendre ba điểm, có cross-covariance góc--bias.
+\subsection{Triển khai xử lý hướng trên máy tính}
+Bộ lọc MEKF phiên bản hiện hành trong \texttt{attitude\_ekf.py} duy trì quaternion, bias dư và hiệp phương sai riêng cho từng node. Công thức dự báo, phép đo trọng lực, gain có ràng buộc và reset được trình bày tại \eqref{eq:p}, \eqref{eq:measurement}, \eqref{eq:gain} và \eqref{eq:reset}. Dữ liệu gyro đầu vào đã trừ bias cố định đúng một lần, sau đó chuyển sang rad/s. Bộ lọc dùng trung bình hai tốc độ đầu cuối khoảng đọc để dự báo. Trạng thái được khởi tạo bằng hướng gia tốc và quy ước yaw ban đầu
 
-Quan sát chuẩn hóa $\mathbf z$ và dự đoán $\mathbf h$ được chiếu lên mặt phẳng tiếp tuyến vuông góc $\mathbf h$ bằng ma trận $E$ kích thước $3\times2$ gồm hai cột trực chuẩn. Residual và Jacobian đo:
-\begin{equation}
- r=E^T(\mathbf z-\mathbf h),\quad H=[E^T[\mathbf h]_\times\;\;0],\quad
- R_m=\sigma_{\mathrm{direction}}^2 I_2 .
- \label{eq:measurement}
-\end{equation}
-Sau norm gate và innovation angle gate, tính $S=HP^-H^T+R_m$ và $\mathrm{NIS}=r^TS^{-1}r$. Nếu NIS vượt ngưỡng thì bỏ phép đo accel, giữ dự báo gyro. Với gain chưa ràng buộc $K_0=P^-H^TS^{-1}$, dự án lựa chọn
-\begin{equation}
- T=I_3-\mathbf h\mathbf h^T,\quad K=\operatorname{diag}(T,T)K_0,
- \quad\delta\mathbf x=Kr.
- \label{eq:gain}
-\end{equation}
-Phép chiếu giúp giảm hiệu chỉnh dọc hướng trọng lực do cross-covariance; không phải gain EKF tối ưu không ràng buộc, không là chứng minh đầy đủ observability. Inject $q\gets q\otimes\operatorname{Exp}(\delta\boldsymbol\theta)$ và $\mathbf b\gets\mathbf b+\delta\mathbf b$, dùng Joseph với gain thực tế rồi reset sai số:
-\begin{align}
- P^+&=(I-KH)P^-(I-KH)^T+KR_mK^T,\label{eq:joseph}\\
- P&\gets G P^+G^T,\qquad G=\operatorname{diag}(J_r(\delta\boldsymbol\theta),I_3).
- \label{eq:reset}
-\end{align}
-Đối xứng hóa, kiểm giá trị hữu hạn và eigenvalue; lỗi số học chặn context. Không ép covariance heading bằng không, không fit lại bias trên đoạn chấm.
-
-\begin{table}[htbp]
-\centering
-\caption[Tham số MEKF mặc định]{Tham số MEKF mặc định (giả định thiết kế, chưa hiệu chuẩn nhiễu). Nguồn: EKF\_MODEL.md, B4.8.}
-\label{tab:ekfparam}
-\small
-\begin{tabularx}{\textwidth}{l l X}
-\toprule Tham số & Giá trị & Vai trò\\\midrule
-$\sigma_g$ & $0,02\ ({}^\circ/\mathrm{s})/\sqrt{\mathrm{Hz}}$ & Mật độ nhiễu gyro\\
-$\sigma_b$ & $0,003\ ({}^\circ/\mathrm{s})/\sqrt{\mathrm{s}}$ & Random walk bias\\
-$\sigma_{\mathrm{direction}}$ & 0,01 & SD hướng accel chuẩn hóa\\
-SD tilt / heading ban đầu & $2^\circ/45^\circ$ & Covariance góc\\
-SD bias dư ban đầu & $0,2^\circ/\mathrm{s}$ & Covariance bias\\
-Norm / innovation & $0,1$ g / $25^\circ$ & Chặn quan sát bất hợp lý\\
-NIS / khoảng đọc tối đa & 9,21 / 50 ms & Gate residual / thời gian\\
-\bottomrule
-\end{tabularx}
-\end{table}
-Ngưỡng NIS gần phân vị 99\% của $\chi^2$ hai bậc tự do, chỉ có ý nghĩa xác suất dưới giả thiết phù hợp; lọc nhiễu, gia tốc động hoặc mô hình sai có thể phá giả thiết. Các thông số trong Bảng \ref{tab:ekfparam} chưa được nhận dạng từ Allan deviation hoặc PSD của từng module; chưa có kiểm consistency trên dữ liệu thật.
-
+Phần mềm giữ phương pháp gyro thuần và bộ lọc bổ sung làm đối chứng trên cùng chuỗi thời gian. Khi thời gian không tăng, khoảng đọc vượt giới hạn hoặc dữ liệu bão hòa, ngữ cảnh không được tiếp tục như một đoạn liên tục. Tái khởi tạo cần ghi nhận phiên và phép căn mới. Hiệp phương sai và các cổng kiểm là thành phần của mô hình, cần kiểm chứng riêng bằng dữ liệu tham chiếu
+     
 \subsection{Điều kiện đưa tám hướng vào dựng đường}
-Mỗi node cần bias, quaternion, dấu thời gian và epoch riêng, cùng phiên và nguồn dữ liệu. Hai bank complementary và MEKF hiện chỉ nhận mô phỏng (SYNTHETIC). Pipeline kiểm ID, nguồn, tuổi mẫu, lệch thời gian đọc, epoch và layout trước khi tính theo \eqref{eq:tangent} và \eqref{eq:curve}. Thiếu node hoặc layout chưa sẵn sàng thì trả lỗi và mảng điểm rỗng. Guard ví dụ 20 ms tuổi mẫu, 5 ms lệch thời gian đọc không chứng minh đồng bộ ADC. Layout thật cần xác nhận gá, heading và khoảng cách đo; không dùng giá trị demo.
+Bộ tiếp hợp \texttt{spi8\_workflow.py} có đường thu, phát lại và phân tích theo từng node. Pha fit 5--65 s ước lượng bias, pha verify 65--125 s kiểm dư trên dữ liệu khác, chuyển động bắt đầu từ 130 s theo lịch vận hành. Phần mềm cũng có chế độ kiểm nhận dạng và chấm theo tham chiếu. Các mốc này là lịch chương trình, cần kiểm trên gá cuối
+     
+Mỗi node có thời gian đọc, bias, trạng thái hướng và thời điểm hiệu lực riêng. Bộ lọc chạy theo khoảng thời gian của node tương ứng. Khi tạo nhóm, kiểm đủ tám node, trạng thái, cấu hình gá, độ trải thời gian đọc không quá 5 ms và tuổi không quá 50 ms. Độ trải là hiệu thời điểm đọc muộn nhất và sớm nhất. Chương trình thử tạo nhóm sau mỗi khoảng tối thiểu 25 ms; nếu không có nhóm hợp lệ, ghi nhận thiếu dữ liệu thay vì nhân bản node. Mã không nội suy để làm các dấu thời gian trùng nhau. Nhóm không hợp lệ không được dựng thành tám điểm. Mốc đọc gần nhau không chứng minh các bộ chuyển đổi trong chip lấy mẫu cùng lúc
+
+Căn gá cần đặt dải phẳng theo mốc cơ học, khai báo trục dọc và chiều dương cho từng node. Hệ gá dùng $+Z$ hướng lên tại lúc khởi tạo. Hướng ngang lấy từ trục dọc dải, còn gia tốc cung cấp hướng đứng. Với lựa chọn trục dọc $+X,-X,+Y,-Y$, phép quay gá quanh $+Z$ lần lượt là $0^\circ,180^\circ,90^\circ,-90^\circ$. Điều kiện khởi tạo pilot là $a_z\ge 0{,}95g$ và $|t_z|\le\sin5^\circ$. Phép quay $q_{WB}$ quanh trục đứng bỏ phương vị ban đầu của tiếp tuyến, không đo heading tuyệt đối. Điều kiện hiện tại chưa hỗ trợ gá $-Z$ hướng lên. Bảy khoảng tâm phải đo dọc vật liệu trên gá thực. Khi đổi vị trí, tháo dán hoặc đảo module, cần kiểm lại ánh xạ và phép quay gá. Không dùng khoảng cách mô phỏng để thay số đo
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=stealth, node distance=5mm, every node/.style={font=\small}, box/.style={draw,rounded corners,align=center,inner sep=4pt}]
+\node[box] (a) {Đọc và kiểm gói S8};
+\node[box,below=of a] (b) {Tách node, fit và verify bias};
+\node[box,below=of b] (c) {Dự báo và cập nhật hướng từng node};
+\node[box,below left=7mm and 2mm of c] (d) {Nhóm hợp lệ\\Căn gá, dựng 8 điểm};
+\node[box,below right=7mm and 2mm of c] (e) {Thiếu hoặc quá tuổi\\Không dựng nhóm};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](c)--(e);
+\end{tikzpicture}
+\caption{Luồng xử lý tám node trên máy tính}
+\label{fig:workflow}
+\end{figure}
+Hình \ref{fig:workflow} thể hiện điều kiện đi tới dựng hình. Có đường xử lý và kiểm thử phần mềm không xác nhận hình dạng trên cơ thể
 
 \subsection{Thiết kế gá cơ khí và tích hợp phần cứng cuối}
-\subsubsection{Bố trí tám cảm biến và khoảng cách thực tế}
-% Chưa có số đo trên gá cuối.
-\subsubsection{Sơ đồ dây, nguồn điện và chống xoay trên gá cuối}
-% Chưa có ảnh, số đo nguồn khi thu đồng thời.
-\subsection{Tích hợp xử lý hướng và dựng hình 3D từ tám luồng thật}
-\subsubsection{Adapter SPI8 và hiệu chuẩn hệ trục}
-% Chưa hoàn thành tích hợp dữ liệu thật.
-\subsubsection{Hiển thị 3D theo thời gian thực}
-% Chưa có kết quả xác nhận.
+Gá định hướng trục dài của mỗi module theo dải, cố định chống xoay và neo dây để lực kéo không làm dịch chuyển cảm biến. Cần ghi nhận vị trí tâm, hướng lắp, cách dán và ảnh thực tế sau khi hoàn thiện. Giá trị kích thước danh nghĩa chỉ dùng để chuẩn bị bố trí. Khi dán lại, đo hoặc căn lại thay vì giả định phép quay cũ còn đúng
+
+Kiểm nguồn cần đo điện áp dưới tải tại các vị trí phù hợp, gồm module xa nguồn, và ghi điều kiện dây. Đường MISO dùng chung nên các CS không được chọn phải ở trạng thái không lái bus theo cấu hình giao tiếp. Cần kiểm độ ổn định bằng phiên dài trên gá cuối. Hiện chưa có đầy đủ số đo điện áp và phiên nghiệm thu trên gá này
+
+\subsection{Tích hợp và hiển thị}
+Phần mềm có chế độ xử lý trực tiếp, phát lại và xuất kết quả chấm với tham chiếu. Bản ghi gốc được giữ riêng để kiểm lại. Chế độ hiển thị dùng điểm và hướng đã qua kiểm điều kiện, cần đo tần số đầu ra và độ trễ đầu cuối trên hệ thật. Mốc thời gian đọc và thời gian hàm truyền không đủ để suy ra độ trễ hiển thị
 \subsection*{Tiểu kết chương}
- MEKF và dựng hình đã triển khai trên PC, song ghép S8 vật lý và hiệu chuẩn gá vẫn cần kiểm nghiệm.
+ MEKF và dựng hình đã triển khai trên PC, đường tiếp hợp S8 đã có mã, còn hiệu chuẩn gá và độ chính xác hình học thật cần kiểm nghiệm
+
 

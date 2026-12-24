@@ -1,0 +1,62 @@
+\appendix
+\section{Khai triển mô hình sai số}
+\subsection{Tuyến tính hóa phép đo trọng lực}
+Đặt $R=R(q)$ và $R_{\rm true}=R\exp([\delta\boldsymbol\theta]_\times)$ theo quy ước sai số bên phải. Với $\|\delta\boldsymbol\theta\|\ll1$, khai triển bậc nhất cho
+\begin{align}
+ R_{\rm true}^T\mathbf e_z
+ &\simeq (I-[\delta\boldsymbol\theta]_\times)R^T\mathbf e_z\\
+ &=\mathbf h+[\mathbf h]_\times\delta\boldsymbol\theta
+\end{align}
+do $-[\delta\boldsymbol\theta]_\times\mathbf h=[\mathbf h]_\times\delta\boldsymbol\theta$. Hai cột của $E$ trong \eqref{eq:measurement} trực chuẩn và $E^T\mathbf h=0$. Nhân hai vế với $E^T$ cho Jacobian hai hàng của phép đo. Ma trận tích có hướng có dạng
+\begin{equation}
+ [\mathbf h]_\times=\begin{bmatrix}
+ 0&-h_z&h_y\\h_z&0&-h_x\\-h_y&h_x&0
+ \end{bmatrix}
+\end{equation}
+Vì $[\mathbf h]_\times\mathbf h=0$, phép đo tức thời không chứa thành phần sai số quay quanh $\mathbf h$. Bias chỉ ảnh hưởng gián tiếp qua động học và tương quan hiệp phương sai
+
+\subsection{Chuyển trạng thái và nhiễu rời rạc}
+Với tốc độ góc giữ hằng trên một khoảng, nghiệm của $\dot{\delta\mathbf x}=F\delta\mathbf x$ là $\Phi(t)=\exp(Ft)$. Khối quay trên trái là $\exp(-[\boldsymbol\omega]_{\times}t)$, còn khối trên phải là
+\begin{equation}
+ -\int_0^t\exp(-[\boldsymbol\omega]_{\times}u)\,du=-tJ_r(\boldsymbol\omega t)
+\end{equation}
+trong đó $J_r$ đã định nghĩa ở \eqref{eq:jr}. Với tốc độ bằng không và nhiễu trắng độc lập, tích phân ở \eqref{eq:p} rút gọn thành
+\begin{equation}
+ Q_d=\begin{bmatrix}
+ (\sigma_g^2t+\sigma_b^2t^3/3)I_3 & -\sigma_b^2t^2 I_3/2\\
+ -\sigma_b^2t^2 I_3/2 & \sigma_b^2t I_3
+ \end{bmatrix}
+\end{equation}
+Ví dụ giới hạn này cho thấy nhiễu bias tạo tương quan góc–bias. Mã dùng tích phân số với tốc độ đang xét, không mặc định tốc độ bằng không
+
+\subsection{Cập nhật và đổi gốc sai số}
+Với mô hình phần dư tuyến tính, sai số sau hiệu chỉnh xấp xỉ $(I-KH)\delta\mathbf x-K\mathbf v$. Nếu nhiễu đo độc lập với sai số dự báo, hiệp phương sai tương ứng là dạng Joseph trong \eqref{eq:reset}. Dạng này dùng được cho gain đã chiếu, với điều kiện mô hình hiệp phương sai phù hợp. Sau khi nhân quaternion danh định với gia số quay, tọa độ sai số được đổi quanh danh định mới. Jacobian của phép đổi này được xấp xỉ bằng $J_r$ theo quy ước đang dùng. Hiệp phương sai nhỏ không chứng minh mô hình đúng khi gia tốc động hoặc nhiễu thực khác giả thiết
+
+\section{Quy ước và kiểm tra triển khai}
+\subsection{Trật tự trục và đơn vị}
+Trục dọc gá $+X_C$ hướng từ N0 đến N7, $+Z_C$ hướng lên khi đặt phẳng và $+Y_C=+Z_C\times+X_C$. Hệ thuận tay phải có $+X_C\times+Y_C=+Z_C$. Với góc và tốc độ nhập theo độ, nhân $\pi/180$ để đổi sang radian và radian/s. Khoảng cách dùng mét trong phép dựng và có thể đổi sang milimét khi hiển thị
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=stealth,scale=1.0]
+\draw[->,thick] (0,0)--(2.4,0) node[right] {$+X_C$};
+\draw[->,thick] (0,0)--(-1.1,-.8) node[below] {$+Y_C$};
+\draw[->,thick] (0,0)--(0,1.7) node[above] {$+Z_C$};
+\fill (0,0) circle (2pt) node[below right] {$C$};
+\draw[thick] (0,0)--(1.8,0);
+\end{tikzpicture}
+\caption{Hệ trục gá theo quy ước thuận tay phải, hình chiếu minh họa}
+\label{fig:axes}
+\end{figure}
+Hình \ref{fig:axes} chỉ quy ước hệ trục. Hướng thực của từng module cần được ghi nhận khi lắp
+
+\subsection{Kiểm tra chuỗi dữ liệu}
+Đối chiếu mã phiên và số thứ tự trước khi nhận bản ghi, tiếp theo kiểm CRC, số lượng record, thời gian đọc tăng và kết quả END. Khi ngắt kết nối, giữ phần đã ghi và ghi nhận lỗi. Không nối hai phiên thành một chuỗi liên tục. Sau khi kiểm cấu hình gá, bảy khoảng cách và hướng dọc, xử lý từng node rồi ghép nhóm theo giới hạn thời gian. Từ chối nhóm không đủ điều kiện
+
+\section{Hồ sơ bổ sung thực nghiệm}
+Các bảng chưa có số đo tại Chương 4 được giữ để ghi kết quả sau khi thực hiện. Với mỗi lượt, lưu điều kiện gá, thiết bị tham chiếu, độ phân giải, thời gian, số lượt và lý do loại nếu có. Giữ nguyên cả kết quả chưa đạt. Với phép đo độ dài, ghi rõ cạnh dốc hay cạnh chiếu ngang và đơn vị
+
+\subsection{Đo góc bằng hình học}
+Nếu hai điểm cách nhau một đoạn thẳng dài $L$ và chênh cao $h$ trong cùng mặt phẳng, $\theta=\arcsin(h/L)$ với $|h|\le L$. Nếu đo khoảng chiếu ngang $l$, dùng $\theta=\operatorname{atan2}(h,l)$. Khi $h,L$ có bất định và tương quan đã biết, có thể lan truyền bằng đạo hàm riêng theo hướng dẫn \cite{gum}. Gần $|h|=L$, độ nhạy của hàm arcsin tăng mạnh. Cần đo lại sau khi thay gá và ghi độ lặp
+
+\subsection{Đo hình dạng và độ trễ}
+Đặt các mốc chuẩn độc lập tại vị trí tương ứng với tám node, xác định hệ tọa độ chung trước khi chấm. Đo sai số từng điểm, căn trung bình bình phương sai số và sai số điểm cuối theo \eqref{eq:rmse}. Đối với độ trễ, ghi một sự kiện vật lý và thời điểm kết quả xuất hiện theo cùng đồng hồ hoặc bằng phép đồng bộ đã kiểm. Báo số lượt, phân vị và điều kiện tải

@@ -1,112 +1,249 @@
 \chapterhead{CƠ SỞ LÝ THUYẾT}
-Chương này xây dựng các mô hình được sử dụng trong các mô-đun thu và xử lý dữ liệu ở Chương 3.
+Chương này đi từ đại lượng vật lý mà BMI270 đo được đến mô hình hình học của dải cảm biến. Các phương trình sử dụng hệ trục thuận tay phải. Phép quay được biểu diễn bằng quaternion Hamilton và mọi góc trong các phương trình động học được tính bằng radian
 
-\subsection{IMU sáu trục và sai lệch cảm biến}
-BMI270 tích hợp gia tốc kế và gyro ba trục với đầu ra 16 bit; tài liệu hãng \cite{bosch} nêu các dải gia tốc $\pm2,\pm4,\pm8,\pm16$ g và tốc độ góc $\pm125,\pm250,\pm500,\pm1000,\pm2000$ độ/s. Dải cài trong thử nghiệm SPI là $\pm4$ g và $\pm500$ độ/s, ODR 100 Hz. Với cách chuyển đổi danh nghĩa, giá trị thô có dấu $c_a,c_g$ được đổi thành
+\subsection{Nguyên lý đo quán tính}
+\subsubsection{Gia tốc kế và con quay hồi chuyển}
+Khối đo quán tính (Inertial Measurement Unit, IMU) BMI270 gồm gia tốc kế ba trục và con quay hồi chuyển ba trục. Công nghệ hệ vi cơ điện tử (Micro-Electro-Mechanical Systems, MEMS) tạo các cấu trúc cơ học rất nhỏ trên chip. Với gia tốc kế điện dung, khối thử dịch chuyển tương đối so với khung khi khung chịu gia tốc. Mạch đo biến thiên điện dung và chuyển tín hiệu thành giá trị số. Với con quay MEMS, một khối dao động được kích thích; khi quay, lực Coriolis tạo dao động theo phương vuông góc. Mạch điện suy ra tốc độ góc từ đáp ứng này \cite{bosch}
+
+Gọi $S$ là hệ cảm biến, $W$ là hệ tham chiếu có $+Z$ hướng lên, $R_{WS}$ biến vector từ $S$ sang $W$. Với $\mathbf g_W=-g_0\mathbf e_z$, $g_0=9{,}80665\,\mathrm{m/s^2}$ là giá trị quy ước để đổi đơn vị, lực riêng trên một đơn vị khối lượng do gia tốc kế đo có mô hình
 \begin{equation}
- a_{\mathrm{g}}=\frac{c_a}{8192},\qquad \omega_{\mathrm{deg/s}}=\frac{c_g}{65.536}.
+ \mathbf f_m^S=R_{WS}^T(\mathbf a_W-\mathbf g_W)+\mathbf b_a+\mathbf n_a,
+ \qquad \boldsymbol\omega_m^S=\boldsymbol\omega^S+\mathbf b_g+\mathbf n_g .
+ \label{eq:physical}
+\end{equation}
+$\mathbf a_W$ là gia tốc tịnh tiến theo $\mathrm{m/s^2}$, $\boldsymbol\omega^S$ là tốc độ góc theo $\mathrm{rad/s}$, $\mathbf b_a,\mathbf b_g$ là sai lệch không và $\mathbf n_a,\mathbf n_g$ là nhiễu theo đơn vị tương ứng. Mô hình bỏ qua sai số tỉ lệ và không vuông góc ở bước đầu. Khi đứng yên, $\mathbf a_W\simeq0$ nên cảm biến có $+Z$ hướng lên đọc gần $+g_0$ theo trục này. Khi rơi tự do lý tưởng, lực riêng gần 0. Khi di chuyển, gia tốc tịnh tiến và gia tốc hướng tâm có thể làm hướng lực riêng khác hướng lên
+
+\subsubsection{Đầu ra số và sai số}
+Bộ chuyển đổi tương tự–số (Analog-to-Digital Converter, ADC) và bộ lọc nội tạo dữ liệu có dấu 16 bit. Tần số xuất dữ liệu (Output Data Rate, ODR) là tần số cập nhật đầu ra cảm biến. Trong cấu hình dự án, cả hai khối được đặt 100 Hz, dải gia tốc $\pm4g$ và dải gyro $\pm500^\circ/\mathrm{s}$. Với số đếm có dấu $c_a,c_g$, phép đổi danh nghĩa theo cấu hình là \cite{bosch}
+\begin{equation}
+ \begin{aligned} a_g&=c_a/8192,\quad a_{\rm SI}=g_0a_g,\\
+ \omega_{\mathrm{deg/s}}&=c_g/65{,}536,\qquad
+ \omega_{\mathrm{rad/s}}=\omega_{\mathrm{deg/s}}\pi/180.\end{aligned}
  \label{eq:scale}
 \end{equation}
-Đây là hệ số chuyển mã theo cấu hình, không phải các hệ số hiệu chuẩn được đo riêng cho từng linh kiện. Dải đo giới hạn giá trị có thể biểu diễn; rail ở giới hạn int16 là dấu hiệu cần rà. ODR là tốc độ xuất dữ liệu được cấu hình trong IMU, còn tốc độ đọc MCU phụ thuộc lịch polling và truyền dữ liệu, không nhất thiết bằng ODR.
+Đơn vị đếm nhỏ nhất (Least Significant Bit, LSB) tương ứng khoảng $0{,}000122g$ và $0{,}01526^\circ/\mathrm{s}$. Đây là bước lượng tử, chưa phải độ đúng. Giá trị sát giới hạn $-32768$ hoặc $32767$ có thể liên quan bão hòa. Dữ liệu phải được giải đúng số nguyên bù hai và thứ tự byte trước khi đổi đơn vị
 
-Gọi $R$ là phép quay từ hệ cảm biến sang hệ tham chiếu $B$, trục $Z_B$ hướng lên và $\mathbf e_z=(0,0,1)^T$. Quy ước gia tốc kế tại trạng thái tĩnh là $R^T\mathbf e_z$ theo đơn vị g. Một mô hình đơn giản cho phép đo là
+Sai lệch không (bias) là thành phần lệch có hệ thống khi đại lượng vào bằng không. Hệ số tỉ lệ sai, trục không vuông góc, nhiệt độ, rung và hướng lắp tạo thêm sai số. Mô hình hiệu chỉnh tổng quát $\mathbf u_{\rm cal}=M(\mathbf u_m-\mathbf b)$ dùng ma trận $M$ để hiệu chỉnh tỉ lệ và ghép trục. Phép thử sáu mặt với các hướng chuẩn giúp ước lượng offset và hệ số tỉ lệ gia tốc. Việc xác định toàn bộ ma trận cần thêm thông tin tham chiếu. Đề tài hiện bù bias gyro theo phiên và chưa hiệu chuẩn đầy đủ ma trận theo nhiệt độ
+
+Với $N$ mẫu $x_k$, trung bình $\bar x$ và độ lệch chuẩn mẫu $s$ được tính bằng
 \begin{equation}
- \boldsymbol\omega_m=\boldsymbol\omega+\mathbf b_g+\mathbf n_g,\qquad
- \mathbf a_m=R^T\mathbf e_z+\mathbf a_{\mathrm{dyn}}+\mathbf b_a+\mathbf n_a.
- \label{eq:sensor}
+ \bar x=N^{-1}\sum_{k=1}^{N}x_k,\qquad
+ s=\sqrt{\frac{\sum_{k=1}^{N}(x_k-\bar x)^2}{N-1}} .
 \end{equation}
-Trong đó $\mathbf b_g,\mathbf b_a$ biểu thị bias, $\mathbf n$ là nhiễu, $\mathbf a_{\mathrm{dyn}}$ biểu diễn phần gia tốc chuyển động đã đổi sang hệ cảm biến và đơn vị g. Sai lệch thang đo, không vuông góc và nhiệt độ chưa được mô hình hóa đầy đủ trong pilot. Trung bình gyro của một đoạn tĩnh $M$ mẫu được lấy làm bias cố định:
+Khi giữ yên, tốc độ góc lý tưởng gần 0. Với từng node, lấy trung bình đoạn ước lượng để bù một lần cho các mẫu tiếp theo
 \begin{equation}
- \widehat{\mathbf b}_{\mathrm{fix}}=\frac{1}{M}\sum_{k=1}^{M}\boldsymbol\omega_{m,k},\quad
- \boldsymbol\omega_{c,k}=\boldsymbol\omega_{m,k}-\widehat{\mathbf b}_{\mathrm{fix}}.
+ \widehat{\mathbf b}_{\rm fix}=\frac1N\sum_k\boldsymbol\omega_{m,k},
+ \qquad \boldsymbol\omega_{c,k}=\boldsymbol\omega_{m,k}-\widehat{\mathbf b}_{\rm fix}.
  \label{eq:bias}
 \end{equation}
-Phép kiểm dùng cửa sổ mới không chồng lấn; không lấy trung bình chính đoạn fit rồi dùng dư bằng không để tuyên bố kiểm chứng. Một thành phần bias góc vận tốc chưa bù gây sai lệch góc tích lũy xấp xỉ $b\,t$ trong trường hợp quay một trục đơn giản.
+Với đoạn VERIFY độc lập, dư trung bình là $\bar{\boldsymbol\omega}_{\rm verify}-\widehat{\mathbf b}_{\rm fix}$. Độ lệch chuẩn mô tả mức phân tán trong cửa sổ, không phải độ đúng tuyệt đối. Gọi $t_1,t_N$ là thời điểm đọc đầu và cuối theo giây, nhịp đọc trung bình là $(N-1)/(t_N-t_1)$ nếu các mẫu liên tục; ODR ở chip là đại lượng khác. Đo dư trên đoạn độc lập giúp tránh việc trung bình sau bù bằng không theo định nghĩa. Nếu bias còn dư $b$ không đổi trên một trục trong thời gian $\Delta t$, sai số góc gần $b\Delta t$. Ví dụ $0{,}05^\circ/\mathrm{s}$ trong 60 s tương ứng $3^\circ$ trong mô hình một trục. Đây là ước lượng bậc nhất của ngân sách sai số
 
-\subsection{Biểu diễn hướng và quan sát trọng lực}
-Quaternion Hamilton đơn vị $q=[w,x,y,z]$ mang phép quay chủ động $S\to B$, $\|q\|=1$. Với vector $\mathbf v$ trong hệ $S$, phép quay là
+\subsection{Hệ tọa độ và biểu diễn phép quay}
+\subsubsection{Ma trận quay và góc Euler}
+Các hệ trục $S_i$, $B_i$, $C_i$ và $W$ lần lượt gắn với cảm biến, tham chiếu bộ lọc của node $i$, gá và hệ chung của dải. Ký hiệu $R_{AB}$ biến vector tọa độ trong hệ $B$ sang hệ $A$. Với phép quay đúng, $R_{AB}^TR_{AB}=I_3$, $\det R_{AB}=1$ và $R_{BA}=R_{AB}^T$. Thứ tự biến đổi được xác định bằng cách triệt chỉ số trung gian, ví dụ $R_{AC}=R_{AB}R_{BC}$
+
+Với quy ước góc Euler $R=R_z(\psi)R_y(\theta)R_x(\phi)$, $\phi,\theta,\psi$ lần lượt là roll, pitch và yaw. Roll là quay quanh trục $X$, pitch quanh $Y$, yaw quanh $Z$ theo thứ tự trên. Khi gia tốc gần tĩnh và dùng hướng lên theo quy ước \eqref{eq:physical}, có thể ước lượng tilt ban đầu từ các thành phần gia tốc
 \begin{equation}
- [0,\mathbf v_B]=q\otimes[0,\mathbf v_S]\otimes q^*,\qquad
- q^*=[w,-x,-y,-z].
- \label{eq:quat}
+ \phi=\operatorname{atan2}(a_y,a_z),\qquad
+ \theta=\operatorname{atan2}(-a_x,\sqrt{a_y^2+a_z^2}).
 \end{equation}
-Nếu $\boldsymbol\phi$ là vector quay (rad) và $\alpha=\|\boldsymbol\phi\|$, đặt
+Hàm $\operatorname{atan2}$ xác định góc phần tư từ hai đối số. Khi pitch gần $\pm90^\circ$, biểu diễn Euler bị suy biến. Các thành phần gyro trong hệ thân thường không bằng đạo hàm riêng từng góc Euler vì thứ tự quay làm các trục liên hệ với nhau
+
+\subsubsection{Quaternion Hamilton}
+Quaternion $q=(w,\mathbf v)=(w,x,y,z)$ có phần vô hướng $w$ và phần vector $\mathbf v$. Với hai quaternion $q=(w,\mathbf v)$ và $p=(s,\mathbf u)$, tích Hamilton là
 \begin{equation}
- \operatorname{Exp}(\boldsymbol\phi)=
- \left[\cos(\alpha/2),\frac{\boldsymbol\phi}{\alpha}\sin(\alpha/2)\right],
+ q\otimes p=(ws-\mathbf v^T\mathbf u,\;w\mathbf u+s\mathbf v+\mathbf v\times\mathbf u).
+\end{equation}
+Phép quay góc $\alpha$ quanh trục đơn vị $\mathbf u$ biểu diễn bởi $q=(\cos(\alpha/2),\mathbf u\sin(\alpha/2))$. Với $\|q\|=1$, nghịch đảo $q^*=(w,-\mathbf v)$ và $[0,\mathbf v_A]=q_{AB}\otimes[0,\mathbf v_B]\otimes q_{AB}^*$. Hai quaternion $q$ và $-q$ biểu diễn cùng một phép quay. Phép nhân nói chung không giao hoán, do đó thứ tự căn gá có ý nghĩa vật lý \cite{sola}
+
+Ví dụ quay $90^\circ$ quanh $+Z$ có $q=(\sqrt{2}/2,0,0,\sqrt{2}/2)$, biến vector $+X$ thành $+Y$ theo quy tắc bàn tay phải. Ví dụ này minh họa quy ước dấu, không phải phép đo
+
+Để hiển thị góc từ quaternion đơn vị, dùng
+\begin{align}
+ \phi&=\operatorname{atan2}\big(2(wx+yz),1-2(x^2+y^2)\big),\\
+ \theta&=\arcsin\big(\operatorname{clip}(2(wy-zx),-1,1)\big),\\
+ \psi&=\operatorname{atan2}\big(2(wz+xy),1-2(y^2+z^2)\big).
+\end{align}
+Hàm clip giới hạn đối số theo miền xác định của arcsin để tránh lỗi làm tròn. Mã đổi radian sang độ và có thể tháo bước nhảy $360^\circ$ của yaw trong chuỗi để hiển thị liên tục. Thao tác này không cung cấp heading tuyệt đối
+
+\subsection{Tích phân gyro và hợp nhất cảm biến}
+Với $q$ biến vector từ hệ thân sang hệ tham chiếu và tốc độ góc biểu diễn trong hệ thân, phương trình động học là $\dot q=\tfrac12 q\otimes[0,\boldsymbol\omega]$. Giả sử $\boldsymbol\omega$ gần hằng trong khoảng $\Delta t$, đặt $\boldsymbol\varphi=\boldsymbol\omega\Delta t$, $\alpha=\|\boldsymbol\varphi\|$ và
+\begin{equation}
+ \operatorname{Exp}_q(\boldsymbol\varphi)
+ =(\cos(\alpha/2),\,\boldsymbol\varphi\sin(\alpha/2)/\alpha),\quad
+ q_{k+1}=\operatorname{normalize}(q_k\otimes\operatorname{Exp}_q(\boldsymbol\varphi)).
  \label{eq:exp}
 \end{equation}
-với giới hạn tại $\alpha=0$ là quaternion đơn vị. Với tốc độ góc thân $\boldsymbol\omega$ gần như không đổi trong $\Delta t$, cập nhật $q_{k+1}=q_k\otimes\operatorname{Exp}(\boldsymbol\omega\Delta t)$ rồi chuẩn hóa. Quaternion tránh phép trừ trực tiếp các góc Euler khi hướng quay ba chiều; $q$ và $-q$ biểu diễn cùng phép quay. Roll, pitch, yaw phục vụ hiển thị theo thứ tự $R_zR_yR_x$, không phải ba trạng thái độc lập của MEKF.
+Tại $\alpha=0$, dùng giới hạn $\sin(\alpha/2)/\alpha=1/2$. Mã dùng trung bình gyro ở hai đầu khoảng và thời gian đọc thực của từng node. Chênh lệch thời gian phải dương và không vượt 50 ms trong MEKF hiện hành. Khi mất liên tục, cần khởi tạo ngữ cảnh mới
 
-Gia tốc chuẩn hóa $\mathbf z=\mathbf a_m/\|\mathbf a_m\|$ ở trạng thái gần tĩnh là một quan sát hướng trọng lực $\mathbf h=R(q)^T\mathbf e_z$. Với mọi quay $R_z(\psi)$ quanh trọng lực, $(R_z(\psi)R)^T\mathbf e_z=R^T\mathbf e_z$. Như vậy chỉ hai bậc tự do nghiêng được quan sát từ trọng lực, yaw tuyệt đối không xác định. Khởi tạo yaw bằng 0 là quy ước, không phải số đo heading. Ngay cả khi $\|\mathbf a_m\|\approx1$ g, thành phần động vẫn có thể làm hướng quan sát sai.
-
-\subsection{Bộ lọc bổ sung và bộ lọc Kalman mở rộng}
-Bộ lọc bổ sung dùng dự đoán gyro và sai số hướng trọng lực để hiệu chỉnh nghiêng. Đối với baseline của dự án, hiệu chỉnh tỷ lệ (P-only) có dạng
+Tích phân gyro thuần phản ứng với chuyển động nhanh nhưng bias gây trôi. Bộ lọc bổ sung dùng hướng lực riêng chuẩn hóa $\mathbf z=\mathbf a/\|\mathbf a\|$ và hướng lên dự đoán $\mathbf h=R(q)^T\mathbf e_z$. Trong điều kiện gần tĩnh, sai khác được phản hồi theo
 \begin{equation}
- \mathbf e=\mathbf z\times\mathbf h,\qquad
- \boldsymbol\omega_{\mathrm{eff}}=\boldsymbol\omega_c+k_p\mathbf e.
+ \boldsymbol\omega_{\rm eff}=\boldsymbol\omega_c+
+ k_p(\mathbf z\times\mathbf h),\qquad k_p=2\,\mathrm{s^{-1}}.
  \label{eq:comp}
 \end{equation}
-Đơn vị tốc độ góc trong phép cập nhật là rad/s. $k_p=2\ \mathrm{s}^{-1}$ là mặc định trong mã; norm gate quyết định có sử dụng hướng gia tốc hay không. Bộ lọc này lấy ý tưởng phản hồi hình học từ \cite{mahony}, không phải toàn bộ observer với tích phân bias trong bài báo. Nếu chỉ tích phân gyro thì đặt hiệu chỉnh bằng không. Ba phương án có cùng bias cố định ban đầu để so sánh công bằng.
+Đường xử lý hiện hành dùng gia tốc của mẫu trước và tốc độ góc trung bình hai đầu khoảng. Mã dùng phản hồi tỉ lệ khi chuẩn gia tốc trong $[0{,}9;1{,}1]g$. Hệ số $k_p$ điều khiển tốc độ hiệu chỉnh, được chọn làm mốc so sánh. Ý tưởng phản hồi hình học liên hệ với bộ quan sát bổ sung của Mahony và cộng sự \cite{mahony}. Bản triển khai này không có nhánh tích phân bias của bộ quan sát đầy đủ
 
-MEKF dùng quaternion danh định và sai số quay ba chiều cục bộ. Khác với cộng trực tiếp bốn thành phần quaternion, biểu diễn sai số nhỏ theo \cite{sola} có dạng
+\subsection{Bộ lọc Kalman và MEKF}
+\subsubsection{Mô hình tuyến tính và phi tuyến}
+Bộ lọc Kalman (Kalman Filter, KF) dự đoán trạng thái theo mô hình động học và kết hợp dự đoán với phép đo theo mức bất định \cite{kalman}. Với mô hình tuyến tính $\mathbf x_k=A_k\mathbf x_{k-1}+\mathbf w_k$, $\mathbf z_k=H_k\mathbf x_k+\mathbf v_k$, $A_k$ là ma trận chuyển trạng thái, $H_k$ là ma trận đo, $\mathbf w_k,\mathbf v_k$ là nhiễu có hiệp phương sai $Q_k,R_k$. Với giả thiết nhiễu trung bình không và độc lập thích hợp, dự đoán và cập nhật có dạng
+\begin{align}
+ \widehat{\mathbf x}^-_k&=A_k\widehat{\mathbf x}^+_{k-1},&
+ P^-_k&=A_kP^+_{k-1}A_k^T+Q_k,\\
+ \mathbf r_k&=\mathbf z_k-H_k\widehat{\mathbf x}^-_k,&
+ S_k&=H_kP^-_kH_k^T+R_k,\\
+ K_k&=P^-_kH_k^TS_k^{-1},&
+ \widehat{\mathbf x}^+_k&=\widehat{\mathbf x}^-_k+K_k\mathbf r_k .
+\end{align}
+$P$ là hiệp phương sai sai số, $\mathbf r$ là phần dư đo, $S$ là hiệp phương sai phần dư và $K$ là gain. Dấu $-$ chỉ trước cập nhật, dấu $+$ chỉ sau cập nhật. Với mô hình phi tuyến, bộ lọc Kalman mở rộng (Extended Kalman Filter, EKF) dùng đạo hàm cục bộ của hàm chuyển và hàm đo để lan truyền hiệp phương sai. Sai số tuyến tính hóa có thể tăng khi góc sai lớn
+
+\subsubsection{Trạng thái sai số nhân}
+Bộ lọc Kalman mở rộng sai số nhân (Multiplicative Extended Kalman Filter, MEKF) dùng quaternion danh định $q$ và bias gyro dư $\mathbf b$ theo $\mathrm{rad/s}$. Sau khi đã trừ bias cố định \eqref{eq:bias}, tốc độ dùng để dự báo là $\boldsymbol\omega=\boldsymbol\omega_c-\mathbf b$. Sai số cục bộ bên phải được định nghĩa theo
 \begin{equation}
- q_{\mathrm{true}}=q\otimes\operatorname{Exp}(\delta\boldsymbol\theta),\qquad
- \delta\mathbf x=[\delta\boldsymbol\theta^T,\delta\mathbf b^T]^T.
+ q_{\rm true}=q\otimes\operatorname{Exp}_q(\delta\boldsymbol\theta),\quad
+ \delta\mathbf x=\begin{bmatrix}\delta\boldsymbol\theta\\\delta\mathbf b\end{bmatrix}\in\mathbb R^6 .
  \label{eq:err}
 \end{equation}
-Trạng thái danh định còn có bias gyro dư $\mathbf b$; covariance $P$ kích thước $6\times6$ diễn tả bất định của sai số quay và bias, không phải covariance bốn thành phần quaternion. Mô hình sai số liên tục khi giữ $\boldsymbol\omega$ cố định trong khoảng đọc là
+$\delta\boldsymbol\theta$ là vector quay nhỏ theo radian, $\delta\mathbf b$ là sai số bias theo rad/s. Ma trận $P\in\mathbb R^{6\times6}$ chứa phương sai và tương quan giữa hai nhóm sai số. Quaternion danh định luôn được chuẩn hóa. Cách biểu diễn này giữ ba bậc tự do quay và một mô hình sai số nhỏ thích hợp để tuyến tính hóa \cite{sola}
+
+\subsubsection{Dự báo trạng thái và hiệp phương sai}
+Gọi $[\mathbf v]_\times$ là ma trận thỏa $[\mathbf v]_\times\mathbf u=\mathbf v\times\mathbf u$. Với sai số nhỏ, tốc độ giữ gần hằng trong $\Delta t$, nhiễu tốc độ gyro $\mathbf n_g$ và nhiễu bước ngẫu nhiên bias $\mathbf n_b$, mô hình tuyến tính hóa là
 \begin{equation}
+ \dot{\delta\mathbf x}=F\delta\mathbf x+\mathbf n,\quad
  F=\begin{bmatrix}-[\boldsymbol\omega]_\times&-I_3\\0&0\end{bmatrix},
- \quad Q_c=\operatorname{diag}(\sigma_g^2 I_3,\sigma_b^2 I_3).
+ \quad \mathbf n=\begin{bmatrix}-\mathbf n_g\\\mathbf n_b\end{bmatrix}.
  \label{eq:f}
 \end{equation}
-Ở đây $[\mathbf u]_\times\mathbf v=\mathbf u\times\mathbf v$. Phép chuyển trạng thái và covariance dự báo:
-\begin{align}
- \Phi(\Delta t)&=\begin{bmatrix}
- e^{-[\boldsymbol\omega]_\times\Delta t}&-\Delta t J_r(\boldsymbol\omega\Delta t)\\
- 0&I_3\end{bmatrix},\quad
- Q_d=\int_0^{\Delta t}\Phi(s)Q_c\Phi(s)^T\,ds,\label{eq:phi}\\
- P^-&=\Phi P\Phi^T+Q_d.\label{eq:p}
-\end{align}
-Với $\alpha=\|\boldsymbol\phi\|$, Jacobian phải
+Dấu trừ ở khối trên phải xuất phát từ việc bias dư làm thay đổi tốc độ thực dùng để dự báo. Với $\boldsymbol\varphi=\boldsymbol\omega\Delta t$, $\alpha=\|\boldsymbol\varphi\|$, Jacobian phải là
 \begin{equation}
- J_r(\boldsymbol\phi)=I-\frac{1-\cos\alpha}{\alpha^2}[\boldsymbol\phi]_\times+
- \frac{\alpha-\sin\alpha}{\alpha^3}[\boldsymbol\phi]_\times^2.
+ J_r(\boldsymbol\varphi)=I_3-\frac{1-\cos\alpha}{\alpha^2}[\boldsymbol\varphi]_\times+
+ \frac{\alpha-\sin\alpha}{\alpha^3}[\boldsymbol\varphi]_\times^2 .
  \label{eq:jr}
 \end{equation}
-Gần 0 cần dùng khai triển Taylor để tránh mất ổn định số. Sai số covariance phụ thuộc giả thiết nhiễu, không mặc nhiên là khoảng tin cậy đã kiểm định.
+Khi $\alpha$ nhỏ, dùng chuỗi Taylor để tránh chia cho số rất nhỏ. Ma trận chuyển sai số và hiệp phương sai dự báo được tính
+\begin{align}
+ \Phi(\Delta t)&=\begin{bmatrix}
+ \exp(-[\boldsymbol\omega]_\times\Delta t)&-\Delta t J_r(\boldsymbol\omega\Delta t)\\
+ 0&I_3\end{bmatrix},\\
+ Q_c&=\operatorname{diag}(\sigma_g^2 I_3,\sigma_b^2 I_3),\\
+ Q_d&=\int_0^{\Delta t}\Phi(s)Q_c\Phi(s)^T\,ds,\qquad
+ P^-=\Phi P^+\Phi^T+Q_d .
+ \label{eq:p}
+\end{align}
+$\sigma_g$ là mật độ nhiễu tốc độ góc, $\sigma_b$ là mật độ bước ngẫu nhiên bias. $Q_c$ mô tả cường độ nhiễu liên tục, $Q_d$ là hiệp phương sai tích lũy trong khoảng đọc. Mã tính tích phân bằng cầu phương Gauss–Legendre ba điểm, giữ tương quan góc–bias. Dự báo quaternion dùng \eqref{eq:exp}, bias danh định giữ nguyên trong bước dự báo
 
-\subsection{Nguyên lý dựng đường cong từ hướng}
-Gọi $C_i$ là hệ trục của gá node $i$, $S_i$ là hệ sensor, $B_i$ là hệ tham chiếu của bộ lọc và $W$ là hệ chung. Để trục $+X_{C_i}$ biểu diễn tiếp tuyến dọc dải, cần phép quay gá $q_{S_iC_i}$ và phép căn hệ chung $q_{WB_i}$. Khi đó
+\subsubsection{Cập nhật theo trọng lực}
+Khi gia tốc động đủ nhỏ, $\mathbf z=\mathbf a_m/\|\mathbf a_m\|$ quan sát hướng lên trong hệ cảm biến. Dự báo $\mathbf h=R(q^-)^T\mathbf e_z$. Chọn hai cột trực chuẩn của $E\in\mathbb R^{3\times2}$ trong mặt phẳng vuông góc $\mathbf h$. Từ $R(q_{\rm true})\simeq R(q)(I+[\delta\boldsymbol\theta]_\times)$ suy ra $\mathbf h_{\rm true}\simeq\mathbf h+[\mathbf h]_\times\delta\boldsymbol\theta$. Vì vậy
+\begin{equation}
+ \mathbf r=E^T(\mathbf z-\mathbf h),\quad H=[E^T[\mathbf h]_\times\quad 0],
+ \quad R_m=\sigma_{\rm dir}^2 I_2 .
+ \label{eq:measurement}
+\end{equation}
+Phép đo hướng có hai bậc tự do. $H$ kích thước $2\times6$, $R_m$ là hiệp phương sai nhiễu hướng chuẩn hóa. Để kiểm mức phù hợp của phép đo, tính
+\begin{equation}
+ S=HP^-H^T+R_m,\quad
+ \mathrm{NIS}=\mathbf r^TS^{-1}\mathbf r,\quad K_0=P^-H^TS^{-1}.
+\end{equation}
+NIS (Normalized Innovation Squared) là bình phương phần dư chuẩn hóa theo hiệp phương sai. Mã lần lượt kiểm $|\|\mathbf a_g\|-1|\le0{,}1$ (gia tốc biểu diễn theo đơn vị g), góc giữa $\mathbf z,\mathbf h$ không quá $25^\circ$ và NIS không quá 9,21. Giá trị 9,21 gần phân vị 99\% của phân phối $\chi^2$ hai bậc tự do khi mô hình phù hợp. Các điều kiện này là lựa chọn kỹ thuật, chưa xác nhận phân phối trên dữ liệu thật. Kiểm góc còn chặn trường hợp hai vector ngược nhau nhưng phần dư chiếu tiếp tuyến gần 0
+
+Trọng lực không quan sát trực tiếp phép quay quanh chính nó. Mã sử dụng phép chiếu $T=I_3-\mathbf h\mathbf h^T$ để giới hạn hiệu chỉnh tức thời
+\begin{equation}
+ K=\operatorname{diag}(T,T)K_0,\quad
+ \delta\mathbf x=K\mathbf r,\quad
+ q^+=q^-\otimes\operatorname{Exp}_q(\delta\boldsymbol\theta),\quad
+ \mathbf b^+=\mathbf b^-+\delta\mathbf b .
+ \label{eq:gain}
+\end{equation}
+Đây là gain có ràng buộc của thiết kế, nhằm hạn chế tác động của tương quan lên phương không quan sát. Nếu phép đo bị loại, giữ dự báo. Dùng gain thực tế trong dạng Joseph và đổi tọa độ sai số sau khi tiêm
+\begin{align}
+ P^+&=(I-KH)P^-(I-KH)^T+KR_mK^T,\\
+ G&=\operatorname{diag}(J_r(\delta\boldsymbol\theta),I_3),\quad P\gets GP^+G^T .
+ \label{eq:reset}
+\end{align}
+Mã đối xứng hóa $P$ và kiểm tra hữu hạn, giá trị riêng. Phép reset đổi tọa độ của sai số nhỏ quanh quaternion mới, không xóa bất định hướng
+
+\subsubsection{Tham số và khả năng quan sát}
+\begin{table}[htbp]\centering
+\caption{Tham số mặc định của MEKF trên PC}
+\label{tab:ekfparam}
+\small\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule Tham số & Giá trị và ý nghĩa\\\midrule
+$\sigma_g$ & $0{,}02\,({}^\circ/\mathrm{s})/\sqrt{\mathrm{Hz}}$, mật độ nhiễu gyro\\
+$\sigma_b$ & $0{,}003\,({}^\circ/\mathrm{s})/\sqrt{\mathrm{s}}$, bước ngẫu nhiên bias\\
+$\sigma_{\rm dir}$ & 0,01, độ lệch chuẩn hướng chuẩn hóa\\
+Độ lệch chuẩn ban đầu & Tilt $2^\circ$, heading $45^\circ$, bias $0{,}2^\circ/\mathrm{s}$\\
+Cổng kiểm & $0{,}1g$, $25^\circ$, NIS 9,21, khoảng đọc 50 ms\\
+\bottomrule\end{tabularx}
+\end{table}
+Bảng \ref{tab:ekfparam} ghi cấu hình kỹ thuật, chưa có kết quả nhận dạng nhiễu từ phổ công suất hoặc độ lệch Allan của từng module. Hiệp phương sai dự báo không tự là khoảng tin cậy đã kiểm định. Gia tốc chậm có thể làm hướng đo sai trong khi chuẩn vẫn gần $1g$
+
+Với phép quay $R_z(\psi)$ quanh trục đứng, $(R_z(\psi)R)^T\mathbf e_z=R^T\mathbf e_z$. Do đó phép đo trọng lực không phân biệt được các heading tuyệt đối này. Bias theo hướng $\mathbf h$ không quan sát được khi đứng yên. Khi tư thế thay đổi, một số thành phần bias có thể được ước lượng thêm, nhưng heading tuyệt đối vẫn thiếu tham chiếu. Khởi tạo yaw bằng 0 là quy ước
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small}, box/.style={draw,rounded corners,align=center,inner sep=4pt}, >=stealth]
+\node[box] (a) {Gyro đã bù, $\Delta t$};
+\node[box,below=of a] (b) {Dự báo $q^-,P^-$};
+\node[box,below=of b] (c) {Kiểm chuẩn, góc và NIS};
+\node[box,below left=7mm and 2mm of c] (d) {Đạt cổng\\Tính $K$, tiêm sai số};
+\node[box,below right=7mm and 2mm of c] (e) {Loại phép đo\\Giữ dự báo};
+\node[box,below=19mm of c] (f) {Quaternion và hiệp phương sai};
+\draw[->] (a)--(b); \draw[->] (b)--(c);
+\draw[->] (c)--(d); \draw[->] (c)--(e);
+\draw[->] (d)--(f); \draw[->] (e)--(f);
+\end{tikzpicture}
+\caption{Trình tự dự báo và cập nhật MEKF theo trọng lực}
+\label{fig:mekf}
+\end{figure}
+Hình \ref{fig:mekf} thể hiện hai nhánh xử lý sau kiểm cổng. Cả hai đều tạo trạng thái dựa trên thông tin quá khứ. Thuật toán không dùng hướng chuẩn tương lai để chỉnh lại toàn đoạn
+
+\subsection{Căn gá và dựng đường cong}
+\subsubsection{Căn hệ tọa độ}
+Một cảm biến cho hướng trong hệ riêng của bộ lọc. Để xác định tiếp tuyến trong hệ chung, cần hướng gá $q_{S_iC_i}$ và phép căn $q_{WB_i}$ của từng node. Với quy ước $q_{AB}$ biến vector từ $B$ sang $A$,
 \begin{equation}
  q_{WC_i}=q_{WB_i}\otimes q_{B_iS_i}\otimes q_{S_iC_i},\qquad
- \mathbf t_i=R(q_{WC_i})[1,0,0]^T .
+ \mathbf t_i=R(q_{WC_i})(1,0,0)^T .
  \label{eq:tangent}
 \end{equation}
-Với bảy khoảng cách dọc vật liệu $d_i$ giữa tâm gá, phép tích phân hình thang xấp xỉ tọa độ các nút:
+Trục $+X_{C_i}$ hướng từ N0 đến N7. Mã hiện hành yêu cầu gá $+Z$ hướng lên ở khởi tạo, khai báo trục dọc trong mặt phẳng là $+X,-X,+Y$ hoặc $-Y$ của cảm biến. Khi dải nằm phẳng theo mốc cơ học, mã căn hình chiếu ngang tiếp tuyến theo hướng chung. Gia tốc xác định độ nghiêng, còn mốc dọc dải cung cấp hướng ngang. Không ép hướng của các node về cùng một quaternion nếu dải đang cong. Khi tháo dán lại, cần kiểm lại vị trí và hướng gá. Trượt da hoặc vải có thể làm hướng gá khác hướng của bề mặt cần theo dõi
+
+\subsubsection{Tích phân tiếp tuyến}
+Gọi $\mathbf r(s,t)$ là đường tâm tại thời điểm $t$, với $s$ là độ dài cung theo mét. Tiếp tuyến đơn vị là $\mathbf t=\partial\mathbf r/\partial s$ và $\|\mathbf t\|=1$. Với bảy khoảng dọc vật liệu $d_i$ đo từ tâm gá này tới tâm gá kế tiếp, lấy N0 làm gốc tương đối
 \begin{equation}
- \mathbf p_0=\mathbf 0,\qquad
- \mathbf p_{i+1}=\mathbf p_i+\frac{d_i}{2}(\mathbf t_i+\mathbf t_{i+1}),\quad i=0,\ldots,6.
+ \mathbf p_0=\mathbf0,\quad
+ \mathbf p_{i+1}=\mathbf p_i+\int_{s_i}^{s_i+d_i}\mathbf t(s,t)\,ds
+ \simeq\mathbf p_i+\frac{d_i}{2}(\mathbf t_i+\mathbf t_{i+1}),\quad i=0,\ldots,6 .
  \label{eq:curve}
 \end{equation}
-Điểm đầu là gốc quy ước; dây cung giữa hai nút có thể ngắn hơn khoảng cách dọc vật liệu khi cong. Với tám mẫu hướng, đường cong giữa các nút không duy nhất. Sai số do rời rạc hóa tồn tại ngay cả với hướng lý tưởng. Đổi hệ trục, sai hướng gá, sai khoảng cách hoặc trượt da đều ảnh hưởng hình dạng. Hình \ref{fig:geom} chỉ giải thích mô hình, không thể hiện dữ liệu đo.
+Quy tắc hình thang dùng hai tiếp tuyến ở đầu đoạn để xấp xỉ tích phân. Nếu hai hướng giống nhau, độ dời bằng $d_i\mathbf t_i$. Khi dải cong, khoảng thẳng giữa hai điểm có thể nhỏ hơn chiều dài dọc vật liệu. Mã không chuẩn hóa tổng hai tiếp tuyến. Với tiếp tuyến đủ trơn, sai số cục bộ quy tắc hình thang có bậc $O(d_i^3)$
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[>=stealth,scale=.92]
-\draw[thick] (0,0) -- (1.5,.2) -- (3,.8) -- (4.5,1.0) -- (6,.65) -- (7.5,.15) -- (9,-.1) -- (10.5,.15);
-\foreach \x/\y/\i/\a in {0/0/0/5,1.5/.2/1/18,3/.8/2/18,4.5/1/3/-3,6/.65/4/-18,7.5/.15/5/-17,9/-.1/6/0,10.5/.15/7/12}{
-\fill (\x,\y) circle (2.4pt);
-\node[below] at (\x,\y) {$p_{\i}$};
-\draw[->,blue,thick] (\x,\y) -- ++(\a:1);
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=.8,>=stealth]
+\draw[thick] (0,0)--(1.4,.15)--(2.8,.55)--(4.2,.9)--(5.6,1)--(7,.8)--(8.4,.4)--(9.8,.2);
+\foreach \x/\y/\i/\a in {0/0/0/5,1.4/.15/1/16,2.8/.55/2/18,4.2/.9/3/10,5.6/1/4/-8,7/.8/5/-16,8.4/.4/6/-12,9.8/.2/7/0}{
+\fill (\x,\y) circle (2pt);
+\node[below] at (\x,\y) {\scriptsize $p_{\i}$};
+\draw[->,blue,thick] (\x,\y)--++(\a:.8);
 }
-\node[above] at (3.7,1.5) {\small tiếp tuyến $\mathbf t_i$};
-\draw[<->] (0,-.8)-- node[below]{\small $d_0$ dọc dải} (1.5,-.8);
 \end{tikzpicture}
-\caption[Sơ đồ nguyên lý dựng tám điểm từ hướng]{Sơ đồ nguyên lý dựng tám điểm từ hướng (minh họa lý thuyết, không phải hình đo). Nguồn: phương trình \eqref{eq:curve} và hợp đồng hình học B4.7.}
+\caption{Minh họa tám điểm và các tiếp tuyến, hình nguyên lý}
 \label{fig:geom}
 \end{figure}
+Hình \ref{fig:geom} minh họa hướng cục bộ và chuỗi điểm tương đối. Sai lệch góc của nhiều đoạn có thể cộng dồn. Nếu toàn dải dài $L$ cùng lệch góc nhỏ $\epsilon$, độ lệch ngang có cỡ $L\sin\epsilon$. Độ cong liên tục là $\kappa=\|d\mathbf t/ds\|$ theo $\mathrm{m^{-1}}$. Đại lượng $\arccos(\mathbf t_i^T\mathbf t_{i+1})/d_i$ là xấp xỉ độ cong trung bình khi góc tính bằng radian. Việc xoắn quanh chính tiếp tuyến có thể không đổi đường tâm. Với tám hướng rời rạc, hình giữa các node chưa xác định duy nhất
 
-\noindent\textbf{Tiểu kết.} Hướng quay và vị trí là hai đại lượng khác nhau; trọng lực không cung cấp heading tuyệt đối. Mô hình quaternion, MEKF và tích phân tiếp tuyến là cơ sở để thiết kế hệ phần mềm có điều kiện kiểm rõ ràng.
+Nội suy Hermite bậc ba có thể dùng hai điểm và hai tiếp tuyến làm điều kiện biên, song cần kiểm tra độ dài cung và tính ổn định trước khi dùng định lượng. Bản hiện hành nối tám điểm bằng đường gấp khúc. Sai số gá, heading, chiều dài và mô mềm đều có thể ảnh hưởng hình dựng. Góc cong bề mặt cần định nghĩa mặt phẳng giải phẫu riêng và không đồng nhất với góc Cobb đo trên X-quang
 
+\subsection{Đánh giá và bất định}
+Sai số quay giữa hai quaternion đơn vị được tính bằng góc ngắn nhất
+\begin{equation}
+ e_R=2\arccos(\min(1,|q_{\rm ref}^Tq_{\rm est}|)).
+\end{equation}
+Sai số nghiêng có thể tính từ góc giữa hai vector trọng lực tương ứng. Sai số quay toàn phần và sai số nghiêng có ý nghĩa khác nhau khi heading chưa biết. Với $M$ sai số góc và tám điểm tương ứng, căn trung bình bình phương sai số (Root Mean Square Error, RMSE) là
+\begin{equation}
+ \mathrm{RMSE}_\theta=\sqrt{M^{-1}\sum_{k=1}^{M}e_k^2},\qquad
+ \mathrm{RMSE}_p=\sqrt{\frac18\sum_{i=0}^{7}\|\mathbf p_i-\mathbf p_i^{\rm ref}\|^2}.
+ \label{eq:rmse}
+\end{equation}
+Sai số góc tuần hoàn cần lấy hiệu ngắn nhất. Sai số điểm cuối là $\|\mathbf p_7-\mathbf p_7^{\rm ref}\|$. Tham chiếu phải được xác định độc lập, cùng hệ trục và cùng vị trí tương ứng. Bất định dụng cụ, vị trí đặt và độ lặp lại cần được báo cáo theo phương pháp phù hợp \cite{gum}. Độ chụm giữa các lần đo có thể tốt trong khi vẫn tồn tại sai lệch hệ thống
+
+\subsection*{Tiểu kết chương}
+Các phép đo lực riêng và tốc độ góc cung cấp thông tin hướng có điều kiện. Phép căn gá đưa các hướng về cùng hệ, còn tích phân tiếp tuyến theo độ dài dải tạo hình tương đối. Độ đúng của đường cong cần được kiểm chứng bằng tham chiếu độc lập

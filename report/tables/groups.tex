@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\caption{Hiệu quả ghép tám node và xuất khung đường cong}
+\label{tab:report-groups}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Lượt} & \textbf{Khung hợp lệ / tổng} & \textbf{Khung hợp lệ/s} & \textbf{Spread max (ms)} & \textbf{Tuổi max (ms)} & \textbf{Gap max (ms)} \\
+\midrule
+Demo 1 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Demo 2 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Demo 3 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Mục tiêu spread \ensuremath{\leq}5 ms, tuổi \ensuremath{\leq}50 ms, \ensuremath{\geq}20 khung/s trên toàn pha, gap \ensuremath{\leq}150 ms; ghi lý do reject. Đây là mốc đọc, chưa là đồng bộ ADC. FPS vẽ và p95 latency render phải đo riêng.
+\end{minipage}
+\end{table}

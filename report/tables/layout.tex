@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\caption{Cấu hình hình học và hệ trục gá thực tế}
+\label{tab:report-layout}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Node} & \textbf{CS GPIO} & \textbf{Trục dọc} & \textbf{Trục pháp tuyến} & \textbf{Khoảng tới node sau (mm)} & \textbf{Căn gá} \\
+\midrule
+N0 & 4 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N1 & 8 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N2 & 6 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N3 & 7 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N4 & 15 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N5 & 16 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N6 & 17 & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+N7 & 18 & \textemdash{} & \textemdash{} & Không áp dụng & \textemdash{} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Khoảng tâm đo dọc vật liệu, không điền 65 mm dự kiến. Pháp tuyến phải xác nhận; layout v1 hiện giả định +Z-up, chưa nhận \ensuremath{-}Z-up. Nếu đổi code, ghi đúng schema và phép biến đổi đã kiểm.
+\end{minipage}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption{Độ đúng góc tĩnh theo từng lượt đặt lại}
+\label{tab:report-anglescore}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Lượt / trục} & \textbf{Bất định chuẩn (\ensuremath{{}^{\circ}})} & \textbf{RMSE EKF (\ensuremath{{}^{\circ}})} & \textbf{Max EKF (\ensuremath{{}^{\circ}})} & \textbf{RMSE / max baseline (\ensuremath{{}^{\circ}})} & \textbf{Kết luận} \\
+\midrule
+1 / X & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+1 / Y & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+2 / X & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+2 / Y & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+3 / X & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+3 / Y & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Mục tiêu bất định \ensuremath{\leq}0,5\ensuremath{{}^{\circ}}, RMSE \ensuremath{\leq}2\ensuremath{{}^{\circ}}, max \ensuremath{\leq}5\ensuremath{{}^{\circ}}. Không tính RMSE khi thiếu chuẩn ngoài. Ghi sai khác vòng và điều kiện remount.
+\end{minipage}
+\end{table}

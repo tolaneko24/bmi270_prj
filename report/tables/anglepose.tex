@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\caption{Số đo góc theo từng tư thế tham chiếu (một trục, một lượt)}
+\label{tab:report-anglepose}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mốc danh nghĩa (\ensuremath{{}^{\circ}})} & \textbf{Góc chuẩn đo (\ensuremath{{}^{\circ}})} & \textbf{Node} & \textbf{EKF (\ensuremath{{}^{\circ}})} & \textbf{Baseline (\ensuremath{{}^{\circ}})} & \textbf{Sai số EKF (\ensuremath{{}^{\circ}})} \\
+\midrule
+0 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+15 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+-15 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+30 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+-30 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+45 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+-45 & \textemdash{} & N0–N7 * & \textemdash{} & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize * Dòng N0–N7 là chỗ dành cho tám dòng, không trung bình che sai số node. Ghi mốc tham chiếu thật và bất định; không tự lấy góc nominal làm truth.
+\end{minipage}
+\end{table}

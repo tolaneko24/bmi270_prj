@@ -1,0 +1,31 @@
+\begin{table}[H]
+\centering
+\caption{Đối chiếu chỉ tiêu thiết kế và mức nghiệm thu}
+\label{tab:report-spec}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.5cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Chỉ tiêu} & \textbf{Kết quả hiện có} & \textbf{Trạng thái cuối} \\
+\midrule
+S01 & 8 \ensuremath{\times} 6 trục, 16 bit; ±4 g/±500\ensuremath{{}^{\circ}}/s; ODR 100 Hz & Cấu hình/thu thử trên bo & Chờ dây cuối \\
+S02 & 3,20–3,40 V dưới tải; 0 reset/600 s & Chưa đo đủ tải & Chờ \\
+S03 & SPI 1 MHz, mode 0; UART 250000, CRC32 & Đã đối chiếu lượt 30 s & Chờ dây cuối \\
+S04–05 & 95–105/s; p95 \ensuremath{\leq}15 ms; max \ensuremath{\leq}25 ms/60 s & 98,97–101,54/s; max 13,297 ms/30 s & Chờ 60 s \\
+S06 & Spread \ensuremath{\leq}5 ms; tuổi \ensuremath{\leq}50 ms & Code/host & Chờ \\
+S07 & 0 lỗi quan sát/600 s & 0 CRC/seq/30 s & Chờ \\
+S08 & Bias fit/verify 60+60 s; dư \ensuremath{\leq}0,05\ensuremath{{}^{\circ}}/s & Đạt theo cặp riêng & Chờ 8 node \\
+S09 & RMSE \ensuremath{\leq}2\ensuremath{{}^{\circ}}; max \ensuremath{\leq}5\ensuremath{{}^{\circ}}; u \ensuremath{\leq}0,5\ensuremath{{}^{\circ}} & Chưa có chuẩn & Chờ \\
+S10 & Trôi hướng \ensuremath{\leq}3\ensuremath{{}^{\circ}} /60 s & Chưa đo 8 node & Chờ \\
+S11 & 7 khoảng; thước chia \ensuremath{\leq}1 mm & Chưa đo & Chờ \\
+S12 & RMSE phẳng \ensuremath{\leq}25 mm; u \ensuremath{\leq}5 mm; 3 lượt & Chưa đo & Chờ \\
+S13 & Xuất \ensuremath{\geq}20/s; p95 latency \ensuremath{\leq}150 ms & Code/host & Chờ \\
+S14 & 3 lần khởi động không sửa dây/code & Chưa thử cuối & Chờ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Ký hiệu u là bất định mốc tham chiếu. Không tự đổi mục tiêu để đạt; không dùng mục tiêu kỹ thuật làm chuẩn IEEE hoặc tuyên bố lâm sàng.
+\end{minipage}
+\end{table}

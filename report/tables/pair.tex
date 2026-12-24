@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\caption{Kiểm đọc và bias tĩnh theo cặp SPI}
+\label{tab:report-pair}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Cặp/lượt} & \textbf{Node} & \textbf{Bản ghi} & \textbf{Dư lớn nhất (\ensuremath{{}^{\circ}}/s)} & \textbf{Bias tĩnh} & \textbf{Xoay riêng} \\
+\midrule
+02 tĩnh & N0 & 6083 & 0,00144 & Đạt & Chưa đo \\
+02 tĩnh & N2 & 6025 & 0,00394 & Đạt & Chưa đo \\
+13 & N1 & 5974 & 0,00345 & Đạt & Chưa đo \\
+13 & N3 & 5946 & 0,00801 & Đạt & Chưa đo \\
+46 lần 1 & N4 & 5939 & 0,12699 & Không đạt & Chưa đo \\
+46 lần 1 & N6 & 6033 & 0,14408 & Không đạt & Chưa đo \\
+46 đo lại & N4 & 5940 & 0,00262 & Đạt & Chưa đo \\
+46 đo lại & N6 & 6033 & 0,00297 & Đạt & Chưa đo \\
+57 & N5 & 5990 & 0,00131 & Đạt & Chưa đo \\
+57 & N7 & 6093 & 0,04312 & Đạt & Chưa đo \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Dư là max theo ba trục của trị tuyệt đối trung bình sau bù trong VERIFY. Lượt 46 đầu không đủ tĩnh, giữ cả kết quả không đạt. Các cặp qua đọc SPI; không suy đã kiểm xoay riêng hay bias tám node cùng phiên.
+\end{minipage}
+\end{table}
