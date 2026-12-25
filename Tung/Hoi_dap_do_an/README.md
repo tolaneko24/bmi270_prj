@@ -101,3 +101,7 @@ quyết định chuyển node.
 ## Tổng hợp cơ sở lý thuyết (23/12)
 
 [Đọc Tung_19](../Tung_19_Ly_thuyet_uoc_luong_va_dung_duong_cong_3D.md) — từ MEMS tới quaternion, MEKF, sai lệch gá, thời gian, tích phân tiếp tuyến và kiểm chứng, giải thích các thuật ngữ/viết tắt. Dán các node trên dải ít co giãn giúp giữ khoảng và hướng gá qua các lần gắn; vẫn cần mốc tư thế/căn dải mỗi phiên. Không tự nhận đã bù sai gá tùy ý hoặc khử xô dịch trên da.
+
+## 25/12 — Cân nhắc thêm từ kế
+
+[03 — So sánh từ kế các node trọng điểm](03_Tu_ke_node_trong_diem.md): 0/1/2/3/8 từ kế, ứng viên BMM150 và AUX, kiểm chứng nhiễu từ, heading và giới hạn. Đề xuất thử sau baseline, chưa thực nghiệm hoặc chốt thay đổi thiết kế.
