@@ -1,6 +1,6 @@
 # Hướng dẫn viết và rà soát báo cáo LaTeX của Tung
 
-**27/12:** Tung đề xuất chia thiết kế phần cứng, thuật toán, thực nghiệm thành Ch3/4/5. Mẫu đang có bốn chương; giữ Ch1/2, chia Ch3 thành hai nhóm tiểu mục phần cứng/firmware và thuật toán, Ch4 là thực nghiệm. Nếu GVHD cho phép tách mới đổi numbering. Đọc REPORT_HANDOFF và Tung_22 để thêm offset accel sáu mặt, read-time timing và phạm vi bắt buộc; không tự điền số chưa đo.
+**27/12:** Tung xác nhận chia thiết kế phần cứng, thuật toán, thực nghiệm thành Ch3/4/5. Ch1/2 giữ; bố cục năm chương ưu tiên theo yêu cầu mới của Tung; giữ định dạng và các quy tắc trình bày của mẫu. Tung sẽ tự chỉnh khung nếu cần. Đọc REPORT_HANDOFF và Tung_22 để thêm offset accel sáu mặt, read-time timing và phạm vi bắt buộc; không tự điền số chưa đo.
 
 Nguồn ưu tiên: `Report_DATN_Tung20261.zip` người dùng gửi lại ngày 17/12/2026.
 SHA-256 mẫu: `b5018aa51e3665d78eb20fbfb237f1a2d4bfd2c6c431e0192bc66990e638e585`.
@@ -16,8 +16,9 @@ Overleaf. Đây là **quy tắc làm việc cho người viết và agent**, kh�
 | Đầu quyển | Bìa → hai phiếu đánh giá → Lời nói đầu → Lời cam đoan → Mục lục → Danh mục ký hiệu và chữ viết tắt → Danh mục hình → Danh mục bảng → Tóm tắt đồ án | Giữ thứ tự và trang mẫu; chỉ điền thông tin bìa đã xác nhận. Hai phiếu ở `DanhGia.tex` dành cho người chấm: giữ ô điểm, nhận xét và chữ ký trống. Tóm tắt ngắn gọn mục tiêu, cách làm, kết quả có thật và phạm vi. |
 | Chương 1 | Chương mở đầu | Vấn đề, tính cấp thiết, cách tiếp cận đã có, mục tiêu, phạm vi/giả thiết, bố cục. Phân biệt demo đường cong 3D **bề mặt lưng** với đo/chẩn đoán cột sống. |
 | Chương 2 | Cơ sở lý thuyết | Nghiên cứu liên quan, IMU, hệ trục, gyro bias, ước lượng hướng và nguyên lý dựng đường cong. Giải thích vì sao lý thuyết được dùng ở Chương 3; tìm và kiểm nguồn có liên quan. |
-| Chương 3 | Thuật toán | Phần người làm tự thiết kế và triển khai: kiến trúc, firmware/luồng dữ liệu, xử lý và dựng 3D; nêu giả thiết, lựa chọn thiết kế, đầu vào/đầu ra và giới hạn. Tên chương mặc định theo mẫu; có thể chia mục thiết kế/phần cứng/phần mềm phù hợp. |
-| Chương 4 | Thí nghiệm và kết quả | Mô tả hệ thử, mốc tham chiếu, điều kiện/tư thế, chỉ số, kết quả và diễn giải. Tách mô phỏng, một node, hai node và hệ tám node; mục nào chưa có phép đo thì ghi chưa đánh giá. |
+| Chương 3 | Thiết kế phần cứng và firmware | Kiến trúc, module, SPI, nguồn, firmware, frame, CRC32, sequence, timestamp. |
+| Chương 4 | Thuật toán | Hiệu chuẩn, MEKF và Complementary, hệ tọa độ N0, ghép mẫu, tích phân hình thang, dựng 3D. |
+| Chương 5 | Thí nghiệm và kết quả | Mô tả hệ thử, mốc tham chiếu, điều kiện/tư thế, chỉ số, kết quả và diễn giải. Tách mô phỏng, một node, hai node và hệ tám node; mục nào chưa có phép đo thì ghi chưa đánh giá. |
 | Cuối quyển | Kết luận → Tài liệu tham khảo → Phụ lục (nếu có) | Kết luận so kết quả với mục tiêu ban đầu, nói rõ phần đạt/chưa đạt và giải thích hướng phát triển; kiến nghị nếu có. Dữ liệu thô, mã nguồn dài, thông số chi tiết và hình minh họa bổ sung đưa vào phụ lục khi cần. |
 
 Mỗi chương có đoạn mở đầu và tiểu kết. Độ chi tiết và tiêu đề phụ thay được theo
@@ -73,4 +74,4 @@ nguồn đúng của Tung, không lấy dữ liệu mẫu hoặc suy từ tên t
 
 ## Yêu cầu báo cáo bổ sung — 24/12/2026
 
-Tung yêu cầu viết đầy đủ lý thuyết từ IMU đến MEKF và đường cong 3D; giữ phương trình chính, giả thiết, định nghĩa biến, ý nghĩa và giới hạn ở thân bài, đưa chứng minh dài vào phụ lục. Xem [yêu cầu nội dung và checklist theo chương](REPORT_CONTENT_REQUIREMENTS.md), [19 bảng Chương 4 có truy vết](REPORT_TABLES.md), [khối LaTeX](report_templates/RESULTS_TABLES.tex), [prompt giao agent](../Tung/Tung_20_Prompt_agent_bao_cao.md). Giữ kết quả thật, mô phỏng và mục chưa đo riêng biệt; không tự đặt số hoặc thay cờ PASS. Agent báo cáo làm trên docs/report-latex và tra HEAD nhánh kỹ thuật; không sửa firmware/đo thật. Khối bảng đã kiểm cấu trúc, chưa biên dịch PDF do thiếu LaTeX format/packages ở môi trường hiện tại; agent báo cáo cần compile và rà bản PDF khi tích hợp.
+Tung yêu cầu viết đầy đủ lý thuyết từ IMU đến MEKF và đường cong 3D; giữ phương trình chính, giả thiết, định nghĩa biến, ý nghĩa và giới hạn ở thân bài, đưa chứng minh dài vào phụ lục. Xem [yêu cầu nội dung và checklist theo chương](REPORT_CONTENT_REQUIREMENTS.md), [19 bảng Chương 5 có truy vết](REPORT_TABLES.md), [khối LaTeX](report_templates/RESULTS_TABLES.tex), [prompt giao agent](../Tung/Tung_20_Prompt_agent_bao_cao.md). Giữ kết quả thật, mô phỏng và mục chưa đo riêng biệt; không tự đặt số hoặc thay cờ PASS. Agent báo cáo làm trên docs/report-latex và tra HEAD nhánh kỹ thuật; không sửa firmware/đo thật. Khối bảng đã kiểm cấu trúc, chưa biên dịch PDF do thiếu LaTeX format/packages ở môi trường hiện tại; agent báo cáo cần compile và rà bản PDF khi tích hợp.

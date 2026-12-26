@@ -1,4 +1,4 @@
-# Bảng chuẩn bị cho Chương 4 — cập nhật 24/12/2026
+# Bảng chuẩn bị cho Chương 5 — cập nhật 24/12/2026
 
 **27/12 — cần bổ sung cột/bảng khi có dữ liệu thật:** từ `analysis.accel_calibration.nodes.N0…N7` lấy offset_g X/Y/Z, half_span_g, before_rmse_g, after_rmse_g, max_abs_error_after_g, gate; giữ fit/verify sáu mặt và số mẫu ở phụ lục. `analysis.read_timing`: mean/p95/max read span (µs), số nhóm hợp lệ, số cửa sổ thiếu/lặp node; firmware scan mean/max, packet integrity; cửa sổ thiếu/lặp không phải đếm mất/trùng ADC. Chưa có phép đo dải thật nên các ô này chưa điền.
 

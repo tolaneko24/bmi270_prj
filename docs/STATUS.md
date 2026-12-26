@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+**27/12 — báo cáo:** Tung xác nhận bố cục 5 chương (mở đầu, lý thuyết, phần cứng/firmware, thuật toán, thực nghiệm/đánh giá). Tung tự chỉnh template nếu cần; agent báo cáo thực hiện theo bố cục mới và giữ quy tắc trình bày. Không thay đổi trạng thái phép đo hay firmware.
+
 **27/12 — bổ sung theo đề xuất của Tung (CODE/HOST):** Chốt phạm vi bắt buộc: thu tám BMI270 ổn định, gyro bias + accel offset sáu mặt + hướng gá, Complementary và MEKF trên PC, N0-relative yaw (mốc neutral đã xác nhận), tích phân hình thang, đối chứng bằng góc/hình độc lập. Chuyển MEKF lên ESP32 và Hermite là mở rộng nếu còn thời gian sau các bài thật; mag, PCB riêng và mobile để phát triển sau. Mã mới `accel-cal` 365 s gồm hai vòng sáu mặt FIT/VERIFY độc lập, bù offset g cho cả hai bộ lọc khi truyền `--accel-cal`. Thêm thống kê read-time window theo N0 từ CSV, scan firmware profile khi có, không nhận là ADC sync/loss. [Cách đo](../Tung/Tung_22_Hieu_chuan_accel_sau_mat.md). Chưa thực hiện trên dải thật; B5.3 harness vẫn là bước đầu.
 
 **27/12 — USER-REPORTED, hoàn thành lắp ráp dải cuối:** 8 node/dây đã hoàn thành, đế fomex + keo nến + dây vải khó co giãn/Velcro; khoảng cách 6,5 ± 0,1 cm, tổng danh định 45,5 cm. ESP32 3,30 V, node cuối 3,25 V (chênh 0,05 V); đo khi cấp nguồn, chưa thu 8 node. [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). Chưa có bộ capture dây cuối, số đo từng khoảng tâm chip hoặc nghiệm thu nguồn dưới tải. Chạy harness30 ngay; hướng gá đã xác nhận +Z lên, +Y sensor hướng N0→N7.
