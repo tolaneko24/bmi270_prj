@@ -1,5 +1,7 @@
 # Làm việc trong dự án Tung
 
+**27/12 — ưu tiên hiện hành:** user xác nhận N0 ở khung chậu sau khi dán cố định; không đổi NodeID/CS hoặc đảo dấu trục tùy tiện. N0→N7 là chiều từ chậu lên đầu dải, mốc S2–C7 phải xác nhận vật lý. Xem [Tung_21](Tung/Tung_21_Yaw_khung_chau_N0.md), [đối chiếu nguồn](docs/DOI_CHIEU_NGUON_VA_CHIEU_DAI.md). Demo có cả đường cong tương đối khung chậu và bản fixture gốc. Yaw-demo: chỉ cho phép xác nhận mốc neutral qua replay; không tự zero khi tĩnh hoặc coi nó là yaw tuyệt đối. Giữ một SPI bus, 100 Hz, không mag, PCB module; Madgwick/Hermite/chain constraint/MCU EKF chưa triển khai trong workflow này. Không đánh dấu hoàn thành phần cứng chỉ vì user đã dán; tiếp tục Tung_16 và thu bằng chứng thực. Nếu mặt −Z của sensor lên, xác nhận signed mount trước layout, không nhập bừa +Z.
+
 **21/12 — update after user decision:** re-solder header long pins UP
 for easier enclosures (not yet confirmed done). Before mounting, run
 check_spi_mount.py --electrical-only with MOUNT8 session; raw/response gates and

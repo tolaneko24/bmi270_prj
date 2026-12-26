@@ -1,5 +1,18 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 27/12 — N0 pelvic reference and neutral yaw replay (CODE/HOST)
+
+User confirms strip glued, N0 at pelvis; no new raw/full physical report. Keep IDs/CS,
+one SPI/100 Hz, no mag, module/DevKit. Added pelvis_yaw.py, N0-local demo view,
+yaw-demo 260 s with three explicitly confirmed returns, original outputs retained.
+Host suite 184 tests PASS, 0 skipped; focused 11 tests passed after last gate/label edits.
+Full generated static SPI8 wire replay 208,000 records, 4,334 valid groups, all three
+neutral windows applied, synthetic PASS, altered CSV refused. This generated trace
+has zero heading drift after bias; independent-offset/nonzero correction, common
+rotation invariance, unconfirmed/nonflat/moving/gap rejection verified in unit tests.
+No actual final harness, yaw drift correction in physical system, TN4 acceptance,
+independent heading truth or firmware change. See Tung_21 for method and commands.
+
 ## 21/12 — log điện sau hàn do người dùng cung cấp (chưa audit)
 
 Node, thư mục và firmware hash chưa rõ. Lượt đầu before 178,09° tĩnh PASS,

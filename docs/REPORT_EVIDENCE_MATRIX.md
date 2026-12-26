@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**27/12 USER-REPORTED + CODE/HOST:** dải đã dán cố định, N0 ở khung chậu theo người dùng; chưa có ảnh/mốc giải phẫu/bảy khoảng đo và kiểm điện/gá toàn bộ. Có mã N0-relative và yaw-neutral replay trên PC; mô phỏng kiểm tính bất biến quay chung, drift riêng, từ chối mốc chưa xác nhận hoặc không tĩnh/phẳng. Chưa có chỉ tiêu yaw thật, TN4 Allan/3h/<2°/10 phút, không mag/absolute heading, chưa kiểm chuẩn 3D. Báo cáo mô tả phương pháp ở phần thiết kế, để trống kết quả thực nghiệm chưa có. [Tung_21](../Tung/Tung_21_Yaw_khung_chau_N0.md).
+
 **21/12 USER-REPORTED (partial):** one post-solder screen reports both static
 windows PASS and six axis-response gates True. No node label, overall verdict,
 raw files or hashes received. Do not report overall or 8-node PASS; no angle truth.

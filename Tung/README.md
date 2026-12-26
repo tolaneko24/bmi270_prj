@@ -1,5 +1,7 @@
 # Tung — đọc từ đây
 
+**27/12 — N0 khung chậu:** [Tung_21 — yaw tương đối và mốc thẳng](Tung_21_Yaw_khung_chau_N0.md). Dải đã dán theo xác nhận người dùng; kiểm dây/gá thật theo Tung_16 trước, chưa có kết quả đo đủ. Hỏi đáp xem [đối chiếu SPI/MEKF/Hermite](Hoi_dap_do_an/04_Doi_chieu_SPI_MEKF_Yaw_Hermite.md).
+
 **Hàn lại header hướng lên:** [Tung_18](Tung_18_Kiem_ga_tung_node.md)
 có thêm lệnh --electrical-only kiểm 30s sau hàn, trước khi dán gá.
 

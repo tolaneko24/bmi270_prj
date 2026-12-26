@@ -1,5 +1,7 @@
 # Tung — hiện tại và bước tiếp (20/12)
 
+**27/12:** đã dán cố định (user xác nhận), N0 chậu, N7 phía trên. Chưa có bộ report kiểm cả dải cuối. Ưu tiên [Tung_16](Tung_16_Chay_tuan_tu_he_8_node.md) kiểm dây, layout, demo. Phần yaw tương đối và mốc neutral đã có code/host, cách chạy [Tung_21](Tung_21_Yaw_khung_chau_N0.md), thử sau demo PASS. Một SPI, 100 Hz, không từ kế, PCB riêng để sau. Không đổi số node/CS.
+
 **21/12 bổ sung tiền kiểm thủ công:** [Tung_18](Tung_18_Kiem_ga_tung_node.md)
 cho từng hộp có đầu header hướng xuống. Chưa có lượt thật. Sau khi đủ tám hộp,
 chạy harness và các bước Tung_16. Dùng cùng session firmware.

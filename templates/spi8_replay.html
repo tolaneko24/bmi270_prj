@@ -5,9 +5,9 @@ canvas{width:100%;height:auto;background:white;border:1px solid #cad4dd;border-r
 button{padding:8px 18px} .legend{display:flex;gap:24px;flex-wrap:wrap}label{display:block;margin:8px 0}
 </style>
 <h1>Đường cong từ 8 node SPI — xem lại</h1>
-<p id="summary"></p><p>Gốc N0 cố định, trục Z hướng lên; không phải vị trí tuyệt đối. Các điểm/mốc tính từ hướng và khoảng cách đã khai báo. Không có tham chiếu ngoài trong viewer.</p>
+<p id="summary"></p><p id="frame-info">Gốc N0 cố định, trục Z hướng lên; không phải vị trí tuyệt đối. Các điểm/mốc tính từ hướng và khoảng cách đã khai báo. Không có tham chiếu ngoài trong viewer.</p>
 <canvas id="c" width="960" height="510"></canvas>
-<div class="legend"><span style="color:#126db1">● EKF</span><span style="color:#d87b22">● Complementary</span></div>
+<div class="legend"><span style="color:#126db1"><span id="main-label">● MEKF</span></span><span style="color:#d87b22"><span id="base-label">● Complementary</span></span></div>
 <p id="state"></p><button id="play">Phát / dừng</button>
 <label>Thời điểm <input id="pos" type="range" min="0" value="0"></label>
 <label>Góc nhìn ngang <input id="az" type="range" min="-180" max="180" value="-45"></label>
@@ -18,6 +18,11 @@ const data=/*__DATA__*/;
 const c=document.getElementById("c"),g=c.getContext("2d"),pos=document.getElementById("pos"),
 az=document.getElementById("az"),el=document.getElementById("el"),state=document.getElementById("state");
 document.getElementById("summary").textContent="Kết quả workflow: "+data.status+"; "+data.frames.length+" nhóm. Xem kết quả kiểm chi tiết trong workflow.json.";
+if(data.pelvis)document.getElementById("frame-info").textContent="Hệ tọa độ gắn với khung chậu N0; các trục đi theo tư thế N0, không phải hướng tuyệt đối. Không có tham chiếu ngoài trong viewer.";
+if(data.corrected){
+ document.getElementById("main-label").textContent="● MEKF + cập nhật yaw theo mốc đã xác nhận";
+ document.getElementById("base-label").textContent="● MEKF chưa cập nhật yaw";
+}
 pos.max=data.frames.length-1;
 function project(p){
  const a=+az.value*Math.PI/180,b=+el.value*Math.PI/180,scale=205/data.length;
@@ -37,6 +42,7 @@ function draw(){
   g.strokeStyle="#a0acb7";g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.fillStyle="#526579";g.fillText(name,...b);
  }
  state.textContent=f.t_s.toFixed(2)+" s | "+f.status+" | spread đọc "+(f.read_span_us/1000).toFixed(2)+" ms";
+ if(data.corrected && f.status==="OK" && (!f.points_m || !f.points_m.length))state.textContent+=" | Hình đã hiệu chỉnh bị từ chối";
  if(f.status==="OK"){path(f.baseline_points_m,"#d87b22",false);path(f.points_m,"#126db1",true);}
  else{g.fillStyle="#a12727";g.fillText("Không có nhóm hợp lệ — không vẽ lại điểm cũ",25,30);}
 }

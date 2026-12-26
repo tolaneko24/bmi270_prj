@@ -16,11 +16,13 @@
 | TN6 phantom: RMSE Cobb-eq đơn <3°, kép <5°; TN9 ablation số node | Mục tiêu demo S12 RMSE điểm ≤25 mm trên mô hình thẳng/C/S; code/host có score | Hai đại lượng khác nhau. Thiếu dữ liệu thật/mốc góc-Cobb-eq; chưa có ablation và kiểm không đồng phẳng định lượng |
 | TN7 năng lượng, TN8–TN10 nghiên cứu trên người, Q2/Q1 | Chưa có bằng chứng đầy đủ; demo trên mô hình ngoài người | Không tuyên bố đã đáp ứng. Hồ sơ y đức là mẫu, không là phê duyệt; nghiên cứu người cần chấp thuận theo nguồn |
 
+**Quyết định sau trao đổi 27/12:** N0 ở khung chậu (user xác nhận), N7 phía đầu dải. Không đảo NodeID/CS. Mốc giải phẫu S2/C7 vẫn phải xác nhận. Giữ một SPI bus, ODR100 Hz, MEKF + complementary, hình thang, không mag, PCB riêng để sau. Đã bổ sung biểu diễn N0 tương đối và cập nhật heading tại neutral có xác nhận trong replay; xem [Tung_21](../Tung/Tung_21_Yaw_khung_chau_N0.md). Chưa có dữ liệu thật mới. Bảng đối chiếu ở trên mô tả trạng thái trước quyết định này.
+
 ## Khoảng thiếu cần ưu tiên
 
 1. Hoàn thiện điện/gá, 8 node thật; ghi bảy khoảng tâm chip dọc dải và trục gá có dấu. Nếu −Z lên thì sửa và kiểm hướng pháp tuyến trước layout/MEKF; không đảo tùy tiện.
 2. Dùng [Tung_16](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md) theo trình tự harness, 60 s/600 s, identity, bias/verify, live/replay, mốc ngoài. Chưa nhận bằng chứng gá/dây cuối hoặc kết quả tiếp sau B5.2.2.
-3. **S2 phải là tham chiếu nếu bám mục tiêu nguồn**: hiện `curve_geometry.py` trả N0 anchored; `spi8_workflow.py` chấm theo fixture N0. Khi N7 được xác nhận tương ứng S2, có thể đổi hệ vị trí và hướng bằng p'_i = R_WC,7^T (p_i − p_7), R'_i = R_WC,7^T R_WC,i (định nghĩa trục C nhất quán với khung chậu; dùng phép quay hiệu chỉnh cố định bổ sung nếu cần). Cần kiểm riêng tính bất biến khi quay/dịch chuyển chung, không ngộ nhận chuyển gốc sẽ khử yaw drift từng sensor. Giữ chế độ N0 cũ để so sánh. Đây là đề xuất, **chưa sửa code**.
+3. **Tham chiếu khung chậu N0:** user đã xác nhận vị trí tương đối, không giả định S2 chính xác. Code tương đối đã bổ sung p'_i = R_WC,0^T(p_i − p_0), R'_i = R_WC,0^T R_WC,i và neutral-return có xác nhận. Chưa kiểm thực tế, chưa ràng buộc chuỗi giải phẫu hoặc đạt TN4; giữ phép dựng fixture cũ để score.
 4. Kiểm góc & shape bằng mốc cơ khí độc lập; ưu tiên thẳng/C/S và thử 3D, thêm Cobb-eq nếu đủ mốc; không suy sai số vị trí thành sai số góc. Sau khi có baseline thực mới nghiên cứu Hermite, relative yaw, mag, ablation, 200 Hz, đo sync, embedded EKF.
 5. Trong báo cáo trình bày rõ kiến trúc đề xuất so với hiện thực, bảng TN làm được một phần/chưa thực hiện, phạm vi thu hẹp và giới hạn. Điều kiện buộc theo yêu cầu chính thức của GVHD cần xác nhận riêng.
 

@@ -24,6 +24,7 @@ from capture_spi_eight import BAUD, CS, CSV_FIELDS, Decoder, capture
 from attitude_ekf import AttitudeEKF
 from attitude_core import advance, up_in_body, to_euler
 from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
+from pelvis_yaw import NeutralYaw, pelvic_points, relative_heading
 
 FIT = (5, 65)
 VERIFY = (65, 125)
@@ -35,7 +36,7 @@ POSE_SLOT = 12
 ANGLES = (0, 15, -15, 30, -30, 45, -45)
 SHAPES = ("straight", "C", "S", "3D")
 DURATIONS = {"harness": 30, "static": 60, "endurance": 600,
-             "identity": IDENTITY_SECONDS, "demo": 190,
+             "identity": IDENTITY_SECONDS, "demo": 190, "yaw-demo": 260,
              "angle-x": MOTION + len(ANGLES)*POSE_SLOT + 5,
              "angle-y": MOTION + len(ANGLES)*POSE_SLOT + 5,
              "shape": MOTION + len(SHAPES)*POSE_SLOT + 5}
@@ -80,7 +81,7 @@ def cues(mode, t):
         if phase < 9:
             return f"XOAY RIÊNG N{slot} chậm quanh X/Y, qua lại; 7 node còn lại cố định."
         return f"DỪNG N{slot}, đặt yên; chuẩn bị node kế."
-    if mode not in ("demo", "shape", "angle-x", "angle-y"):
+    if mode not in ("demo", "yaw-demo", "shape", "angle-x", "angle-y"):
         return "Giữ yên tất cả node đến SAVED."
     if t < FIT[0]:
         return "Nằm PHẲNG, +Z lên, hướng đã căn N0→N7; giữ yên."
@@ -96,6 +97,17 @@ def cues(mode, t):
         if t < 180:
             return "DEMO: uốn chậm thành C, S, rồi 3D; giữ N0 cố định, không xoắn dây."
         return "DEMO: trở về thẳng, giữ yên tới SAVED."
+    if mode == "yaw-demo":
+        if t < 140:
+            return "YAW: giữ dải thẳng trên gá chuẩn, N0 cố định."
+        for i, (begin, end) in enumerate(((140, 180), (180, 220), (220, 260)), 1):
+            if begin <= t < end:
+                if t < end-15:
+                    return f"LƯỢT {i}: uốn nhẹ / xoay; giữ N0 ở gá, không kéo dây."
+                if t < end-10:
+                    return f"LƯỢT {i}: đưa TẤT CẢ node về đúng gá thẳng phẳng ban đầu."
+                return f"MỐC {i}: giữ nguyên gá thẳng phẳng đến hết lượt; nhớ số mốc nếu làm đúng."
+        return "Giữ yên tới SAVED."
     labels = ANGLES if mode.startswith("angle-") else SHAPES
     i = int((t-MOTION)//POSE_SLOT)
     if i >= len(labels):
@@ -224,10 +236,13 @@ def angle_deg(q):
 
 
 class Analyzer:
-    """One acquisition epoch. No auto-reset, no cross-run bias reuse."""
-    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000):
+    """One epoch. No automatic yaw reset or cross-run bias reuse."""
+    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=()):
         self.mode, self.layout, self.out = mode, layout, Path(out)
         self.snapshot, self.skew_us = snapshot, skew_us
+        if neutral_returns and mode != "yaw-demo":
+            raise ValueError("neutral-return requires yaw-demo")
+        self.yaw = NeutralYaw(neutral_returns)
         self.fit = [[] for _ in CS]
         self.verify = [[] for _ in CS]
         self.identity = [[[] for _ in CS] for _ in CS]
@@ -249,6 +264,7 @@ class Analyzer:
         self.start = None
         self.frame_spans = []
         self.frame_ages = []
+        self.yaw_geometry_rejections = 0
 
     def open(self):
         if self.layout is not None:
@@ -328,14 +344,37 @@ class Analyzer:
         self.next_frame = t+.025
         status = "OK" if len(times)==8 and spread <= self.skew_us and us-min(times)<=50000 else "READ_SKEW_OR_AGE"
         result = dict(t_s=t, t_eval_us=us, frame_seq=self.frames, read_span_us=spread,
-                      max_age_us=us-min(times), status=status, points_m=[], baseline_points_m=[])
+                      max_age_us=us-min(times), status=status, points_m=[], baseline_points_m=[],
+                      pelvis_points_m=[], pelvis_baseline_points_m=[], yaw_corrected_points_m=[])
         if status == "OK":
             try:
                 for field, col in (("points_m",1),("baseline_points_m",2)):
                     nodes = [dict(node_id=i,valid=True,q_ws=self.latest[i][col],q_sc=(1,0,0,0)) for i in range(8)]
                     result[field] = reconstruct(nodes,[d/1000 for d in self.layout["distances_mm"]])["points_m"]
+                if self.mode in ("demo", "yaw-demo"):
+                    qs = [self.latest[i][1] for i in range(8)]
+                    baselines = [self.latest[i][2] for i in range(8)]
+                    distances = [d/1000 for d in self.layout["distances_mm"]]
+                    result["pelvis_points_m"] = pelvic_points(qs, distances)
+                    result["pelvis_baseline_points_m"] = pelvic_points(baselines, distances)
+                    if self.mode == "yaw-demo":
+                        self.yaw.step(t, qs, [f.last_acc for f in self.filters],
+                                      [f.last_gyro for f in self.filters])
+                        corrected = self.yaw.corrected(qs)
+                        # A rejected corrected geometry must not erase the raw comparison.
+                        try:
+                            result["yaw_corrected_points_m"] = pelvic_points(corrected, distances)
+                        except ValueError:
+                            result["yaw_corrected_points_m"] = []
+                            self.yaw_geometry_rejections += 1
+                        result["yaw_offsets_deg"] = list(map(math.degrees, self.yaw.offsets))
+                        result["relative_heading_deg"] = [None if h is None else math.degrees(h)
+                                                           for h in relative_heading(qs)]
+                        result["yaw_corrected_relative_heading_deg"] = [
+                            None if h is None else math.degrees(h) for h in relative_heading(corrected)]
             except ValueError:
-                result.update(status="GEOMETRY_REJECTED",points_m=[],baseline_points_m=[])
+                result.update(status="GEOMETRY_REJECTED", points_m=[], baseline_points_m=[],
+                              pelvis_points_m=[], pelvis_baseline_points_m=[], yaw_corrected_points_m=[])
         if result["status"] == "OK":
             self.valid += 1
             self.frame_times.append(t)
@@ -348,6 +387,7 @@ class Analyzer:
                     ekf_angles=[self.latest[n][3] for n in range(8)],
                     baseline_angles=[self.latest[n][4] for n in range(8)]))
         else:
+            self.yaw.reject()
             self.reasons[result["status"]] = self.reasons.get(result["status"],0)+1
         self.frames += 1
         self.curves.write(json.dumps(result,allow_nan=False)+"\n")
@@ -392,7 +432,12 @@ class Analyzer:
         if self.mode in ("angle-x","angle-y","shape"):
             n=len(SHAPES) if self.mode=="shape" else len(ANGLES)
             gates["pose_windows_present"]=all(poses.get(str(i),{}).get("count",0)>=80 for i in range(n))
+        if self.mode == "yaw-demo" and self.yaw.confirmed:
+            gates["confirmed_neutral_updates_applied"] = self.yaw.confirmed == self.yaw.events.keys()
+            gates["corrected_geometry_valid"] = self.valid > 0 and self.yaw_geometry_rejections == 0
         return dict(gates=gates,error=self.error,fit=self.fit_report,verify=self.verify_report,
+                    **({"yaw": dict(self.yaw.report(), corrected_geometry_rejections=self.yaw_geometry_rejections)}
+                       if self.mode == "yaw-demo" else {}),
                     heading_endpoint_drift_deg=drift,valid_frames=self.valid,frames=self.frames,
                     valid_rate_hz=rate,valid_per_requested_demo_second=coverage_rate,
                     max_valid_frame_gap_s=worst_gap,rejected=reasons_json(self.reasons),poses=poses,
@@ -569,7 +614,7 @@ def diagnose(path):
     if gates.get("isolated_motion_8") is False:print("Kiểm đúng module/nhãn và giữ 7 node không di chuyển, nới neo dây nếu kéo node khác.")
     if gates.get("output_20hz") is False or gates.get("valid_group_limits") is False:
         print("Xem read_span/tần số nhóm. Replay diagnostic-skew 10 ms chỉ để phân tích, không PASS spec 5 ms.")
-    if raw.get("status")=="complete" and w.get("mode") in ("demo","shape","angle-x","angle-y"):
+    if raw.get("status")=="complete" and w.get("mode") in ("demo","yaw-demo","shape","angle-x","angle-y"):
         print("Nếu lỗi GUI/PC: replay từ bộ raw này, không cần đo lại khi raw/pha thao tác đã hợp lệ.")
     print("Giữ thư mục gốc. Xem Tung/Tung_17_Debug_va_backup_SPI8.md; không ghi đè lần FAIL.")
 
@@ -629,7 +674,15 @@ def view_html(source,out):
     summary=json.loads((source/"workflow.json").read_text(encoding="utf-8"))
     length=sum(summary["layout"]["distances_mm"])/1000
     template=(Path(__file__).parent/"templates/spi8_replay.html").read_text(encoding="utf-8")
-    payload=json.dumps(dict(frames=frames,length=length,status=summary["status"]),ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
+    pelvis = summary["mode"] in ("demo", "yaw-demo") and any(f.get("pelvis_points_m") for f in frames)
+    corrected = (summary["mode"] == "yaw-demo" and
+                 bool(summary.get("analysis", {}).get("yaw", {}).get("confirmed_slots")))
+    if pelvis:
+        for f in frames:
+            f["baseline_points_m"] = f.get("pelvis_points_m" if corrected else "pelvis_baseline_points_m", [])
+            f["points_m"] = f.get("yaw_corrected_points_m" if corrected else "pelvis_points_m", [])
+    payload=json.dumps(dict(frames=frames,length=length,status=summary["status"],
+        pelvis=pelvis, corrected=corrected),ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(template.replace("/*__DATA__*/",payload),encoding="utf-8")
     print("SAVED:",out)
@@ -648,7 +701,10 @@ def main():
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
             p.add_argument("--no-gui",action="store_true")
-        else:p.add_argument("--source",required=True,type=Path)
+        else:
+            p.add_argument("--source",required=True,type=Path)
+            p.add_argument("--neutral-return", type=int, choices=(1,2,3), action="append", default=[],
+                           help="Confirm actual return to same flat straight fixture; yaw-demo replay only")
     p=sub.add_parser("score")
     p.add_argument("--workflow",required=True,type=Path)
     p.add_argument("--reference",required=True,type=Path)
@@ -665,14 +721,16 @@ def main():
         if a.cmd=="view":view_html(a.source,a.out);return 0
         if a.cmd=="layout":make_layout(a.out);return 0
         if a.cmd=="score":return reference_score(a.workflow,a.reference,a.out)
-        needs_layout=a.mode in ("demo","shape","angle-x","angle-y")
+        needs_layout=a.mode in ("demo","yaw-demo","shape","angle-x","angle-y")
         if needs_layout and not a.layout:raise ValueError("--layout is required for this mode")
         layout=read_layout(a.layout) if needs_layout else None
         if a.out.exists():raise FileExistsError(a.out)
         skew=10000 if a.diagnostic_skew else 5000
         if a.cmd=="replay":
+            if a.neutral_return and a.mode != "yaw-demo":
+                raise ValueError("--neutral-return only for yaw-demo replay")
             a.out.mkdir(parents=True,exist_ok=False)
-            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew)
+            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return)
             analyzer.open()
             try:raw=replay_rows(a.source,analyzer)
             finally:analyzer.close()
@@ -687,7 +745,7 @@ def main():
 
 def run_live(a, layout, skew):
     import serial
-    if a.record_only and a.mode not in ("demo","shape","angle-x","angle-y","identity"):
+    if a.record_only and a.mode not in ("demo","yaw-demo","shape","angle-x","angle-y","identity"):
         raise ValueError("Record-only applies to identity/attitude tasks; static already records raw.")
     use_gui = layout is not None and not a.record_only and not a.no_gui
     if use_gui:
@@ -786,8 +844,10 @@ def run_live(a, layout, skew):
         status_text=fig.text(.05,.94,"Đang kết nối — giữ yên",va="top",fontsize=11,wrap=True)
         detail=fig.text(.05,.86,"",fontsize=10)
         length=sum(layout["distances_mm"])/1000
+        pelvis_view = a.mode in ("demo", "yaw-demo")
+        frame_label = "N0" if pelvis_view else "chung"
         ax.set(xlim=(-length,length),ylim=(-length,length),zlim=(-length,length),
-               xlabel="X chung (m)",ylabel="Y chung (m)",zlabel="Z chung (m)")
+               xlabel=f"X {frame_label} (m)",ylabel=f"Y {frame_label} (m)",zlabel=f"Z {frame_label} (m)")
         ax.set_box_aspect((1,1,1))
         line,=ax.plot([],[],[],"o-",label="EKF")
         baseline,=ax.plot([],[],[],".--",alpha=.55,label="Complementary")
@@ -809,10 +869,10 @@ def run_live(a, layout, skew):
                       state["latest_read_us"]-frame["t_eval_us"]<=150000)
                 status_text.set_text(state["cue"])
                 if good:
-                    points=np.asarray(frame["points_m"])
+                    points=np.asarray(frame["pelvis_points_m" if pelvis_view else "points_m"])
                     line.set_data_3d(*points.T)
-                    baseline.set_data_3d(*np.asarray(frame["baseline_points_m"]).T)
-                    detail.set_text(f"Nhóm đọc {frame['read_span_us']/1000:.2f} ms | gốc N0 | không có yaw tuyệt đối")
+                    baseline.set_data_3d(*np.asarray(frame["pelvis_baseline_points_m" if pelvis_view else "baseline_points_m"]).T)
+                    detail.set_text(f"Nhóm đọc {frame['read_span_us']/1000:.2f} ms | {'hệ khung chậu N0' if pelvis_view else 'gốc N0'} | không có yaw tuyệt đối")
                 else:
                     line.set_data_3d([],[],[]);baseline.set_data_3d([],[],[])
                     detail.set_text("Chờ nhóm hợp lệ / không có đường cong hiện hành" if not frame else frame["status"])

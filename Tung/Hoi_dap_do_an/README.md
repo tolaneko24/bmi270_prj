@@ -1,5 +1,7 @@
 # Hỏi đáp đồ án BMI270
 
+- [04 — Đối chiếu SPI, MEKF, gốc khung chậu, Hermite và yaw](04_Doi_chieu_SPI_MEKF_Yaw_Hermite.md) (27/12)
+
 Nơi lưu các câu hỏi bạn đặt về đồ án và lời giải thích bằng tiếng Việt. Mỗi mục
 gồm câu hỏi, câu trả lời và lưu ý nếu phụ thuộc phiên bản mạch/firmware. Khi câu
 trả lời thay đổi, cập nhật mục cũ và ghi rõ bản áp dụng.

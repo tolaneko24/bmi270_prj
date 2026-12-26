@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+**27/12 — quyết định người dùng và CODE/HOST:** người dùng xác nhận đã dán cố định dải, N0 ở khung chậu; N7 là đầu phía trên. Chưa có xác nhận mốc giải phẫu S2/C7 hay báo cáo kiểm hoàn chỉnh. Giữ nguyên NodeID/CS và N0→N7 là chiều tiếp tuyến. Chốt một bus SPI, ODR 100 Hz, không mag, DevKit/module; PCB riêng để phát triển sau. Thêm hệ tọa độ tương đối N0 vào demo và yaw-demo; chế độ yaw-demo 260 s chỉ cập nhật offset đầu ra sau khi xác nhận từng mốc thẳng phẳng thực tế bằng replay, không sửa MEKF/bias, giữ dữ liệu so sánh. Xem [runbook yaw](../Tung/Tung_21_Yaw_khung_chau_N0.md). Kiểm host và mô phỏng, chưa kiểm thực tế hay đạt TN4. Chưa hỗ trợ layout có −Z lên; kiểm đúng pháp tuyến trước khi chạy.
+
 **27/12 — đối chiếu lại nguồn:** [bảng đối chiếu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md) ghi rõ phần bám đề cương, thay đổi kiến trúc, yêu cầu TN chưa đạt, tham chiếu S2 (hiện code gốc N0), chỉ số Cobb-eq, mục tiêu sync và tùy chọn mag C7/S2. Đây là đề xuất kiểm/kế hoạch, không phải kết quả thực nghiệm mới hoặc thay đổi firmware/QC. Trạng thái vật lý vẫn như các mục 20–21/12 dưới đây.
 
 **21/12 — USER-REPORTED, kiểm điện sau hàn:** một lượt không rõ node có before

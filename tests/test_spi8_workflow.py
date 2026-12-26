@@ -77,6 +77,8 @@ class WorkflowTests(unittest.TestCase):
             frames=[json.loads(x) for x in (Path(temp)/"curve.jsonl").read_text().splitlines()]
             good=next(f for f in frames if f["status"]=="OK")
             np.testing.assert_allclose(good["points_m"][-1],[.455,0,0],atol=1e-9)
+            np.testing.assert_allclose(good["pelvis_points_m"][-1],[.455,0,0],atol=1e-9)
+            np.testing.assert_allclose(good["pelvis_points_m"][0],[0,0,0],atol=1e-9)
 
             b=w.Analyzer("demo",LAYOUT,Path(temp)/"bad")
             b.out.mkdir()

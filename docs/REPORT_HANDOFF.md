@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**27/12 — thay đổi đã chuẩn bị, chưa đo thật:** N0 ở khung chậu theo xác nhận người dùng, N7 ở đầu dải phía trên; tên vị trí giải phẫu chỉ được gán khi đo. Hệ tương đối R_WC,0^T R_WC,i và p_i^P = R_WC,0^T(p_i−p_0); demo giữ cả kết quả fixture cũ và hệ tương đối. MEKF là dạng error-state EKF cho hướng/bias gyro, complementary là baseline; chưa có Madgwick trong chuỗi thật. Yaw-demo: cập nhật offset đầu ra theo ba mốc neutral phẳng thẳng do người dùng xác nhận (không phải ZUPT vận tốc hoặc update covariance EKF), giữ bản không cập nhật để so sánh. Không tự nhận yaw tuyệt đối hoặc đã đạt TN4. Không mag, một SPI bus và module/DevKit là phạm vi demo; PCB riêng để sau. Hermite chưa triển khai; hình thang vẫn là tích phân tiếp tuyến, không nhầm spline nội suy. [Hướng dẫn và giới hạn](../Tung/Tung_21_Yaw_khung_chau_N0.md).
+
 **23/12 — cơ sở lý thuyết:** [Tung_19](../Tung/Tung_19_Ly_thuyet_uoc_luong_va_dung_duong_cong_3D.md) đối chiếu code và đề cương, trình bày cơ chế đầy đủ từ IMU tới curve/đánh giá. Bản demo dùng hình thang (không nhận Hermite đã chạy), MEKF gravity-constrained trên PC, layout +Z lên hiện hành. Bản này chỉ tài liệu, không đổi code/test/kết quả.
 
 **21/12 — log người dùng, chưa audit:** một lượt kiểm điện sau hàn, hai cửa sổ

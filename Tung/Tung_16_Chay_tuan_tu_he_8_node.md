@@ -1,5 +1,7 @@
 # Tung — chạy tuần tự từ dây cuối đến demo 3D (20/12/2026)
 
+**27/12:** N0 là đầu khung chậu, N7 phía trên, giữ đúng NodeID/CS và +X dọc từ N0→N7. Demo mặc định hiển thị đường cong theo hệ N0; score góc/shape vẫn ở hệ gá ban đầu. Sau demo PASS có thể kiểm yaw bằng [Tung_21](Tung_21_Yaw_khung_chau_N0.md). Nếu mặt −Z lên thì chưa khai layout +Z; cần xác nhận cách gá trước. Không cần nạp firmware mới cho yaw nếu đã có session.
+
 **Bản đã chuẩn bị code/kiểm host, chưa có kết quả đo phần cứng mới.**
 Bạn làm từng mục, thấy `workflow.json: PASS` và kiểm tra đúng thao tác thì đi tiếp,
 không phải chờ agent. Nếu FAIL: giữ nguyên bộ file, xem

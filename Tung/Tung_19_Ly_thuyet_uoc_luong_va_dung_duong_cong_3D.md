@@ -1,5 +1,7 @@
 # Tung — Lý thuyết toàn bộ hệ thống 8 BMI270 và dựng đường cong 3D
 
+**27/12 — cập nhật triển khai:** N0 ở khung chậu theo xác nhận Tung. Xem [Tung_21](Tung_21_Yaw_khung_chau_N0.md) cho phương trình biểu diễn hệ N0 và cập nhật heading theo mốc neutral thẳng phẳng được khai báo. Code giữ MEKF/bias/covariance và phép tích phân hình thang; không khẳng định ZUPT vận tốc, absolute yaw hoặc đã đo TN4.
+
 Ngày 23/12/2026. Đối chiếu nhánh kỹ thuật feat/b5-0-spi-one tại 4822a5b.
 Tài liệu để học, viết cơ sở lý thuyết và chuẩn bị bảo vệ; không phải biên bản
 thực nghiệm. Các giá trị minh họa không phải kết quả đo. Các mục nâng cao được

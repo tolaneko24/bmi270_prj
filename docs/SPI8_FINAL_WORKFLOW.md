@@ -1,5 +1,7 @@
 # B5.3–B5.6 prepared workflow — code/host only (20/12)
 
+**27/12 — update:** N0 is the user-declared pelvic end; IDs/CS and tangent N0→N7 unchanged. Default demo plots N0-local curves (MEKF and complementary); original fixture-frame points and reference-score modes preserved. New yaw-demo (260 s) records the same format, and replay accepts explicit neutral return slots 1–3 only. No firmware change. See [Tung_21](../Tung/Tung_21_Yaw_khung_chau_N0.md) for physical fixture, gates, output fields and limits.
+
 User explicitly requests prep ahead while assembling final harness, continue after
 local PASS without waiting, keep fallback/debug. Work in feat/b5-0-spi-one.
 [Tung_16](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md) is the operator runbook;
