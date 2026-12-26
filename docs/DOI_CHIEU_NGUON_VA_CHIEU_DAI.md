@@ -1,3 +1,43 @@
+# Đối chiếu mục tiêu nguồn và bản demo — cập nhật 27/12/2026
+
+Đã đối chiếu lại trực tiếp kế hoạch 10 tháng (§0.1–0.2, §2.1–2.6, §3, §5–6, §9–10), draft Q2 (Abstract, III–VI), TN1–TN10 và hồ sơ y đức (phạm vi và CRF). **Đúng hướng về mục tiêu kỹ thuật cốt lõi**, nhưng bản demo hiện tại thu hẹp phạm vi so với kế hoạch nghiên cứu và còn thiếu kết quả nghiệm thu. Không coi spec v1 của demo là thay thế yêu cầu nguồn hoặc đã được GVHD phê duyệt.
+
+| Hạng mục nguồn | Hiện tại | Đối chiếu |
+|---|---|---|
+| 1 hub ESP32-S3 + 8 BMI270 có dây | 8 node SPI trên bo thử, DevKit N16R8 | Đúng kiến trúc chính; PCB pod riêng, cơ khí và pin/SD chưa đạt thiết kế nghiên cứu |
+| 7 mốc dọc lưng + S2 tham chiếu; bảng §3.3: C7,T3,T6,T9,T12,L2,L4,S2 | N0–N7, dự kiến 6,5 cm × 7 = 45,5 cm, trong khoảng thiết kế C7–S2 42–52 cm | Đúng số node, kích thước demo phù hợp; chưa kiểm các mốc giải phẫu/đo từng khoảng thực. Lập luận Nyquist trong nguồn là giả thiết thiết kế, cần kiểm số node để xác nhận |
+| ESP-IDF, 2 SPI × 4 CS, USB-CDC/SD | Arduino/PlatformIO, Bosch SensorAPI, 1 SPI/8 CS, UART250000 tới PC | Thay phương án triển khai vì PCB chưa debug; chưa đủ kiểm nghiệm để khẳng định tương đương. Không cần đổi bus chỉ vì khác dự kiến; đo trước |
+| §0.2 log 100 Hz, §5.1 & tháng 2 yêu cầu 200 Hz; draft Q2 cũng có 100 Hz cấu hình và 200 Hz claim dự thảo | ODR100 Hz, 24.038 records/30 s, 98,97–101,54 lượt đọc/s/node sau TX buffer; không lỗi CRC/seq quan sát | Mốc 100 Hz pilot phù hợp với §0.2; chưa chứng minh 200 Hz, ADC completeness hay thu dài. Nguồn có hai mốc không đồng nhất, cần GVHD chốt nếu nghiệm thu chính thức |
+| Đồng bộ <100 µs ở kế hoạch, TN5 max <200 µs, SD <50 µs | Timestamp MCU read-begin, ghép spread ≤5 ms, age ≤50 ms (host) | Không tương đương đồng bộ lấy mẫu! Cần TN5/thiết bị tham chiếu nếu giữ yêu cầu. Không đổi ngưỡng từ dữ liệu |
+| TN2 hiệu chuẩn đủ 6 mặt/gyro bias/scale/nhiệt; TN3 góc tĩnh <0,5° RMSE | Bias sơ bộ theo cặp; MEKF sáu trục và kiểm góc theo spec demo S09 ≤2° RMSE đã chuẩn bị | Chưa hoàn tất TN2/TN3. Gate demo khác mục tiêu nguồn; không gọi đã đạt 0,5° |
+| §5.4 yaw tương đối với S2, ZUPT tư thế trung tính đã biết, ràng buộc chuỗi; TN4 <2°/10 phút | MEKF gravity-constrained, yaw khởi tạo bằng mốc gá, drift đo đầu-cuối từng node theo fixture (mục tiêu 3°/60 s) | Thiếu thuật toán reference S2, neutral-posture reset và constraint/Allan test. Tĩnh không tự chứng minh đã về neutral; common-mode phải đo, không mặc định |
+| §2.2 và bảng rủi ro: nếu cần, BMM150/MMC5983MA tại C7 & S2 | 0 mag; đề xuất thử 1 rồi 3 được lưu [hỏi đáp](../Tung/Hoi_dap_do_an/03_Tu_ke_node_trong_diem.md) | Từ kế là phương án dự phòng được nguồn cho phép, không bắt buộc. Nếu ưu tiên sát nguồn, thử C7/S2 (N0/N7) sau baseline; thêm N3 là biến thể, không tự khẳng định tốt hơn |
+| §5.5 spline Hermite và §5.6 Cobb-eq/kyphosis/lordosis/ATR-eq/TIA | Tích phân hình thang các tiếp tuyến, gốc N0, 8 điểm; code/host demo | Baseline hợp lý; cần dựng hệ khung chậu và tính các chỉ số có định nghĩa/mốc độc lập; Hermite là bước cải tiến chưa triển khai. Không đồng nhất góc bề mặt với Cobb X-quang |
+| TN6 phantom: RMSE Cobb-eq đơn <3°, kép <5°; TN9 ablation số node | Mục tiêu demo S12 RMSE điểm ≤25 mm trên mô hình thẳng/C/S; code/host có score | Hai đại lượng khác nhau. Thiếu dữ liệu thật/mốc góc-Cobb-eq; chưa có ablation và kiểm không đồng phẳng định lượng |
+| TN7 năng lượng, TN8–TN10 nghiên cứu trên người, Q2/Q1 | Chưa có bằng chứng đầy đủ; demo trên mô hình ngoài người | Không tuyên bố đã đáp ứng. Hồ sơ y đức là mẫu, không là phê duyệt; nghiên cứu người cần chấp thuận theo nguồn |
+
+## Khoảng thiếu cần ưu tiên
+
+1. Hoàn thiện điện/gá, 8 node thật; ghi bảy khoảng tâm chip dọc dải và trục gá có dấu. Nếu −Z lên thì sửa và kiểm hướng pháp tuyến trước layout/MEKF; không đảo tùy tiện.
+2. Dùng [Tung_16](../Tung/Tung_16_Chay_tuan_tu_he_8_node.md) theo trình tự harness, 60 s/600 s, identity, bias/verify, live/replay, mốc ngoài. Chưa nhận bằng chứng gá/dây cuối hoặc kết quả tiếp sau B5.2.2.
+3. **S2 phải là tham chiếu nếu bám mục tiêu nguồn**: hiện `curve_geometry.py` trả N0 anchored; `spi8_workflow.py` chấm theo fixture N0. Khi N7 được xác nhận tương ứng S2, có thể đổi hệ vị trí và hướng bằng p'_i = R_WC,7^T (p_i − p_7), R'_i = R_WC,7^T R_WC,i (định nghĩa trục C nhất quán với khung chậu; dùng phép quay hiệu chỉnh cố định bổ sung nếu cần). Cần kiểm riêng tính bất biến khi quay/dịch chuyển chung, không ngộ nhận chuyển gốc sẽ khử yaw drift từng sensor. Giữ chế độ N0 cũ để so sánh. Đây là đề xuất, **chưa sửa code**.
+4. Kiểm góc & shape bằng mốc cơ khí độc lập; ưu tiên thẳng/C/S và thử 3D, thêm Cobb-eq nếu đủ mốc; không suy sai số vị trí thành sai số góc. Sau khi có baseline thực mới nghiên cứu Hermite, relative yaw, mag, ablation, 200 Hz, đo sync, embedded EKF.
+5. Trong báo cáo trình bày rõ kiến trúc đề xuất so với hiện thực, bảng TN làm được một phần/chưa thực hiện, phạm vi thu hẹp và giới hạn. Điều kiện buộc theo yêu cầu chính thức của GVHD cần xác nhận riêng.
+
+## Truy vết TN (chưa đánh dấu PASS toàn TN)
+
+- TN1: sàng lọc SPI/ID/config đã đi đúng hướng, nhưng chưa đủ tiêu chí gốc (6 mặt đủ mẫu, jitter SD <200 µs, 10 phút, noise).
+- TN2–TN3: bias/cặp và pilot góc đã có; bộ đầy đủ hiệu chuẩn đa cảm biến và RMSE góc chuẩn chưa hoàn thành.
+- TN4: mô phỏng drift, baseline và MEKF đã có; chưa có static3h, ZUPT relative, Allan, CMRR.
+- TN5: đã đo nhịp đọc và timing/quét/transport, không là đo skew mẫu độc lập.
+- TN6: công cụ mô phỏng và score điểm chuẩn bị; chưa có phantom thật độc lập và Cobb-eq.
+- TN7: chưa PPK2/đo dòng, pin, ODR sweep.
+- TN8–TN10: chưa dữ liệu/xác nhận đủ; TN9 có thể bổ sung triệt tiêu số node offline sau khi có chuẩn phantom; nghiên cứu người cần quy trình đã được phê duyệt.
+
+Bên dưới là bản đối chiếu ngày 15/12 giữ nguyên như lịch sử; các mốc cũ không phải trạng thái hiện hành.
+
+---
+
 # Đối chiếu đề cương và chiều dài dải 8 node — 15/12/2026
 
 Mục tiêu giữ nguyên: một ESP32-S3 thu từ tám BMI270 có dây để dựng đường cong 3D **ước lượng của bề mặt lưng**. Bản đồ án trước mắt là demo trên mô hình có mốc đo ngoài. Kế hoạch nghiên cứu 10 tháng và bản thảo Q2 có phạm vi rộng hơn; biểu mẫu y đức, tên bài báo và các chỉ tiêu trong nguồn không phải kết quả.

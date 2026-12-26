@@ -1,4 +1,6 @@
-# Trạng thái hiện tại — 19/12/2026
+# Trạng thái — lịch sử từ 19/12/2026
+
+**27/12 — đối chiếu lại nguồn:** [bảng đối chiếu](DOI_CHIEU_NGUON_VA_CHIEU_DAI.md) ghi rõ phần bám đề cương, thay đổi kiến trúc, yêu cầu TN chưa đạt, tham chiếu S2 (hiện code gốc N0), chỉ số Cobb-eq, mục tiêu sync và tùy chọn mag C7/S2. Đây là đề xuất kiểm/kế hoạch, không phải kết quả thực nghiệm mới hoặc thay đổi firmware/QC. Trạng thái vật lý vẫn như các mục 20–21/12 dưới đây.
 
 **21/12 — USER-REPORTED, kiểm điện sau hàn:** một lượt không rõ node có before
 179,36°/tĩnh PASS, after 179,55°/tĩnh PASS, cả 3 ACC và 3 GYRO phản hồi True;
