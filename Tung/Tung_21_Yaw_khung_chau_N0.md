@@ -1,5 +1,7 @@
 # Tung — xử lý yaw tương đối với khung chậu N0 (27/12/2026)
 
+**27/12 bổ sung:** trước yaw-demo, thực hiện [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) và dùng calibration PASS của cùng tám node. Cả MEKF và complementary nhận cùng offset. Thêm `--accel-cal .\data\spi8_accel_cal_01\workflow.json` lúc thu; replay dùng metadata đã lưu.
+
 **Đã chuẩn bị code PC, chưa có kết quả trên dải thật.** Không đổi firmware, chân CS hay NodeID.
 Bạn xác nhận N0 ở khung chậu; N7 ở đầu phía trên. N0→N7 là chiều tiếp tuyến +X.
 Nếu báo cáo liệt kê từ cổ xuống chậu thì dùng N7→N0. Chưa xác nhận N0 đúng S2,
@@ -36,7 +38,7 @@ git status --short
 git fetch origin
 git switch feat/b5-0-spi-one
 git pull --ff-only
-py .\spi8_workflow.py run --port COM5 --mode yaw-demo --layout .\data\layout_final.json --out .\data\yaw_raw_01 --record-only
+py .\spi8_workflow.py run --port COM5 --mode yaw-demo --layout .\data\layout_final.json --accel-cal .\data\spi8_accel_cal_01\workflow.json --out .\data\yaw_raw_01 --record-only
 ```
 
 Chương trình nhắc từng pha (không cần tự canh). 0–130 s giữ nguyên gá thẳng phẳng:

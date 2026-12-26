@@ -1,5 +1,20 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 27/12 — accel six-face calibration and read timing (CODE/HOST)
+
+User requested actual read-rate/scan/spread/loss reporting, per-node gyro/accel and mounting
+calibration, two-PC-filter/curve validation; MCU MEKF and Hermite extensions, magnetometer/PCB/mobile later.
+Added accel-cal 365 s, offset-only from six FIT holds, six separate VERIFY holds; physical axes
+and stillness checks, calibration saved with source hashes and same CS mapping, and correction
+applied to both filters. Read timing uses disjoint N0-anchor windows and firmware scan profile.
+Failed transport stops on first fault; no exact count of missing/duplicate packets on failed captures,
+and no ADC sync claim. Baseline suite 184 PASS; 5 new focused tests PASS (including nonzero offsets,
+wrong/moving/missing/failed-verify face, explicit provenance and timing groups).
+SYNTHETIC ONLY full capture/replay: 292,000 records/365 s, 8/8 fit/verify PASS,
+36,499 complete read windows with 2,100 us spread generated. Verified that marked synthetic
+calibration is refused for physical use. No sensor evidence, no new firmware, no acceptance on real rig.
+B5.3 harness first. See Tung_22. Report keeps approved four chapters; map proposed five content groups.
+
 ## 27/12 — dải cuối đã lắp (USER-REPORTED)
 Tung báo đủ 8 node + dây, keo nến/fomex, dây vải khó co giãn, Velcro, spacing 6,5 ± 0,1 cm, ESP32 3,30 V và node cuối 3,25 V. Chênh 50 mV; đo khi cấp nguồn, chưa thu dữ liệu. [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). Không có raw/report dây cuối, chưa thực hiện harness30 trong hồ sơ. Không ghi PASS. Cả 8 +Z lên/+Y sensor dọc N0→N7; cần 7 khoảng tâm chip đo thực trước layout.
 

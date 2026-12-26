@@ -1,5 +1,7 @@
 # Đối chiếu mục tiêu nguồn và bản demo — cập nhật 27/12/2026
 
+**27/12:** bổ sung code/host hiệu chuẩn accel offset sáu mặt (FIT/VERIFY riêng) và thống kê timing nhóm đọc; chưa có raw thật và không nhận đạt TN1/TN2/TN5. Chốt không mở rộng thuật toán trước khi kiểm chứng thật; MEKF MCU/Hermite mở rộng, mag/PCB/mobile phát triển sau.
+
 **27/12 — bổ sung as-built:** 8 node/dây/gá đã hoàn thành do người dùng xác nhận, khoảng cách 6,5 ± 0,1 cm, 45,5 cm danh định; 3,30 V tại ESP32, 3,25 V node cuối. Xem [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). Chưa có bằng chứng kiểm dải cuối, mốc giải phẫu; hướng gá +Z lên và +Y sensor dọc N0→N7 đã xác nhận. Bảng bên dưới giữ mốc đối chiếu trước khi báo lắp xong.
 
 Đã đối chiếu lại trực tiếp kế hoạch 10 tháng (§0.1–0.2, §2.1–2.6, §3, §5–6, §9–10), draft Q2 (Abstract, III–VI), TN1–TN10 và hồ sơ y đức (phạm vi và CRF). **Đúng hướng về mục tiêu kỹ thuật cốt lõi**, nhưng bản demo hiện tại thu hẹp phạm vi so với kế hoạch nghiên cứu và còn thiếu kết quả nghiệm thu. Không coi spec v1 của demo là thay thế yêu cầu nguồn hoặc đã được GVHD phê duyệt.

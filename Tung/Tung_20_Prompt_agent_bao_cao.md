@@ -1,5 +1,7 @@
 # Tung — Prompt giao agent viết báo cáo
 
+**Cập nhật 27/12:** trước khi viết đọc REPORT_HANDOFF, REPORT_CONTENT_REQUIREMENTS và Tung_22. Bổ sung phương pháp offset accel sáu mặt/verify riêng, nhịp đọc/scan/thời gian đọc tương đối, phân cấp bắt buộc/mở rộng. Giữ khung bốn chương theo mẫu cho đến khi được xác nhận đổi năm chương; Ch3 chia phần cứng và thuật toán, Ch4 kết quả. Chưa có bằng chứng đo trên dải thật.
+
 Sao chép khối sau sang cuộc chat làm báo cáo, cùng dự án Tung; dùng quyền đọc Git và bản mẫu LaTeX đã cung cấp. Nếu mẫu chưa có trong chat đó, gửi lại đúng ZIP mẫu của thầy.
 
 ```text

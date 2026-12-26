@@ -1,5 +1,7 @@
 # Tung — chạy tuần tự từ dây cuối đến demo 3D (20/12/2026)
 
+**27/12 — bổ sung bước hiệu chuẩn accel:** sau harness và bài transport/identity/endurance PASS, làm [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) (365 s, 2 vòng 6 mặt). Dùng file calibration PASS cho MEKF/Complementary và mọi bài góc/hình. Bước đầu vẫn harness30. Code/host đã chuẩn bị, chưa đo thật.
+
 **27/12 — dải hoàn chỉnh do bạn xác nhận:** 8 node/dây, fomex/keo nến, dây vải ít co giãn, Velcro, spacing 65 ± 1 mm. Điện áp 3,30 V ESP32 và 3,25 V node cuối; đo lại node cuối trong harness30. Bắt đầu bước 1, không làm lại gá đã lắp chỉ vì hướng dẫn lịch sử. Cả 8 +Z lên và +Y sensor dọc N0→N7; layout nhập +Y cả 8 và ghi từng khoảng tâm chip thực. [Chi tiết](../docs/evidence/B5_3_FINAL_HARNESS_AS_BUILT.md).
 
 **27/12:** N0 là đầu khung chậu, N7 phía trên, giữ đúng NodeID/CS và +X dọc từ N0→N7. Demo mặc định hiển thị đường cong theo hệ N0; score góc/shape vẫn ở hệ gá ban đầu. Sau demo PASS có thể kiểm yaw bằng [Tung_21](Tung_21_Yaw_khung_chau_N0.md). Nếu mặt −Z lên thì chưa khai layout +Z; cần xác nhận cách gá trước. Không cần nạp firmware mới cho yaw nếu đã có session.
@@ -87,6 +89,17 @@ Mục tiêu 3,20–3,40 V, không reset/tự ngắt, đủ END; CRC/seq hợp l�
 Lưu số đo DMM trong file voltage.txt bên cạnh raw; không tự điền 3,3 V.
 Đây là kiểm liên tục 10 phút; không coi kết quả DMM là đo ripple.
 
+## 5b. Hiệu chuẩn gia tốc sáu mặt (offset)
+
+Thực hiện [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) trên gá cứng.
+Sau PASS:
+```powershell
+$cal = '.\data\spi8_accel_cal_01\workflow.json'
+```
+Nếu replay, chọn workflow.json PASS ở thư mục replay. Không nhập calibration của
+node khác. Các lệnh dưới dùng cùng $cal. Nếu chỉ debug không hiệu chuẩn thì phải
+ghi rõ và không tính đã hoàn tất phần bắt buộc.
+
 ## 6. Khai báo kích thước thật và hướng gắn (S11)
 Dải nằm phẳng trên bàn, mặt +Z của mọi module lên trên. Chốt +X chung theo N0→N7,
 +Y chung theo quy tắc bàn tay phải, +Z lên. Căn cạnh/trục sensor theo đường dọc dải,
@@ -108,7 +121,7 @@ chưa phải warmup nhiệt đã hiệu chuẩn). Giữ dải **thẳng, phẳng
 Không rút USB/khởi tạo lại trong chu trình bias–demo.
 
 ```powershell
-py .\spi8_workflow.py run --port $port --mode demo --layout .\data\layout_final.json --out .\data\spi8_demo_01
+py .\spi8_workflow.py run --port $port --mode demo --layout .\data\layout_final.json --accel-cal $cal --out .\data\spi8_demo_01
 ```
 
 - 0–5 s: chuẩn bị; 5–65 s: lấy bias gyro mỗi node; 65–125 s: verify đoạn khác.
@@ -146,7 +159,7 @@ Mỗi lượt tự lấy bias/verify và căn thẳng như trên. Sau 130 s, ch�
 nhắc lần lượt 7 thế: 5 s để đổi thế, 7 s giữ; chấm phần giữa khi đã ổn định.
 Chuẩn bị mốc trước; nếu chưa kịp giữ tĩnh, lượt đó chưa hợp lệ.
 ```powershell
-py .\spi8_workflow.py run --port $port --mode angle-x --layout .\data\layout_final.json --out .\data\angle_x_final_01 --no-gui
+py .\spi8_workflow.py run --port $port --mode angle-x --layout .\data\layout_final.json --accel-cal $cal --out .\data\angle_x_final_01 --no-gui
 py .\spi8_workflow.py reference --mode angle-x --out .\data\angle_x_final_01\reference.json
 py .\spi8_workflow.py score --workflow .\data\angle_x_final_01\workflow.json --reference .\data\angle_x_final_01\reference.json --out .\data\angle_x_final_01\score.json
 ```
@@ -160,7 +173,7 @@ Không best-fit, không lấy điểm từ curve để làm truth. Dùng dấu m
 trong 5 s và giữ yên (không đo 8 điểm chỉ trong 7 s). Bất định vị trí mục tiêu ≤5 mm.
 Thế 3D sau các hình phẳng chỉ dùng demo định tính.
 ```powershell
-py .\spi8_workflow.py run --port $port --mode shape --layout .\data\layout_final.json --out .\data\shape_final_01 --no-gui
+py .\spi8_workflow.py run --port $port --mode shape --layout .\data\layout_final.json --accel-cal $cal --out .\data\shape_final_01 --no-gui
 py .\spi8_workflow.py reference --mode shape --out .\data\shape_final_01\reference.json
 py .\spi8_workflow.py score --workflow .\data\shape_final_01\workflow.json --reference .\data\shape_final_01\reference.json --out .\data\shape_final_01\score.json
 ```

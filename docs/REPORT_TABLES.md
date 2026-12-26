@@ -1,5 +1,7 @@
 # Bảng chuẩn bị cho Chương 4 — cập nhật 24/12/2026
 
+**27/12 — cần bổ sung cột/bảng khi có dữ liệu thật:** từ `analysis.accel_calibration.nodes.N0…N7` lấy offset_g X/Y/Z, half_span_g, before_rmse_g, after_rmse_g, max_abs_error_after_g, gate; giữ fit/verify sáu mặt và số mẫu ở phụ lục. `analysis.read_timing`: mean/p95/max read span (µs), số nhóm hợp lệ, số cửa sổ thiếu/lặp node; firmware scan mean/max, packet integrity; cửa sổ thiếu/lặp không phải đếm mất/trùng ADC. Chưa có phép đo dải thật nên các ô này chưa điền.
+
 Đọc cùng [yêu cầu nội dung](REPORT_CONTENT_REQUIREMENTS.md), [ma trận bằng chứng](REPORT_EVIDENCE_MATRIX.md), [trạng thái](STATUS.md) và [chỉ tiêu](../Tung/Tung_11_Spec_he_thong.md). Đây là bảng làm việc có truy vết, không phải báo cáo đã nghiệm thu. Bản LaTeX chọn từng bảng từ [RESULTS_TABLES.tex](report_templates/RESULTS_TABLES.tex) để chèn đúng mục, không cần chèn cả tệp một lần.
 
 - Dấu `--` nghĩa là **chưa có bằng chứng đủ để điền**; không đồng nghĩa 0, PASS, hay không áp dụng. Khi báo cáo còn ở giai đoạn này, ghi rõ “Chưa thực hiện/chưa có kết quả” bên ngoài bảng.

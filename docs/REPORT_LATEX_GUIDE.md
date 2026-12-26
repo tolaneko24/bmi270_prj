@@ -1,5 +1,7 @@
 # Hướng dẫn viết và rà soát báo cáo LaTeX của Tung
 
+**27/12:** Tung đề xuất chia thiết kế phần cứng, thuật toán, thực nghiệm thành Ch3/4/5. Mẫu đang có bốn chương; giữ Ch1/2, chia Ch3 thành hai nhóm tiểu mục phần cứng/firmware và thuật toán, Ch4 là thực nghiệm. Nếu GVHD cho phép tách mới đổi numbering. Đọc REPORT_HANDOFF và Tung_22 để thêm offset accel sáu mặt, read-time timing và phạm vi bắt buộc; không tự điền số chưa đo.
+
 Nguồn ưu tiên: `Report_DATN_Tung20261.zip` người dùng gửi lại ngày 17/12/2026.
 SHA-256 mẫu: `b5018aa51e3665d78eb20fbfb237f1a2d4bfd2c6c431e0192bc66990e638e585`.
 Đọc `main.tex` để lấy khung và quy tắc trình bày; `DanhGia.tex` để lấy tiêu chí

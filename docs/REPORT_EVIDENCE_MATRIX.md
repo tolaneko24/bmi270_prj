@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**27/12 CODE/HOST, chưa đo:** thêm accel-cal hai vòng sáu mặt và gate stillness/face/verify, sử dụng offset trước cả MEKF/complementary; thêm read-time nhóm N0, count window thiếu/lặp, scan profile, decoder packet integrity. Không ghi offset/độ chính xác/đồng bộ thực tế từ mô phỏng. [Tung_22](../Tung/Tung_22_Hieu_chuan_accel_sau_mat.md).
+
 **27/12 — USER-REPORTED AS-BUILT:** [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md); đủ tám node và cơ khí/dây hoàn thành theo người dùng. Điện áp 3,30→3,25 V, spacing 65±1 mm, không có raw/harness hoặc ảnh; user xác nhận cả 8 +Z lên và +Y hướng N0→N7. Chỉ dùng làm thông số mô tả mẫu, không coi là PASS transport/đồng bộ/độ đúng hay DMM dưới tải.
 
 **27/12 USER-REPORTED + CODE/HOST:** dải đã dán cố định, N0 ở khung chậu theo người dùng; chưa có ảnh/mốc giải phẫu/bảy khoảng đo và kiểm điện/gá toàn bộ. Có mã N0-relative và yaw-neutral replay trên PC; mô phỏng kiểm tính bất biến quay chung, drift riêng, từ chối mốc chưa xác nhận hoặc không tĩnh/phẳng. Chưa có chỉ tiêu yaw thật, TN4 Allan/3h/<2°/10 phút, không mag/absolute heading, chưa kiểm chuẩn 3D. Báo cáo mô tả phương pháp ở phần thiết kế, để trống kết quả thực nghiệm chưa có. [Tung_21](../Tung/Tung_21_Yaw_khung_chau_N0.md).

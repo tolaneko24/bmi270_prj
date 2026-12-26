@@ -25,6 +25,8 @@ from attitude_ekf import AttitudeEKF
 from attitude_core import advance, up_in_body, to_euler
 from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
 from pelvis_yaw import NeutralYaw, pelvic_points, relative_heading
+from spi8_accel_cal import SixFace, SECONDS as ACCEL_CAL_SECONDS, cue as accel_cue, validated_offsets, calibration_from_workflow
+from spi8_read_timing import read_timing
 
 FIT = (5, 65)
 VERIFY = (65, 125)
@@ -36,7 +38,7 @@ POSE_SLOT = 12
 ANGLES = (0, 15, -15, 30, -30, 45, -45)
 SHAPES = ("straight", "C", "S", "3D")
 DURATIONS = {"harness": 30, "static": 60, "endurance": 600,
-             "identity": IDENTITY_SECONDS, "demo": 190, "yaw-demo": 260,
+             "identity": IDENTITY_SECONDS, "demo": 190, "yaw-demo": 260, "accel-cal": ACCEL_CAL_SECONDS,
              "angle-x": MOTION + len(ANGLES)*POSE_SLOT + 5,
              "angle-y": MOTION + len(ANGLES)*POSE_SLOT + 5,
              "shape": MOTION + len(SHAPES)*POSE_SLOT + 5}
@@ -69,6 +71,8 @@ def transport_gates(report):
 
 
 def cues(mode, t):
+    if mode == "accel-cal":
+        return accel_cue(t)
     if mode == "identity":
         if t < IDENTITY_START:
             return "GIỮ YÊN tất cả node; chuẩn bị xoay RIÊNG N0."
@@ -164,13 +168,15 @@ def make_layout(path):
     print("SAVED:", path)
 
 
-def static_stats(rows, bias=None):
+def static_stats(rows, bias=None, accel_offset=None):
     a = np.asarray(rows, dtype=float)
     if a.ndim != 2 or len(a) < 5700:
         raise ValueError("Insufficient 60 s static samples (need >=5700/node)")
     if a[-1, 0]-a[0, 0] < 59.5 or np.any(np.diff(a[:,0])<=0) or np.max(np.diff(a[:,0]))>.05:
         raise ValueError("Insufficient static time span or gap >50 ms")
     acc, gyr = a[:, 1:4]/COUNTS_PER_G, a[:, 4:7]/COUNTS_PER_DPS
+    if accel_offset is not None:
+        acc = acc-np.asarray(accel_offset)
     norms = np.linalg.norm(acc, axis=1)
     mean = np.mean(gyr, axis=0)
     resid = mean if bias is None else mean-bias
@@ -187,8 +193,9 @@ def static_stats(rows, bias=None):
 
 
 class LiveNode:
-    def __init__(self, bias, direction):
+    def __init__(self, bias, direction, accel_offset=None):
         self.bias = np.asarray(bias)
+        self.accel_offset = np.zeros(3) if accel_offset is None else np.asarray(accel_offset)
         self.ekf = AttitudeEKF()
         self.q_sc = qaxis((0, 0, 1), math.radians({"+X":0, "-X":180, "+Y":90, "-Y":-90}[direction]))
         self.q_wb = None
@@ -201,7 +208,7 @@ class LiveNode:
     def update(self, t, axes):
         if any(v in (-32768, 32767) for v in axes):
             raise ValueError("raw saturation")
-        acc = np.asarray(axes[:3])/COUNTS_PER_G
+        acc = np.asarray(axes[:3])/COUNTS_PER_G-self.accel_offset
         gyro = np.asarray(axes[3:])/COUNTS_PER_DPS-self.bias
         state = self.ekf.update(t, acc, gyro)
         q = state["q"]
@@ -237,12 +244,15 @@ def angle_deg(q):
 
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
-    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=()):
+    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None):
         self.mode, self.layout, self.out = mode, layout, Path(out)
         self.snapshot, self.skew_us = snapshot, skew_us
         if neutral_returns and mode != "yaw-demo":
             raise ValueError("neutral-return requires yaw-demo")
         self.yaw = NeutralYaw(neutral_returns)
+        self.six_face = SixFace() if mode == "accel-cal" else None
+        self.accel_cal = accel_cal
+        self.accel_offsets = (validated_offsets(accel_cal["calibration"]) if accel_cal else None)
         self.fit = [[] for _ in CS]
         self.verify = [[] for _ in CS]
         self.identity = [[[] for _ in CS] for _ in CS]
@@ -298,6 +308,9 @@ class Analyzer:
     def row(self, row):
         node, _, seq, us, _, *axes = row
         t = (us-self.start)/1e6
+        if self.six_face is not None:
+            self.six_face.add(t, node, axes)
+            return
         if self.mode == "identity":
             i = phase_index(self.mode, t)
             if i is not None:
@@ -310,15 +323,16 @@ class Analyzer:
         if t < VERIFY[0]:
             return
         if self.filters is None:
-            self.fit_report = [static_stats(r) for r in self.fit]
+            self.fit_report = [static_stats(r, accel_offset=None if self.accel_offsets is None else self.accel_offsets[i])
+                               for i,r in enumerate(self.fit)]
             if not all(r["stillness_gate"] for r in self.fit_report):
                 raise ValueError("BIAS FIT stillness failed")
-            self.filters = [LiveNode(r["gyro_mean_dps"], axis) for r, axis in
-                            zip(self.fit_report, self.layout["tangent_sensor_axes"])]
+            self.filters = [LiveNode(r["gyro_mean_dps"], axis, None if self.accel_offsets is None else self.accel_offsets[i])
+                            for i,(r, axis) in enumerate(zip(self.fit_report, self.layout["tangent_sensor_axes"]))]
         if t < VERIFY[1]:
             self.verify[node].append([t,*axes])
         elif self.verify_report is None:
-            self.verify_report = [static_stats(r, np.asarray(f.bias)) for r,f in zip(self.verify,self.filters)]
+            self.verify_report = [static_stats(r, np.asarray(f.bias), f.accel_offset) for r,f in zip(self.verify,self.filters)]
             if not all(r["stillness_gate"] and r["residual_gate"] for r in self.verify_report):
                 raise ValueError("BIAS VERIFY failed: inspect per-node residual/stillness")
             print("BIAS VERIFY: PASS 8/8. Giữ yên đến khi báo chuyển thế.", flush=True)
@@ -394,6 +408,10 @@ class Analyzer:
         self.snapshot(result)
 
     def report(self):
+        if self.six_face is not None:
+            cal=self.six_face.report()
+            return dict(accel_calibration=cal, gates={"accel_six_face_8":cal["all_nodes_pass"],
+                                                     "calibration_processing_complete":self.error is None})
         if self.mode == "identity":
             checks = []
             for i, measurements in enumerate(self.identity):
@@ -569,6 +587,9 @@ def replay_rows(path, analyzer):
 
 def finalize(mode,out,raw,analyzer,extra):
     analysis=analyzer.report()
+    source=Path(extra.get("source",out))
+    if (source/"samples.csv").exists():
+        analysis["read_timing"]=read_timing(source/"samples.csv",raw)
     gates={**transport_gates(raw),**analysis["gates"]}
     if "processing_error" in extra:
         gates["processing_complete"]=extra["processing_error"] is None
@@ -696,6 +717,7 @@ def main():
         p.add_argument("--mode",choices=DURATIONS,required=True)
         p.add_argument("--out",type=Path,required=True)
         p.add_argument("--layout",type=Path)
+        p.add_argument("--accel-cal",type=Path,help="Passed accel-cal workflow.json from the same physical nodes")
         p.add_argument("--diagnostic-skew",action="store_true",help="10 ms diagnostic only; strict gate fails")
         if cmd=="run":
             p.add_argument("--port",default="COM5")
@@ -724,19 +746,29 @@ def main():
         needs_layout=a.mode in ("demo","yaw-demo","shape","angle-x","angle-y")
         if needs_layout and not a.layout:raise ValueError("--layout is required for this mode")
         layout=read_layout(a.layout) if needs_layout else None
+        if a.accel_cal and not needs_layout:
+            raise ValueError("--accel-cal applies to orientation modes only")
+        cal=(calibration_from_workflow(json.loads(a.accel_cal.read_text(encoding="utf-8")),sha(a.accel_cal))
+             if a.accel_cal else None)
+        if a.cmd=="replay" and needs_layout:
+            saved=json.loads((a.source/"workflow.json").read_text(encoding="utf-8")).get("applied_accel_calibration")
+            if saved and cal and saved!=cal:
+                raise ValueError("Calibration differs from the recorded session")
+            cal=cal or saved
+        a.accel_calibration=cal
         if a.out.exists():raise FileExistsError(a.out)
         skew=10000 if a.diagnostic_skew else 5000
         if a.cmd=="replay":
             if a.neutral_return and a.mode != "yaw-demo":
                 raise ValueError("--neutral-return only for yaw-demo replay")
             a.out.mkdir(parents=True,exist_ok=False)
-            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return)
+            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal)
             analyzer.open()
             try:raw=replay_rows(a.source,analyzer)
             finally:analyzer.close()
             result=finalize(a.mode,a.out,raw,analyzer,dict(source=str(a.source),
                 expected_rows=sum(raw["run_end"]["counts"]),source_sha256={f:sha(a.source/f) for f in ("serial.bin","samples.csv","report.json")},
-                layout=layout, live=False))
+                layout=layout, live=False, applied_accel_calibration=cal))
             return int(result["status"]!="PASS")
         return run_live(a,layout,skew)
     except (ValueError,OSError,KeyError) as exc:
@@ -745,7 +777,7 @@ def main():
 
 def run_live(a, layout, skew):
     import serial
-    if a.record_only and a.mode not in ("demo","yaw-demo","shape","angle-x","angle-y","identity"):
+    if a.record_only and a.mode not in ("demo","yaw-demo","shape","angle-x","angle-y","identity","accel-cal"):
         raise ValueError("Record-only applies to identity/attitude tasks; static already records raw.")
     use_gui = layout is not None and not a.record_only and not a.no_gui
     if use_gui:
@@ -761,14 +793,14 @@ def run_live(a, layout, skew):
     receiver_start=None
     last_cue=None
     last_progress=-5
-    processing = not a.record_only and (layout is not None or a.mode=="identity")
+    processing = not a.record_only and (layout is not None or a.mode in ("identity","accel-cal"))
 
     def snapshot(frame):
         with mailbox_lock:
             mailbox["frame"]=frame
             mailbox["arrival"]=time.monotonic()
 
-    analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew)
+    analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration)
     def processor():
         nonlocal processor_error
         try:
@@ -896,6 +928,7 @@ def run_live(a, layout, skew):
         raise ValueError(shared.get("error","Raw acquisition missing"))
     raw=shared["raw"]
     extra=dict(layout=layout,live=use_gui,processing_error=processor_error,
+        applied_accel_calibration=a.accel_calibration,
         raw_sha256={f:sha(a.out/f) for f in ("serial.bin","samples.csv","report.json")},
         gui=dict(distinct_rendered_frames=len(rendered),
                  distinct_render_rate_hz=(len(rendered)-1)/(rendered[-1]-rendered[0]) if len(rendered)>1 else None,
