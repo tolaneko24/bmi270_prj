@@ -1,5 +1,7 @@
 # BOM phụ trợ — 8 BMI270 SPI + ESP32-S3 N16R8
 
+**27/12 — thực tế lắp ráp do Tung báo:** đã lắp đủ 8 module và hệ dây; đế fomex, keo nến, dây vải khó co giãn, Velcro; khoảng mỗi node 6,5 ± 0,1 cm. Nguồn tại ESP32 3,30 V, node cuối 3,25 V. [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). Chưa xác nhận chiều dài dây thực, điện áp trong lúc thu và kiểm harness. Các phần đề xuất/lịch sử phía dưới giữ nguyên.
+
 **21/12 change proposed by user:** re-solder male header with long
 pins upward for easier enclosure fabrication, superseding downward layout
 proposal. Project should verify each board electrically after rework, before

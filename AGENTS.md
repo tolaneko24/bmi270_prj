@@ -1,5 +1,7 @@
 # Làm việc trong dự án Tung
 
+**27/12 — dải thật đã lắp xong (user-reported):** 8 node và dây, đế fomex/keo nến/dây vải khó co giãn/Velcro, khoảng cách 6,5 ± 0,1 cm; ESP32 3,30 V, node cuối 3,25 V. Xem [as-built](docs/evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). Chưa có dữ liệu harness cuối hoặc đo DMM khi đang thu; signed mount +Z lên/+Y hướng N0→N7 đã được xác nhận. Ưu tiên Tung_16 bước 1, không yêu cầu lắp lại vì tài liệu cũ. Không ghi PASS transport hay cơ khí/độ đúng từ xác nhận lắp ráp.
+
 **27/12 — ưu tiên hiện hành:** user xác nhận N0 ở khung chậu sau khi dán cố định; không đổi NodeID/CS hoặc đảo dấu trục tùy tiện. N0→N7 là chiều từ chậu lên đầu dải, mốc S2–C7 phải xác nhận vật lý. Xem [Tung_21](Tung/Tung_21_Yaw_khung_chau_N0.md), [đối chiếu nguồn](docs/DOI_CHIEU_NGUON_VA_CHIEU_DAI.md). Demo có cả đường cong tương đối khung chậu và bản fixture gốc. Yaw-demo: chỉ cho phép xác nhận mốc neutral qua replay; không tự zero khi tĩnh hoặc coi nó là yaw tuyệt đối. Giữ một SPI bus, 100 Hz, không mag, PCB module; Madgwick/Hermite/chain constraint/MCU EKF chưa triển khai trong workflow này. Không đánh dấu hoàn thành phần cứng chỉ vì user đã dán; tiếp tục Tung_16 và thu bằng chứng thực. Nếu mặt −Z của sensor lên, xác nhận signed mount trước layout, không nhập bừa +Z.
 
 **21/12 — update after user decision:** re-solder header long pins UP

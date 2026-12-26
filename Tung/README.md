@@ -1,5 +1,7 @@
 # Tung — đọc từ đây
 
+**27/12 — dải 8 node đã lắp xong:** bạn đã báo 3,30 V tại ESP32 và 3,25 V node cuối, cách nhau 6,5 ± 0,1 cm, gá fomex/keo nến, dây vải/Velcro. Đi ngay đến [Tung_16 bước 1](Tung_16_Chay_tuan_tu_he_8_node.md#1-dây-cuối--30-s-b53) (harness 30 s); đo nguồn khi thu, giữ raw. Không suy PASS vì đã lắp. Đã xác nhận cả 8 +Z lên, +Y sensor dọc N0→N7; layout nhập +Y cho cả 8.
+
 **27/12 — N0 khung chậu:** [Tung_21 — yaw tương đối và mốc thẳng](Tung_21_Yaw_khung_chau_N0.md). Dải đã dán theo xác nhận người dùng; kiểm dây/gá thật theo Tung_16 trước, chưa có kết quả đo đủ. Hỏi đáp xem [đối chiếu SPI/MEKF/Hermite](Hoi_dap_do_an/04_Doi_chieu_SPI_MEKF_Yaw_Hermite.md).
 
 **Hàn lại header hướng lên:** [Tung_18](Tung_18_Kiem_ga_tung_node.md)

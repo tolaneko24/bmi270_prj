@@ -1,5 +1,8 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 27/12 — dải cuối đã lắp (USER-REPORTED)
+Tung báo đủ 8 node + dây, keo nến/fomex, dây vải khó co giãn, Velcro, spacing 6,5 ± 0,1 cm, ESP32 3,30 V và node cuối 3,25 V. Chênh 50 mV; đo khi cấp nguồn, chưa thu dữ liệu. [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). Không có raw/report dây cuối, chưa thực hiện harness30 trong hồ sơ. Không ghi PASS. Cả 8 +Z lên/+Y sensor dọc N0→N7; cần 7 khoảng tâm chip đo thực trước layout.
+
 ## 27/12 — N0 pelvic reference and neutral yaw replay (CODE/HOST)
 
 User confirms strip glued, N0 at pelvis; no new raw/full physical report. Keep IDs/CS,

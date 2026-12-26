@@ -1,5 +1,7 @@
 # Tung — tách tám node và kiểm dây/gá cuối
 
+**27/12 — dải 8 node đã lắp xong:** bạn đã báo 3,30 V tại ESP32 và 3,25 V node cuối, cách nhau 6,5 ± 0,1 cm, gá fomex/keo nến, dây vải/Velcro. Đi ngay đến [Tung_16 bước 1](Tung_16_Chay_tuan_tu_he_8_node.md#1-dây-cuối--30-s-b53) (harness 30 s); đo nguồn khi thu, giữ raw. Không suy PASS vì đã lắp. Đã xác nhận cả 8 +Z lên, +Y sensor dọc N0→N7; layout nhập +Y cho cả 8.
+
 ## Mình làm đến đâu?
 
 Đã đối chiếu run TX buffer: đủ 24.038 records,98,97–101,54 reads/s/node,

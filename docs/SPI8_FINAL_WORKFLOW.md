@@ -1,5 +1,7 @@
 # B5.3–B5.6 prepared workflow — code/host only (20/12)
 
+**27/12 as-built (user-reported):** eight-node mounted wired strip complete, foam PVC/hot glue/low-stretch fabric/Velcro, spacing 65±1 mm; ESP32 3.30 V and last node 3.25 V, powered before recording; during-capture voltage pending. [B5.3 as-built](evidence/B5_3_FINAL_HARNESS_AS_BUILT.md). First physical gate remains harness30; signed mount user-confirmed (+Z up, +Y tangent N0→N7 for all nodes); actual seven spacings required before layout. No new firmware changes.
+
 **27/12 — update:** N0 is the user-declared pelvic end; IDs/CS and tangent N0→N7 unchanged. Default demo plots N0-local curves (MEKF and complementary); original fixture-frame points and reference-score modes preserved. New yaw-demo (260 s) records the same format, and replay accepts explicit neutral return slots 1–3 only. No firmware change. See [Tung_21](../Tung/Tung_21_Yaw_khung_chau_N0.md) for physical fixture, gates, output fields and limits.
 
 User explicitly requests prep ahead while assembling final harness, continue after
