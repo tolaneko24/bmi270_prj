@@ -1,8 +1,10 @@
 # Tung — ngày cuối: hoàn thành bản demo 8 node và đối chứng (27/12)
 
+**27/12 — hoãn identity106 trên dải cuối (CHƯA THỰC HIỆN):** Tung báo 8 node đã cố định trên cùng dải vải, khi lắc N0 các node còn lại cũng rung. Gate xoay riêng từng node giả định 7 node khác gần như đứng yên nên không phù hợp thao tác hiện tại; không tháo gá, không đổi ngưỡng, không đánh dấu PASS. Probe 8 CS, kiểm 1 node/cặp và audit harness30/static60 đã xác nhận transport và mapping logic ở các giai đoạn; chưa chứng minh đối ứng vật lý từng node trên dải cuối qua chuyển động riêng. Do còn một ngày, chuyển ngay endurance600 → accel-cal365 → layout → demo/đối chứng. Bài identity để sau hoặc dùng gá cô lập/quan sát độc lập thích hợp. Agent báo cáo ghi rõ giới hạn, không suy ra kết quả chưa đo.
+
 **Đã PASS, audit thật:** harness30 và static60 trên dải cuối. 8 node vẫn dùng session firmware, không nạp lại. N7 3,319 V trong harness30; chưa đo DMM 60s. Thời gian còn một ngày theo Tung. Không làm lại bài đã đạt. Không coi phần code/host/synthetic là kết quả thật.
 
-## 1. Thu ba bài liên tục (~18 phút 10 giây)
+## 1. Thu hai bài liên tục (~16 phút 5 giây)
 
 Mở terminal repo, đóng Serial Monitor. Các phép đang chạy cứ để xong rồi mới pull.
 
@@ -10,12 +12,11 @@ Mở terminal repo, đóng Serial Monitor. Các phép đang chạy cứ để xo
 git switch feat/b5-0-spi-one
 git pull --ff-only
 $port = 'COM5'
-py .\spi8_workflow.py run --port $port --mode identity --out .\data\spi8_identity_01
 py .\spi8_workflow.py run --port $port --mode endurance --out .\data\spi8_10min_01
 py .\spi8_workflow.py run --port $port --mode accel-cal --out .\data\spi8_accel_cal_01
 ```
 
-Chạy từng lệnh, không dán đồng thời. Identity 106s: khi báo N nào xoay chậm riêng node đó, 7 node khác yên. Nếu dây vải kéo node cạnh nhau, giữ raw/report ghi lý do; thử lại một lần với gá/nới dây hợp lý. Không tự gọi PASS nếu ngưỡng không đạt; có thể tiếp tục endurance và cal để có dữ liệu nếu transport vẫn PASS, nhưng identity vẫn chưa chốt. Endurance 600s: nằm yên; ghi VCC–GND N7 khi bắt đầu, giữa, gần cuối nếu đo được, lưu voltage.txt. Accel-cal 365s: cả dải thẳng cứng, lần lượt +X,-X,+Y,-Y,+Z,-Z lên hai vòng, theo cue; 15s xoay/kê, 15s yên. Không chạm ở nửa cuối. +Y là N7 cao hơn N0, -Y ngược; ±X hai cạnh ngang; ±Z hai mặt, kê đỡ tránh đè module/dây. [Chi tiết sáu mặt](Tung_22_Hieu_chuan_accel_sau_mat.md).
+Chạy từng lệnh, không dán đồng thời. Identity106 đã hoãn theo lý do ở đầu file. Endurance 600s: nằm yên; ghi VCC–GND N7 khi bắt đầu, giữa, gần cuối nếu đo được, lưu voltage.txt. Accel-cal 365s: cả dải thẳng cứng, lần lượt +X,-X,+Y,-Y,+Z,-Z lên hai vòng, theo cue; 15s xoay/kê, 15s yên. Không chạm ở nửa cuối. +Y là N7 cao hơn N0, -Y ngược; ±X hai cạnh ngang; ±Z hai mặt, kê đỡ tránh đè module/dây. [Chi tiết sáu mặt](Tung_22_Hieu_chuan_accel_sau_mat.md).
 
 Nếu calibration FAIL, kiểm report từng face rồi sửa thao tác/gá. Chỉ áp dụng file PASS. Nếu không thể hoàn thành do gá, vẫn có thể demo sơ bộ KHÔNG bù accel (bỏ --accel-cal), ghi rõ thiếu hiệu chuẩn; không báo hoàn thành yêu cầu. Nếu PC chậm, thu record-only, replay. Giữ mọi phiên FAIL.
 

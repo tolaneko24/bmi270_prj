@@ -1,6 +1,8 @@
 # Tung — hiện tại và bước tiếp (20/12)
 
-**27/12 — PASS 60 s. Còn một ngày:** ưu tiên [hướng dẫn chạy nhanh từng bước](Tung_23_Ngay_cuoi_demo_va_doi_chung.md); identity → độ bền 10 phút → hiệu chuẩn 6 mặt → layout → demo/đối chứng. Từ demo trở đi thêm `--align-time` + file hiệu chuẩn PASS; không cần nạp lại firmware. Kết quả 60s 48.077 lượt, 8/8 đạt nhịp; raw 5 ms chưa đạt, căn hướng trên PC đã thử host, chưa kiểm thực tế.
+**27/12 — hoãn identity106 trên dải cuối (CHƯA THỰC HIỆN):** Tung báo 8 node đã cố định trên cùng dải vải, khi lắc N0 các node còn lại cũng rung. Gate xoay riêng từng node giả định 7 node khác gần như đứng yên nên không phù hợp thao tác hiện tại; không tháo gá, không đổi ngưỡng, không đánh dấu PASS. Probe 8 CS, kiểm 1 node/cặp và audit harness30/static60 đã xác nhận transport và mapping logic ở các giai đoạn; chưa chứng minh đối ứng vật lý từng node trên dải cuối qua chuyển động riêng. Do còn một ngày, chuyển ngay endurance600 → accel-cal365 → layout → demo/đối chứng. Bài identity để sau hoặc dùng gá cô lập/quan sát độc lập thích hợp. Agent báo cáo ghi rõ giới hạn, không suy ra kết quả chưa đo.
+
+**27/12 — PASS 60 s. Còn một ngày:** ưu tiên [hướng dẫn chạy nhanh từng bước](Tung_23_Ngay_cuoi_demo_va_doi_chung.md); độ bền 10 phút → hiệu chuẩn 6 mặt → layout → demo/đối chứng. Từ demo trở đi thêm `--align-time` + file hiệu chuẩn PASS; không cần nạp lại firmware. Kết quả 60s 48.077 lượt, 8/8 đạt nhịp; raw 5 ms chưa đạt, căn hướng trên PC đã thử host, chưa kiểm thực tế.
 
 **27/12 — Bài dây cuối đã PASS. Làm tiếp [Tung_16 bước 2–3](Tung_16_Chay_tuan_tu_he_8_node.md#2-nạp-bản-session-một-lần).** N7 đo khi thu 3,319 V; 8 node đạt nhịp đọc. Giữ nguyên dây và nguồn. Sau 60 s PASS → identity → 10 phút → [hiệu chuẩn sáu mặt](Tung_22_Hieu_chuan_accel_sau_mat.md). Chưa được đánh dấu đồng bộ 5 ms hay demo đạt. [Kết quả](../docs/evidence/B5_3_SPI8_HARNESS_02_REVIEW.md). Các mục cũ là lịch sử.
 
