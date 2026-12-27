@@ -253,7 +253,10 @@ def main():
     args.add_argument("--seconds", type=int, choices=range(30,601), metavar="30..600", default=30,
                       help=">30 requires esp32s3_spi_eight_session")
     args.add_argument("--profile", action="store_true", help="request firmware SPI/poll/UART timing")
+    args.add_argument("--node", type=int, choices=range(8), help="30 s single-node MOUNT8 transport diagnostic (session firmware)")
     opts = args.parse_args()
+    if opts.node is not None and (opts.profile or opts.seconds != 30):
+        args.error("--node only supports 30 s without --profile")
     try:
         import serial
     except ImportError:
@@ -264,7 +267,7 @@ def main():
         with serial.Serial(opts.port, BAUD, timeout=.15, write_timeout=2) as dev:
             time.sleep(2)
             dev.reset_input_buffer()
-            report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile, seconds=opts.seconds)
+            report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile, seconds=opts.seconds, mount_node=opts.node)
     except OSError as exc:
         args.exit(1, f"Khong mo duoc cong/tep: {exc}\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))

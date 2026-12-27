@@ -1,5 +1,8 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 27/12 — B5.3 harness_01 failed initialization (user terminal)
+`run_end={duration_us:0,reason:"init_failed",node:0,counts:[0,0,0,0,0,0,0,0]}`; raw_transport/rate/p95/max FAIL, no_zero_sensor_counter_delta true because no samples; raw_error null, processing_complete true. Firmware END indicates failure before START; init routine can fail Bosch init, config or readback; it does not expose exact substep. Not CRC, rate, sync or calibration evidence. User has assembled dải and previously measured 3.25 V last node before capture. Preserve raw directory; test same session firmware MOUNT8 N0, N1 individually (power off before rewiring). Expose existing capture mount_node via CLI `--node` for static transport only, 30 s no profile. CLI help/invalid mode checked; existing 15 SPI8 host tests PASS (including MOUNT8 isolation and return to full acquisition). No firmware change; root cause unresolved. No raw/CSV/report audit yet.
+
 ## 27/12 — accel six-face calibration and read timing (CODE/HOST)
 
 User requested actual read-rate/scan/spread/loss reporting, per-node gyro/accel and mounting

@@ -1,5 +1,14 @@
 # Tung — nếu bài mới FAIL: debug và bản dự phòng
 
+**27/12 — init_failed N0 trên dải cuối:** nếu session trả END reason init_failed, duration 0/count 0, chưa thu được mẫu. Tắt USB trước khi sửa dây; kiểm N0 GPIO4, VCC/GND, SPI MISO10/MOSI11/SCK12. Kiểm riêng từng node bằng cùng firmware session, không cần thay dây ở lần đối chứng đầu:
+```powershell
+git switch feat/b5-0-spi-one
+git pull --ff-only
+py .\capture_spi_eight.py --port COM5 --node 0 --out .\data\debug_N0_01
+py .\capture_spi_eight.py --port COM5 --node 1 --out .\data\debug_N1_01
+```
+Nằm yên; nếu init OK mỗi lượt thu 30 s. Xem report.json: status complete và run_end duration, count node chọn >0. N1 pass/N0 fail thì tập trung đường N0; cả hai fail thì kiểm bus chung, nguồn và CS, thử N7 rồi cô lập một node với dây ngắn nếu cần. MOUNT8 giữ CS các node khác HIGH, không ngắt kết nối điện bus của chúng. Không kết luận hỏng GPIO hoặc sensor trước đối chứng. Nếu cả hai pass thử lại full harness _02, lỗi tiếp xem node được báo. Giữ mọi lần fail.
+
 **Mục đích:** không mất dữ liệu hoặc mắc kẹt phải sửa cả project khi một phép kiểm lỗi.
 Luôn giữ thư mục lần FAIL, chuyển _02 khi thử lại. Lệnh đầy đủ theo Tung_16.
 
