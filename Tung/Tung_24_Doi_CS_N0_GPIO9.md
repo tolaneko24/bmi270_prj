@@ -1,5 +1,9 @@
 # Tung — Thử CS N0 GPIO9 (không đổi node vật lý)
 
+**27/12 — CHỐT: N0 giữ CS GPIO4.** Tung xác nhận lỗi do dây lỏng và đã sửa (USER-REPORTED); chưa nhận dữ liệu harness sau sửa, nên chưa đánh dấu kiểm phục hồi PASS. Không có căn cứ kết luận GPIO4 hỏng. Không triển khai phương án CS9; giữ môi trường `esp32s3_spi_eight_session`, mapping N0..N7 = 4,8,6,7,15,16,17,18 và MISO10/MOSI11/SCK12. Bản CS9 chỉ là dự phòng lịch sử, không dùng cờ `--n0-cs9`. Nếu firmware chuẩn vẫn đang nạp thì không cần nạp lại. Giữ hiệu chuẩn sáu mặt PASS nếu cùng module/ID/hướng gá. Chạy harness30 vào thư mục mới, PASS thì tiếp tục angle-x record-only + replay; chưa có kết quả góc/hình. Giữ nguyên các phiên FAIL trước sửa và kết quả PASS lịch sử.
+
+**Các thao tác CS9 dưới đây chỉ lưu dự phòng, không thực hiện theo quyết định hiện tại.**
+
 N0 fail/N1 pass khi đọc riêng theo user, chưa có raw/DMM. Chỉ đổi chân CS để khoanh vùng, chưa khẳng định GPIO4 hỏng. Giữ module, nhãn, gá, khoảng cách, dây khác; kiểm GPIO9 trống. N0 GPIO9, N1 GPIO8, N2 GPIO6, N3 GPIO7, N4 GPIO15, N5 GPIO16, N6 GPIO17, N7 GPIO18. MISO10/MOSI11/SCK12.
 
 1. Rút USB, chuyển riêng đầu CS N0 từ GPIO4 sang GPIO9, cấp nguồn. Đóng monitor.
