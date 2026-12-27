@@ -28,6 +28,7 @@ from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
 from pelvis_yaw import NeutralYaw, pelvic_points, relative_heading
 from spi8_accel_cal import SixFace, SECONDS as ACCEL_CAL_SECONDS, cue as accel_cue, validated_offsets, calibration_from_workflow
 from spi8_read_timing import read_timing
+from spi8_time_align import ReadTimeAligner, DELAY_US, MAX_BRACKET_US, MAX_AGE_US
 
 FIT = (5, 65)
 VERIFY = (65, 125)
@@ -151,7 +152,7 @@ def read_layout(path):
 def make_layout(path):
     if Path(path).exists():
         raise FileExistsError(path)
-    print("Đo khoảng dọc dải phẳng từ TÂM gá này tới TÂM gá kế; không nhập chiều dài dây.")
+    print("Đo khoảng dọc dải phẳng từ TÂM chip BMI270 này tới TÂM chip kế; không nhập chiều dài dây.")
     d = [float(input(f"N{i}→N{i+1} (mm): ")) for i in range(7)]
     print("Tất cả module mặt +Z hướng lên. Chỉ rõ trục sensor hướng dọc N0→N7.")
     axes = [input(f"N{i} (+X/-X/+Y/-Y): ").strip().upper() for i in range(8)]
@@ -245,9 +246,12 @@ def angle_deg(q):
 
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
-    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None):
+    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False):
         self.mode, self.layout, self.out = mode, layout, Path(out)
         self.snapshot, self.skew_us = snapshot, skew_us
+        if align_time and (layout is None or skew_us != 5000):
+            raise ValueError("Time alignment requires layout and cannot be combined with diagnostic skew")
+        self.aligner = ReadTimeAligner() if align_time else None
         if neutral_returns and mode != "yaw-demo":
             raise ValueError("neutral-return requires yaw-demo")
         self.yaw = NeutralYaw(neutral_returns)
@@ -260,7 +264,7 @@ class Analyzer:
         self.fit_report = self.verify_report = None
         self.filters = None
         self.latest = {}
-        self.next_frame = MOTION
+        self.next_frame = MOTION + (DELAY_US/1e6 if self.aligner else 0)
         self.last_frame = None
         self.frames = 0
         self.valid = 0
@@ -275,6 +279,7 @@ class Analyzer:
         self.start = None
         self.frame_spans = []
         self.frame_ages = []
+        self.frame_brackets = []
         self.yaw_geometry_rejections = 0
 
     def open(self):
@@ -342,38 +347,51 @@ class Analyzer:
         self.writer.writerow([node,seq,us,t,*ekf,*ea,*baseline,*ba,*gyro,*ga,
                               int(state["accel_update_accepted"]),state["accel_update_reason"]])
         self.latest[node] = (us,ekf,baseline,ea,ba)
+        if self.aligner:
+            self.aligner.add(node,us,ekf,baseline)
         if t < MOTION:
             if t < VERIFY[1]:
                 self.heading_starts.setdefault(node, ea[2])
                 self.heading_ends[node] = ea[2]
             return
-        # Select actual samples, never interpolate or restamp them.
-        # Attempt a coherent group after each 25 ms; if unavailable for 50 ms
-        # publish explicit invalid frame rather than keep drawing stale points.
+        # Raw mode preserves the original 5 ms rejection. Aligned mode instead
+        # estimates both orientations on the same delayed read-time axis.
         times = [v[0] for v in self.latest.values()]
         spread = max(times)-min(times)
         if t < self.next_frame:
             return
-        if spread > self.skew_us and t < self.next_frame+.025:
+        if not self.aligner and spread > self.skew_us and t < self.next_frame+.025:
             return
         self.next_frame = t+.025
-        status = "OK" if len(times)==8 and spread <= self.skew_us and us-min(times)<=50000 else "READ_SKEW_OR_AGE"
-        result = dict(t_s=t, t_eval_us=us, frame_seq=self.frames, read_span_us=spread,
-                      max_age_us=us-min(times), status=status, points_m=[], baseline_points_m=[],
+        aligned = self.aligner.at(us) if self.aligner else None
+        if self.aligner:
+            status = "OK" if aligned is not None else "ALIGNMENT_BRACKET_OR_AGE"
+            frame_t = (us-DELAY_US-self.start)/1e6
+        else:
+            status = "OK" if len(times)==8 and spread <= self.skew_us and us-min(times)<=50000 else "READ_SKEW_OR_AGE"
+            frame_t = t
+        age = aligned["max_source_age_us"] if aligned else us-min(times)
+        result = dict(t_s=frame_t, t_eval_us=us, frame_seq=self.frames, read_span_us=spread,
+                      max_age_us=age, status=status, points_m=[], baseline_points_m=[],
                       pelvis_points_m=[], pelvis_baseline_points_m=[], yaw_corrected_points_m=[])
+        if self.aligner:
+            result["time_alignment"] = dict(method="read_time_slerp",
+                target_us=us-DELAY_US, delay_us=DELAY_US,
+                bounds_us=aligned["bounds_us"] if aligned else None,
+                max_bracket_us=aligned["max_bracket_us"] if aligned else None)
         if status == "OK":
             try:
-                for field, col in (("points_m",1),("baseline_points_m",2)):
-                    nodes = [dict(node_id=i,valid=True,q_ws=self.latest[i][col],q_sc=(1,0,0,0)) for i in range(8)]
+                qs = aligned["qs"] if aligned else [self.latest[i][1] for i in range(8)]
+                baselines = aligned["baselines"] if aligned else [self.latest[i][2] for i in range(8)]
+                for field, orientations in (("points_m",qs),("baseline_points_m",baselines)):
+                    nodes = [dict(node_id=i,valid=True,q_ws=orientations[i],q_sc=(1,0,0,0)) for i in range(8)]
                     result[field] = reconstruct(nodes,[d/1000 for d in self.layout["distances_mm"]])["points_m"]
                 if self.mode in ("demo", "yaw-demo"):
-                    qs = [self.latest[i][1] for i in range(8)]
-                    baselines = [self.latest[i][2] for i in range(8)]
                     distances = [d/1000 for d in self.layout["distances_mm"]]
                     result["pelvis_points_m"] = pelvic_points(qs, distances)
                     result["pelvis_baseline_points_m"] = pelvic_points(baselines, distances)
                     if self.mode == "yaw-demo":
-                        self.yaw.step(t, qs, [f.last_acc for f in self.filters],
+                        self.yaw.step(frame_t, qs, [f.last_acc for f in self.filters],
                                       [f.last_gyro for f in self.filters])
                         corrected = self.yaw.corrected(qs)
                         # A rejected corrected geometry must not erase the raw comparison.
@@ -392,15 +410,17 @@ class Analyzer:
                               pelvis_points_m=[], pelvis_baseline_points_m=[], yaw_corrected_points_m=[])
         if result["status"] == "OK":
             self.valid += 1
-            self.frame_times.append(t)
+            self.frame_times.append(frame_t)
             self.frame_spans.append(spread)
-            self.frame_ages.append(us-min(times))
-            i = phase_index(self.mode,t)
+            self.frame_ages.append(age)
+            if aligned:
+                self.frame_brackets.append(aligned["max_bracket_us"])
+            i = phase_index(self.mode,frame_t)
             if i is not None:
                 self.pose_values.setdefault(i,[]).append(dict(
                     points_m=result["points_m"], baseline_points_m=result["baseline_points_m"],
-                    ekf_angles=[self.latest[n][3] for n in range(8)],
-                    baseline_angles=[self.latest[n][4] for n in range(8)]))
+                    ekf_angles=[angle_deg(q) for q in qs],
+                    baseline_angles=[angle_deg(q) for q in baselines]))
         else:
             self.yaw.reject()
             self.reasons[result["status"]] = self.reasons.get(result["status"],0)+1
@@ -440,9 +460,13 @@ class Analyzer:
             bias_fit_8=bool(self.fit_report and all(r["stillness_gate"] for r in self.fit_report)),
             bias_verify_8=bool(self.verify_report and all(r["stillness_gate"] and r["residual_gate"] for r in self.verify_report)),
             heading_drift_60s=len(drift)==8 and all(v<=3 for v in drift.values()),
-            valid_group_limits=self.valid>0 and all(v<=5000 for v in self.frame_spans) and all(v<=50000 for v in self.frame_ages),
-            output_20hz=coverage_rate>=20 and worst_gap is not None and worst_gap<=.15,
-            strict_skew=self.skew_us==5000)
+            output_20hz=coverage_rate>=20 and worst_gap is not None and worst_gap<=.15)
+        raw_group_gate=self.valid>0 and all(v<=5000 for v in self.frame_spans) and all(v<=50000 for v in self.frame_ages)
+        if self.aligner:
+            gates["aligned_brackets_valid"]=(self.valid>0 and len(self.frame_brackets)==self.valid and
+                all(v<=MAX_BRACKET_US for v in self.frame_brackets) and all(v<=MAX_AGE_US for v in self.frame_ages))
+        else:
+            gates.update(valid_group_limits=raw_group_gate,strict_skew=self.skew_us==5000)
         poses={}
         for i, values in self.pose_values.items():
             # Preserve average static poses for independent reference scoring.
@@ -461,6 +485,13 @@ class Analyzer:
                     valid_rate_hz=rate,valid_per_requested_demo_second=coverage_rate,
                     max_valid_frame_gap_s=worst_gap,rejected=reasons_json(self.reasons),poses=poses,
                     max_valid_read_span_us=max(self.frame_spans,default=None),
+                    time_alignment=(dict(method="read_time_slerp",delay_us=DELAY_US,
+                        max_allowed_bracket_us=MAX_BRACKET_US,
+                        max_valid_bracket_us=max(self.frame_brackets,default=None),
+                        max_valid_source_age_us=max(self.frame_ages,default=None),
+                        raw_group_5ms_met=raw_group_gate,
+                        note="Aligned estimates only; raw read spread unchanged, ADC time/sync unknown.")
+                        if self.aligner else None),
                     note="Heading is relative to declared fixture; no absolute yaw/ADC synchronization, no latency measurement.")
 
 def reasons_json(reasons):
@@ -655,8 +686,8 @@ def diagnose(path):
     if gates.get("bias_fit_8") is False or gates.get("bias_verify_8") is False:
         print("Kiểm residual và stillness từng node; để yên xuyên suốt hai cửa sổ, không tái fit đoạn VERIFY.")
     if gates.get("isolated_motion_8") is False:print("Kiểm đúng module/nhãn và giữ 7 node không di chuyển, nới neo dây nếu kéo node khác.")
-    if gates.get("output_20hz") is False or gates.get("valid_group_limits") is False:
-        print("Xem read_span/tần số nhóm. Replay diagnostic-skew 10 ms chỉ để phân tích, không PASS spec 5 ms.")
+    if gates.get("output_20hz") is False or gates.get("valid_group_limits") is False or gates.get("aligned_brackets_valid") is False:
+        print("Xem read_span/tần số nhóm. Replay --align-time để căn quaternion về mốc chung; không chứng minh raw 5 ms/ADC sync.")
     if raw.get("status")=="complete" and w.get("mode") in ("demo","yaw-demo","shape","angle-x","angle-y"):
         print("Nếu lỗi GUI/PC: replay từ bộ raw này, không cần đo lại khi raw/pha thao tác đã hợp lệ.")
     print("Giữ thư mục gốc. Xem Tung/Tung_17_Debug_va_backup_SPI8.md; không ghi đè lần FAIL.")
@@ -741,6 +772,7 @@ def main():
         p.add_argument("--layout",type=Path)
         p.add_argument("--accel-cal",type=Path,help="Passed accel-cal workflow.json from the same physical nodes")
         p.add_argument("--diagnostic-skew",action="store_true",help="10 ms diagnostic only; strict gate fails")
+        p.add_argument("--align-time",action="store_true",help="Causal SLERP to common delayed read time, separate from raw 5 ms gate")
         if cmd=="run":
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
@@ -768,6 +800,8 @@ def main():
         needs_layout=a.mode in ("demo","yaw-demo","shape","angle-x","angle-y")
         if needs_layout and not a.layout:raise ValueError("--layout is required for this mode")
         layout=read_layout(a.layout) if needs_layout else None
+        if a.align_time and (not needs_layout or a.diagnostic_skew):
+            raise ValueError("--align-time requires orientation mode and excludes --diagnostic-skew")
         if a.accel_cal and not needs_layout:
             raise ValueError("--accel-cal applies to orientation modes only")
         cal=(calibration_from_workflow(json.loads(a.accel_cal.read_text(encoding="utf-8")),sha(a.accel_cal))
@@ -784,7 +818,7 @@ def main():
             if a.neutral_return and a.mode != "yaw-demo":
                 raise ValueError("--neutral-return only for yaw-demo replay")
             a.out.mkdir(parents=True,exist_ok=False)
-            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal)
+            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal,align_time=a.align_time)
             analyzer.open()
             try:raw=replay_rows(a.source,analyzer)
             finally:analyzer.close()
@@ -822,7 +856,7 @@ def run_live(a, layout, skew):
             mailbox["frame"]=frame
             mailbox["arrival"]=time.monotonic()
 
-    analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration)
+    analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration,align_time=a.align_time)
     def processor():
         nonlocal processor_error
         try:
@@ -926,7 +960,9 @@ def run_live(a, layout, skew):
                     points=np.asarray(frame["pelvis_points_m" if pelvis_view else "points_m"])
                     line.set_data_3d(*points.T)
                     baseline.set_data_3d(*np.asarray(frame["pelvis_baseline_points_m" if pelvis_view else "baseline_points_m"]).T)
-                    detail.set_text(f"Nhóm đọc {frame['read_span_us']/1000:.2f} ms | {'hệ khung chậu N0' if pelvis_view else 'gốc N0'} | không có yaw tuyệt đối")
+                    timing = frame.get("time_alignment")
+                    label = "SLERP 15 ms | spread đọc gốc" if timing else "Nhóm đọc"
+                    detail.set_text(f"{label} {frame['read_span_us']/1000:.2f} ms | {'hệ khung chậu N0' if pelvis_view else 'gốc N0'} | không có yaw tuyệt đối")
                 else:
                     line.set_data_3d([],[],[]);baseline.set_data_3d([],[],[])
                     detail.set_text("Chờ nhóm hợp lệ / không có đường cong hiện hành" if not frame else frame["status"])

@@ -1,0 +1,62 @@
+# Tung — ngày cuối: hoàn thành bản demo 8 node và đối chứng (27/12)
+
+**Đã PASS, audit thật:** harness30 và static60 trên dải cuối. 8 node vẫn dùng session firmware, không nạp lại. N7 3,319 V trong harness30; chưa đo DMM 60s. Thời gian còn một ngày theo Tung. Không làm lại bài đã đạt. Không coi phần code/host/synthetic là kết quả thật.
+
+## 1. Thu ba bài liên tục (~18 phút 10 giây)
+
+Mở terminal repo, đóng Serial Monitor. Các phép đang chạy cứ để xong rồi mới pull.
+
+```powershell
+git switch feat/b5-0-spi-one
+git pull --ff-only
+$port = 'COM5'
+py .\spi8_workflow.py run --port $port --mode identity --out .\data\spi8_identity_01
+py .\spi8_workflow.py run --port $port --mode endurance --out .\data\spi8_10min_01
+py .\spi8_workflow.py run --port $port --mode accel-cal --out .\data\spi8_accel_cal_01
+```
+
+Chạy từng lệnh, không dán đồng thời. Identity 106s: khi báo N nào xoay chậm riêng node đó, 7 node khác yên. Nếu dây vải kéo node cạnh nhau, giữ raw/report ghi lý do; thử lại một lần với gá/nới dây hợp lý. Không tự gọi PASS nếu ngưỡng không đạt; có thể tiếp tục endurance và cal để có dữ liệu nếu transport vẫn PASS, nhưng identity vẫn chưa chốt. Endurance 600s: nằm yên; ghi VCC–GND N7 khi bắt đầu, giữa, gần cuối nếu đo được, lưu voltage.txt. Accel-cal 365s: cả dải thẳng cứng, lần lượt +X,-X,+Y,-Y,+Z,-Z lên hai vòng, theo cue; 15s xoay/kê, 15s yên. Không chạm ở nửa cuối. +Y là N7 cao hơn N0, -Y ngược; ±X hai cạnh ngang; ±Z hai mặt, kê đỡ tránh đè module/dây. [Chi tiết sáu mặt](Tung_22_Hieu_chuan_accel_sau_mat.md).
+
+Nếu calibration FAIL, kiểm report từng face rồi sửa thao tác/gá. Chỉ áp dụng file PASS. Nếu không thể hoàn thành do gá, vẫn có thể demo sơ bộ KHÔNG bù accel (bỏ --accel-cal), ghi rõ thiếu hiệu chuẩn; không báo hoàn thành yêu cầu. Nếu PC chậm, thu record-only, replay. Giữ mọi phiên FAIL.
+
+## 2. Layout + demo (~4 phút cộng thao tác)
+
+Đo 7 khoảng tâm chip thực bằng thước mm, tất cả trục dọc +Y và +Z lên như xác nhận. Cần gốc phẳng/cứng để bắt đầu. Dùng calibration từ chính 8 node này.
+
+```powershell
+py .\spi8_workflow.py layout --out .\data\layout_final.json
+$layout = '.\data\layout_final.json'
+$cal = '.\data\spi8_accel_cal_01\workflow.json'
+py .\spi8_workflow.py run --port $port --mode demo --align-time --layout $layout --accel-cal $cal --out .\data\spi8_demo_01 --record-only
+py .\spi8_workflow.py replay --mode demo --align-time --layout $layout --source .\data\spi8_demo_01 --out .\data\spi8_demo_replay_01
+py .\spi8_workflow.py view --source .\data\spi8_demo_replay_01 --out .\data\spi8_demo_replay_01\view.html
+```
+
+190 s: 5s chuẩn bị, 60s bias FIT, 60s VERIFY, 5s giữ yên. 130–140 giữ thẳng, 140–180 uốn chậm C/S/3D, 180–190 về thẳng. N0 giữ nguyên. Không xoắn/kéo dây. REPLAY dùng calibration lưu trong raw workflow; khớp hash raw. Mở view.html: MEKF xanh, Complementary cam, kéo timeline/góc nhìn. PASS replay chỉ là gate chức năng, không phải độ đúng. Kiểm xem hình thay đổi đúng lúc thao tác. Nếu muốn live lặp demo với thư mục mới, bỏ --record-only (PC có thể không đạt render20; giữ file gốc, replay nếu cần). --align-time không đồng bộ ADC, không nới raw 5ms: SLERP tại target read time trễ 15ms. Không coi 15ms là latency đo.
+
+## 3. Đối chứng nhanh nhất có ý nghĩa (sau demo)
+
+Đặt cả dải trên tấm cứng, chuẩn bị trước các gá 0,+15,-15,+30,-30,+45,-45 độ. Mỗi mốc chỉ có 5s chuyển thế, 7s yên; 130s đầu giữ đúng dải phẳng để FIT/VERIFY. X chung dọc N0→N7, Y ngang, Z lên. Quay quanh X chung là roll (cạnh dọc là bản lề); quanh Y chung là pitch (cạnh ngang là bản lề). Dùng thước/giá kê đo thật hai điểm chênh cao và khoảng cách giữa đúng cặp điểm (sin θ=h/L nếu L đo dọc dải; tan nếu đo phương ngang). Độ phân giải dụng cụ và sai số kê xác định bất định; không nhập góc danh nghĩa khi chưa đo. Nếu không có gá đủ bảy mốc, ưu tiên đối chứng shape thẳng và C/S đo độc lập đã chuẩn bị; đánh dấu phần thiếu, không bịa.
+     
+```powershell
+py .\spi8_workflow.py run --port $port --mode angle-x --align-time --layout $layout --accel-cal $cal --out .\data\angle_x_final_01 --record-only
+py .\spi8_workflow.py replay --mode angle-x --align-time --layout $layout --source .\data\angle_x_final_01 --out .\data\angle_x_replay_01
+py .\spi8_workflow.py reference --mode angle-x --out .\data\angle_x_final_01\reference.json
+py .\spi8_workflow.py score --workflow .\data\angle_x_replay_01\workflow.json --reference .\data\angle_x_final_01\reference.json --out .\data\angle_x_replay_01\score.json
+```
+Lặp angle-y nếu có gá, đổi tên thư mục. 219s mỗi lượt. RMSE/max error so cùng tham chiếu cho hai bộ lọc; mục tiêu nội bộ, không phải chuẩn IEEE. Nếu bất định >0,5°, score vẫn tính nhưng gate FAIL. Không đổi uncertainty để PASS.
+
+Shape (183s): chuẩn bị thẳng, C, S trên một mặt phẳng tại mốc N0, đo trước tọa độ tâm 8 chip theo X,Y,Z chung bằng thước/mốc độc lập, N0=(0,0,0), cùng hướng N0 khi đầu mỗi pose. Chuẩn bị các mẫu để chuyển trong 5s. 3D cuối chỉ định tính, không có shape truth 3D. Ghi ảnh, toa độ, bất định từ dụng cụ. Không lấy tọa độ từ viewer làm tham chiếu. 
+
+```powershell
+py .\spi8_workflow.py run --port $port --mode shape --align-time --layout $layout --accel-cal $cal --out .\data\shape_final_01 --record-only
+py .\spi8_workflow.py replay --mode shape --align-time --layout $layout --source .\data\shape_final_01 --out .\data\shape_replay_01
+py .\spi8_workflow.py reference --mode shape --out .\data\shape_final_01\reference.json
+py .\spi8_workflow.py score --workflow .\data\shape_replay_01\workflow.json --reference .\data\shape_final_01\reference.json --out .\data\shape_replay_01\score.json
+```
+
+Một lượt có thể ghi vào báo cáo là thử nghiệm lần đầu; mục tiêu ≥3 remount độc lập vẫn chưa đủ nếu chỉ một. Còn thời gian lặp để đánh giá độ lặp lại. Yaw tương đối N0 dùng trong demo; mốc neutral xác nhận ở yaw-demo là phần tiếp theo khi còn thời gian, không coi yaw tuyệt đối. MCU MEKF, Hermite, từ kế, PCB, mobile để phát triển sau.
+
+## 4. Gửi bằng chứng để chốt báo cáo
+
+Gửi zip từng thư mục raw (serial.bin, samples.csv, report.json, workflow.json), file layout, voltage, reference, score, workflow replay và ảnh/clip demo nếu có. Không cần gửi orientation.csv/curve.jsonl nặng nếu đã có raw + layout/cal. Agent đọc mã nguồn + audit, điền bảng số thật, giữ nguyên các kết quả FAIL. Ưu tiên deadline: hoàn thành demo trên bàn/gá, kiểm góc và hình độc lập, ghi giới hạn rõ. Không thử trên người nếu chưa đáp ứng quy trình nghiên cứu/phê duyệt liên quan.

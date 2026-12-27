@@ -41,7 +41,8 @@ function draw(){
   const p=[0,0,0];p[i]=data.length;const a=project([0,0,0]),b=project(p);
   g.strokeStyle="#a0acb7";g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.fillStyle="#526579";g.fillText(name,...b);
  }
- state.textContent=f.t_s.toFixed(2)+" s | "+f.status+" | spread đọc "+(f.read_span_us/1000).toFixed(2)+" ms";
+ state.textContent=f.t_s.toFixed(2)+" s | "+f.status+" | spread đọc gốc "+(f.read_span_us/1000).toFixed(2)+" ms";
+ if(f.time_alignment)state.textContent+=" | SLERP trễ 15 ms, không đồng bộ ADC";
  if(data.corrected && f.status==="OK" && (!f.points_m || !f.points_m.length))state.textContent+=" | Hình đã hiệu chỉnh bị từ chối";
  if(f.status==="OK"){path(f.baseline_points_m,"#d87b22",false);path(f.points_m,"#126db1",true);}
  else{g.fillStyle="#a12727";g.fillText("Không có nhóm hợp lệ — không vẽ lại điểm cũ",25,30);}

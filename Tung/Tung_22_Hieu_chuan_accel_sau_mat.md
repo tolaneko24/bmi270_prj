@@ -1,5 +1,7 @@
 # Tung — hiệu chuẩn accel sáu mặt cho tám node (27/12/2026)
 
+**27/12 — PASS 60 s. Còn một ngày:** ưu tiên [hướng dẫn chạy nhanh từng bước](Tung_23_Ngay_cuoi_demo_va_doi_chung.md); identity → độ bền 10 phút → hiệu chuẩn 6 mặt → layout → demo/đối chứng. Từ demo trở đi thêm `--align-time` + file hiệu chuẩn PASS; không cần nạp lại firmware. Kết quả 60s 48.077 lượt, 8/8 đạt nhịp; raw 5 ms chưa đạt, căn hướng trên PC đã thử host, chưa kiểm thực tế.
+
 **Code/host đã chuẩn bị; chưa đo thật.** Thực hiện sau khi harness30/60s ổn,
 firmware esp32s3_spi_eight_session đã nạp. Không đổi CS, bus, ODR100, range ±4g, baud250000.
 Bù gyro bias vẫn thực hiện riêng trong mỗi phiên orientation.
@@ -60,7 +62,7 @@ Sau đó tạo layout theo Tung_16, khai +Y cho cả tám và bảy khoảng tâ
 Ví dụ:
 ```powershell
 $cal = '.\data\spi8_accel_cal_01\workflow.json'
-py .\spi8_workflow.py run --port COM5 --mode demo --layout .\data\layout_final.json --accel-cal $cal --out .\data\spi8_demo_cal_01
+py .\spi8_workflow.py run --port COM5 --mode demo --align-time --layout .\data\layout_final.json --accel-cal $cal --out .\data\spi8_demo_cal_01
 ```
 Áp dụng --accel-cal cho demo, yaw-demo, angle-x/y, shape. Giữ đúng module/CS;
 nếu thay module, thay range hoặc nghi có thay đổi offset, đo lại. Chương trình

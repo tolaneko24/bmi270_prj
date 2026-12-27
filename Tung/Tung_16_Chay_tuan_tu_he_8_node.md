@@ -1,5 +1,7 @@
 # Tung — chạy tuần tự từ dây cuối đến demo 3D (20/12/2026)
 
+**27/12 — PASS 60 s. Còn một ngày:** ưu tiên [hướng dẫn chạy nhanh từng bước](Tung_23_Ngay_cuoi_demo_va_doi_chung.md); identity → độ bền 10 phút → hiệu chuẩn 6 mặt → layout → demo/đối chứng. Từ demo trở đi thêm `--align-time` + file hiệu chuẩn PASS; không cần nạp lại firmware. Kết quả 60s 48.077 lượt, 8/8 đạt nhịp; raw 5 ms chưa đạt, căn hướng trên PC đã thử host, chưa kiểm thực tế.
+
 **27/12 — harness_02 PASS:** không làm lại bước 1. N7 3,319 V trong lúc thu, 8 node đạt nhịp. Nếu đã nạp `esp32s3_spi_eight_session`, bỏ qua bước 2, chạy bước 3 ngay. Trước demo phải giải quyết raw-group 5 ms; không coi rate PASS là sync. [Kết quả](../docs/evidence/B5_3_SPI8_HARNESS_02_REVIEW.md).
 
 **27/12 — bổ sung bước hiệu chuẩn accel:** sau harness và bài transport/identity/endurance PASS, làm [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) (365 s, 2 vòng 6 mặt). Dùng file calibration PASS cho MEKF/Complementary và mọi bài góc/hình. Bước đầu vẫn harness30. Code/host đã chuẩn bị, chưa đo thật.

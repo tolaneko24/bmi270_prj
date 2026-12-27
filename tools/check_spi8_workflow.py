@@ -9,6 +9,7 @@ start=1000000;nonce=1234
 args=argparse.ArgumentParser(description=__doc__)
 args.add_argument("--out",required=True,type=Path)
 args.add_argument("--mode",choices=("demo","yaw-demo"),default="demo")
+args.add_argument("--align-time",action="store_true")
 opt=args.parse_args()
 out=opt.out
 mode=opt.mode;D=w.DURATIONS[mode]
@@ -20,7 +21,7 @@ def pkt(kind,payload):
 pkt(1,START.pack(start,D*1_000_000,*w.CS))
 for k in range(D*100):
     base=start+k*10000
-    rows=b"".join(RECORD.pack(i,k+1,i*300,((k*256+i*8)&0xffffff).to_bytes(3,"little"),0,0,8192,1+i,-2,3) for i in range(8))
+    rows=b"".join(RECORD.pack(i,k+1,i*(1250 if opt.align_time else 300),((k*256+i*8)&0xffffff).to_bytes(3,"little"),0,0,8192,1+i,-2,3) for i in range(8))
     pkt(2,BATCH.pack(base,8)+rows)
 pkt(3,END.pack(D*1_000_000,0,255,*[D*100]*8))
 wire=out/"emulated.bin";wire.write_bytes(b"\0"+b"".join(packets))
@@ -35,13 +36,15 @@ w.write_json(rawdir/"workflow.json",dict(mode=mode,status="PENDING_REPLAY",layou
     raw_sha256={f:w.sha(rawdir/f) for f in ("serial.bin","samples.csv","report.json")}))
 w.write_json(out/"layout.json",layout)
 result=out/"derived";result.mkdir()
-a=w.Analyzer(mode,layout,result,neutral_returns=(1,2,3) if mode=="yaw-demo" else ());a.open()
+a=w.Analyzer(mode,layout,result,neutral_returns=(1,2,3) if mode=="yaw-demo" else (),align_time=opt.align_time);a.open()
 t0=time.monotonic()
 try:r=w.replay_rows(rawdir,a)
 finally:a.close()
 summary=w.finalize(mode,result,r,a,dict(layout=layout,expected_rows=sum(raw["run_end"]["counts"]),live=False))
 print("EMULATED FULL WORKFLOW", summary["status"], "elapsed",time.monotonic()-t0)
 assert summary["status"]=="PASS",summary["gates"]
+if opt.align_time:
+    assert not summary["analysis"]["time_alignment"]["raw_group_5ms_met"]
 if mode=="yaw-demo":
     assert all(a.yaw.report()["slots"][str(i)]["status"]=="APPLIED" for i in (1,2,3))
 w.view_html(result,out/"view.html")
