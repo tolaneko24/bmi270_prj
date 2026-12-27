@@ -16,6 +16,30 @@ WINDOW_END = 29
 SECONDS = START_S + 2*len(FACES)*SLOT_S
 SCHEMA = "tung.spi8.accel_offset.v1"
 CS = (4, 8, 6, 7, 15, 16, 17, 18)
+MANUAL_SCHEMA = "manual-six-face-v1"
+RAW_FILES = ("serial.bin", "samples.csv", "report.json")
+
+
+def manual_slot_label(slot):
+    return ("FIT" if slot < 6 else "VERIFY") + " " + FACES[slot%6]
+
+
+def manual_slot_prefix(slot):
+    face = FACES[slot%6]
+    return f"{'fit' if slot < 6 else 'verify'}_{slot%6+1:02d}_{'pos' if face[0]=='+' else 'neg'}{face[1].lower()}_a"
+
+
+def manual_hash_keys(selected):
+    """All 12 independently acquired, explicitly labelled face attempts."""
+    if set(selected) != {manual_slot_label(i) for i in range(12)}:
+        raise ValueError("Manual calibration needs all 12 selected faces")
+    keys = set()
+    for i in range(12):
+        directory = selected[manual_slot_label(i)]
+        if not isinstance(directory,str) or not re.fullmatch(manual_slot_prefix(i)+r"[0-9]{3,}",directory):
+            raise ValueError("Manual calibration face/attempt mismatch")
+        keys.update(directory+"/"+name for name in RAW_FILES)
+    return keys
 
 
 def slot_at(t):
@@ -144,9 +168,17 @@ def calibration_from_workflow(workflow, digest):
     if not workflow.get("gates") or not all(workflow["gates"].values()):
         raise ValueError("Failed calibration gates")
     hashes=workflow.get("raw_sha256",workflow.get("source_sha256",{}))
-    if set(hashes)!={"serial.bin","samples.csv","report.json"} or not all(
+    selected=workflow.get("selected_attempts")
+    manual=workflow.get("acquisition")==MANUAL_SCHEMA
+    expected=manual_hash_keys(selected or {}) if manual else set(RAW_FILES)
+    if set(hashes)!=expected or not all(
         isinstance(h,str) and re.fullmatch("[0-9a-f]{64}",h) for h in hashes.values()):
         raise ValueError("Calibration missing raw provenance")
+    if manual and len({hashes[k] for k in expected if k.endswith("/serial.bin")})!=12:
+        raise ValueError("Manual calibration must use 12 distinct raw captures")
     cal=workflow["analysis"]["accel_calibration"]
     validated_offsets(cal)
-    return dict(workflow_sha256=digest, raw_sha256=hashes, calibration=cal)
+    result=dict(workflow_sha256=digest, raw_sha256=hashes, calibration=cal)
+    if manual:
+        result.update(acquisition=MANUAL_SCHEMA,selected_attempts=selected)
+    return result
