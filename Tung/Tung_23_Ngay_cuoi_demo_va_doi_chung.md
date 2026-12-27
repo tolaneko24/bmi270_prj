@@ -1,5 +1,7 @@
 # Tung — ngày cuối: hoàn thành bản demo 8 node và đối chứng (27/12)
 
+**27/12 — manual accel-cal PASS (AUDITED), 8/8 node.** 12/12 mặt FIT/VERIFY độc lập được chọn, tổng 288.455 lượt/360,014860 s. FIT −Z lần đầu FAIL tĩnh ở N0/N3, đo lại PASS, giữ đủ 13 lần (312.494 lượt). Replay 12 binary/CSV/report và cả lần FAIL, SHA khớp; verdict và offset khớp, norm sai khác số thực tối đa 2,22e−16. Toàn bộ gate transport và cal của 12 mặt PASS. RMSE thành phần gia tốc VERIFY gộp 8×6×3: 0,024561→0,022426 g, giảm 8,69%; 7/8 node giảm, N0 tăng nhẹ 0,032336→0,032919 g; max residual component 0,097112 g N0 <0,10; max norm error 0,012300 g N4 <0,05; max |offset| 0,017004 g. Không tuyên bố độ đúng góc hay chuẩn phòng lab. [Bằng chứng](../docs/evidence/B5_3_ACCEL_CAL_MANUAL_01_REVIEW.md). Không đo lại cal. Bước tiếp: đo 7 khoảng tâm chip, layout +Y N0→N7/+Z lên, demo --align-time --accel-cal data/spi8_accel_cal_manual_01/workflow.json. Giữ dải phẳng yên 130s đầu, rồi theo cue C/S/3D. Nếu live GUI fail, giữ raw và replay; chưa nghiệm thu demo/đối chứng. Identity vẫn hoãn; MCU MEKF và Hermite để sau.
+
 **27/12 — 10 phút PASS, cal hẹn giờ FAIL do chuyển mặt chưa xong/rung.** Không đo lại 10 phút. Chạy lệnh mới sau khi pull; mỗi mặt sẵn sàng mới Enter, giữ yên tới SAVED, thử lại chỉ mặt FAIL. Dùng workflow.json manual PASS cho demo. [Kết quả audit](../docs/evidence/B5_3_ENDURANCE_AND_ACCEL_CAL_01_REVIEW.md).
 
 ```powershell
@@ -10,7 +12,7 @@ py .\spi8_cal_manual.py --port COM5 --out .\data\spi8_accel_cal_manual_01
 
 **Đã PASS, audit thật:** harness30 và static60 trên dải cuối. 8 node vẫn dùng session firmware, không nạp lại. N7 3,319 V trong harness30; chưa đo DMM 60s. Thời gian còn một ngày theo Tung. Không làm lại bài đã đạt. Không coi phần code/host/synthetic là kết quả thật.
 
-## 1. Hiệu chuẩn accel thủ công (6 phút thu + thời gian kê)
+## 1. Hiệu chuẩn accel thủ công — ĐÃ PASS, bỏ qua
 
 Mở terminal repo, đóng Serial Monitor. Các phép đang chạy cứ để xong rồi mới pull.
 
