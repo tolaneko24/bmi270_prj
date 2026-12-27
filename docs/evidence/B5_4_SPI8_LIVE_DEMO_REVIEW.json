@@ -1,0 +1,436 @@
+{
+  "date": "2026-12-27",
+  "source": "uploaded live demo after spi8_demo_03 init failure; new run folder name not confirmed",
+  "code_commit": "d5f31c7a49891a1deac4ba555c7a4c1a779e20b0",
+  "live_status": "FAIL",
+  "live_gates": {
+    "raw_transport": true,
+    "rate_95_to_105": true,
+    "p95_gap_at_most_15ms": true,
+    "max_gap_at_most_25ms": true,
+    "no_zero_sensor_counter_delta": true,
+    "filter_completed": true,
+    "bias_fit_8": true,
+    "bias_verify_8": true,
+    "heading_drift_60s": true,
+    "output_20hz": true,
+    "aligned_brackets_valid": true,
+    "processing_complete": true,
+    "gui_distinct_rendered_20hz": false,
+    "all_rows_processed": true
+  },
+  "offline_replay_status": "PASS",
+  "offline_replay_gates": {
+    "raw_transport": true,
+    "rate_95_to_105": true,
+    "p95_gap_at_most_15ms": true,
+    "max_gap_at_most_25ms": true,
+    "no_zero_sensor_counter_delta": true,
+    "filter_completed": true,
+    "bias_fit_8": true,
+    "bias_verify_8": true,
+    "heading_drift_60s": true,
+    "output_20hz": true,
+    "aligned_brackets_valid": true,
+    "all_rows_processed": true
+  },
+  "raw_sha256": {
+    "serial.bin": "525cd897c77f2a93db0a4562ed8925ae7b343c76f83ee02738160f718cda8e3c",
+    "samples.csv": "9aca7d49a73f3402400bf747cc8b1ea2fe3cfe2bdc6c6dbe1ec7c3c998626436",
+    "report.json": "3403c25fd18f8cd18e6fcfc17ac39228bcf4414983df0f8a1630598ff63e6d31"
+  },
+  "uploaded_outputs_sha256": {
+    "workflow(4).json": "d01e7b1111a6f20a7b7e8191024f7f3dcb53d9dc334154afd7d5ab77f6c02e8b",
+    "orientation.csv": "e690af30956a769acf9e8733e2d3d00a70b42775acd9a0e4967b1eb83bf2f51d",
+    "curve.jsonl": "8f581ebd59d33a7e26da4f1825af054a2f8e2d6287035e8d14dd7c2c51552e62"
+  },
+  "calibration_sha256": "39210348f010cf9ae99259a8f851bd01653580fd46807760bbf15d4aea0acc89",
+  "raw_report": {
+    "status": "complete",
+    "error": null,
+    "protocol": "SPI8 v1",
+    "baud": 250000,
+    "packets": 18750,
+    "odr_config_hz": 100,
+    "accel_range_g": 4,
+    "gyro_range_dps": 500,
+    "start_mcu_us": 1041266411,
+    "run_end": {
+      "duration_us": 190000652,
+      "reason": "duration",
+      "node": null,
+      "counts": [
+        19262,
+        18824,
+        19075,
+        18915,
+        18805,
+        18964,
+        19103,
+        19288
+      ]
+    },
+    "requested_seconds": 190,
+    "gates": {
+      "end_reason_duration": true,
+      "reported_duration_at_least_requested": true,
+      "all_counts_match": true,
+      "all_spans_at_least_95_percent": true,
+      "all_read_rates_80_to_120_hz": true,
+      "no_saturated_rows": true,
+      "transport_integrity": true
+    },
+    "nodes": {
+      "N0": {
+        "cs_gpio": 4,
+        "records": 19262,
+        "span_s": 189.996591,
+        "observed_read_hz": 101.37550310047405,
+        "max_read_gap_ms": 12,
+        "p95_read_gap_ms": 10,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 312,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 1.0057244922313635
+      },
+      "N1": {
+        "cs_gpio": 8,
+        "records": 18824,
+        "span_s": 189.990295,
+        "observed_read_hz": 99.07348162178494,
+        "max_read_gap_ms": 13.387,
+        "p95_read_gap_ms": 11,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 339,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 1.0055506863063393
+      },
+      "N2": {
+        "cs_gpio": 6,
+        "records": 19075,
+        "span_s": 189.993002,
+        "observed_read_hz": 100.3931713232259,
+        "max_read_gap_ms": 12.896,
+        "p95_read_gap_ms": 10.29,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 332,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 0.999081909144329
+      },
+      "N3": {
+        "cs_gpio": 7,
+        "records": 18915,
+        "span_s": 189.996001,
+        "observed_read_hz": 99.54946367529072,
+        "max_read_gap_ms": 12.973,
+        "p95_read_gap_ms": 11,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 330,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 1.0037549835418311
+      },
+      "N4": {
+        "cs_gpio": 15,
+        "records": 18805,
+        "span_s": 189.992818,
+        "observed_read_hz": 98.97216220036275,
+        "max_read_gap_ms": 13.298,
+        "p95_read_gap_ms": 11.29,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 337,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 1.0032822323257615
+      },
+      "N5": {
+        "cs_gpio": 16,
+        "records": 18964,
+        "span_s": 189.989421,
+        "observed_read_hz": 99.81082051931723,
+        "max_read_gap_ms": 13.449,
+        "p95_read_gap_ms": 10.715,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 344,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 0.9868403952824341
+      },
+      "N6": {
+        "cs_gpio": 17,
+        "records": 19103,
+        "span_s": 189.995419,
+        "observed_read_hz": 100.53926615988567,
+        "max_read_gap_ms": 12.586,
+        "p95_read_gap_ms": 10.299,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 324,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 1.0096383092808396
+      },
+      "N7": {
+        "cs_gpio": 18,
+        "records": 19288,
+        "span_s": 189.941872,
+        "observed_read_hz": 101.54159162967501,
+        "max_read_gap_ms": 12.674,
+        "p95_read_gap_ms": 10.29,
+        "intervals_over_15ms": 0,
+        "max_sensor_delta_ticks": 329,
+        "zero_sensor_counter_deltas": 0,
+        "saturated_rows": 0,
+        "mean_accel_norm_g": 1.0002578993669669
+      }
+    },
+    "profiling_requested": false,
+    "profile_window_us": null,
+    "timing": {},
+    "interpretation": "Bench transport QC. 80–120 Hz and time-span gates are pilot criteria. MCU read times and local counters do not establish ADC completeness, synchronization, angle accuracy, or power stability."
+  },
+  "layout": {
+    "schema": "tung.spi8.layout.v1",
+    "distances_mm": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+    ],
+    "tangent_sensor_axes": [
+      "+Y",
+      "+Y",
+      "+Y",
+      "+Y",
+      "+Y",
+      "+Y",
+      "+Y",
+      "+Y"
+    ],
+    "flat_alignment_confirmed": true,
+    "ruler_resolution_mm": 1
+  },
+  "gui": {
+    "distinct_rendered_frames": 68,
+    "distinct_render_rate_hz": 1.1498987402635679,
+    "rendered_per_demo_second": 1.1333333333333333,
+    "latency_measured": false
+  },
+  "analysis_summary": {
+    "gates": {
+      "filter_completed": true,
+      "bias_fit_8": true,
+      "bias_verify_8": true,
+      "heading_drift_60s": true,
+      "output_20hz": true,
+      "aligned_brackets_valid": true
+    },
+    "error": null,
+    "heading_endpoint_drift_deg": {
+      "N2": 0.09397376455663675,
+      "N6": 0.04324863752884767,
+      "N0": 0.05215409927509995,
+      "N1": 0.10657611595172511,
+      "N5": 0.09822763764375964,
+      "N7": 0.033630364662570855,
+      "N3": 0.05286960167288157,
+      "N4": 0.026378908626242037
+    },
+    "valid_frames": 2296,
+    "frames": 2296,
+    "valid_rate_hz": 38.27038152952323,
+    "valid_per_requested_demo_second": 38.266666666666666,
+    "max_valid_frame_gap_s": 0.030815999999987298,
+    "rejected": {},
+    "max_valid_read_span_us": 11954,
+    "time_alignment": {
+      "method": "read_time_slerp",
+      "delay_us": 15000,
+      "max_allowed_bracket_us": 25000,
+      "max_valid_bracket_us": 13290,
+      "max_valid_source_age_us": 27375,
+      "raw_group_5ms_met": false,
+      "note": "Aligned estimates only; raw read spread unchanged, ADC time/sync unknown."
+    },
+    "note": "Heading is relative to declared fixture; no absolute yaw/ADC synchronization, no latency measurement.",
+    "read_timing": {
+      "method": "N0 consecutive-read windows, exactly one read/node; partial endpoints excluded",
+      "n0_period_us": {
+        "count": 19261,
+        "mean_us": 9864.316027205234,
+        "p95_us": 10000,
+        "max_us": 12000
+      },
+      "complete_group_read_span_us": {
+        "count": 16681,
+        "mean_us": 8102.997122474671,
+        "p95_us": 8901,
+        "max_us": 10013
+      },
+      "read_offset_from_N0_us": {
+        "N0": {
+          "count": 16681,
+          "mean_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "N1": {
+          "count": 16681,
+          "mean_us": 4154.416341945926,
+          "p95_us": 8046,
+          "max_us": 9046
+        },
+        "N2": {
+          "count": 16681,
+          "mean_us": 4239.3535159762605,
+          "p95_us": 8092,
+          "max_us": 9493
+        },
+        "N3": {
+          "count": 16681,
+          "mean_us": 4360.328157784305,
+          "p95_us": 8428,
+          "max_us": 9532
+        },
+        "N4": {
+          "count": 16681,
+          "mean_us": 4489.3231820634255,
+          "p95_us": 8474,
+          "max_us": 9476
+        },
+        "N5": {
+          "count": 16681,
+          "mean_us": 4573.634614231761,
+          "p95_us": 8520,
+          "max_us": 9810
+        },
+        "N6": {
+          "count": 16681,
+          "mean_us": 4709.349979018045,
+          "p95_us": 8581,
+          "max_us": 9679
+        },
+        "N7": {
+          "count": 16681,
+          "mean_us": 4766.1549667286135,
+          "p95_us": 8716,
+          "max_us": 10013
+        }
+      },
+      "invalid_windows": 2580,
+      "windows_missing_node": 1817,
+      "windows_repeated_node": 765,
+      "firmware_scan": null,
+      "packet_sequence_check": "PASS",
+      "observed_missing_or_duplicate_packets": 0,
+      "note": "Window counts are not dropped/duplicate ADC samples or transport loss; decoder stops on first fault. Read-time spread is not ADC synchronization."
+    }
+  },
+  "bias_verify_max_abs_residual_dps": 0.00454066871174133,
+  "bias_fit": [
+    [
+      -0.012378636177963663,
+      -0.23849823489780295,
+      -0.06361675670138318
+    ],
+    [
+      0.06469839514505173,
+      0.23035277909577936,
+      -0.09037957377581385
+    ],
+    [
+      0.012434025687987713,
+      0.06655294515554956,
+      0.07548325089111531
+    ],
+    [
+      -0.05902977379326762,
+      0.10512546939744476,
+      -0.15046244068359702
+    ],
+    [
+      0.05885643034917495,
+      -0.11361747262533675,
+      0.07189538547498527
+    ],
+    [
+      0.08222622001816132,
+      0.06270679379592518,
+      -0.15223113870971108
+    ],
+    [
+      0.14664576603816107,
+      0.017790958799164872,
+      -0.09977659432894355
+    ],
+    [
+      -0.18653637979802642,
+      0.20000458389750533,
+      0.00902054131021254
+    ]
+  ],
+  "bias_verify_residual": [
+    [
+      0.0008348342273430814,
+      0.0040351387820911355,
+      -0.0009327121372346842
+    ],
+    [
+      0.0031703574179319516,
+      0.00007444563977329621,
+      -0.0016378040750126138
+    ],
+    [
+      0.002617057414498176,
+      -0.0038510752264119402,
+      0.0015857922721690537
+    ],
+    [
+      0.00454066871174133,
+      -0.0008306752343189144,
+      0.0008460791409291568
+    ],
+    [
+      0.0014232385339717352,
+      0.0016511612357695549,
+      0.00028706396348307517
+    ],
+    [
+      -0.003027779876599704,
+      -0.0007365940351658773,
+      0.0017248027122052367
+    ],
+    [
+      -0.0005554436381838557,
+      0.0005458919721139273,
+      0.0008005969175706867
+    ],
+    [
+      -0.0007068958349758792,
+      -0.0035364034520953824,
+      0.00046485497666984635
+    ]
+  ],
+  "replay_comparison": {
+    "raw_binary_csv_match": true,
+    "raw_report_matches": true,
+    "analysis_numeric_max_abs_diff": 0,
+    "curve_frames": 2296,
+    "curve_max_abs_numeric_diff": 2.0794095612064467e-12,
+    "orientation_rows": 100156,
+    "orientation_max_abs_numeric_diff": 1.0062173316782719e-9
+  },
+  "limitations": [
+    "GUI target 20 distinct rendered frames/s not met; no end-to-end latency measurement",
+    "Raw group read span target 5 ms not met; read-time SLERP is not ADC synchronization",
+    "No independent angle/shape ground truth",
+    "No physical identity isolation trial or MCU MEKF",
+    "No new voltage measurement"
+  ],
+  "user_confirmation": "User saw curve and considered it OK visually; no independent reference."
+}
