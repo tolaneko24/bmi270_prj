@@ -37,6 +37,8 @@ IDENTITY_SLOT = 12
 IDENTITY_START = 5
 IDENTITY_SECONDS = IDENTITY_START + 8*IDENTITY_SLOT + 5
 POSE_SLOT = 12
+DEFAULT_TRANSITION_SECONDS = 5
+POSE_MODES = ("angle-x", "angle-y", "shape")
 ANGLES = (0, 15, -15, 30, -30, 45, -45)
 SHAPES = ("straight", "C", "S", "3D")
 DURATIONS = {"harness": 30, "static": 60, "endurance": 600,
@@ -46,6 +48,16 @@ DURATIONS = {"harness": 30, "static": 60, "endurance": 600,
              "shape": MOTION + len(SHAPES)*POSE_SLOT + 5}
 COUNTS_PER_G = 8192.
 COUNTS_PER_DPS = 65.536
+
+
+def run_seconds(mode, transition_seconds=DEFAULT_TRANSITION_SECONDS):
+    """Lengthen only the pose transition; keep seven seconds of static hold."""
+    if type(transition_seconds) is not int or not 5 <= transition_seconds <= 50:
+        raise ValueError("Pose transition must be an integer from 5 to 50 seconds")
+    if mode not in POSE_MODES and transition_seconds != DEFAULT_TRANSITION_SECONDS:
+        raise ValueError("Pose transition applies only to angle-x, angle-y or shape")
+    count = len(SHAPES) if mode == "shape" else len(ANGLES)
+    return DURATIONS[mode] + (count * (transition_seconds-DEFAULT_TRANSITION_SECONDS) if mode in POSE_MODES else 0)
 
 
 def write_json(path, value):
@@ -72,7 +84,7 @@ def transport_gates(report):
         no_zero_sensor_counter_delta=all(n["zero_sensor_counter_deltas"] == 0 for n in nodes.values()))
 
 
-def cues(mode, t):
+def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS):
     if mode == "accel-cal":
         return accel_cue(t)
     if mode == "identity":
@@ -115,23 +127,26 @@ def cues(mode, t):
                 return f"MỐC {i}: giữ nguyên gá thẳng phẳng đến hết lượt; nhớ số mốc nếu làm đúng."
         return "Giữ yên tới SAVED."
     labels = ANGLES if mode.startswith("angle-") else SHAPES
-    i = int((t-MOTION)//POSE_SLOT)
+    slot = transition_seconds + 7
+    i = int((t-MOTION)//slot)
     if i >= len(labels):
         return "KẾT THÚC: giữ yên tới SAVED."
-    phase = (t-MOTION) % POSE_SLOT
+    phase = (t-MOTION) % slot
     pose = f"góc {labels[i]}° quanh {mode[-1].upper()}" if mode.startswith("angle-") else f"hình {labels[i]}"
-    return f"{'CHUYỂN THẾ' if phase < 5 else 'GIỮ YÊN MỐC'}: {pose}"
+    return f"{'CHUYỂN THẾ' if phase < transition_seconds else 'GIỮ YÊN MỐC'}: {pose}"
 
 
-def phase_index(mode, t):
+def phase_index(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS):
     if mode == "identity":
         i = int((t-IDENTITY_START)//IDENTITY_SLOT)
         phase = (t-IDENTITY_START)%IDENTITY_SLOT
         return i if t >= IDENTITY_START and 0 <= i < 8 and 3.5 <= phase < 8.5 else None
     if mode in ("shape", "angle-x", "angle-y"):
-        i = int((t-MOTION)//POSE_SLOT)
+        slot = transition_seconds + 7
+        i = int((t-MOTION)//slot)
         n = len(SHAPES) if mode == "shape" else len(ANGLES)
-        return i if t >= MOTION and 0 <= i < n and 7 <= (t-MOTION)%POSE_SLOT < 11.5 else None
+        phase = (t-MOTION)%slot
+        return i if t >= MOTION and 0 <= i < n and transition_seconds+2 <= phase < transition_seconds+6.5 else None
     return None
 
 
@@ -246,8 +261,11 @@ def angle_deg(q):
 
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
-    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False):
+    def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False,
+                 transition_seconds=DEFAULT_TRANSITION_SECONDS):
         self.mode, self.layout, self.out = mode, layout, Path(out)
+        self.transition_seconds = transition_seconds
+        self.duration = run_seconds(mode, transition_seconds)
         self.snapshot, self.skew_us = snapshot, skew_us
         if align_time and (layout is None or skew_us != 5000):
             raise ValueError("Time alignment requires layout and cannot be combined with diagnostic skew")
@@ -415,7 +433,7 @@ class Analyzer:
             self.frame_ages.append(age)
             if aligned:
                 self.frame_brackets.append(aligned["max_bracket_us"])
-            i = phase_index(self.mode,frame_t)
+            i = phase_index(self.mode,frame_t,self.transition_seconds)
             if i is not None:
                 self.pose_values.setdefault(i,[]).append(dict(
                     points_m=result["points_m"], baseline_points_m=result["baseline_points_m"],
@@ -452,7 +470,7 @@ class Analyzer:
         rate = (self.valid-1)/span if span else 0
         # Include rejected intervals and the beginning/end of demo; rate alone
         # cannot hide outages. p95 latency is NOT measured here.
-        duration = DURATIONS[self.mode]-MOTION
+        duration = self.duration-MOTION
         coverage_rate = self.valid/duration
         worst_gap = float(max(np.diff(self.frame_times),default=0)) if self.valid>1 else None
         gates = dict(
@@ -581,11 +599,13 @@ def reports_match(decoded, original):
     return a==b
 
 
-def audit_source(path, mode, layout):
+def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECONDS):
     report=json.loads((path/"report.json").read_text(encoding="utf-8"))
     meta=json.loads((path/"workflow.json").read_text(encoding="utf-8"))
-    if (report["status"]!="complete" or report.get("requested_seconds")!=DURATIONS[mode]
-            or meta.get("mode")!=mode or meta.get("layout")!=layout):
+    seconds=run_seconds(mode,transition_seconds)
+    if (report["status"]!="complete" or report.get("requested_seconds")!=seconds
+            or meta.get("mode")!=mode or meta.get("layout")!=layout
+            or meta.get("pose_transition_seconds", DEFAULT_TRANSITION_SECONDS)!=transition_seconds):
         raise ValueError("Source mode/duration/layout mismatch or incomplete transport")
     for f,digest in meta["raw_sha256"].items():
         if f not in ("serial.bin","samples.csv","report.json") or sha(path/f)!=digest:
@@ -605,7 +625,7 @@ def audit_source(path, mode, layout):
         with tempfile.TemporaryDirectory() as tmp:
             dest=Path(tmp)/"decoded"
             checked=capture(port,dest,first[1],clock=port.clock,notify=lambda _:None,
-                            profile=report["profiling_requested"],seconds=DURATIONS[mode])
+                            profile=report["profiling_requested"],seconds=seconds)
             if (checked["status"]!="complete" or not reports_match(checked,report) or
                     sha(dest/"serial.bin")!=sha(path/"serial.bin") or
                     sha(dest/"samples.csv")!=sha(path/"samples.csv")):
@@ -614,7 +634,7 @@ def audit_source(path, mode, layout):
 
 
 def replay_rows(path, analyzer):
-    report=audit_source(path,analyzer.mode,analyzer.layout)
+    report=audit_source(path,analyzer.mode,analyzer.layout,analyzer.transition_seconds)
     analyzer.begin(report["start_mcu_us"])
     counts=[0]*8
     last=None
@@ -626,7 +646,7 @@ def replay_rows(path, analyzer):
             r=tuple(int(row[k]) for k in CSV_FIELDS)
             n,cs,seq,us,*_=r
             if (not 0<=n<8 or cs!=CS[n] or seq!=counts[n]+1 or
-                not analyzer.start<=us<analyzer.start+DURATIONS[analyzer.mode]*1e6 or
+                not analyzer.start<=us<analyzer.start+analyzer.duration*1e6 or
                 (last is not None and us<last)):
                 raise ValueError("CSV identity/sequence/clock mismatch")
             counts[n]+=1
@@ -654,7 +674,9 @@ def finalize(mode,out,raw,analyzer,extra):
     result=dict(mode=mode,status=status,gates=gates,analysis=analysis,**extra,
         raw_status=raw["status"],raw_error=raw.get("error"),run_end=raw.get("run_end"),
         note="Local gates only; no independent angle/shape truth or completed system acceptance.",
-        requested_seconds=DURATIONS[mode])
+        requested_seconds=analyzer.duration)
+    if mode in POSE_MODES:
+        result["pose_transition_seconds"]=analyzer.transition_seconds
     write_json(Path(out)/"workflow.json",result)
     print("\n"+json.dumps({k:result[k] for k in ("status","gates","raw_error","run_end")},ensure_ascii=False,indent=2))
     print("SAVED:",Path(out)/"workflow.json",status,flush=True)
@@ -773,6 +795,7 @@ def main():
         p.add_argument("--accel-cal",type=Path,help="Passed accel-cal workflow.json from the same physical nodes")
         p.add_argument("--diagnostic-skew",action="store_true",help="10 ms diagnostic only; strict gate fails")
         p.add_argument("--align-time",action="store_true",help="Causal SLERP to common delayed read time, separate from raw 5 ms gate")
+        p.add_argument("--transition-seconds", type=int, help="Angle/shape transition time 5..50 s (default 5; replay inherits source)")
         if cmd=="run":
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
@@ -807,10 +830,17 @@ def main():
         cal=(calibration_from_workflow(json.loads(a.accel_cal.read_text(encoding="utf-8")),sha(a.accel_cal))
              if a.accel_cal else None)
         if a.cmd=="replay" and needs_layout:
-            saved=json.loads((a.source/"workflow.json").read_text(encoding="utf-8")).get("applied_accel_calibration")
+            meta=json.loads((a.source/"workflow.json").read_text(encoding="utf-8"))
+            saved=meta.get("applied_accel_calibration")
             if saved and cal and saved!=cal:
                 raise ValueError("Calibration differs from the recorded session")
             cal=cal or saved
+            recorded_transition=meta.get("pose_transition_seconds",DEFAULT_TRANSITION_SECONDS)
+            if a.transition_seconds is not None and a.transition_seconds!=recorded_transition:
+                raise ValueError("Pose transition differs from the recorded session")
+            a.transition_seconds=recorded_transition
+        if a.transition_seconds is None:a.transition_seconds=DEFAULT_TRANSITION_SECONDS
+        run_seconds(a.mode,a.transition_seconds)
         a.accel_calibration=cal
         if a.out.exists():raise FileExistsError(a.out)
         skew=10000 if a.diagnostic_skew else 5000
@@ -818,7 +848,8 @@ def main():
             if a.neutral_return and a.mode != "yaw-demo":
                 raise ValueError("--neutral-return only for yaw-demo replay")
             a.out.mkdir(parents=True,exist_ok=False)
-            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal,align_time=a.align_time)
+            analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal,align_time=a.align_time,
+                              transition_seconds=a.transition_seconds)
             analyzer.open()
             try:raw=replay_rows(a.source,analyzer)
             finally:analyzer.close()
@@ -856,7 +887,8 @@ def run_live(a, layout, skew):
             mailbox["frame"]=frame
             mailbox["arrival"]=time.monotonic()
 
-    analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration,align_time=a.align_time)
+    analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration,align_time=a.align_time,
+                      transition_seconds=a.transition_seconds)
     def processor():
         nonlocal processor_error
         try:
@@ -881,7 +913,7 @@ def run_live(a, layout, skew):
     def batch(rows):
         nonlocal last_cue,last_progress,processor_error
         t=(rows[-1][3]-receiver_start)/1e6
-        cue=cues(a.mode,t)
+        cue=cues(a.mode,t,a.transition_seconds)
         if a.record_only and layout is not None and VERIFY[1]<=t<MOTION:
             cue="Đã ghi FIT + VERIFY; sẽ chấm bias khi REPLAY. Tiếp tục giữ yên."
         if processing and layout is not None and t>=MOTION and analyzer.verify_report is None:
@@ -892,7 +924,7 @@ def run_live(a, layout, skew):
             mailbox["cue"]=cue
             mailbox["latest_read_us"]=rows[-1][3]
         if cue!=last_cue or t-last_progress>=5:
-            print(f"[{t:6.1f}/{DURATIONS[a.mode]} s] {cue}",flush=True)
+            print(f"[{t:6.1f}/{analyzer.duration} s] {cue}",flush=True)
             last_cue=cue;last_progress=t
         if processing and processor_error is None:
             try:pending.put_nowait(rows)
@@ -910,7 +942,7 @@ def run_live(a, layout, skew):
             with serial.Serial(a.port,BAUD,timeout=.15,write_timeout=2) as port:
                 time.sleep(2)
                 port.reset_input_buffer()
-                raw=capture(port,a.out,secrets.randbits(32),seconds=DURATIONS[a.mode],
+                raw=capture(port,a.out,secrets.randbits(32),seconds=analyzer.duration,
                             profile=a.mode=="harness",on_start=started,on_batch=batch,
                             stop_event=stop,serial_error=serial.SerialException)
             shared["raw"]=raw
@@ -990,11 +1022,12 @@ def run_live(a, layout, skew):
         raw_sha256={f:sha(a.out/f) for f in ("serial.bin","samples.csv","report.json")},
         gui=dict(distinct_rendered_frames=len(rendered),
                  distinct_render_rate_hz=(len(rendered)-1)/(rendered[-1]-rendered[0]) if len(rendered)>1 else None,
-                 rendered_per_demo_second=len(rendered)/max(1,DURATIONS[a.mode]-MOTION),
+                 rendered_per_demo_second=len(rendered)/max(1,analyzer.duration-MOTION),
                  latency_measured=False))
     if a.record_only:
         gates=transport_gates(raw)
         result=dict(status="PENDING_REPLAY" if all(gates.values()) else "FAIL",mode=a.mode,gates=gates,**extra)
+        if a.mode in POSE_MODES:result["pose_transition_seconds"]=analyzer.transition_seconds
         write_json(a.out/"workflow.json",result)
         print("SAVED:",a.out/"workflow.json",result["status"],flush=True)
         return int(result["status"]=="FAIL")

@@ -77,6 +77,34 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(w.phase_index("angle-x",137),0)
         self.assertEqual(w.phase_index("shape",130+3*12+8),3)
 
+    def test_extended_pose_schedule_preserves_static_window(self):
+        for mode, count in (("angle-x",7),("angle-y",7),("shape",4)):
+            self.assertEqual(w.run_seconds(mode,20),130+count*27+5)
+            a=w.Analyzer(mode,LAYOUT,".",transition_seconds=20)
+            self.assertEqual(a.duration,w.run_seconds(mode,20))
+            for i in range(count):
+                start=130+i*27
+                self.assertIn("CHUYỂN THẾ",w.cues(mode,start+19.99,20))
+                self.assertIn("GIỮ YÊN MỐC",w.cues(mode,start+20,20))
+                self.assertIsNone(w.phase_index(mode,start+21.99,20))
+                self.assertEqual(w.phase_index(mode,start+22,20),i)
+                self.assertEqual(w.phase_index(mode,start+26.49,20),i)
+                self.assertIsNone(w.phase_index(mode,start+26.5,20))
+            self.assertIsNone(w.phase_index(mode,a.duration-1,20))
+        self.assertEqual(w.run_seconds("angle-x"),219)
+        self.assertEqual(w.run_seconds("shape"),183)
+        self.assertEqual(w.run_seconds("demo"),190)
+        for mode, seconds in (("demo",20),("angle-x",4),("shape",51)):
+            with self.assertRaises(ValueError):w.run_seconds(mode,seconds)
+
+    def test_replay_rejects_wrong_pose_schedule_before_decoding(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp)
+            w.write_json(p/"report.json",dict(status="complete",requested_seconds=w.run_seconds("angle-x",20)))
+            w.write_json(p/"workflow.json",dict(mode="angle-x",layout=LAYOUT,pose_transition_seconds=20))
+            with self.assertRaisesRegex(ValueError,"mode/duration/layout mismatch"):
+                w.audit_source(p,"angle-x",LAYOUT,5)
+
     def test_coherent_and_rejected_curve_no_old_points(self):
         with tempfile.TemporaryDirectory() as temp:
             a=w.Analyzer("demo",LAYOUT,temp)
