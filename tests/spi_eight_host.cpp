@@ -9,7 +9,11 @@
 PilotSerial Serial;
 static uint64_t clock_us=0;
 static int selected=-1;
+#if defined(TUNG_N0_CS9) && TUNG_N0_CS9
+static constexpr int physical_cs[]={9,8,6,7,15,16,17,18};
+#else
 static constexpr int physical_cs[]={4,8,6,7,15,16,17,18};
+#endif
 static bool configured[8]={};
 static bool deselected[8]={};
 static std::string mode;

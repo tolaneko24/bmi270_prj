@@ -13,6 +13,14 @@ from protocol8 import cobs_decode
 
 BAUD = 250000
 CS = (4, 8, 6, 7, 15, 16, 17, 18)
+CS_N0_GPIO9 = (9, *CS[1:])
+
+
+def report_cs_map(report):
+    pins = tuple(report["nodes"][f"N{i}"]["cs_gpio"] for i in range(8))
+    if pins not in (CS, CS_N0_GPIO9):
+        raise ValueError("Unsupported SPI8 CS map")
+    return pins
 DURATION_US = 30_000_000
 MAX_RECORDS = 16
 HEADER = struct.Struct("<2sBBII")
@@ -61,7 +69,7 @@ class Decoder:
                 self.buffer.append(value)
 
 
-def summarize(rows, end, duration_us=DURATION_US, mount_node=None):
+def summarize(rows, end, duration_us=DURATION_US, mount_node=None, cs_map=CS):
     results = {}
     for node, samples in enumerate(rows):
         count = len(samples)
@@ -74,7 +82,7 @@ def summarize(rows, end, duration_us=DURATION_US, mount_node=None):
         rails = sum(any(x in (-32768, 32767) for x in row[2]) for row in samples)
         norms = [math.sqrt(sum(x*x for x in row[2][:3]))/8192 for row in samples]
         results[f"N{node}"] = {
-            "cs_gpio": CS[node], "records": count, "span_s": span, "observed_read_hz": hz,
+            "cs_gpio": cs_map[node], "records": count, "span_s": span, "observed_read_hz": hz,
             "max_read_gap_ms": max(gaps)/1000 if gaps else None,
             "p95_read_gap_ms": p95,
             "intervals_over_15ms": sum(gap > 15_000 for gap in gaps),
@@ -97,7 +105,10 @@ def summarize(rows, end, duration_us=DURATION_US, mount_node=None):
 
 
 def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error=OSError,
-            profile=False, seconds=30, on_start=None, on_batch=None, stop_event=None, mount_node=None):
+            profile=False, seconds=30, on_start=None, on_batch=None, stop_event=None, mount_node=None, cs_map=CS):
+    if tuple(cs_map) not in (CS, CS_N0_GPIO9):
+        raise ValueError("Unsupported SPI8 CS map")
+    cs_map=tuple(cs_map)
     if mount_node is not None and (type(mount_node) is not int or mount_node not in range(8) or profile or seconds != 30):
         raise ValueError("mount_node must be 0..7, 30 s, no profile")
     if type(seconds) is not int or not 30 <= seconds <= 600:
@@ -124,7 +135,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                 raise OSError("short UART command write")
             deadline = clock()+20
             notify("DANG KHOI TAO N0..N7. Dat bo nam yen." if mount_node is None else
-                   f"DANG KHOI TAO N{mount_node}, CS GPIO{CS[mount_node]}.")
+                   f"DANG KHOI TAO N{mount_node}, CS GPIO{cs_map[mount_node]}.")
             while end is None:
                 if stop_event is not None and stop_event.is_set():
                     raise KeyboardInterrupt
@@ -146,7 +157,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                         if start is not None or len(payload) != START.size:
                             raise ValueError("invalid SPI8 START")
                         start, duration, *cs = START.unpack(payload)
-                        if tuple(cs) != CS or duration != duration_us:
+                        if tuple(cs) != cs_map or duration != duration_us:
                             raise ValueError("SPI8 config mismatch")
                         deadline = clock()+duration/1e6+8
                         notify(f"DANG GHI {seconds} s" + (" + TIMING" if profile else "") +
@@ -175,7 +186,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
                             tick = int.from_bytes(tick_bytes, "little")
                             series.append((t, tick, axes))
                             last_read = t
-                            row = (node, CS[node], read_seq, t, tick, *axes)
+                            row = (node, cs_map[node], read_seq, t, tick, *axes)
                             csv_out.writerow(row)
                             accepted.append(row)
                         if on_batch:
@@ -222,7 +233,7 @@ def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error
             except (OSError, serial_error):
                 pass
 
-    node_results, gates = summarize(rows, end, duration_us, mount_node)
+    node_results, gates = summarize(rows, end, duration_us, mount_node, cs_map)
     gates["transport_integrity"] = error is None and start is not None and end is not None
     if profile:
         gates["profile_summary_complete"] = set(metrics) == PROFILE_KEYS
@@ -254,6 +265,7 @@ def main():
                       help=">30 requires esp32s3_spi_eight_session")
     args.add_argument("--profile", action="store_true", help="request firmware SPI/poll/UART timing")
     args.add_argument("--node", type=int, choices=range(8), help="30 s single-node MOUNT8 transport diagnostic (session firmware)")
+    args.add_argument("--n0-cs9", action="store_true", help="Require N0 CS GPIO9 alternate firmware")
     opts = args.parse_args()
     if opts.node is not None and (opts.profile or opts.seconds != 30):
         args.error("--node only supports 30 s without --profile")
@@ -267,7 +279,8 @@ def main():
         with serial.Serial(opts.port, BAUD, timeout=.15, write_timeout=2) as dev:
             time.sleep(2)
             dev.reset_input_buffer()
-            report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile, seconds=opts.seconds, mount_node=opts.node)
+            report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile, seconds=opts.seconds, mount_node=opts.node,
+                             cs_map=CS_N0_GPIO9 if opts.n0_cs9 else CS)
     except OSError as exc:
         args.exit(1, f"Khong mo duoc cong/tep: {exc}\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))

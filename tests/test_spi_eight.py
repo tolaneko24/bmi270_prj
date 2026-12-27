@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from capture_spi_eight import capture, PROFILE, HEADER, PROFILE_KEYS
+from capture_spi_eight import capture, PROFILE, HEADER, PROFILE_KEYS, CS, CS_N0_GPIO9
 from protocol8 import cobs_decode, cobs_encode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,19 +61,47 @@ class SPIEightTests(unittest.TestCase):
                         "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
                         "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
                         *objs, "-o", cls.extended], check=True)
+        cls.alt = work/"spi_eight_session_cs9"
+        subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
+                        "-DTUNG_SPI8_EXTENDED=1", "-DTUNG_N0_CS9=1",
+                        "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
+                        "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
+                        *objs, "-o", cls.alt], check=True)
         cls.normal = cls.run_firmware("normal")
 
     @classmethod
     def run_firmware(cls, mode, extended=False):
         return subprocess.run([cls.extended if extended else cls.program, mode], check=True, capture_output=True).stdout
 
-    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False, seconds=30, mount_node=None):
+    def run_capture(self, wire=None, nonce=0x1234abcd, profile=False, seconds=30, mount_node=None, cs_map=CS):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         out = Path(tmp.name)/"data"
         port = ByteSerial(self.normal if wire is None else wire)
-        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile, seconds=seconds, mount_node=mount_node)
+        report = capture(port, out, nonce, port.clock, lambda _: None, profile=profile, seconds=seconds, mount_node=mount_node,cs_map=cs_map)
         return report, out, port
+
+    def test_alternate_n0_cs9_preserves_logical_nodes_and_rejects_wrong_map(self):
+        from spi8_workflow import audit_source, sha, write_json
+        wire=subprocess.run([self.alt,"normal"],check=True,capture_output=True).stdout
+        report,out,_=self.run_capture(wire,cs_map=CS_N0_GPIO9)
+        self.assertEqual(report["status"],"complete",report)
+        self.assertEqual(tuple(report["nodes"][f"N{i}"]["cs_gpio"] for i in range(8)),CS_N0_GPIO9)
+        with (out/"samples.csv").open(newline="") as f:
+            for row in csv.DictReader(f):
+                n=int(row["node"])
+                self.assertEqual(int(row["cs_gpio"]),CS_N0_GPIO9[n])
+                self.assertEqual(int(row["gx_raw"]),-50+n)
+        self.assertEqual(self.run_capture(wire)[0]["status"],"failed")
+        self.assertEqual(self.run_capture(self.normal,cs_map=CS_N0_GPIO9)[0]["status"],"failed")
+        meta=dict(mode="harness",layout=None,cs_gpio=list(CS_N0_GPIO9),
+                  raw_sha256={f:sha(out/f) for f in ("serial.bin","samples.csv","report.json")})
+        write_json(out/"workflow.json",meta)
+        self.assertEqual(audit_source(out,"harness",None),report)
+        meta["cs_gpio"]=list(CS)
+        write_json(out/"workflow.json",meta)
+        with self.assertRaisesRegex(ValueError,"Source CS map mismatch"):
+            audit_source(out,"harness",None)
 
     def test_distinct_device_data_and_30s_transport(self):
         report, out, port = self.run_capture()

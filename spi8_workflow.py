@@ -21,7 +21,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
-from capture_spi_eight import BAUD, CS, CSV_FIELDS, Decoder, capture
+from capture_spi_eight import BAUD, CS, CS_N0_GPIO9, CSV_FIELDS, Decoder, capture, report_cs_map
 from attitude_ekf import AttitudeEKF
 from attitude_core import advance, up_in_body, to_euler
 from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
@@ -607,6 +607,9 @@ def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECON
             or meta.get("mode")!=mode or meta.get("layout")!=layout
             or meta.get("pose_transition_seconds", DEFAULT_TRANSITION_SECONDS)!=transition_seconds):
         raise ValueError("Source mode/duration/layout mismatch or incomplete transport")
+    cs_map=report_cs_map(report)
+    if tuple(meta.get("cs_gpio", CS))!=cs_map:
+        raise ValueError("Source CS map mismatch")
     for f,digest in meta["raw_sha256"].items():
         if f not in ("serial.bin","samples.csv","report.json") or sha(path/f)!=digest:
             raise ValueError("Raw source changed: "+f)
@@ -625,7 +628,7 @@ def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECON
         with tempfile.TemporaryDirectory() as tmp:
             dest=Path(tmp)/"decoded"
             checked=capture(port,dest,first[1],clock=port.clock,notify=lambda _:None,
-                            profile=report["profiling_requested"],seconds=seconds)
+                            profile=report["profiling_requested"],seconds=seconds,cs_map=cs_map)
             if (checked["status"]!="complete" or not reports_match(checked,report) or
                     sha(dest/"serial.bin")!=sha(path/"serial.bin") or
                     sha(dest/"samples.csv")!=sha(path/"samples.csv")):
@@ -635,6 +638,7 @@ def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECON
 
 def replay_rows(path, analyzer):
     report=audit_source(path,analyzer.mode,analyzer.layout,analyzer.transition_seconds)
+    cs_map=report_cs_map(report)
     analyzer.begin(report["start_mcu_us"])
     counts=[0]*8
     last=None
@@ -645,7 +649,7 @@ def replay_rows(path, analyzer):
         for row in reader:
             r=tuple(int(row[k]) for k in CSV_FIELDS)
             n,cs,seq,us,*_=r
-            if (not 0<=n<8 or cs!=CS[n] or seq!=counts[n]+1 or
+            if (not 0<=n<8 or cs!=cs_map[n] or seq!=counts[n]+1 or
                 not analyzer.start<=us<analyzer.start+analyzer.duration*1e6 or
                 (last is not None and us<last)):
                 raise ValueError("CSV identity/sequence/clock mismatch")
@@ -693,7 +697,7 @@ def diagnose(path):
     error=raw.get("error") or w.get("error") or ""
     reason=end.get("reason")
     node=end.get("node")
-    if node is not None:print(f"Node liên quan N{node}, CS GPIO{CS[node]}")
+    if node is not None:print(f"Node liên quan N{node}, CS GPIO{report_cs_map(raw)[node]}")
     if not raw or "START" in error or "config mismatch" in error:
         print("Kiểm COM5, đóng Monitor; nạp đúng esp32s3_spi_eight_session nếu >30 s.")
     if reason in ("init_failed","readback_failed","status_error","data_error","no_data"):
@@ -800,6 +804,8 @@ def main():
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
             p.add_argument("--no-gui",action="store_true")
+            p.add_argument("--n0-cs9",action="store_true",help="N0 moved to GPIO9, alternate session firmware")
+            p.add_argument("--same-physical-nodes",action="store_true",help="Confirm only N0 CS wire moved; same modules, IDs, mounting for stored calibration")
         else:
             p.add_argument("--source",required=True,type=Path)
             p.add_argument("--neutral-return", type=int, choices=(1,2,3), action="append", default=[],
@@ -829,8 +835,19 @@ def main():
             raise ValueError("--accel-cal applies to orientation modes only")
         cal=(calibration_from_workflow(json.loads(a.accel_cal.read_text(encoding="utf-8")),sha(a.accel_cal))
              if a.accel_cal else None)
-        if a.cmd=="replay" and needs_layout:
+        a.cs_map=CS
+        a.same_physical_nodes=False if a.cmd=="replay" else a.same_physical_nodes
+        if a.cmd=="run" and a.n0_cs9:
+            a.cs_map=CS_N0_GPIO9
+            if a.mode=="accel-cal":
+                raise ValueError("Alternate CS calibration acquisition is not supported; use saved calibration only for the same physical nodes")
+        if a.cmd=="replay":
             meta=json.loads((a.source/"workflow.json").read_text(encoding="utf-8"))
+            a.cs_map=tuple(meta.get("cs_gpio",CS))
+            if a.cs_map not in (CS,CS_N0_GPIO9):
+                raise ValueError("Unsupported source CS map")
+            a.same_physical_nodes=meta.get("same_physical_nodes_confirmed") is True
+        if a.cmd=="replay" and needs_layout:
             saved=meta.get("applied_accel_calibration")
             if saved and cal and saved!=cal:
                 raise ValueError("Calibration differs from the recorded session")
@@ -839,6 +856,8 @@ def main():
             if a.transition_seconds is not None and a.transition_seconds!=recorded_transition:
                 raise ValueError("Pose transition differs from the recorded session")
             a.transition_seconds=recorded_transition
+        if a.cs_map==CS_N0_GPIO9 and cal and not a.same_physical_nodes:
+            raise ValueError("Old CS4 calibration can be applied only after confirming the same physical modules/IDs/mounting (--same-physical-nodes)")
         if a.transition_seconds is None:a.transition_seconds=DEFAULT_TRANSITION_SECONDS
         run_seconds(a.mode,a.transition_seconds)
         a.accel_calibration=cal
@@ -855,7 +874,8 @@ def main():
             finally:analyzer.close()
             result=finalize(a.mode,a.out,raw,analyzer,dict(source=str(a.source),
                 expected_rows=sum(raw["run_end"]["counts"]),source_sha256={f:sha(a.source/f) for f in ("serial.bin","samples.csv","report.json")},
-                layout=layout, live=False, applied_accel_calibration=cal))
+                layout=layout, live=False, applied_accel_calibration=cal,
+                **(dict(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes) if a.cs_map!=CS else {})))
             return int(result["status"]!="PASS")
         return run_live(a,layout,skew)
     except (ValueError,OSError,KeyError) as exc:
@@ -944,7 +964,7 @@ def run_live(a, layout, skew):
                 port.reset_input_buffer()
                 raw=capture(port,a.out,secrets.randbits(32),seconds=analyzer.duration,
                             profile=a.mode=="harness",on_start=started,on_batch=batch,
-                            stop_event=stop,serial_error=serial.SerialException)
+                            stop_event=stop,serial_error=serial.SerialException,cs_map=a.cs_map)
             shared["raw"]=raw
         except Exception as exc:
             shared["error"]=str(exc)
@@ -1024,6 +1044,8 @@ def run_live(a, layout, skew):
                  distinct_render_rate_hz=(len(rendered)-1)/(rendered[-1]-rendered[0]) if len(rendered)>1 else None,
                  rendered_per_demo_second=len(rendered)/max(1,analyzer.duration-MOTION),
                  latency_measured=False))
+    if a.cs_map!=CS:
+        extra.update(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes)
     if a.record_only:
         gates=transport_gates(raw)
         result=dict(status="PENDING_REPLAY" if all(gates.values()) else "FAIL",mode=a.mode,gates=gates,**extra)
