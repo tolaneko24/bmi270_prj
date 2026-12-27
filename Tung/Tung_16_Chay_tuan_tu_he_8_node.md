@@ -1,5 +1,7 @@
 # Tung — chạy tuần tự từ dây cuối đến demo 3D (20/12/2026)
 
+**27/12 — harness_02 PASS:** không làm lại bước 1. N7 3,319 V trong lúc thu, 8 node đạt nhịp. Nếu đã nạp `esp32s3_spi_eight_session`, bỏ qua bước 2, chạy bước 3 ngay. Trước demo phải giải quyết raw-group 5 ms; không coi rate PASS là sync. [Kết quả](../docs/evidence/B5_3_SPI8_HARNESS_02_REVIEW.md).
+
 **27/12 — bổ sung bước hiệu chuẩn accel:** sau harness và bài transport/identity/endurance PASS, làm [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) (365 s, 2 vòng 6 mặt). Dùng file calibration PASS cho MEKF/Complementary và mọi bài góc/hình. Bước đầu vẫn harness30. Code/host đã chuẩn bị, chưa đo thật.
 
 **27/12 — dải hoàn chỉnh do bạn xác nhận:** 8 node/dây, fomex/keo nến, dây vải ít co giãn, Velcro, spacing 65 ± 1 mm. Điện áp 3,30 V ESP32 và 3,25 V node cuối; đo lại node cuối trong harness30. Bắt đầu bước 1, không làm lại gá đã lắp chỉ vì hướng dẫn lịch sử. Cả 8 +Z lên và +Y sensor dọc N0→N7; layout nhập +Y cả 8 và ghi từng khoảng tâm chip thực. [Chi tiết](../docs/evidence/B5_3_FINAL_HARNESS_AS_BUILT.md).

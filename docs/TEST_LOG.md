@@ -1,5 +1,9 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 27/12 — B5.3 harness_02 PASS: dải cuối
+**27/12 — B5.3 harness_02: PASS (AUDITED), dây/gá cuối.** 24.039 lượt đọc/30,000662 s, 8/8 node 98,977–101,542 lượt/s, p95 gap tối đa 11,292 ms, max gap 13,273 ms, CRC/sequence/count hợp lệ, không rail/zero-counter. N7 VCC–GND trong lúc thu **3,319 V** (user-reported DMM; đạt mục tiêu thiết kế 3,20–3,40 V, chưa đo ripple). [Bằng chứng](evidence/B5_3_SPI8_HARNESS_02_REVIEW.md). Lỗi harness_01 không nguồn đã qua khi cấp đúng nguồn; không cần đổi firmware/GPIO. Bước tiếp: session firmware đã nạp thì giữ nguyên, static60 → identity → endurance600 → accel-cal → layout; chỉ tiếp khi PASS từng bài. Read-time spread nhóm đủ 8 node p95 8,931 ms, max 9,697 ms; không đạt mục tiêu 5 ms, chưa nghiệm thu đồng bộ/dựng curve. Trước demo cần xử lý căn thời gian trên PC có kiểm chứng, giữ nguyên gate 5 ms cho raw group; không tự nới hoặc gọi ADC sync. Các mục trước đây là lịch sử.
+Replay raw/CSV SHA-256 khớp byte; report semantic khớp (chênh float norm tối đa 4,3e−15), 7 host tests PASS sau sửa tolerance chỉ cho trường mean_accel_norm_g. Chưa kiểm bias, góc, kết quả MEKF hoặc độ bền 10 phút.
+
 ## 27/12 — follow-up harness_01
 User xác nhận đã cắm sai chân nguồn nên không có điện áp cấp khi thử. Đây là nguyên nhân do người dùng xác định, chưa có lượt thu lại. Không kết luận lỗi firmware, GPIO hay module; cấp đúng 3V3/GND, kiểm điện áp rồi chạy harness_02.
 

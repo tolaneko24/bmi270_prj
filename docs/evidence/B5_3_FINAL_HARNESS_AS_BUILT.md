@@ -1,5 +1,7 @@
 # B5.3 — thông tin lắp ráp dải cuối, 27/12/2026
 
+**Cập nhật 27/12:** harness_02 trên dải cuối đã audit PASS truyền/nhịp đọc 30 s. Người dùng đo N7 VCC–GND **3,319 V trong lúc ghi dữ liệu**; đây là giá trị DMM do người dùng xác nhận, không phải phép đo ripple. Các giá trị 3,25 V và 3,30 V dưới đây là số báo trước thu, không lấy hiệu với 3,319 V khác thời điểm. [Review](B5_3_SPI8_HARNESS_02_REVIEW.md).
+
 Nguồn: người dùng xác nhận trực tiếp trong hội thoại. USER-REPORTED; chưa có ảnh, raw hoặc report của dải hoàn chỉnh để audit. Không phải verdict PASS.
 
 | Hạng mục | Giá trị/thực hiện do người dùng báo |

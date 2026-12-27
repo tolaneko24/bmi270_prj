@@ -53,6 +53,23 @@ class WorkflowTests(unittest.TestCase):
         a.identity[2][4]=[[20,0,0]]*500
         self.assertFalse(a.report()["gates"]["isolated_motion_8"])
 
+    def test_cross_python_mean_tolerance_only(self):
+        import copy
+        a={"status":"complete","nodes":{"N0":{"mean_accel_norm_g":1.0001,"records":3000}}}
+        b=copy.deepcopy(a)
+        b["nodes"]["N0"]["mean_accel_norm_g"]+=4e-15
+        self.assertTrue(w.reports_match(a,b))
+        b["nodes"]["N0"]["records"]+=1
+        self.assertFalse(w.reports_match(a,b))
+        b=copy.deepcopy(a)
+        b["nodes"]["N0"]["mean_accel_norm_g"]+=1e-6
+        self.assertFalse(w.reports_match(a,b))
+        b=copy.deepcopy(a)
+        del b["nodes"]["N0"]["mean_accel_norm_g"]
+        self.assertFalse(w.reports_match(a,b))
+        a["nodes"]["N0"]["mean_accel_norm_g"]=None
+        self.assertFalse(w.reports_match(a,b))
+
     def test_phase_boundaries(self):
         self.assertIsNone(w.phase_index("identity",8.1))
         self.assertEqual(w.phase_index("identity",9),0)

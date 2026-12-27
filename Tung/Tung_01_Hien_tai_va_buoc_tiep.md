@@ -1,5 +1,7 @@
 # Tung — hiện tại và bước tiếp (20/12)
 
+**27/12 — Bài dây cuối đã PASS. Làm tiếp [Tung_16 bước 2–3](Tung_16_Chay_tuan_tu_he_8_node.md#2-nạp-bản-session-một-lần).** N7 đo khi thu 3,319 V; 8 node đạt nhịp đọc. Giữ nguyên dây và nguồn. Sau 60 s PASS → identity → 10 phút → [hiệu chuẩn sáu mặt](Tung_22_Hieu_chuan_accel_sau_mat.md). Chưa được đánh dấu đồng bộ 5 ms hay demo đạt. [Kết quả](../docs/evidence/B5_3_SPI8_HARNESS_02_REVIEW.md). Các mục cũ là lịch sử.
+
 **27/12 — bổ sung bước hiệu chuẩn accel:** sau harness và bài transport/identity/endurance PASS, làm [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) (365 s, 2 vòng 6 mặt). Dùng file calibration PASS cho MEKF/Complementary và mọi bài góc/hình. Bước đầu vẫn harness30. Code/host đã chuẩn bị, chưa đo thật.
 
 **27/12 — dải 8 node đã lắp xong:** bạn đã báo 3,30 V tại ESP32 và 3,25 V node cuối, cách nhau 6,5 ± 0,1 cm, gá fomex/keo nến, dây vải/Velcro. Đi ngay đến [Tung_16 bước 1](Tung_16_Chay_tuan_tu_he_8_node.md#1-dây-cuối--30-s-b53) (harness 30 s); đo nguồn khi thu, giữ raw. Không suy PASS vì đã lắp. Đã xác nhận cả 8 +Z lên, +Y sensor dọc N0→N7; layout nhập +Y cho cả 8.

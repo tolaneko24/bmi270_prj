@@ -4,6 +4,7 @@ All numbers called PASS are proposed engineering/function gates, not angle/ADC t
 """
 import argparse
 import csv
+import copy
 import hashlib
 import json
 import math
@@ -528,6 +529,27 @@ class RecordedPort:
     def clock(self):return self.elapsed
 
 
+def reports_match(decoded, original):
+    # Python 3.12 changed float summation; old Windows Python may differ
+    # in the mean of accelerometer norms by a few ulps. Raw bytes, CSV,
+    # all discrete fields, timing, counters, and verdicts remain exact.
+    a,b=copy.deepcopy(decoded),copy.deepcopy(original)
+    if set(a.get("nodes",{})) != set(b.get("nodes",{})):
+        return False
+    for key in a.get("nodes",{}):
+        if "mean_accel_norm_g" not in a["nodes"][key] or "mean_accel_norm_g" not in b["nodes"][key]:
+            return False
+        x=a["nodes"][key].get("mean_accel_norm_g")
+        y=b["nodes"][key].get("mean_accel_norm_g")
+        if x is None or y is None:
+            if x != y:return False
+        elif (type(x) not in (int,float) or type(y) not in (int,float)
+              or not math.isclose(x,y,rel_tol=0.,abs_tol=1e-12)):
+            return False
+        a["nodes"][key]["mean_accel_norm_g"]=b["nodes"][key]["mean_accel_norm_g"]=None
+    return a==b
+
+
 def audit_source(path, mode, layout):
     report=json.loads((path/"report.json").read_text(encoding="utf-8"))
     meta=json.loads((path/"workflow.json").read_text(encoding="utf-8"))
@@ -553,7 +575,7 @@ def audit_source(path, mode, layout):
             dest=Path(tmp)/"decoded"
             checked=capture(port,dest,first[1],clock=port.clock,notify=lambda _:None,
                             profile=report["profiling_requested"],seconds=DURATIONS[mode])
-            if (checked["status"]!="complete" or checked!=report or
+            if (checked["status"]!="complete" or not reports_match(checked,report) or
                     sha(dest/"serial.bin")!=sha(path/"serial.bin") or
                     sha(dest/"samples.csv")!=sha(path/"samples.csv")):
                 raise ValueError("Binary/CSV/report do not match on replay")

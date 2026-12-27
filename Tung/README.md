@@ -1,5 +1,7 @@
 # Tung — đọc từ đây
 
+**27/12 — Bài dây cuối đã PASS. Làm tiếp [Tung_16 bước 2–3](Tung_16_Chay_tuan_tu_he_8_node.md#2-nạp-bản-session-một-lần).** N7 đo khi thu 3,319 V; 8 node đạt nhịp đọc. Giữ nguyên dây và nguồn. Sau 60 s PASS → identity → 10 phút → [hiệu chuẩn sáu mặt](Tung_22_Hieu_chuan_accel_sau_mat.md). Chưa được đánh dấu đồng bộ 5 ms hay demo đạt. [Kết quả](../docs/evidence/B5_3_SPI8_HARNESS_02_REVIEW.md). Các mục cũ là lịch sử.
+
 **27/12 — báo cáo:** Tung xác nhận bố cục 5 chương (mở đầu, lý thuyết, phần cứng/firmware, thuật toán, thực nghiệm/đánh giá). Tung tự chỉnh template nếu cần; agent báo cáo thực hiện theo bố cục mới và giữ quy tắc trình bày. Không thay đổi trạng thái phép đo hay firmware.
 
 **27/12 — bổ sung bước hiệu chuẩn accel:** sau harness và bài transport/identity/endurance PASS, làm [Tung_22](Tung_22_Hieu_chuan_accel_sau_mat.md) (365 s, 2 vòng 6 mặt). Dùng file calibration PASS cho MEKF/Complementary và mọi bài góc/hình. Bước đầu vẫn harness30. Code/host đã chuẩn bị, chưa đo thật.
