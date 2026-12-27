@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+**27/12 — cập nhật harness_01:** user xác nhận cắm sai chân nguồn, không có điện áp cấp trong lượt init_failed N0. Không cần đổi firmware/GPIO; giữ FAIL, cấp đúng nguồn và chạy lại harness_02. Chưa có kết quả retest; nguyên nhân do user báo, chưa audit.
+
 **27/12 — B5.3 harness_01 (user terminal, unresolved):** init_failed at N0 before START; no samples. Could be N0 CS/power/connection, common bus contention, or config/readback; insufficient evidence to identify cause. Test N0 vs N1 via existing MOUNT8 `capture_spi_eight.py --node 0/1` (new CLI), same firmware and wiring, then controlled isolation if necessary. See Tung_17. Do not conflate false rate gates with a timing problem.
 
 **21/12 — SPI-017 (orientation):** user reports apparent tilt near 180° in

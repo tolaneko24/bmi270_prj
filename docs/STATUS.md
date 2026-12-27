@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+**27/12 — cập nhật harness_01:** user xác nhận cắm sai chân nguồn, không có điện áp cấp trong lượt init_failed N0. Không cần đổi firmware/GPIO; giữ FAIL, cấp đúng nguồn và chạy lại harness_02. Chưa có kết quả retest; nguyên nhân do user báo, chưa audit.
+
 **27/12 B5.3 — USER-REPORTED FAIL:** `data/spi8_harness_01/workflow.json` terminal: `init_failed`, N0, duration 0, all eight counts 0, raw_error null. Valid firmware END before START; no transport/rate/skew conclusion. No raw audit yet, root cause unknown. N0 CS4, MISO10/MOSI11/SCK12. New capture CLI `--node` reuses existing MOUNT8 firmware command to screen N0 vs N1/N7 with wiring unchanged; single-node test 30 s, not eight-node acceptance. Do not change GPIO, baud, ODR or run calibration until full harness passes. [Debug](../Tung/Tung_17_Debug_va_backup_SPI8.md).
 
 **27/12 — báo cáo:** Tung xác nhận bố cục 5 chương (mở đầu, lý thuyết, phần cứng/firmware, thuật toán, thực nghiệm/đánh giá). Tung tự chỉnh template nếu cần; agent báo cáo thực hiện theo bố cục mới và giữ quy tắc trình bày. Không thay đổi trạng thái phép đo hay firmware.

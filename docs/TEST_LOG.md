@@ -1,5 +1,8 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 27/12 — follow-up harness_01
+User xác nhận đã cắm sai chân nguồn nên không có điện áp cấp khi thử. Đây là nguyên nhân do người dùng xác định, chưa có lượt thu lại. Không kết luận lỗi firmware, GPIO hay module; cấp đúng 3V3/GND, kiểm điện áp rồi chạy harness_02.
+
 ## 27/12 — B5.3 harness_01 failed initialization (user terminal)
 `run_end={duration_us:0,reason:"init_failed",node:0,counts:[0,0,0,0,0,0,0,0]}`; raw_transport/rate/p95/max FAIL, no_zero_sensor_counter_delta true because no samples; raw_error null, processing_complete true. Firmware END indicates failure before START; init routine can fail Bosch init, config or readback; it does not expose exact substep. Not CRC, rate, sync or calibration evidence. User has assembled dải and previously measured 3.25 V last node before capture. Preserve raw directory; test same session firmware MOUNT8 N0, N1 individually (power off before rewiring). Expose existing capture mount_node via CLI `--node` for static transport only, 30 s no profile. CLI help/invalid mode checked; existing 15 SPI8 host tests PASS (including MOUNT8 isolation and return to full acquisition). No firmware change; root cause unresolved. No raw/CSV/report audit yet.
 
