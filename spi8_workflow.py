@@ -262,10 +262,17 @@ def angle_deg(q):
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
     def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False,
-                 transition_seconds=DEFAULT_TRANSITION_SECONDS):
+                 transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_windows=None, duration_override=None):
         self.mode, self.layout, self.out = mode, layout, Path(out)
         self.transition_seconds = transition_seconds
         self.duration = run_seconds(mode, transition_seconds)
+        self.manual_windows = manual_windows
+        if manual_windows is not None:
+            if mode not in ("angle-x", "angle-y") or type(duration_override) is not int or not 180 <= duration_override <= 600:
+                raise ValueError("Manual angle windows require angle-x/y and duration 180..600 s")
+            self.duration = duration_override
+        elif duration_override is not None:
+            raise ValueError("Custom duration requires manual windows")
         self.snapshot, self.skew_us = snapshot, skew_us
         if align_time and (layout is None or skew_us != 5000):
             raise ValueError("Time alignment requires layout and cannot be combined with diagnostic skew")
@@ -433,7 +440,9 @@ class Analyzer:
             self.frame_ages.append(age)
             if aligned:
                 self.frame_brackets.append(aligned["max_bracket_us"])
-            i = phase_index(self.mode,frame_t,self.transition_seconds)
+            i = (phase_index(self.mode,frame_t,self.transition_seconds)
+                 if self.manual_windows is None else
+                 next((j for j,w in enumerate(self.manual_windows) if w["start_s"] <= frame_t < w["end_s"]),None))
             if i is not None:
                 self.pose_values.setdefault(i,[]).append(dict(
                     points_m=result["points_m"], baseline_points_m=result["baseline_points_m"],
@@ -491,8 +500,9 @@ class Analyzer:
             poses[str(i)] = dict(count=len(values),
                 **{k:np.mean([v[k] for v in values],axis=0).tolist() for k in values[0]})
         if self.mode in ("angle-x","angle-y","shape"):
-            n=len(SHAPES) if self.mode=="shape" else len(ANGLES)
-            gates["pose_windows_present"]=all(poses.get(str(i),{}).get("count",0)>=80 for i in range(n))
+            n=(len(self.manual_windows) if self.manual_windows is not None else
+               len(SHAPES) if self.mode=="shape" else len(ANGLES))
+            gates["pose_windows_present"]=n>0 and all(poses.get(str(i),{}).get("count",0)>=80 for i in range(n))
         if self.mode == "yaw-demo" and self.yaw.confirmed:
             gates["confirmed_neutral_updates_applied"] = self.yaw.confirmed == self.yaw.events.keys()
             gates["corrected_geometry_valid"] = self.valid > 0 and self.yaw_geometry_rejections == 0
@@ -519,6 +529,8 @@ def reasons_json(reasons):
 def reference_score(path, reference, out):
     summary=json.loads(Path(path).read_text(encoding="utf-8"))
     ref=json.loads(Path(reference).read_text(encoding="utf-8"))
+    if summary.get("manual_angle_schema"):
+        raise ValueError("Manual angle pilot must use spi8_angle_manual.py replay, not fixed-angle reference score")
     if summary.get("status")!="PASS" or summary["mode"] not in ("angle-x","angle-y","shape"):
         raise ValueError("Need a passed pose acquisition; independent reference is still required")
     if not ref.get("reference_description") or not ref.get("independent_reference_confirmed"):
@@ -599,10 +611,19 @@ def reports_match(decoded, original):
     return a==b
 
 
-def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECONDS):
+def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_seconds=None):
     report=json.loads((path/"report.json").read_text(encoding="utf-8"))
     meta=json.loads((path/"workflow.json").read_text(encoding="utf-8"))
     seconds=run_seconds(mode,transition_seconds)
+    manual=meta.get("manual_angle_schema")=="tung.spi8.manual-angle.v1"
+    if manual != (manual_seconds is not None):
+        raise ValueError("Use the matching fixed/manual pose replay")
+    if manual:
+        if mode not in ("angle-x","angle-y") or type(manual_seconds) is not int or not 180 <= manual_seconds <= 600:
+            raise ValueError("Invalid manual angle duration")
+        if meta.get("requested_seconds") != manual_seconds:
+            raise ValueError("Manual angle duration mismatch")
+        seconds=manual_seconds
     if (report["status"]!="complete" or report.get("requested_seconds")!=seconds
             or meta.get("mode")!=mode or meta.get("layout")!=layout
             or meta.get("pose_transition_seconds", DEFAULT_TRANSITION_SECONDS)!=transition_seconds):
@@ -637,7 +658,8 @@ def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECON
 
 
 def replay_rows(path, analyzer):
-    report=audit_source(path,analyzer.mode,analyzer.layout,analyzer.transition_seconds)
+    report=audit_source(path,analyzer.mode,analyzer.layout,analyzer.transition_seconds,
+                        manual_seconds=analyzer.duration if analyzer.manual_windows is not None else None)
     cs_map=report_cs_map(report)
     analyzer.begin(report["start_mcu_us"])
     counts=[0]*8
@@ -753,6 +775,8 @@ def verdict_bundle(paths,out):
     unique=set()
     for p in paths:
         entry=json.loads(p.read_text(encoding="utf-8"))
+        if entry.get("manual_angle_schema") or entry.get("sample_origin")=="SYNTHETIC_ONLY":
+            raise ValueError("Manual angle pilot or synthetic fixture cannot count in fixed-mode acceptance summary")
         # Source hash is actual bytes, not a renamed folder.
         hashes=entry.get("raw_sha256") or entry.get("source_sha256") or entry.get("source_hashes")
         if not hashes or "serial.bin" not in hashes:raise ValueError(f"{p}: missing raw source hash")
