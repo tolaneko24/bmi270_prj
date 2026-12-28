@@ -1,5 +1,7 @@
 # Làm việc trong dự án Tung
 
+**28/12 — QUY ƯỚC GIT DO TUNG XÁC NHẬN.** Nhánh làm việc kỹ thuật chính thức là `main`; đã fast-forward toàn bộ `feat/b5-0-spi-one` vào `main` (mốc kỹ thuật `1b570f8`). Sau mỗi thay đổi kỹ thuật, agent kiểm thử, cập nhật tiến độ/bằng chứng, commit và push trực tiếp `main` trong phạm vi công việc, không hỏi xác nhận từng lần. Nhánh kỹ thuật cũ giữ nguyên làm dự phòng, không dùng để phát triển tiếp. Nhánh `docs/report-latex` giữ nguyên và độc lập: việc sửa báo cáo giao agent báo cáo qua nội dung bàn giao, không tự đồng bộ mã báo cáo. Không force-push, xóa nhánh hay ghi đè raw. Các tham chiếu nhánh kỹ thuật cũ phía dưới là lịch sử; tra HEAD `main` cho công việc mới.
+
 **27/12 — CHỐT: N0 giữ CS GPIO4.** Tung xác nhận lỗi do dây lỏng và đã sửa (USER-REPORTED); chưa nhận dữ liệu harness sau sửa, nên chưa đánh dấu kiểm phục hồi PASS. Không có căn cứ kết luận GPIO4 hỏng. Không triển khai phương án CS9; giữ môi trường `esp32s3_spi_eight_session`, mapping N0..N7 = 4,8,6,7,15,16,17,18 và MISO10/MOSI11/SCK12. Bản CS9 chỉ là dự phòng lịch sử, không dùng cờ `--n0-cs9`. Nếu firmware chuẩn vẫn đang nạp thì không cần nạp lại. Giữ hiệu chuẩn sáu mặt PASS nếu cùng module/ID/hướng gá. Chạy harness30 vào thư mục mới, PASS thì tiếp tục angle-x record-only + replay; chưa có kết quả góc/hình. Giữ nguyên các phiên FAIL trước sửa và kết quả PASS lịch sử.
 
 **Lịch sử 27/12 — user báo N0 FAIL, N1 PASS khi MOUNT8 (chưa nhận raw/điện áp); thử chuyển CS N0 GPIO4→GPIO9. CODE/HOST, chưa nạp/thử thật.** GPIO9 trước là SCL I2C cũ và không nằm trong mapping SPI hiện tại; phải xác nhận chân trống. Bản `esp32s3_spi_eight_session_cs9` là môi trường riêng, không đổi default/CS cũ; MISO10/MOSI11/SCK12, N1..N7 giữ nguyên. Logger/workflow nhận `--n0-cs9` tường minh, START bắt buộc khớp mapping, replay tự kiểm pin từ report/raw metadata; giữ dữ liệu GPIO4 cũ. Cal cũ chỉ dùng khi cùng module/ID/hướng gá và xác nhận `--same-physical-nodes`; không thay số hoặc sửa file cal. 197/198 host tests qua ở lần chạy toàn bộ (fail do assertion danh sách env cũ), cập nhật assertion và chạy lại cả 11 test SPI-one đều PASS; host giả lập CS9 kiểm định đúng mapping, reject hai chiều, audit replay và không sửa dữ liệu cũ. Chưa build/nạp trên ESP32 thực. Tắt nguồn khi chuyển dây; chạy riêng N0 bằng --n0-cs9 rồi harness30, chỉ tiếp angle khi cả hai pass. Nếu vẫn FAIL không khẳng định chân GPIO4 hỏng, kiểm module/dây; giữ bản cũ để rollback. [Hướng dẫn](Tung/Tung_24_Doi_CS_N0_GPIO9.md).
@@ -111,7 +113,7 @@ BOM hiện hành ở docs/HARDWARE_BOM.md. Báo cáo làm trong report/ trên nh
 không sửa code/QC hoặc tự đổi trạng thái kiểm kỹ thuật.
 STATUS là bàn giao hiện hành trong repo; các tệp archive giữ trạng thái tại lúc lưu,
 không được dùng dòng “chưa làm” cũ để phủ định bằng chứng mới.
-Nhánh kỹ thuật hiện hành: feat/b5-0-spi-one từ B4.8 docs head2127a57.
+Nhánh kỹ thuật hiện hành: `main` (từ 28/12); lịch sử B4.8–B5.6 từng dùng `feat/b5-0-spi-one` từ docs head2127a57.
 Bước hiện tại: kiểm nhịp đọc SPI/poll/UART sau lượt tám node thật; xem
 [Tung_01](Tung/Tung_01_Hien_tai_va_buoc_tiep.md). Env thu tám node chọn rõ
 esp32s3_spi_eight (src/spi_eight.cpp + capture_spi_eight.py). Bài cặp vẫn mặc định
@@ -251,7 +253,7 @@ B5.0 ở feat/b5-0-spi-one từ2127a57; pilot ASCII riêng, không CRC/bias/AHRS
 SPI **một node B5.0 v2** dùng MISO10/MOSI11/SCK12/CS13, mode 0/1 MHz, UART115200.
 SPI **bài cặp B5.1 V3** dùng cặp 02/13/46/57, giữ CS theo node, xem include/spi_node_pins.h;
 chưa xác nhận nguồn/bus hoặc hệ tám node thật.
-Không merge/forcepush khi chưa được giao. SPI có nhánh riêng.
+Không merge/forcepush khi chưa được giao. Từ 28/12, SPI làm trực tiếp trên `main` theo xác nhận của Tung; nhánh cũ chỉ dự phòng.
 Không trộn thay đổi kiến trúc thư mục với sửa thuật toán mà không cần thiết.
 Không sửa lại lịch sử/force push hoặc công bố repo khi người dùng chưa yêu cầu.
 Chỉ commit/merge trong phạm vi được giao và mô tả đúng phần đã kiểm.
