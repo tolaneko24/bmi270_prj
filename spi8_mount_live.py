@@ -16,7 +16,7 @@ import time
 
 import numpy as np
 
-from capture_spi_eight import BAUD, CS, capture
+from capture_spi_eight import BAUD, CS, capture, add_cs_option, selected_cs_map
 from spi8_accel_cal import validated_offsets
 from spi8_angle_manual import DEFAULT_LAYOUT, load_calibration
 import spi8_workflow as w
@@ -205,6 +205,9 @@ def run(a):
         raise ValueError("--refresh-hz must be 1..10")
     if a.out.exists():
         raise FileExistsError(a.out)
+    cs_map = selected_cs_map(a)
+    if cs_map != CS and not a.same_physical_nodes:
+        raise ValueError("Alternate CS requires --same-physical-nodes to reuse offsets")
     layout = w.read_layout(a.layout)
     cal = load_calibration(a.accel_cal)
     offsets = validated_offsets(cal["calibration"])
@@ -217,7 +220,7 @@ def run(a):
                 time.sleep(2)
                 port.reset_input_buffer()
                 shared["raw"] = capture(port, a.out, secrets.randbits(32), seconds=a.seconds,
-                                        cs_map=CS, on_start=live.started, on_batch=live.batch,
+                                        cs_map=cs_map, on_start=live.started, on_batch=live.batch,
                                         stop_event=stop, serial_error=serial.SerialException,
                                         notify=lambda message: shared.update(message=message))
         except Exception as exc:
@@ -267,7 +270,8 @@ def run(a):
         raw_status=raw.get("status"), raw_error=error, displayed_frames=frames,
         window_s=a.window, refresh_hz=a.refresh_hz, target_deg=a.target_deg,
         layout=layout, calibration_source_sha256=cal["workflow_sha256"],
-        offset_snapshot_sha256=cal.get("offset_snapshot_sha256"), cs_gpio=list(CS),
+        offset_snapshot_sha256=cal.get("offset_snapshot_sha256"), cs_gpio=list(cs_map),
+        same_physical_nodes_confirmed=a.same_physical_nodes,
         raw_sha256={name: w.sha(a.out / name) for name in ("serial.bin", "samples.csv", "report.json")
                     if (a.out / name).is_file()},
         note="Gravity tilt / fixture guidance only, no initial zero or dynamic angle truth; "
@@ -286,6 +290,8 @@ def main():
     p.add_argument("--target-deg", type=float, default=1., help="Operator visual target only")
     p.add_argument("--layout", type=Path, default=DEFAULT_LAYOUT)
     p.add_argument("--accel-cal", type=Path, help="Original PASS workflow; default uses bundled verified offsets")
+    add_cs_option(p)
+    p.add_argument("--same-physical-nodes", action="store_true", help="Confirm same modules, IDs and mounting for offsets")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--plain", action="store_true", help="Print successive tables without ANSI screen clearing")
     a = p.parse_args()

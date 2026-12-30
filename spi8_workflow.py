@@ -21,7 +21,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
-from capture_spi_eight import BAUD, CS, CS_N0_GPIO9, CSV_FIELDS, Decoder, capture, report_cs_map
+from capture_spi_eight import BAUD, CS, SUPPORTED_CS_MAPS, CSV_FIELDS, Decoder, capture, report_cs_map, add_cs_option, selected_cs_map
 from attitude_ekf import AttitudeEKF
 from attitude_core import advance, up_in_body, to_euler
 from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
@@ -843,7 +843,7 @@ def main():
             p.add_argument("--no-gui",action="store_true")
             p.add_argument("--fast-gui",action="store_true",help="Optional lightweight interactive Tk 3D projection (demo/yaw-demo)")
             p.add_argument("--bundled-accel-cal",action="store_true",help="Explicitly reuse the verified bundled offset snapshot for the same physical modules and layout")
-            p.add_argument("--n0-cs9",action="store_true",help="N0 moved to GPIO9, alternate session firmware")
+            add_cs_option(p)
             p.add_argument("--same-physical-nodes",action="store_true",help="Confirm only N0 CS wire moved; same modules, IDs, mounting for stored calibration")
         else:
             p.add_argument("--source",required=True,type=Path)
@@ -882,14 +882,14 @@ def main():
             cal=bundled_calibration()
         a.cs_map=CS
         a.same_physical_nodes=False if a.cmd=="replay" else a.same_physical_nodes
-        if a.cmd=="run" and a.n0_cs9:
-            a.cs_map=CS_N0_GPIO9
-            if a.mode=="accel-cal":
+        if a.cmd=="run":
+            a.cs_map=selected_cs_map(a)
+            if a.cs_map!=CS and a.mode=="accel-cal":
                 raise ValueError("Alternate CS calibration acquisition is not supported; use saved calibration only for the same physical nodes")
         if a.cmd=="replay":
             meta=json.loads((a.source/"workflow.json").read_text(encoding="utf-8"))
             a.cs_map=tuple(meta.get("cs_gpio",CS))
-            if a.cs_map not in (CS,CS_N0_GPIO9):
+            if a.cs_map not in SUPPORTED_CS_MAPS:
                 raise ValueError("Unsupported source CS map")
             a.same_physical_nodes=meta.get("same_physical_nodes_confirmed") is True
         if a.cmd=="replay" and needs_layout:
@@ -901,7 +901,7 @@ def main():
             if a.transition_seconds is not None and a.transition_seconds!=recorded_transition:
                 raise ValueError("Pose transition differs from the recorded session")
             a.transition_seconds=recorded_transition
-        if a.cs_map==CS_N0_GPIO9 and cal and not a.same_physical_nodes:
+        if a.cs_map!=CS and cal and not a.same_physical_nodes:
             raise ValueError("Old CS4 calibration can be applied only after confirming the same physical modules/IDs/mounting (--same-physical-nodes)")
         if a.transition_seconds is None:a.transition_seconds=DEFAULT_TRANSITION_SECONDS
         run_seconds(a.mode,a.transition_seconds)

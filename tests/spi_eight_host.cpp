@@ -9,7 +9,9 @@
 PilotSerial Serial;
 static uint64_t clock_us=0;
 static int selected=-1;
-#if defined(TUNG_N0_CS9) && TUNG_N0_CS9
+#if defined(TUNG_N0_CS3) && TUNG_N0_CS3
+static constexpr int physical_cs[]={3,8,6,7,15,16,17,18};
+#elif defined(TUNG_N0_CS9) && TUNG_N0_CS9
 static constexpr int physical_cs[]={9,8,6,7,15,16,17,18};
 #else
 static constexpr int physical_cs[]={4,8,6,7,15,16,17,18};
@@ -96,6 +98,9 @@ int main(int argc,char** argv) {
     mode=argc>1?argv[1]:"normal";
     for (auto& chip:chips) chip.regs[0]=0x24;
     if (mode=="bad_chip") chips[6].regs[0]=0x42;
+    if (mode=="mount_n0") {
+        for (int i=1;i<8;++i) chips[i].regs[0]=0x42;
+    }
     if (mode=="mount" || mode=="mount_bad_chip") {
         for (int i=0;i<8;++i) if (i!=3 || mode=="mount_bad_chip") chips[i].regs[0]=0x42;
     }
@@ -109,6 +114,7 @@ int main(int argc,char** argv) {
     if (mode=="long600") command+=",600";
     if (mode=="invalid_duration") command+=",601";
     if (mode=="mount" || mode=="mount_bad_chip" || mode=="mount_then_all") command="MOUNT8,3,1234abcd";
+    if (mode=="mount_n0") command="MOUNT8,0,1234abcd";
     if (mode=="mount_bad_id") command="MOUNT8,8,1234abcd";
     command+="\n";
     for (char c:command) Serial.input.push_back(uint8_t(c));

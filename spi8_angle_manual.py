@@ -15,7 +15,7 @@ import time
 
 import spi8_workflow as w
 import numpy as np
-from capture_spi_eight import BAUD, CS, CS_N0_GPIO9, capture
+from capture_spi_eight import BAUD, CS, capture, add_cs_option, selected_cs_map
 from spi8_accel_cal import calibration_from_workflow
 
 SCHEMA = "tung.spi8.manual-angle.v1"
@@ -127,9 +127,9 @@ def capture_manual(a):
     layout=w.read_layout(a.layout)
     cal=load_calibration(a.accel_cal)
     print("ACC offset calibration source:",cal["workflow_sha256"],flush=True)
-    cs=CS_N0_GPIO9 if a.n0_cs9 else CS
-    if a.n0_cs9 and not a.same_physical_nodes:
-        raise ValueError("Alternate CS9 needs --same-physical-nodes and confirmed unchanged modules/mounting")
+    cs=selected_cs_map(a)
+    if cs!=CS and not a.same_physical_nodes:
+        raise ValueError("Alternate CS needs --same-physical-nodes and confirmed unchanged modules/mounting")
     if a.uncertainty_deg is not None and (not math.isfinite(a.uncertainty_deg) or a.uncertainty_deg<0):
         raise ValueError("Reference uncertainty must be finite and nonnegative")
     clock=CaptureClock()
@@ -299,8 +299,8 @@ def replay_manual(a):
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/"layout.json"; w.write_json(p,layout); w.read_layout(p)
     cal=meta["applied_accel_calibration"]
-    if tuple(meta.get("cs_gpio",CS))==CS_N0_GPIO9 and not meta.get("same_physical_nodes_confirmed"):
-        raise ValueError("Same physical nodes must be confirmed for CS9")
+    if tuple(meta.get("cs_gpio",CS))!=CS and not meta.get("same_physical_nodes_confirmed"):
+        raise ValueError("Same physical nodes must be confirmed for alternate CS")
     a.out.mkdir(parents=True,exist_ok=False)
     analyzer=w.Analyzer(meta["mode"],layout,a.out,accel_cal=cal,align_time=True,
         manual_windows=windows,duration_override=manifest["requested_seconds"])
@@ -340,7 +340,7 @@ def main():
     r.add_argument("--layout",type=Path,default=DEFAULT_LAYOUT)
     r.add_argument("--accel-cal",type=Path,help="Original PASS calibration workflow; default uses bundled verified offset configuration")
     r.add_argument("--uncertainty-deg",type=float)
-    r.add_argument("--n0-cs9",action="store_true")
+    add_cs_option(r)
     r.add_argument("--same-physical-nodes",action="store_true")
     r=sub.add_parser("replay")
     r.add_argument("--source",type=Path,required=True)

@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from capture_spi_eight import capture, PROFILE, HEADER, PROFILE_KEYS, CS, CS_N0_GPIO9
+from capture_spi_eight import capture, PROFILE, HEADER, PROFILE_KEYS, CS, CS_N0_GPIO9, CS_N0_GPIO3
 from protocol8 import cobs_decode, cobs_encode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +67,12 @@ class SPIEightTests(unittest.TestCase):
                         "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
                         "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
                         *objs, "-o", cls.alt], check=True)
+        cls.alt3 = work/"spi_eight_session_cs3"
+        subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
+                        "-DTUNG_SPI8_EXTENDED=1", "-DTUNG_N0_CS3=1",
+                        "-I", ROOT/"tests/spi_stubs", "-I", ROOT/"tests/stubs",
+                        "-I", ROOT/"include", "-I", api, ROOT/"tests/spi_eight_host.cpp",
+                        *objs, "-o", cls.alt3], check=True)
         cls.normal = cls.run_firmware("normal")
 
     @classmethod
@@ -102,6 +108,33 @@ class SPIEightTests(unittest.TestCase):
         write_json(out/"workflow.json",meta)
         with self.assertRaisesRegex(ValueError,"Source CS map mismatch"):
             audit_source(out,"harness",None)
+
+    def test_alternate_n0_cs3_full_and_single_node(self):
+        from spi8_workflow import audit_source, sha, write_json
+        wire = subprocess.run([self.alt3,"normal"],check=True,capture_output=True).stdout
+        report,out,_ = self.run_capture(wire,cs_map=CS_N0_GPIO3)
+        self.assertEqual(report["status"],"complete",report)
+        self.assertEqual(tuple(report["nodes"][f"N{i}"]["cs_gpio"] for i in range(8)),CS_N0_GPIO3)
+        with (out/"samples.csv").open(newline="") as f:
+            for row in csv.DictReader(f):
+                n=int(row["node"])
+                self.assertEqual(int(row["cs_gpio"]),CS_N0_GPIO3[n])
+                self.assertEqual(int(row["gx_raw"]),-50+n)
+        self.assertEqual(self.run_capture(wire)[0]["status"],"failed")
+        self.assertEqual(self.run_capture(self.normal,cs_map=CS_N0_GPIO3)[0]["status"],"failed")
+        self.assertEqual(self.run_capture(wire,cs_map=CS_N0_GPIO9)[0]["status"],"failed")
+        meta=dict(mode="harness",layout=None,cs_gpio=list(CS_N0_GPIO3),
+                  raw_sha256={f:sha(out/f) for f in ("serial.bin","samples.csv","report.json")})
+        write_json(out/"workflow.json",meta)
+        self.assertEqual(audit_source(out,"harness",None),report)
+        wire = subprocess.run([self.alt3,"mount_n0"],check=True,capture_output=True).stdout
+        report,out,_ = self.run_capture(wire,cs_map=CS_N0_GPIO3,mount_node=0)
+        self.assertEqual(report["status"],"complete",report)
+        self.assertEqual(report["mount_node"],0)
+        self.assertGreater(report["nodes"]["N0"]["records"],0)
+        self.assertEqual(report["nodes"]["N0"]["cs_gpio"],3)
+        self.assertTrue(all(report["nodes"][f"N{i}"]["records"]==0 for i in range(1,8)))
+        self.assertEqual(self.run_capture(wire,cs_map=CS,mount_node=0)[0]["status"],"failed")
 
     def test_distinct_device_data_and_30s_transport(self):
         report, out, port = self.run_capture()

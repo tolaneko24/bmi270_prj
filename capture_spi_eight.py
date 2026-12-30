@@ -14,11 +14,27 @@ from protocol8 import cobs_decode
 BAUD = 250000
 CS = (4, 8, 6, 7, 15, 16, 17, 18)
 CS_N0_GPIO9 = (9, *CS[1:])
+CS_N0_GPIO3 = (3, *CS[1:])
+SUPPORTED_CS_MAPS = (CS, CS_N0_GPIO9, CS_N0_GPIO3)
+
+
+def add_cs_option(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--n0-cs9", action="store_true", help="Require N0 CS GPIO9 alternate firmware")
+    group.add_argument("--n0-cs3", action="store_true", help="Require N0 CS GPIO3 alternate firmware")
+
+
+def selected_cs_map(args):
+    if args.n0_cs3:
+        return CS_N0_GPIO3
+    if args.n0_cs9:
+        return CS_N0_GPIO9
+    return CS
 
 
 def report_cs_map(report):
     pins = tuple(report["nodes"][f"N{i}"]["cs_gpio"] for i in range(8))
-    if pins not in (CS, CS_N0_GPIO9):
+    if pins not in SUPPORTED_CS_MAPS:
         raise ValueError("Unsupported SPI8 CS map")
     return pins
 DURATION_US = 30_000_000
@@ -106,7 +122,7 @@ def summarize(rows, end, duration_us=DURATION_US, mount_node=None, cs_map=CS):
 
 def capture(serial, out, nonce, clock=time.monotonic, notify=print, serial_error=OSError,
             profile=False, seconds=30, on_start=None, on_batch=None, stop_event=None, mount_node=None, cs_map=CS):
-    if tuple(cs_map) not in (CS, CS_N0_GPIO9):
+    if tuple(cs_map) not in SUPPORTED_CS_MAPS:
         raise ValueError("Unsupported SPI8 CS map")
     cs_map=tuple(cs_map)
     if mount_node is not None and (type(mount_node) is not int or mount_node not in range(8) or profile or seconds != 30):
@@ -265,7 +281,7 @@ def main():
                       help=">30 requires esp32s3_spi_eight_session")
     args.add_argument("--profile", action="store_true", help="request firmware SPI/poll/UART timing")
     args.add_argument("--node", type=int, choices=range(8), help="30 s single-node MOUNT8 transport diagnostic (session firmware)")
-    args.add_argument("--n0-cs9", action="store_true", help="Require N0 CS GPIO9 alternate firmware")
+    add_cs_option(args)
     opts = args.parse_args()
     if opts.node is not None and (opts.profile or opts.seconds != 30):
         args.error("--node only supports 30 s without --profile")
@@ -280,7 +296,7 @@ def main():
             time.sleep(2)
             dev.reset_input_buffer()
             report = capture(dev, opts.out, secrets.randbits(32), serial_error=serial.SerialException, profile=opts.profile, seconds=opts.seconds, mount_node=opts.node,
-                             cs_map=CS_N0_GPIO9 if opts.n0_cs9 else CS)
+                             cs_map=selected_cs_map(opts))
     except OSError as exc:
         args.exit(1, f"Khong mo duoc cong/tep: {exc}\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))

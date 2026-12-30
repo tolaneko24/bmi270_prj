@@ -12,7 +12,7 @@ import secrets
 import statistics
 import time
 
-from capture_spi_eight import BAUD, CS, capture
+from capture_spi_eight import BAUD, CS, capture, add_cs_option, selected_cs_map
 
 # Cues use MCU read time, with explicit transition/motion exclusion.
 WINDOWS = {"before": (5, 12), "loaded": (16, 20), "after": (24, 30)}
@@ -80,7 +80,7 @@ def window_stats(rows, start, interval):
                 stillness_gate=still)
 
 
-def transport_gates(rows, raw, node):
+def transport_gates(rows, raw, node, cs_map=CS):
     n=raw.get("nodes",{}).get(f"N{node}",{})
     return dict(raw_complete=raw.get("status")=="complete" and raw.get("mount_node")==node,
         rate_95_to_105=95<=(n.get("observed_read_hz") or 0)<=105,
@@ -88,7 +88,7 @@ def transport_gates(rows, raw, node):
         max_gap_le_25ms=n.get("max_read_gap_ms") is not None and n["max_read_gap_ms"]<=25,
         counter_no_repeat=n.get("zero_sensor_counter_deltas")==0,
         no_rails=n.get("saturated_rows")==0,
-        rows_match=len(rows)==n.get("records") and all(r[0]==node and r[1]==CS[node] for r in rows))
+        rows_match=len(rows)==n.get("records") and all(r[0]==node and r[1]==cs_map[node] for r in rows))
 
 
 
@@ -101,10 +101,10 @@ def electrical_cue(t):
     return "Giữ yên tới khi lưu xong."
 
 
-def evaluate_electrical(rows, raw, node):
+def evaluate_electrical(rows, raw, node, cs_map=CS):
     """Screen communication, static behavior and six-axis response after soldering."""
-    gates=transport_gates(rows,raw,node)
-    result=dict(schema="tung.spi8.post_solder_screen.v1",node=node,cs_gpio=CS[node],
+    gates=transport_gates(rows,raw,node,cs_map)
+    result=dict(schema="tung.spi8.post_solder_screen.v1",node=node,cs_gpio=cs_map[node],
                 transport_gates=gates,
                 interpretation="Functional screening on one node. No calibrated angle, bias or mounting acceptance.")
     if not all(gates.values()):
@@ -138,9 +138,9 @@ def evaluate_electrical(rows, raw, node):
     return result
 
 
-def evaluate(rows, raw, node, level_confirmed, base_fixed, axis_aligned):
+def evaluate(rows, raw, node, level_confirmed, base_fixed, axis_aligned, cs_map=CS):
     """Use raw-approved windows, with different decisions for electrical vs mechanical issues."""
-    result=dict(schema="tung.spi8.mount_screen.v1",node=node,cs_gpio=CS[node],
+    result=dict(schema="tung.spi8.mount_screen.v1",node=node,cs_gpio=cs_map[node],
                 reference_level_confirmed=level_confirmed,base_fixed_confirmed=base_fixed,
                 axis_aligned_and_retained_confirmed=axis_aligned,
                 thresholds=dict(apparent_tilt_target_deg=TILT_TARGET_DEG,
@@ -149,7 +149,7 @@ def evaluate(rows, raw, node, level_confirmed, base_fixed, axis_aligned):
                 interpretation=("Functional mounting screening; gravity tilt includes accelerometer offset "
                     "and reference slope. Static yaw cannot be measured. Hand cable load not quantified. "
                     "No mechanical angle calibration or eight-node acceptance."))
-    transport=transport_gates(rows,raw,node)
+    transport=transport_gates(rows,raw,node,cs_map)
     result["transport_gates"]=transport
     if not all(transport.values()):
         result.update(status="FAIL_TRANSPORT",action="Kiểm nguồn/CS/dây/COM và firmware; chưa kết luận hộp cần làm lại.",
@@ -200,10 +200,12 @@ def main():
     p.add_argument("--out",required=True,type=Path)
     p.add_argument("--height-mm",type=float,help="Optional measured base contact plane to PCB upper face")
     p.add_argument("--electrical-only",action="store_true",help="30 s post-solder electrical and six-axis response check")
+    add_cs_option(p)
     a=p.parse_args()
+    cs_map=selected_cs_map(a)
     if a.out.exists():p.error("Thư mục đã tồn tại; dùng _02, _03... để giữ raw")
     if a.height_mm is not None and (not math.isfinite(a.height_mm) or a.height_mm<=0):p.error("Chiều cao thực đo phải dương và hữu hạn")
-    print(f"N{a.node} — GPIO{CS[a.node]}; MISO10/MOSI11/SCK12. Đặt mặt +Z sensor lên trên.")
+    print(f"N{a.node} — GPIO{cs_map[a.node]}; MISO10/MOSI11/SCK12. Đặt mặt +Z sensor lên trên.")
     describe=electrical_cue if a.electrical_only else cue
     level=False
     try:
@@ -234,7 +236,7 @@ def main():
             time.sleep(2)
             port.reset_input_buffer()
             raw=capture(port,a.out,secrets.randbits(32),serial_error=serial.SerialException,
-                        mount_node=a.node,on_start=on_start,on_batch=on_batch)
+                        mount_node=a.node,on_start=on_start,on_batch=on_batch,cs_map=cs_map)
     except (OSError,ValueError,ImportError) as exc:
         p.exit(1,f"FAIL: {exc}\n")
     print("ĐÃ LƯU RAW; đã đóng COM.")
@@ -248,10 +250,10 @@ def main():
         except (KeyboardInterrupt,EOFError):
             pass
     if a.electrical_only:
-        result=evaluate_electrical(rows,raw,a.node)
+        result=evaluate_electrical(rows,raw,a.node,cs_map)
         filename="electrical_report.json"
     else:
-        result=evaluate(rows,raw,a.node,level,base_fixed,axis_aligned)
+        result=evaluate(rows,raw,a.node,level,base_fixed,axis_aligned,cs_map)
         result["pcb_height_mm_user_measured"]=a.height_mm
         filename="mount_report.json"
     result["raw_sha256"]={name:digest(a.out/name) for name in ("serial.bin","samples.csv","report.json")}

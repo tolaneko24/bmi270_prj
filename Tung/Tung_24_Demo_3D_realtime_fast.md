@@ -1,5 +1,7 @@
 # Demo 3D realtime ưu tiên sau 30/12 — Fast GUI
 
+**30/12 — trước khi demo: [Thử riêng CS N0 GPIO3](Tung_25_Thu_CS_N0_GPIO3.md).** N0 đang FAIL tại CS4; lần này dùng env `esp32s3_spi_eight_session_cs3` và cờ `--n0-cs3`. Chưa có dữ liệu thật, giữ CS4 làm dự phòng. Nếu kiểm 3 lần khởi động và đủ tám node ổn, chạy demo theo lệnh CS3 trong hướng dẫn.
+
 Tung chốt tạm hoãn kiểm chứng góc X/Y bằng thước thủ công vì bất định tham chiếu, trượt vật nặng và cơ khí gá. Không hủy các yêu cầu nghiệm thu định lượng; giữ dữ liệu FAIL/PARTIAL, không fit theo góc thước hoặc suy thuật toán đã chính xác. Ưu tiên demo 3D, ổn định và tốc độ hiển thị, lặp về tư thế trung tính, mô mềm nhân tạo; Adaptive MEKF/Allan nghiên cứu theo bằng chứng. An toàn và phê duyệt trước mọi thử nghiệm người.
 
 ## Lý do thay GUI
