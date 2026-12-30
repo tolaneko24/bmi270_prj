@@ -1,6 +1,8 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-**30/12 — công cụ hỗ trợ chỉnh gá (CODE/HOST):** 213 tests host PASS, xem [mount-live](SPI8_MOUNT_LIVE.md). Replay dữ liệu cũ xác nhận dụng cụ chỉ hiện tilt từ accel đã offset, không MEKF, không fit/zero, không phải dữ liệu thật mới/độ đúng góc. Cần đo A/B gá thực, chưa đánh dấu đạt cơ khí.
+**30/12 — mount-live thật (AUDITED / DIAGNOSTIC, OPERATOR_STOP):** 71.287 mẫu/88,970515 s; 8.776 gói hoàn chỉnh CRC/seq đúng, 1 byte COBS dở khi dừng, không END; 8/8 node 98,97–101,54 reads/s (N0 9.020 mẫu, hồi phục đọc); max gap 13,298 ms, 0 gap >15 ms/saturation. Raw failed do cancelled by operator, không transport PASS. 14 bảng cuối t=85,27–88,71 s đều 8/8 LEVEL; mean tilt 0,274–0,680°, max 0,688° N4; max pair ở bảng cuối 1,119° N2/N4. N7 MOVE tại ~83,68–85,01 s. Offset-only, không MEKF/zero/k; chưa có chuẩn ngang/ảnh gá/khoảng cách mới và A/B đồng điều kiện; chưa nghiệm thu cơ khí/góc/độ trễ. N0 init_failed trước đó, Tung báo dây lỏng; chưa xác định dây nào, không kết luận GPIO4 hỏng. Bước kế giữ yên 60 s trên mặt chuẩn, kiểm dây/7 khoảng, lặp 3 lần khởi động, sau đó ±X/Y. [Bằng chứng](evidence/B5_4_MOUNT_LIVE_01_REVIEW.md).
+
+**30/12 — công cụ hỗ trợ chỉnh gá (CODE/HOST ban đầu):** 213 tests host PASS, xem [mount-live](SPI8_MOUNT_LIVE.md). Replay dữ liệu cũ xác nhận dụng cụ chỉ hiện tilt từ accel đã offset, không MEKF, không fit/zero, không phải dữ liệu thật mới/độ đúng góc. Cần đo A/B gá thực, chưa đánh dấu đạt cơ khí.
 
 **30/12 — cập nhật phạm vi (USER-REPORTED/PLANNED):** hiện tượng dây nối kéo nghiêng module trên gá cứng do Tung quan sát, chưa kiểm chứng A/B. 14 mục kiểm thử và mục nghiên cứu bổ sung được tổng hợp tại [checklist STATUS](STATUS.md); gồm full tests, X/Y, 3D, repeat/drift/GUI, cơ khí dây/gá, Allan, adaptive, mô mềm và trên người chỉ sau thẩm định đạo đức/an toàn. Không đưa các mục chưa đo/phê duyệt thành kết quả đồ án.
 

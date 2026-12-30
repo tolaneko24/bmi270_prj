@@ -1,6 +1,8 @@
 # Kiểm tra mặt phẳng/gá 8 BMI270 trực tiếp — SPI8 mount-live
 
-**30/12 — CODE/HOST; chưa chạy công cụ này trên ESP32 thật.** Đây là dụng cụ chỉnh gá cơ khí, không phải phép hiệu chuẩn, MEKF, hay bài chấm sai số góc S09. Không đổi firmware, pinout, hệ số offset, hệ số k, noise/Q/R, hoặc các gate chính thức. Dùng firmware ESP32-S3 session RUN8 hiện tại, N0 CS GPIO4. Tái sử dụng offset-only đã PASS nếu vẫn cùng các module/ID; khai báo đúng hướng tangent của từng node. Không tự zero góc hoặc dùng điểm đầu để fit.
+**30/12 — mount-live thật (AUDITED / DIAGNOSTIC, OPERATOR_STOP):** 71.287 mẫu/88,970515 s; 8.776 gói hoàn chỉnh CRC/seq đúng, 1 byte COBS dở khi dừng, không END; 8/8 node 98,97–101,54 reads/s (N0 9.020 mẫu, hồi phục đọc); max gap 13,298 ms, 0 gap >15 ms/saturation. Raw failed do cancelled by operator, không transport PASS. 14 bảng cuối t=85,27–88,71 s đều 8/8 LEVEL; mean tilt 0,274–0,680°, max 0,688° N4; max pair ở bảng cuối 1,119° N2/N4. N7 MOVE tại ~83,68–85,01 s. Offset-only, không MEKF/zero/k; chưa có chuẩn ngang/ảnh gá/khoảng cách mới và A/B đồng điều kiện; chưa nghiệm thu cơ khí/góc/độ trễ. N0 init_failed trước đó, Tung báo dây lỏng; chưa xác định dây nào, không kết luận GPIO4 hỏng. Bước kế giữ yên 60 s trên mặt chuẩn, kiểm dây/7 khoảng, lặp 3 lần khởi động, sau đó ±X/Y. [Bằng chứng](evidence/B5_4_MOUNT_LIVE_01_REVIEW.md).
+
+**30/12 — CODE/HOST ban đầu; đã có audit live thật ở trên.** Đây là dụng cụ chỉnh gá cơ khí, không phải phép hiệu chuẩn, MEKF, hay bài chấm sai số góc S09. Không đổi firmware, pinout, hệ số offset, hệ số k, noise/Q/R, hoặc các gate chính thức. Dùng firmware ESP32-S3 session RUN8 hiện tại, N0 CS GPIO4. Tái sử dụng offset-only đã PASS nếu vẫn cùng các module/ID; khai báo đúng hướng tangent của từng node. Không tự zero góc hoặc dùng điểm đầu để fit.
 
 ## Chạy tại gốc repo (Windows)
 
