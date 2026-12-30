@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+**30/12 — công cụ hỗ trợ chỉnh gá (CODE/HOST):** 213 tests host PASS, xem [mount-live](SPI8_MOUNT_LIVE.md). Replay dữ liệu cũ xác nhận dụng cụ chỉ hiện tilt từ accel đã offset, không MEKF, không fit/zero, không phải dữ liệu thật mới/độ đúng góc. Cần đo A/B gá thực, chưa đánh dấu đạt cơ khí.
+
 **30/12 — kế hoạch bổ sung:** [checklist STATUS](STATUS.md) là danh sách việc cần làm; chưa có evidence mới cho Allan/adaptive/mô mềm/người. Dây nối gây xô/tilt gá là USER-REPORTED, cần đối chứng trước/sau. Giữ nguyên kết luận phiên góc X PARTIAL.
 
 **30/12 — phiên góc X tự chọn vật lý 1 (AUDITED / PARTIAL).** Raw 5 tệp/hash khớp, replay 336.533 lượt/420,001661s 8 node, transport và processing PASS, FIT/VERIFY 8/8 residual max0,035770°/s; 11.097/11.097 frame hợp lệ @38,266Hz replay. Mốc 0° đủ QC (MEKF RMSE1,725°, max3,791° N6; CF 1,727°/3,795°); mốc +11,7° nhập có dấu nhầm: Tung xác nhận nâng cạnh phải nhìn N0→N7, nên tham chiếu chẩn đoán −11,7°, thước chia 1°, tổng uncertainty chưa rõ. Mốc nghiêng **FAIL stillness N5/N7** (gyro SD 0,167/0,299°/s >0,15), không tính RMSE chính thức; góc MEKF trung bình −14,786°, delta trung bình −13,718° (chẩn đoán, không S09 PASS). Giữ nguyên raw/marker, không nới gate. N6 lệch phẳng cần kiểm gá. Tiếp tục ±X/±Y nhiều mức, 0° đầu/cuối, lặp độc lập; rồi động/shape chuẩn cứng trước mô mềm. CLI bổ sung lời nhắc dấu theo cạnh kê, 17 targeted host tests PASS; firmware/filter không đổi. [Bằng chứng](evidence/B5_4_ANGLE_X_MANUAL_01_REVIEW.md).
