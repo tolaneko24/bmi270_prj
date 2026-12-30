@@ -1,6 +1,6 @@
 # Đo góc tĩnh tự chọn bằng thước đo góc — pilot SPI8 (28/12/2026)
 
-**Trạng thái: code/host, chưa thao tác với hệ 8 cảm biến thật.** Không thay firmware, mapping, hệ số hiệu chuẩn gia tốc, MEKF hoặc complementary filter. Không nạp lại nếu đang dùng `esp32s3_spi_eight_session` với N0 CS GPIO4. Giao thức RUN8 30–600s hiện có đủ để thu cả lúc chuyển tư thế và lúc đứng yên. Đây là kiểm chứng góc độc lập tại các mốc do người đo chọn, không phải xác nhận đầy đủ S09 ở 7 góc cố định.
+**Trạng thái: đã audit một phiên vật lý 420 s ngày 30/12; transport/replay PASS, 1/2 mốc đủ QC, chưa đạt đối chứng góc nghiêng.** [Bằng chứng](evidence/B5_4_ANGLE_X_MANUAL_01_REVIEW.md). Không thay firmware, mapping, hệ số hiệu chuẩn gia tốc, MEKF hoặc complementary filter. Không nạp lại nếu đang dùng `esp32s3_spi_eight_session` với N0 CS GPIO4. Giao thức RUN8 30–600s hiện có đủ để thu cả lúc chuyển tư thế và lúc đứng yên. Đây là kiểm chứng góc độc lập tại các mốc do người đo chọn, không phải xác nhận đầy đủ S09 ở 7 góc cố định.
 
 ## Chuẩn bị Windows
 
@@ -37,3 +37,21 @@ Replay kiểm hash ba file raw, giải mã UART lại và so CSV/report, xác nh
 ## Phạm vi kiểm tra
 
 203 bài host PASS trước khi bổ sung guard loại manual khỏi score/summary fixed; sau guard 16 bài targeted PASS (7 manual, 9 workflow, bao gồm kiểm offset snapshot không đổi). Replay host 190s với dữ liệu tổng hợp tĩnh độc lập với dữ liệu đo thật: transport/processing PASS, 3/3 cửa sổ đủ QC. Chỉ kiểm logic/host, không phải góc thật. Không có dữ liệu đo thước mới, chưa kết luận độ chính xác, không gán tiêu chuẩn xác nhận. Firmware không đổi / không build hoặc nạp trong lượt này.
+
+## Lộ trình sau phiên 30/12 (trước thử vật liệu mềm)
+
+- User xác nhận nâng cạnh phải nhìn N0→N7 là −X theo trục chung; không gọi dấu theo tên cạnh được kê. Lệnh đã in quy ước này ở đầu và trong prompt. Nghiêng −11,7° ở phiên nhận sai dấu và không đủ QC N5/N7, không chấm accuracy. Kiểm căn gá N6 khi phẳng, dây không kéo dải, chờ gá ổn định rồi nhập; không đổi offset/zero IMU để làm đẹp số.
+- Đo lại −X và đo +X nhiều mức thật, 0° đầu/cuối. Có thể dùng 600 s nếu thời gian kê hạn chế (470 s sau 130 s). Y thực hiện tương tự. Ví dụ:
+
+```powershell
+git pull
+py spi8_angle_manual.py run --axis x --port COM5 --seconds 600 --out data/angle_x_neg_02
+py spi8_angle_manual.py run --axis x --port COM5 --seconds 600 --out data/angle_x_pos_01
+py spi8_angle_manual.py run --axis y --port COM5 --seconds 600 --out data/angle_y_neg_01
+py spi8_angle_manual.py run --axis y --port COM5 --seconds 600 --out data/angle_y_pos_01
+```
+
+Mỗi phiên ghi 0° đầu, ít nhất 3 mức góc thực có dấu khác nhau theo chiều đang đo, 0° cuối; không bắt buộc 15/30/45°. Tên thư mục mới nếu đã tồn tại. Đọc độ chia/tổng bất định của chuẩn, không tự gán. Lặp mức góc và tháo/lắp lại độc lập ≥3 lượt để đánh giá repeatability. Lưu/gửi đủ 5 tệp. Không phải thực hiện toàn bộ trong một lần.
+
+- Động trên gá cứng: chuyển 0↔góc đã đo chậm/nhanh, lặp 3 lần; nếu có video/timestamp tham chiếu độc lập thì kiểm đáp ứng/độ trễ/cross-axis. Manual chỉ chấm các mốc tĩnh; không gán ground truth cho lúc di chuyển.
+- Shape: dải trên chuẩn cứng thẳng/C/S, đo riêng tọa độ 8 node với N0 gốc và cùng trục; xem S12, 3 lượt độc lập; 3D có chuẩn tọa độ riêng nếu muốn đánh giá định lượng. Live/render/latency, identity vật lý, DMM nguồn và restart còn mở; raw+SLERP không đồng nghĩa ADC sync. Sau baseline mới test mô mềm nhiều độ đàn hồi. Xem chi tiết trong evidence trên.

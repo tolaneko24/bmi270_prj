@@ -42,6 +42,13 @@ def load_calibration(path=None):
     cal["offset_snapshot_schema"]=SNAPSHOT_SCHEMA
     return cal
 
+def axis_sign_hint(axis):
+    if axis=="x":
+        return "Nhìn từ N0 về N7: nâng cạnh TRÁI = góc +X; nâng cạnh PHẢI = góc -X."
+    if axis=="y":
+        return "Nâng đầu N0 = góc +Y; nâng đầu N7 = góc -Y."
+    raise ValueError("Unknown manual angle axis")
+
 def number(value):
     result = float(value.strip().replace(",", "."))
     if not math.isfinite(result) or abs(result) > 80:
@@ -141,6 +148,7 @@ def capture_manual(a):
         finally:
             clock.done.set()
     print(f"Trục {a.axis.upper()}, tổng {a.seconds}s. Tất cả 8 node thẳng, +Z lên, nằm phẳng. Không chạm 130s đầu.",flush=True)
+    print(axis_sign_hint(a.axis),flush=True)
     worker=threading.Thread(target=receive,daemon=True)
     worker.start()
     try:
@@ -159,7 +167,7 @@ def capture_manual(a):
                 break
             message=(f"\nMốc {len(marked)+1} | còn ~{remaining:.0f}s. "
                      + ("GIỮ PHẲNG và đọc góc thực của thước. " if not marked else
-                        "Kê vật tùy ý, đo góc thực, đặt thước không làm rung gá. ")
+                        "Kê vật tùy ý, đo góc thực, đặt thước không làm rung gá. "+axis_sign_hint(a.axis)+" ")
                      + "Nhập góc có dấu (vd -12.5), hoặc done: ")
             value=clock.prompt(message)
             if value is None or value.strip().lower() in ("done","xong","q"):

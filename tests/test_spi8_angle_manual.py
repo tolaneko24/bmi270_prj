@@ -24,6 +24,14 @@ class ManualAngleTests(unittest.TestCase):
                 for node in cal["calibration"]["nodes"]:
                     self.assertEqual(cal["calibration"]["nodes"][node]["offset_g"],original["calibration"]["nodes"][node]["offset_g"])
 
+    def test_operator_sign_hint(self):
+        self.assertIn("TRÁI = góc +X",m.axis_sign_hint("x"))
+        self.assertIn("PHẢI = góc -X",m.axis_sign_hint("x"))
+        self.assertIn("N0 = góc +Y",m.axis_sign_hint("y"))
+        self.assertIn("N7 = góc -Y",m.axis_sign_hint("y"))
+        with self.assertRaises(ValueError):
+            m.axis_sign_hint("z")
+
     def test_signed_input(self):
         self.assertEqual(m.number("-12,4"),-12.4)
         self.assertEqual(m.number("+17.2"),17.2)
