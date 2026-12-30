@@ -52,3 +52,6 @@ Mốc 0 và −13: 8/8 stillness đạt. Mean −0,53445°, −14,89208°; RMSE 
 
 ## Bước kế
 Hỏi Tung có va chạm/sụt gá ở ~203s không, giữ nhẹ và kê từ từ; chống trượt gá, neo dây, kiểm N4/N5 và không tác động lúc giữ 10s. Đo lại −X vào thư mục mới angle_x_neg_03 (600s hoặc chia phiên nếu cần, giữ 130s đầu, 0° đầu/cuối, ≥3 mức âm thực đọc, không buộc góc chính xác, không Ctrl+C, chờ SAVED). Sau đó +X/±Y, lặp độc lập; nếu saturation tái diễn dù chuyển chậm, kiểm phần cứng/cơ khí trước xem range/thiết kế. Không kết luận rằng tĩnh trên skin sẽ đạt. Giữ mốc unit test host 213/213 đã chạy trước (docs-only ở lượt này).
+
+## Bổ sung sau trao đổi với Tung
+**30/12 — bổ sung USER-REPORTED (không thay marker):** Tung gửi ảnh terminal tại chiều cao kê tương ứng mốc −23° đã đo trước, nghi đọc bằng mắt sai do không có dụng cụ chuyên dụng; 8 giá trị X trong ảnh −23,83/−24,19/−24,22/−24,02/−23,90/−23,93/−23,62/−23,74°, mean −23,93125°, range 0,60°. Không có raw/timestamp/chuẩn độc lập của ảnh, không dùng IMU làm truth, không tự sửa −23° thành −24°. Tung còn báo vật nặng khi nghiêng bị rơi/trượt về hướng ngược; khả năng tạo xung ở gá nhưng chưa xác nhận trùng t203s. Ưu tiên cố định vật nặng riêng, neo dây, chặn/trợ đỡ gá để không trượt, đo thước ngay sau khi gá ổn định và đọc vuông góc; nếu dùng H/L cần phân biệt cạnh nghiêng/chiều ngang. Giữ verdict FAIL và lặp −X.
