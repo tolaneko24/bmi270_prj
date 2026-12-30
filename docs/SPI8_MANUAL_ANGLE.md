@@ -1,5 +1,7 @@
 # Đo góc tĩnh tự chọn bằng thước đo góc — pilot SPI8 (28/12/2026)
 
+**30/12 — cập nhật mục tiêu theo yêu cầu Tung; nguyên nhân nghiêng do dây/gá là USER-REPORTED, chưa kiểm chứng A/B.** Tung quan sát khi dải 8 node được cố định trên tấm phẳng cứng, dây nối kéo/đẩy module khiến từng mặt PCB không hoàn toàn đồng phẳng. Điều này có thể giải thích góc 0° lệch (N6 −3,791°) và rung N5/N7; chưa chứng minh là nguyên nhân duy nhất. Ưu tiên kiểm tra mặt PCB, cố định từng node và neo dây có độ chùng/giảm lực kéo, xác nhận lại thứ tự/hướng gá và 7 khoảng tâm node; đối chiếu lại mốc phẳng + nghiêng trước/sau với cùng góc thước. Không sửa raw, zero tùy tiện, thay offset/k/Q/R hay nới stillness để làm đẹp số. Giữ phiên cũ PARTIAL; chưa có raw sau sửa gá. Không tháo/chỉnh kết nối khi đang cấp nguồn. Khi đo tiếp, quay lại đúng gá cứng chuẩn và chụp/ghi phương án neo dây; lấy mốc 0° đầu/cuối để đối chiếu, không gán lại angle zero từ IMU. Xem [checklist](STATUS.md).
+
 **Trạng thái: đã audit một phiên vật lý 420 s ngày 30/12; transport/replay PASS, 1/2 mốc đủ QC, chưa đạt đối chứng góc nghiêng.** [Bằng chứng](evidence/B5_4_ANGLE_X_MANUAL_01_REVIEW.md). Không thay firmware, mapping, hệ số hiệu chuẩn gia tốc, MEKF hoặc complementary filter. Không nạp lại nếu đang dùng `esp32s3_spi_eight_session` với N0 CS GPIO4. Giao thức RUN8 30–600s hiện có đủ để thu cả lúc chuyển tư thế và lúc đứng yên. Đây là kiểm chứng góc độc lập tại các mốc do người đo chọn, không phải xác nhận đầy đủ S09 ở 7 góc cố định.
 
 ## Chuẩn bị Windows
