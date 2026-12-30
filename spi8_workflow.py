@@ -50,6 +50,19 @@ COUNTS_PER_G = 8192.
 COUNTS_PER_DPS = 65.536
 
 
+def bundled_calibration():
+    """Operational offset snapshot; never substitute synthetic or unverified cal."""
+    path=Path(__file__).resolve().parent/"manual_angle_config"/"accel_offset_snapshot.json"
+    snapshot=json.loads(path.read_text(encoding="utf-8"))
+    digest=snapshot["source_workflow_sha256"]
+    if (snapshot.get("schema")!="tung.spi8.manual-angle-calibration-snapshot.v1" or
+        not isinstance(digest,str) or len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest)):
+        raise ValueError("Invalid stored offset snapshot")
+    cal=calibration_from_workflow(snapshot["workflow_summary"],digest)
+    cal.update(offset_snapshot_sha256=sha(path),offset_snapshot_schema=snapshot["schema"])
+    return cal
+
+
 def run_seconds(mode, transition_seconds=DEFAULT_TRANSITION_SECONDS):
     """Lengthen only the pose transition; keep seven seconds of static hold."""
     if type(transition_seconds) is not int or not 5 <= transition_seconds <= 50:
@@ -828,6 +841,8 @@ def main():
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
             p.add_argument("--no-gui",action="store_true")
+            p.add_argument("--fast-gui",action="store_true",help="Optional lightweight interactive Tk 3D projection (demo/yaw-demo)")
+            p.add_argument("--bundled-accel-cal",action="store_true",help="Explicitly reuse the verified bundled offset snapshot for the same physical modules and layout")
             p.add_argument("--n0-cs9",action="store_true",help="N0 moved to GPIO9, alternate session firmware")
             p.add_argument("--same-physical-nodes",action="store_true",help="Confirm only N0 CS wire moved; same modules, IDs, mounting for stored calibration")
         else:
@@ -857,8 +872,14 @@ def main():
             raise ValueError("--align-time requires orientation mode and excludes --diagnostic-skew")
         if a.accel_cal and not needs_layout:
             raise ValueError("--accel-cal applies to orientation modes only")
+        if a.cmd=="run" and a.fast_gui and (a.no_gui or a.record_only or a.mode not in ("demo","yaw-demo")):
+            raise ValueError("--fast-gui requires live demo or yaw-demo")
+        if a.cmd=="run" and a.bundled_accel_cal and (a.accel_cal or not needs_layout or not layout):
+            raise ValueError("--bundled-accel-cal requires orientation mode and excludes --accel-cal")
         cal=(calibration_from_workflow(json.loads(a.accel_cal.read_text(encoding="utf-8")),sha(a.accel_cal))
              if a.accel_cal else None)
+        if a.cmd=="run" and a.bundled_accel_cal:
+            cal=bundled_calibration()
         a.cs_map=CS
         a.same_physical_nodes=False if a.cmd=="replay" else a.same_physical_nodes
         if a.cmd=="run" and a.n0_cs9:
@@ -911,7 +932,12 @@ def run_live(a, layout, skew):
     if a.record_only and a.mode not in ("demo","yaw-demo","shape","angle-x","angle-y","identity","accel-cal"):
         raise ValueError("Record-only applies to identity/attitude tasks; static already records raw.")
     use_gui = layout is not None and not a.record_only and not a.no_gui
-    if use_gui:
+    fast_gui = use_gui and getattr(a,"fast_gui",False)
+    fast_viewer = None
+    if fast_gui:
+        from spi8_fast_viewer import FastViewer
+        fast_viewer=FastViewer(sum(layout["distances_mm"])/1000, a.mode in ("demo","yaw-demo"))
+    elif use_gui:
         import matplotlib.pyplot as plt
     stop=threading.Event()
     done=threading.Event()
@@ -1001,7 +1027,7 @@ def run_live(a, layout, skew):
             done.set()
 
     # GUI construction on main thread before COM is opened.
-    if use_gui:
+    if use_gui and not fast_gui:
         fig=plt.figure(figsize=(9,7))
         ax=fig.add_subplot(111,projection="3d")
         fig.subplots_adjust(top=.80)
@@ -1020,9 +1046,21 @@ def run_live(a, layout, skew):
     worker=threading.Thread(target=receive,daemon=True)
     worker.start()
     rendered=[]
+    read_lags=[]
     last_seq=None
     try:
-        if use_gui:
+        if fast_gui:
+            while not done.is_set():
+                if fast_viewer.closed:
+                    stop.set();break
+                with mailbox_lock:state=mailbox.copy()
+                update=fast_viewer.tick(state,processor_error is not None or analyzer.error is not None)
+                if update is not None and update[0]!=last_seq:
+                    last_seq,lag=update
+                    rendered.append(time.monotonic())
+                    read_lags.append(lag)
+                time.sleep(.008)
+        elif use_gui:
             while not done.is_set():
                 if not plt.fignum_exists(fig.number):
                     stop.set();break
@@ -1055,7 +1093,8 @@ def run_live(a, layout, skew):
     finally:
         # Keep the raw recorder alive until it has closed its files.
         worker.join()
-        if use_gui:plt.close(fig)
+        if fast_gui:fast_viewer.destroy()
+        elif use_gui:plt.close(fig)
     if "raw" not in shared:
         if a.out.exists():
             write_json(a.out/"workflow.json",dict(status="FAIL",mode=a.mode,error=shared.get("error"),gates={"capture_started":False}))
@@ -1067,7 +1106,10 @@ def run_live(a, layout, skew):
         gui=dict(distinct_rendered_frames=len(rendered),
                  distinct_render_rate_hz=(len(rendered)-1)/(rendered[-1]-rendered[0]) if len(rendered)>1 else None,
                  rendered_per_demo_second=len(rendered)/max(1,analyzer.duration-MOTION),
-                 latency_measured=False))
+                 latency_measured=False,
+                 backend="tk_canvas" if fast_gui else "matplotlib" if use_gui else "none",
+                 read_clock_lag_ms_p95=float(np.percentile(read_lags,95)) if read_lags else None,
+                 read_clock_lag_ms_max=max(read_lags) if read_lags else None))
     if a.cs_map!=CS:
         extra.update(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes)
     if a.record_only:
