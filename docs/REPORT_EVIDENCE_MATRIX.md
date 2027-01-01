@@ -1,5 +1,19 @@
 # Ma trận bằng chứng để viết báo cáo
 
+## 31/12/2026 · Dòng bổ sung cho báo cáo
+
+| Đối tượng | Bằng chứng dùng được | Giới hạn |
+|---|---|---|
+| Cơ khí và N0 | Tùng xác nhận sửa dây và cải thiện gá | Chờ log mới và xác nhận mapping, không kết luận GPIO hỏng hay đã phục hồi đạt |
+| Phần mềm | 249/249 unit test và 7/7 kịch bản tích hợp mô phỏng | Kiểm host trên eff5d62 có bản vá cục bộ, không phải số đo thiết bị |
+| Demo 27/12 | 2.296 khung / 60 s, 38,267 Hz, gap lớn nhất tính hai biên 31,210 ms, một raw | Live GUI FAIL 1,133 Hz, chưa có Fast GUI live hoặc latency, chưa đạt S13 |
+| MEKF | 43.173 nhận, 4.901 từ chối trong [130, 190), N7 từ chối 27,84% | Không suy thành mất gói hoặc độ chính xác. Ba trường mới từ replay |
+| CF và MEKF | RMS chênh N7 4,668 mm ở hệ chung và 4,672 mm ở hệ N0 | Không có chuẩn để xếp hạng. Độ nhạy N0 chỉ là giả định |
+| S09, S11, S12, S14 | Có quy trình và công cụ giữ yên, so tọa độ, hồi vị, lặp lại | Chờ layout, mốc thực, ba lượt, chuẩn ngoài và bất định. Ảnh phẳng chỉ cho hình chiếu |
+| Ứng dụng | Đích phát triển là bề mặt lưng | Chưa đo trên người. Chưa xác nhận ảnh hưởng mô mềm, gá, trượt và an toàn |
+
+[Biên bản PC và replay](evidence/B5_4_DEMO_QC_20261231.md) · [Checklist](../Tung/Tung_26_Checklist_2_ngay.md) · [Lệnh đo](../Tung/Tung_24_Demo_3D_realtime_fast.md).
+
 **30/12 — Tung chốt ưu tiên phát triển demo (USER DECISION):** tạm hoãn đối chứng góc thủ công ±X/±Y và nghiệm thu S09/S12 định lượng đến khi có chuẩn ngoài phù hợp. Giữ nguyên các raw, mốc và verdict PARTIAL/FAIL; không kết luận MEKF accuracy bằng dữ liệu thước thiếu chuẩn. Không yêu cầu lặp −X ngay. Ưu tiên đường cong 3D realtime và ổn định: GUI live cũ 68/60s (1,13Hz), replay 2.296/2.296 frame @38,27Hz (không phải live); bổ sung Tk canvas `--fast-gui` trên cùng pipeline/RUN8/MEKF/CF, giữ gate freshness và render ≥20/s, không nới QC. `--bundled-accel-cal` dùng đúng snapshot offset-only đã xác minh nếu cùng bộ module/ID/hướng gá; layout thật vẫn phải khai đúng. HOST: 219/219 tests PASS, 0 skip (6 test mới); 2.296 frame thật của replay cũ qua projection/freshness, không test GUI màn hình thật/ESP32 mới, chưa đo Hz hoặc latency end-to-end. Mục tiêu tiếp giữ N0 cố định, thẳng→C/S/3D nhẹ trên dải mềm gá chắc (nếu còn tấm cứng chỉ demo tấm thẳng, không ép cong); xem [hướng dẫn](../Tung/Tung_24_Demo_3D_realtime_fast.md).
 
 **30/12 — bổ sung USER-REPORTED (không thay marker):** Tung gửi ảnh terminal tại chiều cao kê tương ứng mốc −23° đã đo trước, nghi đọc bằng mắt sai do không có dụng cụ chuyên dụng; 8 giá trị X trong ảnh −23,83/−24,19/−24,22/−24,02/−23,90/−23,93/−23,62/−23,74°, mean −23,93125°, range 0,60°. Không có raw/timestamp/chuẩn độc lập của ảnh, không dùng IMU làm truth, không tự sửa −23° thành −24°. Tung còn báo vật nặng khi nghiêng bị rơi/trượt về hướng ngược; khả năng tạo xung ở gá nhưng chưa xác nhận trùng t203s. Ưu tiên cố định vật nặng riêng, neo dây, chặn/trợ đỡ gá để không trượt, đo thước ngay sau khi gá ổn định và đọc vuông góc; nếu dùng H/L cần phân biệt cạnh nghiêng/chiều ngang. Giữ verdict FAIL và lặp −X. [Bằng chứng](evidence/B5_4_ANGLE_X_NEG_02_REVIEW.md).

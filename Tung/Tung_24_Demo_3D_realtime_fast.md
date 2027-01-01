@@ -1,16 +1,146 @@
-# Demo 3D realtime ưu tiên sau 30/12 — Fast GUI
+# Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
+
+**Việc đầu tiên ngày 31/12/2026** — Giữ nguyên dây N0, CS và firmware đang làm việc. Xác nhận cổng, CS, thứ tự N0→N7 rồi chạy harness 30 s. Tùng đã sửa dây và cải thiện gá. Các bước thử đổi GPIO ngày 30/12 là lịch sử. Chưa có log nghiệm thu cấu hình sau sửa.
+
+## 1. Chuẩn bị một lần trong PowerShell ở gốc repo
+
+Đóng Serial Monitor, kiểm tra cổng trong Device Manager. COM5 là cổng từng dùng. Nếu máy báo cổng khác, nhập đúng cổng đó. Chỉ khai GPIO hiện đang nối và đúng firmware đã nạp. Nếu chưa biết, xem lại dây khi tắt nguồn và bản nạp, đừng đoán. Các cờ chỉ chọn sơ đồ host để kiểm START. Không đổi chân theo ví dụ.
+
+```powershell
+py -m pip install -r requirements_attitude.txt
+py -c "import numpy, serial, tkinter, matplotlib"
+git rev-parse HEAD
+git status --short
+$port = Read-Host "Nhap cong COM thuc te, vi du COM5"
+if ($port -notmatch '^COM[0-9]+$') { throw 'Can xac nhan cong COM' }
+$pin = Read-Host "GPIO CS N0 dang noi va khop firmware"
+switch ($pin) {
+    '4' { $cs = @() }
+    '3' { $cs = @('--n0-cs3') }
+    '9' { $cs = @('--n0-cs9') }
+    default { throw 'Dung lai de xac nhan mapping hien tai' }
+}
+$cal = @()
+$batch = Get-Date -Format yyyyMMdd_HHmmss
+$layout = "data/layout_$batch.json"
+$harness = "data/harness_$batch"
+$flexRuns = @()
+py spi8_workflow.py run --mode harness --port $port @cs --out $harness
+if ($LASTEXITCODE -ne 0) { throw 'Giu log harness va kiem tra truoc khi do dai' }
+```
+
+Kiểm đủ N0…N7, END do hết thời gian, CRC/sequence, số mẫu, không bão hòa, 95–105 lượt/s/node, p95 gap ≤15 ms, max ≤25 ms, bộ đếm sensor không lặp. Nếu FAIL, giữ cả thư mục, xem `py spi8_workflow.py diagnose --source $harness`. Chưa cần đổi GPIO. Nếu đo nguồn, ghi VCC–GND ở node xa khi chạy, mục tiêu 3,20–3,40 V. Kiểm reset 10 phút cần phiên riêng `--mode endurance`.
+
+Đặt trên mặt phẳng cứng, +Z lên. Đo bảy khoảng dọc dải giữa tâm các chip, mm, thước chia ≤1 mm. Ghi trục có dấu của từng module dọc N0→N7, chụp gá, N0 và neo dây. Khai số thực, chỉ xác nhận YES khi đúng.
+
+```powershell
+py spi8_workflow.py layout --out $layout
+if ($LASTEXITCODE -ne 0) { throw 'Can kiem tra layout' }
+```
+
+Bản cũ khai 7 × 64 mm, +Y. Không tự dùng lại. Mặc định trên chưa nạp offset cũ. Nếu đã xác nhận đúng tám module, ID, hướng gá, cấu hình và snapshot hiệu chuẩn tương ứng, có thể đặt `$cal = @('--bundled-accel-cal','--same-physical-nodes')` trước lượt đầu. Nếu cần hiệu chuẩn khác, dùng hồ sơ hợp lệ đúng bộ đó. Giữ cùng lựa chọn trong nhóm. Luôn FIT/VERIFY gyro mới từng lượt. Ghi cả khi không dùng offset.
+
+## 2. Ngày 1 — ba lần khởi động độc lập
+
+Tắt rồi bật lại thiết bị giữa các lượt, chờ cổng xuất hiện, kiểm lại COM. Dùng cùng gá, dây, máy, phần mềm, bố trí và thao tác. Chạy từng khối dưới đây một lần cho mỗi lượt. Tạo tên mới khi chạy lại. Cửa sổ Tk hiển thị hệ N0, MEKF xanh lá và CF xanh lam nét đứt. Kéo chuột để xoay góc nhìn. Không đóng GUI trước SAVED.
+
+```powershell
+$run = "data/demo_$(Get-Date -Format yyyyMMdd_HHmmss)"
+$flexRuns += $run
+py spi8_workflow.py run --mode demo --port $port @cs @cal --layout $layout --align-time --fast-gui --out $run
+```
+
+| Giây từ START | Dải mềm trên bàn |
+|---|---|
+| 0–5 | Nằm ngang, thẳng, +Z lên, N0→N7 cùng hướng đã khai |
+| 5–65, 65–125, 125–130 | FIT, VERIFY, chờ báo chuyển. Giữ yên cả ba đoạn |
+| 130–140 | Giữ thẳng trên gá. Xác nhận thực tế trong [132, 138) |
+| 140–180 | Neo N0, uốn chậm C, S, rồi 3D nhẹ. Đánh dấu giây bắt đầu và kết thúc mỗi lần chuyển và giữ yên. Cố định vật nặng tránh trượt |
+| 180–190 | Trở lại đúng gá trước 183 s, giữ đến SAVED. Xác nhận [183, 189) |
+
+Nếu dải chỉ có thể gá cứng, chuyển sang bài 4, không ép cong PCB. Nếu khởi tạo hoặc raw lỗi, giữ nguyên FAIL và xem `py spi8_workflow.py diagnose --source $run`. Với raw đầy đủ, kể cả khi GUI FAIL, chạy tiếp hai lệnh.
+
+```powershell
+py spi8_workflow.py replay --mode demo --align-time --layout $layout --source $run --out "${run}_replay"
+py kiem_tra_demo_bmi270.py $run "${run}_replay" --n0-deg 1 --out "${run}_qc.json"
+```
+
+Replay tự đọc mapping và hiệu chuẩn gốc. Không truyền thêm offset. Nếu di chuyển thư mục, dùng `py kiem_tra_demo_bmi270.py "${run}_replay" --raw $run`. HTML tùy chọn qua `py spi8_workflow.py view --source "${run}_replay" --out "${run}_replay/demo.html"`. Không ghi đè đầu ra. Cùng SHA-256 serial.bin chỉ tính một lần. Trạng thái replay không thay thế kết luận của lần thu.
+
+## 3. Hồi vị, độ lặp lại và pha thật
+
+Chỉ dùng `--return-flat` khi đúng cùng tư thế thẳng và gá trong **cả hai** cửa sổ nêu trên. Chỉ dùng `--same-setup` khi cùng cấu hình và quy trình. Đối chiếu danh sách trước khi chạy. Nếu khởi động lại PowerShell, khai lại `$flexRuns` bằng các đường dẫn đã lưu. Không gộp bài gá cứng vào nhóm dải mềm.
+
+```powershell
+$flexRuns
+py kiem_tra_demo_bmi270.py @flexRuns --return-flat --same-setup --out "data/lap_$batch.json"
+```
+
+Số liệu hồi vị cần workflow PASS, raw khớp, đủ 8 node, FIT/VERIFY và hai cửa sổ đủ tĩnh, đủ khung. Có thể phân tích riêng thư mục replay hợp lệ nếu live hỏng GUI, luôn ghi cả FAIL gốc. Mỗi cửa sổ giữ nên dài ít nhất 6 s. Giữ điều kiện tĩnh của `spi8_angle_manual.stillness`, tối thiểu 570 mẫu, span ≥5,8 s và gap ≤25 ms. Kiểm thêm ≥95 lượt/s và span ≥ độ dài cửa sổ trừ 0,2 s. Thiếu điều kiện thì xem `return_note`, không thay null bằng 0.
+
+Hồi vị tính dịch chuyển giữa hai vị trí trung bình của mỗi node, RMS N1–N7, dao động RMS N7 từng cửa sổ, đơn vị mm. Hai raw riêng đủ để mô tả trung bình và độ lệch chuẩn mẫu của dịch chuyển N7 và RMS từng node quanh trung bình các lượt. S14 vẫn cần ít nhất ba lần khởi động độc lập. Công cụ không suy ra việc tắt nguồn từ hash.
+
+Mốc dưới đây chỉ minh họa cú pháp. Thay bằng giây thực từ START, giữ riêng từng phiên. Nếu không ghi được mốc, bỏ tùy chọn. Không suy ra cả 60 s đều đang uốn.
+
+```powershell
+py kiem_tra_demo_bmi270.py $run --motion 140 148 --hold C 150 158 --motion 158 165 --hold S 166 174 --out "${run}_pha.json"
+```
+
+## 4. Ngày 2 — gá thẳng cứng, ngang → gần đứng → ngang
+
+Giữ cả tám node cùng một tấm. Nếu hình gá hoặc khoảng tâm thay đổi, lập layout đúng cho bài riêng. Cờ `--rigid-cues` chỉ đổi lời nhắc sau giây 130. Khởi tạo phẳng +Z, không khởi tạo lại quaternion. 130–140 s nằm ngang, 140–150 s dựng chậm, 150–165 s giữ gần đứng, 165–180 s hạ, 180–190 s giữ ngang. Ghi mốc thật. Chỉ dùng các số dưới nếu đã thực hiện đúng từng cửa sổ. Nếu hai đầu không trở về đúng cùng gá, bỏ `--return-flat`.
+
+```powershell
+$rig = "data/rigid_$(Get-Date -Format yyyyMMdd_HHmmss)"
+py spi8_workflow.py run --mode demo --rigid-cues --port $port @cs @cal --layout $layout --align-time --fast-gui --out $rig
+py kiem_tra_demo_bmi270.py $rig --rigid 132 138 153 162 183 189 --motion 140 150 --motion 165 180 --return-flat --n0-deg 1 --out "${rig}_qc.json"
+```
+
+Xem `rigid.changes`, `static_holds` và góc nâng dây cung ở hệ chung. Chiều dài N0–N7 và khoảng cách vuông góc lớn nhất từ N1–N6 tới đường thẳng N0–N7 lý tưởng không đổi khi chỉ quay cứng. Khung dây cung suy biến được đếm, loại đồng thời ở cả bốn đường và chặn nhận xét đạt cho cửa sổ đó. Ba cửa sổ tĩnh chưa chứng minh đã đứng đúng góc. Hệ N0 có thể trông gần như bất động khi cả gá quay.
+
+`--n0-deg 1` chỉ thử sai lệch giả định +1° quanh từng trục Y, Z cục bộ. Xem dịch chuyển N7 do đổi hệ quy chiếu, do đổi tiếp tuyến đầu và do cả hai. Giữ tiếp tuyến N1…N7, kiểm điều kiện góc kề, không sửa dữ liệu hay bù vào số đo. Nếu cần thực nghiệm, đo riêng N0 với gá hoặc mốc ngoài và ảnh độc lập.
+
+## 5. Chuẩn tọa độ độc lập
+
+Với thẳng, C rồi S, cố định tư thế ít nhất 6 s mỗi lần. Đánh dấu tâm N0…N7, gốc N0, trục và chiều dương trước khi so. Ảnh chụp vuông góc với thước cùng mặt phẳng chỉ đo được hai trục. Ghi bất định chuẩn, nguồn ảnh, mã gá và mốc giữ thực. Không căn khớp bằng đầu ra bộ lọc. Nếu dùng `--hold C 150 158` thì phải đúng mốc của phiên đang chấm.
+
+```powershell
+$ref = "${run}_ref_C.json"
+py kiem_tra_demo_bmi270.py $run --hold C 150 158 --make-reference $ref --out "${run}_truoc_chuan.json"
+```
+
+Điền tệp mẫu bằng phép đo độc lập. Giữ nguyên `serial_sha256`, `hold`, `hold_s`. Ghi `description`, `uncertainty_mm`, `unit` bằng `mm`, `frame` bằng `world` hoặc `N0` đúng theo chuẩn. Với `source_type=planar_photo` dùng `axes=XY`, `XZ` hoặc `YZ`. Với `external_coordinates` có thể dùng `XYZ` nếu đo được cả ba trục. `points_mm` là tám hàng theo N0…N7, mỗi hàng đúng số trục và đúng thứ tự, hàng N0 toàn 0. Chỉ đặt `independent_reference_confirmed` thành `true` khi nguồn thật độc lập.
+
+```powershell
+py kiem_tra_demo_bmi270.py $run --hold C 150 158 --reference $ref --out "${run}_doi_chieu_C.json"
+```
+
+Báo sai lệch có dấu của tọa độ trung bình trừ chuẩn, chuẩn Euclid theo node, RMSE qua 8 node, max, N7 và RMSE theo thời gian. Lặp ≥3 lần đặt lại mỗi hình. S12 quy định RMSE ≤25 mm, bất định chuẩn ≤5 mm. Một ảnh phẳng không chứng minh độ đúng 3D. Khi chưa có chuẩn, để trống. Không dùng dữ liệu cơ thể người trong đợt kiểm này.
+
+## 6. Đọc kết quả và gửi lại
+
+- `workflow.json` gốc lưu verdict. Kiểm `analysis.valid_per_requested_demo_second` ≥20 Hz, tối thiểu hai frame, khớp số đếm, `first_valid_frame_gap_s`, `last_valid_frame_gap_s`, `max_valid_frame_gap_s` gồm hai biên ≤0,150 s. Thời gian ở mốc MCU, SLERP dùng target trễ 15 ms đúng một lần. Bracket ≤25 ms, tuổi nguồn ≤50 ms. Ghi riêng spread đọc thô 5 ms. Không xác nhận đồng bộ ADC.
+- `gui.rendered_per_demo_second` ≥20 trên 60 s, tức ≥1.200 frame khác nhau. Xem `gui.distinct_render_interval_ms_p95` và `distinct_render_interval_ms_max` theo đồng hồ host, trống nếu dưới hai lần vẽ. Tk báo thêm `read_clock_lag_ms_p95` và `read_clock_lag_ms_max` theo mốc đọc MCU. Đây là các chỉ số riêng. `latency_measured=false`. Mục tiêu p95 đọc đến hiển thị ≤150 ms vẫn cần ghép đồng hồ MCU–host và ghi sự kiện vẽ thích hợp.
+- JSON QC có `raw_audit`, `curve_coverage`, `gravity.by_phase`, `gravity.phase_totals`. Xem số đủ điều kiện, chấp nhận, từ chối theo nguyên nhân và tỷ lệ từng node. Loại khởi tạo. NIS, innovation_deg, acc_norm_g có số giá trị, median và p95. Thiếu cột CSV cũ trả null. NIS có thể trống khi bị loại sớm. Không dùng riêng phân bố đã chọn lọc để kết luận tối ưu.
+- `MEKF_CF_difference` đo chênh lệch trên cùng frame trong hệ chung và hệ N0. `return_by_frame` và `reference_comparison` trả null khi chưa đủ căn cứ. Chênh giữa bộ lọc không xác định bộ nào đúng hơn. Mã thoát 0 của công cụ QC chỉ báo đọc được hồ sơ. Xem cả `status`, `failed_gates`, `raw_audit.checked` và `eligible_for_window_checks`.
+- Gửi thư mục harness và từng lượt kể cả FAIL. Giữ nguyên **serial.bin, samples.csv, report.json, workflow.json, orientation.csv, curve.jsonl** nếu có, kèm layout, JSON QC, đầu ra replay trong thư mục riêng, mã bản vá, cổng và CS, lựa chọn offset, ảnh gá, mốc thao tác và xác nhận cùng gá hoặc lý do thiếu. Gửi thêm chuẩn, ảnh thước, video GUI hoặc ghi chú khựng, điện áp và reset nếu có. Không đổi tên các tệp bên trong.
+- Xem [checklist](Tung_26_Checklist_2_ngay.md), [kết quả kiểm PC](../docs/evidence/B5_4_DEMO_QC_20261231.md) và [bàn giao báo cáo](../docs/REPORT_HANDOFF.md).
+
+## Phụ lục lịch sử ngày 30/12
+
+Các lệnh thử CS và layout dưới đây thuộc cấu hình cũ. Dùng các mục 1–6 ở trên cho lần đo mới.
 
 **30/12 — trước khi demo: [Thử riêng CS N0 GPIO3](Tung_25_Thu_CS_N0_GPIO3.md).** N0 đang FAIL tại CS4; lần này dùng env `esp32s3_spi_eight_session_cs3` và cờ `--n0-cs3`. Chưa có dữ liệu thật, giữ CS4 làm dự phòng. Nếu kiểm 3 lần khởi động và đủ tám node ổn, chạy demo theo lệnh CS3 trong hướng dẫn.
 
 Tung chốt tạm hoãn kiểm chứng góc X/Y bằng thước thủ công vì bất định tham chiếu, trượt vật nặng và cơ khí gá. Không hủy các yêu cầu nghiệm thu định lượng; giữ dữ liệu FAIL/PARTIAL, không fit theo góc thước hoặc suy thuật toán đã chính xác. Ưu tiên demo 3D, ổn định và tốc độ hiển thị, lặp về tư thế trung tính, mô mềm nhân tạo; Adaptive MEKF/Allan nghiên cứu theo bằng chứng. An toàn và phê duyệt trước mọi thử nghiệm người.
 
-## Lý do thay GUI
+### Lý do thay GUI
 
 Demo thật ngày 27/12: raw 152.236 lượt/190s; replay processing PASS 2.296/2.296 frame hợp lệ ~38,27Hz; GUI Matplotlib live 68 frame/60s (~1,13Hz), live FAIL. Không coi replay rate là live rendering. `--fast-gui` mới chỉ thay trình chiếu bằng Tk canvas 3D orthographic orbit, không thay thu raw, firmware, SPI/CS, geometry/integrator, bias, offset, MEKF, CF, SLERP hoặc acceptance. Tùy chọn Matplotlib cũ còn dùng được. Không làm phẳng cơ học hoặc fit vị trí để hình đẹp.
 
 Tk dùng canvas nhẹ, MEKF xanh, CF xanh lam nét đứt, N0…N7, hệ N0-local, kéo chuột xoay 3D và đặt lại camera. Từ chối frame không hợp lệ, thiếu 8 điểm, không hữu hạn, lag read-clock >150ms hoặc host mailbox age >0,5s, xóa đường cong cũ. Đếm distinct frame cập nhật canvas (update_idletasks), không đếm tick/camera redraw. Báo `gui.backend`, `gui.distinct_rendered_frames`, `gui.rendered_per_demo_second`, p95/max lag read-clock MCU; vẫn gate ≥20/s. Không đo physical screen present hoặc sensing-to-display latency, `latency_measured=false`. Lag read-clock chỉ t_eval đến timestamp đọc mới nhất nhận được, không sync ADC.
 
-## Bài chạy tiếp (Windows, không nạp firmware)
+### Lệnh cũ trước khi sửa dây
 
 ```powershell
 git pull
@@ -31,6 +161,6 @@ py spi8_workflow.py view --source data/spi8_fast_demo_01_replay --out data/spi8_
 ```
 Replay lấy cal từ workflow nguồn; không dùng --bundled-accel-cal ở replay. Giữ thư mục riêng, không ghi đè.
 
-## Host validation
+### Kết quả kiểm host cũ
 
 6 bài mới: projection, orbit, dimension/nonfinite, stale/failed/malformed frame, mới/duplicate/camera redraw/clear stale bằng mock, snapshot provenance. Full unit tests 219 PASS / 0 skip (43,568s tại host). 2.296 frame hợp lệ từ demo thật 27/12 (replay đã audit) qua drawable+project cả MEKF và CF, finite/in viewport; chưa test actual Tk paint hoặc timing trên Windows/ESP32. CLI exact flags preflight với run_live mock đúng layout/offset/CS/skew, Tk headless trả lỗi rõ ràng chưa mở màn hình; môi trường host không có pyserial/desktop nên không kiểm capture live hoặc đo tốc độ thực. Không tuyên bố GUI đã đạt 20Hz. 

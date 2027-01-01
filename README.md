@@ -1,5 +1,7 @@
 # Tung — ESP32-S3 / BMI270
 
+**31/12/2026 — cấu hình sau sửa dây N0.** Giữ firmware và CS hiện dùng. Bắt đầu bằng [harness 30 s và demo Fast GUI](Tung/Tung_24_Demo_3D_realtime_fast.md) và [checklist hai ngày](Tung/Tung_26_Checklist_2_ngay.md). Các bước thử GPIO trước đây thuộc lịch sử. Chưa có log mới xác nhận phục hồi.
+
 **Kiểm từng hộp fomex khi đang lắp:** [Tung_18 — lệnh kiểm gá 30s](Tung/Tung_18_Kiem_ga_tung_node.md).
 Nạp session mới một lần, chọn đúng CS theo node, không cần nối đủ tám.
 Chương trình phân biệt lỗi đọc, độ ổn định khi kéo dây và nghiêng biểu kiến.

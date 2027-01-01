@@ -97,7 +97,7 @@ def transport_gates(report):
         no_zero_sensor_counter_delta=all(n["zero_sensor_counter_deltas"] == 0 for n in nodes.values()))
 
 
-def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS):
+def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS, *, rigid=False):
     if mode == "accel-cal":
         return accel_cue(t)
     if mode == "identity":
@@ -122,6 +122,16 @@ def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS):
         return "BIAS VERIFY 60 s — tiếp tục giữ yên."
     if t < MOTION:
         return "ĐANG KIỂM BIAS — giữ yên thêm 5 s."
+    if mode == "demo" and rigid:
+        if t < 140:
+            return "GÁ CỨNG: giữ ngang và yên."
+        if t < 150:
+            return "GÁ CỨNG: dựng chậm cả gá, không uốn hay kéo dây."
+        if t < 165:
+            return "GÁ CỨNG: giữ yên gần đứng."
+        if t < 180:
+            return "GÁ CỨNG: hạ chậm về gá ngang ban đầu."
+        return "GÁ CỨNG: giữ ngang và yên đến SAVED."
     if mode == "demo":
         if t < 140:
             return "DEMO: giữ thẳng và yên 10 s."
@@ -272,6 +282,36 @@ def angle_deg(q):
     return to_euler(np.asarray([q]))[0].tolist()
 
 
+def coverage_gaps(times, start_s, stop_s):
+    """Return first, last and worst gaps in seconds for the entire MCU window."""
+    if not (math.isfinite(start_s) and math.isfinite(stop_s) and start_s < stop_s):
+        raise ValueError("Invalid coverage window")
+    if len(times) == 0:
+        return None, None, None
+    # t_s originates in integer MCU microseconds, with an optional SLERP delay.
+    # Compare at that resolution so exactly 150 ms is not rejected by roundoff.
+    stamps = np.asarray(times, dtype=float)
+    if (stamps.ndim != 1 or not np.isfinite(stamps).all() or stamps[0] < start_s or stamps[-1] >= stop_s
+            or np.any(np.diff(stamps) <= 0)):
+        raise ValueError("Invalid frame times for coverage")
+    ticks = np.rint(stamps * 1e6).astype(np.int64)
+    if np.any(np.diff(ticks) <= 0):
+        raise ValueError("Frame timestamps must advance at MCU microsecond resolution")
+    gaps = np.diff(ticks, prepend=round(start_s * 1e6), append=round(stop_s * 1e6))
+    return int(gaps[0])/1e6, int(gaps[-1])/1e6, int(gaps.max())/1e6
+
+
+def render_intervals(rendered):
+    """Host time between distinct GUI updates. No clock sync or latency claim."""
+    times = np.asarray(rendered, dtype=float)
+    if times.ndim != 1 or not np.isfinite(times).all() or np.any(np.diff(times) < 0):
+        raise ValueError("Invalid monotonic GUI timestamps")
+    dt_ms = np.diff(times) * 1000
+    return dict(
+        distinct_render_interval_ms_p95=float(np.percentile(dt_ms, 95)) if dt_ms.size else None,
+        distinct_render_interval_ms_max=float(dt_ms.max()) if dt_ms.size else None)
+
+
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
     def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False,
@@ -327,7 +367,7 @@ class Analyzer:
             self.writer = csv.writer(self.derived)
             self.writer.writerow(["node", "read_seq", "mcu_read_begin_us", "t_s",
                 *[f"{b}_{v}" for b in ("ekf", "baseline", "gyro") for v in ("qw","qx","qy","qz","roll","pitch","yaw")],
-                "gravity_update", "gravity_reason"])
+                "gravity_update", "gravity_reason", "nis", "innovation_deg", "acc_norm_g"])
 
     def close(self):
         for f in (self.derived, self.curves):
@@ -383,7 +423,8 @@ class Analyzer:
         ekf, baseline, gyro, state = self.filters[node].update(t, axes)
         ea, ba, ga = map(angle_deg,(ekf,baseline,gyro))
         self.writer.writerow([node,seq,us,t,*ekf,*ea,*baseline,*ba,*gyro,*ga,
-                              int(state["accel_update_accepted"]),state["accel_update_reason"]])
+                              int(state["accel_update_accepted"]),state["accel_update_reason"],
+                              state["nis"], state["innovation_deg"], state["acc_norm_g"]])
         self.latest[node] = (us,ekf,baseline,ea,ba)
         if self.aligner:
             self.aligner.add(node,us,ekf,baseline)
@@ -488,19 +529,21 @@ class Analyzer:
             return dict(gates={})
         drift = {f"N{i}":abs((self.heading_ends[i]-self.heading_starts[i]+180)%360-180)
                  for i in self.heading_ends if i in self.heading_starts}
-        span = self.frame_times[-1]-self.frame_times[0] if self.valid>1 else 0
-        rate = (self.valid-1)/span if span else 0
+        n_times = len(self.frame_times)
+        span = self.frame_times[-1]-self.frame_times[0] if n_times > 1 else 0
+        rate = (n_times-1)/span if span else 0
         # Include rejected intervals and the beginning/end of demo; rate alone
         # cannot hide outages. p95 latency is NOT measured here.
         duration = self.duration-MOTION
         coverage_rate = self.valid/duration
-        worst_gap = float(max(np.diff(self.frame_times),default=0)) if self.valid>1 else None
+        head_gap, tail_gap, worst_gap = coverage_gaps(self.frame_times, MOTION, self.duration)
         gates = dict(
             filter_completed=self.error is None and self.verify_report is not None,
             bias_fit_8=bool(self.fit_report and all(r["stillness_gate"] for r in self.fit_report)),
             bias_verify_8=bool(self.verify_report and all(r["stillness_gate"] and r["residual_gate"] for r in self.verify_report)),
             heading_drift_60s=len(drift)==8 and all(v<=3 for v in drift.values()),
-            output_20hz=coverage_rate>=20 and worst_gap is not None and worst_gap<=.15)
+            output_20hz=(self.valid == len(self.frame_times) and self.valid >= 2
+                         and coverage_rate >= 20 and worst_gap is not None and worst_gap <= .15))
         raw_group_gate=self.valid>0 and all(v<=5000 for v in self.frame_spans) and all(v<=50000 for v in self.frame_ages)
         if self.aligner:
             gates["aligned_brackets_valid"]=(self.valid>0 and len(self.frame_brackets)==self.valid and
@@ -524,7 +567,9 @@ class Analyzer:
                        if self.mode == "yaw-demo" else {}),
                     heading_endpoint_drift_deg=drift,valid_frames=self.valid,frames=self.frames,
                     valid_rate_hz=rate,valid_per_requested_demo_second=coverage_rate,
-                    max_valid_frame_gap_s=worst_gap,rejected=reasons_json(self.reasons),poses=poses,
+                    first_valid_frame_gap_s=head_gap,last_valid_frame_gap_s=tail_gap,
+                    max_valid_frame_gap_s=worst_gap,frame_gap_includes_edges=True,
+                    rejected=reasons_json(self.reasons),poses=poses,
                     max_valid_read_span_us=max(self.frame_spans,default=None),
                     time_alignment=(dict(method="read_time_slerp",delay_us=DELAY_US,
                         max_allowed_bracket_us=MAX_BRACKET_US,
@@ -714,6 +759,11 @@ def finalize(mode,out,raw,analyzer,extra):
         raw_status=raw["status"],raw_error=raw.get("error"),run_end=raw.get("run_end"),
         note="Local gates only; no independent angle/shape truth or completed system acceptance.",
         requested_seconds=analyzer.duration)
+    if mode == "demo":
+        # Files are closed before finalize. Hash them outside the acquisition loop.
+        result["derived_sha256"] = {name: sha(Path(out)/name)
+                                    for name in ("orientation.csv", "curve.jsonl")
+                                    if (Path(out)/name).is_file()}
     if mode in POSE_MODES:
         result["pose_transition_seconds"]=analyzer.transition_seconds
     write_json(Path(out)/"workflow.json",result)
@@ -841,6 +891,7 @@ def main():
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
             p.add_argument("--no-gui",action="store_true")
+            p.add_argument("--rigid-cues", action="store_true", help="Demo only: show rigid-fixture cues on the same 190 s timeline")
             p.add_argument("--fast-gui",action="store_true",help="Optional lightweight interactive Tk 3D projection (demo/yaw-demo)")
             p.add_argument("--bundled-accel-cal",action="store_true",help="Explicitly reuse the verified bundled offset snapshot for the same physical modules and layout")
             add_cs_option(p)
@@ -872,6 +923,8 @@ def main():
             raise ValueError("--align-time requires orientation mode and excludes --diagnostic-skew")
         if a.accel_cal and not needs_layout:
             raise ValueError("--accel-cal applies to orientation modes only")
+        if a.cmd=="run" and a.rigid_cues and a.mode!="demo":
+            raise ValueError("--rigid-cues requires --mode demo")
         if a.cmd=="run" and a.fast_gui and (a.no_gui or a.record_only or a.mode not in ("demo","yaw-demo")):
             raise ValueError("--fast-gui requires live demo or yaw-demo")
         if a.cmd=="run" and a.bundled_accel_cal and (a.accel_cal or not needs_layout or not layout):
@@ -920,6 +973,7 @@ def main():
             result=finalize(a.mode,a.out,raw,analyzer,dict(source=str(a.source),
                 expected_rows=sum(raw["run_end"]["counts"]),source_sha256={f:sha(a.source/f) for f in ("serial.bin","samples.csv","report.json")},
                 layout=layout, live=False, applied_accel_calibration=cal,
+                **{k: meta[k] for k in ("sample_origin", "cue_profile") if k in meta},
                 **(dict(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes) if a.cs_map!=CS else {})))
             return int(result["status"]!="PASS")
         return run_live(a,layout,skew)
@@ -983,7 +1037,7 @@ def run_live(a, layout, skew):
     def batch(rows):
         nonlocal last_cue,last_progress,processor_error
         t=(rows[-1][3]-receiver_start)/1e6
-        cue=cues(a.mode,t,a.transition_seconds)
+        cue=cues(a.mode,t,a.transition_seconds,rigid=getattr(a,"rigid_cues",False))
         if a.record_only and layout is not None and VERIFY[1]<=t<MOTION:
             cue="Đã ghi FIT + VERIFY; sẽ chấm bias khi REPLAY. Tiếp tục giữ yên."
         if processing and layout is not None and t>=MOTION and analyzer.verify_report is None:
@@ -1107,9 +1161,12 @@ def run_live(a, layout, skew):
                  distinct_render_rate_hz=(len(rendered)-1)/(rendered[-1]-rendered[0]) if len(rendered)>1 else None,
                  rendered_per_demo_second=len(rendered)/max(1,analyzer.duration-MOTION),
                  latency_measured=False,
+                 **render_intervals(rendered),
                  backend="tk_canvas" if fast_gui else "matplotlib" if use_gui else "none",
                  read_clock_lag_ms_p95=float(np.percentile(read_lags,95)) if read_lags else None,
                  read_clock_lag_ms_max=max(read_lags) if read_lags else None))
+    if a.mode == "demo":
+        extra["cue_profile"] = "rigid" if getattr(a, "rigid_cues", False) else "flexible"
     if a.cs_map!=CS:
         extra.update(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes)
     if a.record_only:

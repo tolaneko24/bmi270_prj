@@ -1,5 +1,42 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 31/12/2026 · Kiểm bản vá host trên nền eff5d62
+
+Thư mục làm việc cục bộ trên main, HEAD `eff5d62b6bce90302f60c3df5f266131b32c0d8f`. Đã đọc và kiểm `git apply --check` trước khi ghép bản vá, giữ nguyên firmware, cấu hình và thuật toán. Python 3.12.16, NumPy 2.3.5, Linux. Không có pyserial trên host này. Không có ca offline nào phải bỏ qua. Đã kiểm cách phân tích tham số lệnh bằng mock `run_live`, chưa chạy PowerShell, COM hay GUI thật.
+
+| Bộ kiểm thực thi | PASS | FAIL | ERROR | SKIP |
+|---|---:|---:|---:|---:|
+| Unit test toàn repo | 249 | 0 | 0 | 0 |
+| Trong đó test_spi8_demo_qc | 12 | 0 | 0 | 0 |
+| Trong đó test_kiem_tra_demo_bmi270 | 17 | 0 | 0 | 0 |
+| Tích hợp mô phỏng độc lập | 7 | 0 | 0 | 0 |
+
+Hai dòng “trong đó” đã tính vào 249. `check_curve8_preview.cjs` chạy qua unittest với Node. Tích hợp gồm demo, yaw-demo và gá cứng mỗi bài có/không SLERP, cộng kiểm hiệu chuẩn sáu mặt. Thử sửa hỏng CSV trên bản sao tổng hợp bị từ chối như dự kiến. Lệnh tương đương từ gốc repo, dùng thư mục trống mới cho mỗi lần.
+
+```powershell
+git rev-parse HEAD
+git status --short
+py -m unittest discover -s tests -p "test_spi8_demo_qc.py" -v
+py -m unittest discover -s tests -p "test_kiem_tra_demo_bmi270.py" -v
+py -m unittest discover -s tests -v
+$test = "data/host_$(Get-Date -Format yyyyMMdd_HHmmss)"
+New-Item -ItemType Directory -Path $test -ErrorAction Stop
+py tools/check_spi8_workflow.py --out "$test/demo"
+py tools/check_spi8_workflow.py --align-time --out "$test/aligned"
+py tools/check_spi8_workflow.py --mode yaw-demo --out "$test/yaw"
+py tools/check_spi8_workflow.py --mode yaw-demo --align-time --out "$test/yaw_aligned"
+py tools/check_spi8_workflow.py --rigid --out "$test/rigid"
+py tools/check_spi8_workflow.py --rigid --align-time --out "$test/rigid_aligned"
+py tools/check_spi8_accel_cal.py --out "$test/accel"
+git diff --check
+git diff --stat
+git status --short
+```
+
+Kiểm riêng bản ghi thật 27/12 bằng `spi8_workflow.py replay --mode demo --align-time`, rồi `kiem_tra_demo_bmi270.py` trên replay và live cùng SHA với `--n0-deg 1`. Kiểm hash trước/sau, khớp 27 cột cũ và 2.296 dòng curve với replay cũ. Live FAIL GUI giữ nguyên. Đây là một nguồn lịch sử duy nhất, không cộng vào số lần thu hay ca mô phỏng. Chưa kiểm cấu hình sau sửa dây.
+
+[Biên bản PC và replay](evidence/B5_4_DEMO_QC_20261231.md) · [Checklist](../Tung/Tung_26_Checklist_2_ngay.md) · [Lệnh đo](../Tung/Tung_24_Demo_3D_realtime_fast.md).
+
 **30/12 — thử CS N0 GPIO3 (USER DECISION / CODE-HOST):** Theo yêu cầu Tung, thử riêng N0 CS GPIO3 thay GPIO4 đang `init_failed`; không thay module, ID, dây khác, cấu hình IMU, MEKF/CF, gate hay raw lịch sử. Mapping thử 3/8/6/7/15/16/17/18; MISO10/MOSI11/SCK12. Build `esp32s3_spi_eight_session_cs3` và chọn `--n0-cs3` khi capture/mount/angle/workflow (CS4 mặc định và CS9 dự phòng giữ nguyên). GPIO3 là strapping cho JTAG (xem [Espressif](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/jtag-debugging/configure-other-jtag.html)); không sửa eFuse. Tắt nguồn rồi chuyển dây, kiểm 3 lần MOUNT8 N0 sau các cold boot, rồi RUN8 30 s đủ 8; chưa có số liệu thật hoặc ESP32 build/upload. Chỉ khi cùng bộ module/ID/gá/hướng mới khai `--same-physical-nodes` để tái dùng offset hiệu chuẩn CS4; bias vẫn fit/verify trong phiên. 220 host tests PASS, 0 skip; CS3 MOUNT8 N0 và RUN8, ID khác nhau, kiểm map và binary/CSV/report replay; không chứng minh ổn định vật lý. Kết quả init_failed trước START chỉ ghi map mà host yêu cầu, không xác thực firmware. Chưa kết luận GPIO4 hỏng; nếu thử CS3 không ổn, quay lại dây và firmware CS4. Hướng dẫn ở Tung/Tung_25_Thu_CS_N0_GPIO3.md.
 
 **30/12 — N0 tái diễn init_failed (USER TERMINAL/REPORTED):** `data/check_n0_20261230_130640/report.json` được dán vào chat: MOUNT8 N0, CS GPIO4, requested 30s, 1 packet END init_failed node0, start_mcu_us null, duration0, toàn bộ counts0; chưa nhận 3 file raw để audit. Tung báo chỉ N0 FAIL, N1..N7 qua kiểm riêng (USER-REPORTED, chưa audit từng raw). Không kết luận GPIO4/chip hỏng; N0 đã có 60s và 600s đọc thật ở phiên trước, nghi tiếp xúc gián đoạn tại module/dây CS/nguồn/nhánh SPI; cũng không loại trừ tương tác bus. Tắt USB trước chỉnh dây, thay/reseat CS4 trước, kiểm nguồn/GND/MISO10/MOSI11/SCK12 tại N0, test 30s thư mục mới. Nếu vẫn FAIL, đổi chéo CS N0/N1 khi tắt điện, test lại logic N0/N1, khôi phục đúng mapping trước demo/cal. Không nạp firmware khác hoặc thay bias/offset, giữ bản ghi FAIL. Hoãn fast-demo chỉ tới khi N0 phục hồi và đủ 8 node kết nối; không cần lặp bài angle thủ công.

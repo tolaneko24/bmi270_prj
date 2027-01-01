@@ -1,5 +1,7 @@
 # Tung — checklist và lịch bảy ngày cuối
 
+**31/12/2026** — Xem [checklist hai ngày và trạng thái S01–S14](Tung_26_Checklist_2_ngay.md). Tùng xác nhận đã sửa dây N0. Giữ chân CS đang hoạt động, ghi mã cấu hình thực tế và kiểm lại cả tám node. Những hướng dẫn thử GPIO cũ bên dưới chỉ áp dụng cho sự cố trước đó. [Lệnh đo, replay và QC](Tung_24_Demo_3D_realtime_fast.md) · [Kết quả PC](../docs/evidence/B5_4_DEMO_QC_20261231.md).
+
 **Quyết định cập nhật của người dùng:** mạch tự thiết kế chưa debug nên hiện
 không sử dụng được; dùng ESP32-S3 DevKit và module BMI270 cho bản demo. Mạch
 riêng để phát triển sau, người dùng tự trao đổi với GVHD, không đặt việc đó

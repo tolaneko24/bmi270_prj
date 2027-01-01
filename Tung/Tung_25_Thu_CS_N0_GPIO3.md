@@ -1,5 +1,7 @@
 # Tung — thử N0 CS GPIO3
 
+**31/12/2026 — hướng dẫn lịch sử.** Tùng đã sửa dây N0 và cải thiện gá. Giữ nguyên CS và firmware hoạt động, chưa có lý do thử chân khác. Xem [quy trình hiện hành](Tung_24_Demo_3D_realtime_fast.md) và [checklist hai ngày](Tung_26_Checklist_2_ngay.md). Cần log mới của cấu hình sau sửa.
+
 **Mục đích:** khoanh vùng lỗi init_failed lặp lại ở N0. Không đổi cảm biến, vị trí cơ khí hoặc hiệu chuẩn. Phương án thử, chưa chốt GPIO3 cho hệ cuối.
 
 | Node | N0 | N1 | N2 | N3 | N4 | N5 | N6 | N7 |
