@@ -1,5 +1,23 @@
 # Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
 
+## 01/01/2027 · Làm mượt hình và tiếp tục xem khi gyro bão hòa
+
+Dùng PowerShell ở gốc repo với CS3, COM5 và layout đã xác nhận. Thay đúng đường dẫn nếu đã lưu layout tên khác. Chỉ đổi phần mềm PC. Đóng ứng dụng đang giữ COM. Giữ nguyên firmware, dây và layout nếu gá không thay đổi.
+
+```powershell
+git pull --ff-only origin main
+$run = "data/demo_shock_$(Get-Date -Format yyyyMMdd_HHmmss)"
+py spi8_workflow.py run --mode demo --port COM5 --n0-cs3 --layout data/layout_01.json --align-time --fast-gui --shock-preview --out $run
+py spi8_workflow.py diagnose --source $run
+```
+
+- 0–130 s để thẳng nằm ngang, +Z lên, giữ yên qua FIT/VERIFY. 130–140 s tiếp tục giữ trên gá. 140–170 s uốn chậm C/S, giữ N0 cố định. Chỉ thử 3D nhẹ nếu đủ thời gian. Từ 170 s đỡ trọng lượng dải trước khi rút hộp, hạ từ từ về đúng gá trước 183 s và giữ tới SAVED. Không thả dải hoặc cố gây bão hòa.
+- Với cờ trên, đường MEKF và CF chỉ được làm mượt trên màn hình bằng trung bình mũ theo thời gian MCU, hằng số 80 ms. Hình có thể trễ và giảm biên độ khi chuyển nhanh. Bỏ cờ để dùng giao diện cũ. CSV và JSONL chính thức không làm mượt.
+- Nếu chạm biên sau giây 130, hệ thống ẩn đường cong tới khi hết chạm biên 300 ms và có đủ mẫu để căn thời gian. Từ đó tới hết phiên chỉ hiển thị ước lượng từ bản sao bộ lọc dùng số đọc đã bị giới hạn. Hướng có thể sai. Không tự zero, không thay dữ liệu gốc, không nối qua lỗi mất dữ liệu. Phép đo vẫn FAIL. Cần phiên sạch để chấm hồi vị và độ chính xác.
+- Xem `analysis.shock_preview.events` trong workflow.json khi có bão hòa. Số khung tạo cho xem trước và số thực sự vẽ ghi riêng, không cộng vào QC. Gửi cả thư mục gồm 6 file kể cả khi FAIL. Replay chuẩn chặn raw FAIL như cũ.
+
+[Biên bản thử nghiệm](../docs/evidence/SPI8_CS3_SHOCK_20270101.md).
+
 ## 01/01/2027 · Chẩn đoán chi tiết tất cả node
 
 Khi harness báo `init_failed`, dùng công cụ mới để xem byte CHIP_ID thực tế và API bị lỗi. Cần nạp lại firmware **đúng env CS3**, nếu đang nối N0 GPIO3; không thay dây hoặc GPIO để chạy công cụ.

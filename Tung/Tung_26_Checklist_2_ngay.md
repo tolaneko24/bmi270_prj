@@ -1,8 +1,14 @@
 # Checklist hai ngày cho hệ 8 BMI270 | Bùi Thanh Tùng
 
+## 01/01/2027 · Tiến độ sau khi nối trực tiếp MISO N0
+
+- [x] DIAG8 đủ 8 node theo terminal, [đã kiểm chứng Harness 30 s và Endurance 600 s](../docs/evidence/SPI8_CS3_SHOCK_20270101.md).
+- [x] Đã xác định 13 lượt bão hòa gyro làm demo FAIL. Đã kiểm phần mềm làm mượt hình và xem trước trên PC.
+- [ ] Dùng [lệnh demo mới](Tung_24_Demo_3D_realtime_fast.md) trên bàn. Giữ raw kể cả FAIL. Chờ kiểm ba lượt khởi động độc lập, độ lặp lại, hồi vị và chuẩn ngoài.
+
 Cập nhật 31/12/2026. Mốc đối chiếu [eff5d62](https://github.com/tolaneko24/bmi270_prj/tree/eff5d62b6bce90302f60c3df5f266131b32c0d8f). Ưu tiên demo ổn định, chuyển được từ gá ngang sang tư thế đo, có số liệu về độ lặp lại và hình học. Dành khoảng 12–16 giờ cho một người. Không cần chờ đủ mọi tiêu chí để viết phần giới hạn.
 
-**Đo trước** — Xác nhận CS/COM hiện tại, chạy [harness 30 s, kiểm layout rồi demo](Tung_24_Demo_3D_realtime_fast.md). Không đổi GPIO. Lưu mọi lượt lỗi. Xem [chứng cứ PC ngày 31/12](../docs/evidence/B5_4_DEMO_QC_20261231.md).
+**Kế hoạch gốc ngày 31/12** — Xác nhận CS/COM hiện tại, chạy [harness 30 s, kiểm layout rồi demo](Tung_24_Demo_3D_realtime_fast.md). Không đổi GPIO. Lưu mọi lượt lỗi. Xem [chứng cứ PC ngày 31/12](../docs/evidence/B5_4_DEMO_QC_20261231.md).
 
 ## Đã có bằng chứng
 
@@ -19,8 +25,8 @@ Cập nhật 31/12/2026. Mốc đối chiếu [eff5d62](https://github.com/tolan
 - [x] **AI · P0** Đã kiểm phần mềm phân tích, 17/17 ca trong `test_kiem_tra_demo_bmi270.py`. Đã tách trùng raw, tĩnh, hồi vị, độ lặp lại, N0 giả định, thống kê hai bộ lọc và chuẩn có khai báo.
 - [x] **AI · PC** Chuẩn bị kiểm nhanh 5 s riêng từng node bằng check_spi8_init.py, giữ firmware và CS3.
 - [x] **AI · PC** Bổ sung chẩn đoán INIT chi tiết mọi node, giữ CS3 và cấu hình IMU; host test, chưa thử bo thật.
-- [ ] **Tùng · P0** Nạp firmware CS3 mới, chạy [DIAG8](Tung_24_Demo_3D_realtime_fast.md) đủ 8 node, gửi report.json + serial.bin. Sau khi INIT đạt, dùng kiểm nhanh 5 s và gửi summary.json kèm raw từng node.
-- [ ] **Tùng · P0** Chạy harness 30 s trên dây đã sửa. Ghi END, đủ tám node, lỗi truyền và điện áp ở node xa nếu có.
+- [x] **Tùng · P0** DIAG8 đã báo 8/8 PASS trên terminal. Không cần lặp 5 s khi đã đạt Harness và Endurance, trừ khi lỗi tái diễn.
+- [x] **Tùng · P0** Chạy harness 30 s trên dây đã sửa. Có END, đủ tám node, chưa có điện áp ở node xa.
 - [ ] **Tùng · P0** Xác nhận thứ tự N0–N7, CS thực tế, hướng trục, điểm neo dây và bảy khoảng tâm sau sửa. Đo dọc dải, ghi độ chia thước và bất định. Chụp tổng thể, chi tiết N0 và đường dây.
 - [ ] **Tùng · P0** Chạy ba lần khởi động độc lập, mỗi lần FIT/VERIFY và demo đủ 190 s với cùng bộ module, phần mềm, cách gá và cấu hình. Giữ thư mục riêng và cả lượt lỗi. Một thay đổi dây hoặc code giữa chừng bắt đầu nhóm thử mới.
 - [ ] **AI · P0** Khi nhận ba bộ mới, đọc từng bộ log, đối chiếu số node, END, lỗi CRC/sequence, hàng bão hòa, FIT/VERIFY, mức độ liên tục của đường cong và số lần GUI cập nhật thực. Kiểm tra hash nguồn và tách live khỏi replay. Mỗi bản raw chỉ tính một lượt.

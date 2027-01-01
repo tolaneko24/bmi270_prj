@@ -1,5 +1,9 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+## 01/01/2027 · CS3, rung lúc hồi vị
+
+Đã đối chiếu [Harness 30 s và Endurance 600 s](evidence/SPI8_CS3_SHOCK_20270101.md) PASS sau khi Tùng báo nối MISO N0 trực tiếp. Demo 190 s FAIL do gyro chạm biên ở N3–N7. Tk đạt 1.804 khung/60 s nhưng thiếu 7,773 s cuối. Giữ nguyên các ngưỡng. Đã có [chế độ PC --shock-preview](../Tung/Tung_24_Demo_3D_realtime_fast.md) và kiểm trên dữ liệu cũ. Chờ thử live trên bàn, 3 lượt độc lập, hồi vị và chuẩn ngoài. Chưa kiểm trên người.
+
 ## 01/01/2027 · Chẩn đoán chi tiết INIT cả 8 node (CODE/HOST)
 
 Tùng báo đổi chéo cụm dây N0/N1 thì lỗi đi theo cụm N0, cụm N1 khởi tạo được ở N0 (USER-REPORTED, chưa audit raw). Bổ sung lệnh idle `DIAG8` cho firmware session, gọi cùng API Bosch theo thứ tự cũ nhưng không bỏ qua các node sau khi một node INIT lỗi. Ghi hai lần đọc CHIP_ID trong driver (lần đầu không dùng xác thực, lần hai phải 0x24), mã trả về từng API configure/readback, giá trị load_status và thanh ghi đọc lại khi có. Không thêm giao dịch SPI, không đổi GPIO, tốc độ, ODR, dải đo, MEKF/CF hoặc các gate. RUN8/PROF8/MOUNT8/STOP giữ nguyên giao thức. Chỉ kết luận ở mức khởi tạo; SPI không ACK nên không xác định chính xác dây lỗi từ byte nhận được.

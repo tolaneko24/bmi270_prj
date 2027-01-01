@@ -1,6 +1,6 @@
 """Lightweight local Tk canvas: orthographic 3D view of the existing curve frames.
 
-No filtering, extrapolation, pose fitting or reference calculation occurs here.
+Optional damping affects only canvas coordinates, never exported data.
 Canvas update completion and read-clock lag are diagnostics, not display latency.
 Tk is loaded only when the operator selects the optional fast GUI.
 """
@@ -25,12 +25,13 @@ def project(points, azimuth, elevation, length, width, height):
     return result
 
 
-def drawable(state, now, failed, pelvis=True):
+def drawable(state, now, failed, pelvis=True, allow_preview=False):
     """Reject invalid, absent or stale frames instead of holding an old curve."""
     frame = state.get("frame")
     latest = state.get("latest_read_us")
     arrival = state.get("arrival")
-    if failed or not isinstance(frame, dict) or frame.get("status") != "OK" or latest is None or arrival is None:
+    allowed = ("OK", "PREVIEW_ONLY") if allow_preview and pelvis else ("OK",)
+    if failed or not isinstance(frame, dict) or frame.get("status") not in allowed or latest is None or arrival is None:
         return False
     t = frame.get("t_eval_us")
     if t is None or not 0 <= now-arrival <= .5 or not 0 <= latest-t <= 150_000:
@@ -45,6 +46,21 @@ def drawable(state, now, failed, pelvis=True):
         except (TypeError, ValueError):
             return False
     return True
+
+
+def damp_frame(previous, current, tau_ms):
+    """EMA in display space only. Never smooth across a gap or a change in quality."""
+    if previous is None or not tau_ms or previous["status"] != current["status"]:
+        return current
+    dt_ms = (current["t_eval_us"]-previous["t_eval_us"])/1000
+    if not 0 < dt_ms <= 150:
+        return current
+    alpha = -math.expm1(-dt_ms/tau_ms)
+    view = current.copy()
+    for key in ("pelvis_points_m", "pelvis_baseline_points_m"):
+        view[key] = [[a + alpha*(b-a) for a,b in zip(left,right)]
+                     for left,right in zip(previous[key],current[key])]
+    return view
 
 
 class FastViewer:
@@ -91,6 +107,13 @@ class FastViewer:
         self.canvas.bind("<Configure>",lambda _: self.invalidate())
         self.root.protocol("WM_DELETE_WINDOW",self.close)
         self.root.update_idletasks()
+
+    damping_ms = 0
+    preview_rendered = 0
+
+    def enable_damping(self):
+        self.damping_ms = 80
+        self.root.title("BMI270 — Live 3D · Làm mượt hiển thị 80 ms")
 
     def invalidate(self):
         self.dirty = True
@@ -151,15 +174,21 @@ class FastViewer:
             self.root.update()
             if self.closed:return None
             now=time.monotonic()
-            good=drawable(state,now,failed,self.pelvis)
+            good=drawable(state,now,failed,self.pelvis,allow_preview=bool(self.damping_ms))
             frame=state.get("frame") if good else None
             signature=frame["frame_seq"] if frame else None
             changed=signature!=self.signature
+            if frame and self.damping_ms:
+                frame=damp_frame(self.frame,frame,self.damping_ms) if changed else self.frame
             cue=state.get("cue","")
             if self.status.get()!=cue:self.status.set(cue)
             if frame:
                 lag=(state["latest_read_us"]-frame["t_eval_us"])/1000
                 detail=f"MCU {frame['t_s']:.2f}s | lag nhịp đọc {lag:.1f}ms | hệ {'N0' if self.pelvis else 'gá chung'} | không yaw tuyệt đối"
+                if frame["status"]=="PREVIEW_ONLY":
+                    detail=f"CHỈ XEM TRƯỚC · {frame['t_s']:.2f}s · Bão hòa, góc có thể sai · QC FAIL"
+            elif not failed and (state.get("frame") or {}).get("status")=="SHOCK_HOLD":
+                detail="Bão hòa " + state["frame"]["detail"] + " · Đang chờ hết xung"
             else:
                 detail="Chờ dữ liệu hợp lệ — không giữ đường cong cũ"
             if self.detail.get()!=detail:self.detail.set(detail)
@@ -170,6 +199,9 @@ class FastViewer:
                 self.dirty=False
                 self.root.update_idletasks()
                 if changed and frame:
+                    if frame["status"]=="PREVIEW_ONLY":
+                        self.preview_rendered += 1
+                        return None
                     return signature,lag
         except self.tk.TclError:
             self.closed=True

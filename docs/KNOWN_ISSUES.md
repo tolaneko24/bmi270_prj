@@ -1,5 +1,9 @@
 # Lỗi và giới hạn hiện tại
 
+## 01/01/2027 · Gyro chạm biên khi hồi vị
+
+[Demo CS3](evidence/SPI8_CS3_SHOCK_20270101.md) có 13 hàng bão hòa tại giây 182 và 186. Dữ liệu truyền đủ. Chưa xác định chính xác tác động cơ học. Bắt đầu hạ dải sớm, đỡ trọng lượng trước khi rút hộp kê. `--shock-preview` chỉ hỗ trợ quan sát, có trễ do làm mượt và có thể tích lũy sai số hướng sau khi bão hòa. Đánh giá định lượng vẫn cần lượt không bão hòa.
+
 ## 01/01/2027 · INIT N0, CS3
 
 Tùng báo lỗi đi theo cụm dây N0 khi đổi chéo sang N1; cụm dây N1 cắm N0 khởi tạo được. Đây là quan sát người dùng, chưa có raw, chưa xác định dây nào. `init_failed` của RUN8/MOUNT8 gộp driver, configure và readback. Chế độ DIAG8 mới tách mã trả về và các byte nhận thực tế cho đủ 8 node, không sửa hành vi dừng sớm của các phiên thu. CHIP_ID 0x00/0xFF/khác 0x24 không tự chứng minh đứt/lỏng dây MISO, MOSI, CS, SCK hoặc mất nguồn; 0x24 cũng chưa bảo đảm nạp cấu hình thành công. Nạp lại env CS3 để sử dụng DIAG8; chưa đo thật, không đổi chân hoặc tháo dây khi cấp nguồn.

@@ -1,5 +1,13 @@
 # Ma trận bằng chứng để viết báo cáo
 
+## 01/01/2027 · [CS3 và bão hòa](evidence/SPI8_CS3_SHOCK_20270101.md)
+
+| Hạng mục | Bằng chứng | Giới hạn |
+|---|---|---|
+| Truyền thông | Harness 24.036 và Endurance 480.731 lượt đọc PASS | Chưa chứng minh đồng bộ ADC |
+| GUI Tk thực | 1.804 lần vẽ khung mới/60 s | Demo FAIL, mất 7,773 s cuối của đường cong, chưa đo độ trễ |
+| Xem trước sau bão hòa | Thử ngoại tuyến, tiếp tục sau cả 2 đợt | Không có giá trị đo sau biên đầu. Chưa thử live bản mới |
+
 ## 31/12/2026 · Dòng bổ sung cho báo cáo
 
 | Đối tượng | Bằng chứng dùng được | Giới hạn |

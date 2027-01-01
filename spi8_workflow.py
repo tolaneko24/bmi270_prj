@@ -28,6 +28,7 @@ from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
 from pelvis_yaw import NeutralYaw, pelvic_points, relative_heading
 from spi8_accel_cal import SixFace, SECONDS as ACCEL_CAL_SECONDS, cue as accel_cue, validated_offsets, calibration_from_workflow
 from spi8_read_timing import read_timing
+from spi8_shock_preview import ShockPreview
 from spi8_time_align import ReadTimeAligner, DELAY_US, MAX_BRACKET_US, MAX_AGE_US
 
 FIT = (5, 65)
@@ -248,6 +249,15 @@ class LiveNode:
     def update(self, t, axes):
         if any(v in (-32768, 32767) for v in axes):
             raise ValueError("raw saturation")
+        return self._step(t, axes)
+
+    def step_for_display(self, t, axes):
+        """For a private preview copy only, after strict processing has stopped."""
+        if self.last is None:
+            raise ValueError("Preview requires an initialized filter")
+        return self._step(t, axes)
+
+    def _step(self, t, axes):
         acc = np.asarray(axes[:3])/COUNTS_PER_G-self.accel_offset
         gyro = np.asarray(axes[3:])/COUNTS_PER_DPS-self.bias
         state = self.ekf.update(t, acc, gyro)
@@ -315,7 +325,11 @@ def render_intervals(rendered):
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
     def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False,
-                 transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_windows=None, duration_override=None):
+                 transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_windows=None, duration_override=None, shock_preview=False):
+        if shock_preview and (mode != "demo" or not align_time or layout is None):
+            raise ValueError("Shock preview requires aligned demo")
+        self.shock_preview = shock_preview
+        self.preview = None
         self.mode, self.layout, self.out = mode, layout, Path(out)
         self.transition_seconds = transition_seconds
         self.duration = run_seconds(mode, transition_seconds)
@@ -382,8 +396,16 @@ class Analyzer:
             return
         try:
             for row in batch:
-                self.row(row)
-                self.processed += 1
+                if self.shock_preview and self.preview is None and self.verify_report is not None and (
+                        row[3]-self.start >= MOTION*1_000_000 and
+                        any(x in (-32768, 32767) for x in row[5:])):
+                    self.preview = ShockPreview(self.filters, self.layout["distances_mm"],
+                                                self.start, self.snapshot)
+                if self.preview is not None:
+                    self.preview.add(row)
+                else:
+                    self.row(row)
+                    self.processed += 1
         except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
             self.error = str(exc)
             self.snapshot(dict(status="FAILED", detail=self.error, points_m=[]))
@@ -538,7 +560,7 @@ class Analyzer:
         coverage_rate = self.valid/duration
         head_gap, tail_gap, worst_gap = coverage_gaps(self.frame_times, MOTION, self.duration)
         gates = dict(
-            filter_completed=self.error is None and self.verify_report is not None,
+            filter_completed=self.error is None and self.preview is None and self.verify_report is not None,
             bias_fit_8=bool(self.fit_report and all(r["stillness_gate"] for r in self.fit_report)),
             bias_verify_8=bool(self.verify_report and all(r["stillness_gate"] and r["residual_gate"] for r in self.verify_report)),
             heading_drift_60s=len(drift)==8 and all(v<=3 for v in drift.values()),
@@ -562,7 +584,9 @@ class Analyzer:
         if self.mode == "yaw-demo" and self.yaw.confirmed:
             gates["confirmed_neutral_updates_applied"] = self.yaw.confirmed == self.yaw.events.keys()
             gates["corrected_geometry_valid"] = self.valid > 0 and self.yaw_geometry_rejections == 0
-        return dict(gates=gates,error=self.error,fit=self.fit_report,verify=self.verify_report,
+        return dict(gates=gates,error=self.error or ("raw saturation" if self.preview else None),
+                    **({"shock_preview": self.preview.report()} if self.preview else {}),
+                    fit=self.fit_report,verify=self.verify_report,
                     **({"yaw": dict(self.yaw.report(), corrected_geometry_rejections=self.yaw_geometry_rejections)}
                        if self.mode == "yaw-demo" else {}),
                     heading_endpoint_drift_deg=drift,valid_frames=self.valid,frames=self.frames,
@@ -792,6 +816,11 @@ def diagnose(path):
     if reason=="count_limit":print("Counter 16 bit đạt giới hạn: run dài FAIL; không tự wrap hoặc tăng ngưỡng.")
     if "2 s" in error:print("Mất luồng dữ liệu: dừng an toàn ở PC, thử cáp/nguồn/reset; raw giữ nguyên.")
     if w.get("analysis",{}).get("error"):print("Phân tích:",w["analysis"]["error"])
+    if raw.get("gates",{}).get("no_saturated_rows") is False:
+        print("Bão hòa cảm biến:", {n: v["saturated_rows"] for n,v in raw["nodes"].items() if v["saturated_rows"]})
+        for event in w.get("analysis",{}).get("shock_preview",{}).get("events",[]):
+            print(f'{event["start_s"]:.3f}–{event["end_s"]:.3f} s',event["axes_by_node"])
+        print("Đỡ dải và hạ chậm. Đo lại khi cần kết quả định lượng.")
     if w.get("processing_error"):print("PC:",w["processing_error"])
     gates=w.get("gates",{})
     if gates.get("bias_fit_8") is False or gates.get("bias_verify_8") is False:
@@ -892,6 +921,8 @@ def main():
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
             p.add_argument("--no-gui",action="store_true")
             p.add_argument("--rigid-cues", action="store_true", help="Demo only: show rigid-fixture cues on the same 190 s timeline")
+            p.add_argument("--shock-preview", action="store_true",
+                           help="Aligned fast demo: damp live view and resume preview only after clipping; QC still fails")
             p.add_argument("--fast-gui",action="store_true",help="Optional lightweight interactive Tk 3D projection (demo/yaw-demo)")
             p.add_argument("--bundled-accel-cal",action="store_true",help="Explicitly reuse the verified bundled offset snapshot for the same physical modules and layout")
             add_cs_option(p)
@@ -925,6 +956,8 @@ def main():
             raise ValueError("--accel-cal applies to orientation modes only")
         if a.cmd=="run" and a.rigid_cues and a.mode!="demo":
             raise ValueError("--rigid-cues requires --mode demo")
+        if a.cmd=="run" and a.shock_preview and (a.mode!="demo" or not a.fast_gui or not a.align_time):
+            raise ValueError("--shock-preview requires run --mode demo --fast-gui --align-time")
         if a.cmd=="run" and a.fast_gui and (a.no_gui or a.record_only or a.mode not in ("demo","yaw-demo")):
             raise ValueError("--fast-gui requires live demo or yaw-demo")
         if a.cmd=="run" and a.bundled_accel_cal and (a.accel_cal or not needs_layout or not layout):
@@ -987,10 +1020,13 @@ def run_live(a, layout, skew):
         raise ValueError("Record-only applies to identity/attitude tasks; static already records raw.")
     use_gui = layout is not None and not a.record_only and not a.no_gui
     fast_gui = use_gui and getattr(a,"fast_gui",False)
+    shock_preview = getattr(a,"shock_preview",False)
     fast_viewer = None
     if fast_gui:
         from spi8_fast_viewer import FastViewer
         fast_viewer=FastViewer(sum(layout["distances_mm"])/1000, a.mode in ("demo","yaw-demo"))
+        if shock_preview:
+            fast_viewer.enable_damping()
     elif use_gui:
         import matplotlib.pyplot as plt
     stop=threading.Event()
@@ -1012,7 +1048,7 @@ def run_live(a, layout, skew):
             mailbox["arrival"]=time.monotonic()
 
     analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration,align_time=a.align_time,
-                      transition_seconds=a.transition_seconds)
+                      transition_seconds=a.transition_seconds,shock_preview=shock_preview)
     def processor():
         nonlocal processor_error
         try:
@@ -1042,6 +1078,10 @@ def run_live(a, layout, skew):
             cue="Đã ghi FIT + VERIFY; sẽ chấm bias khi REPLAY. Tiếp tục giữ yên."
         if processing and layout is not None and t>=MOTION and analyzer.verify_report is None:
             cue="CHỜ kết quả VERIFY — giữ yên; nếu xử lý chậm, dùng record-only/replay."
+        if shock_preview and not getattr(a,"rigid_cues",False) and 170 <= t < 183:
+            cue="Đỡ dải trước khi rút kê, hạ từ từ về gá trước giây 183. Tránh thả rơi."
+        if analyzer.preview is not None:
+            cue="QC FAIL do bão hòa. Chỉ xem trước, hướng có thể sai. " + cue
         if processor_error or analyzer.error:
             cue="PHÂN TÍCH THẤT BẠI — giữ yên, lưu raw; xem workflow.json."
         with mailbox_lock:
@@ -1165,6 +1205,9 @@ def run_live(a, layout, skew):
                  backend="tk_canvas" if fast_gui else "matplotlib" if use_gui else "none",
                  read_clock_lag_ms_p95=float(np.percentile(read_lags,95)) if read_lags else None,
                  read_clock_lag_ms_max=max(read_lags) if read_lags else None))
+    if shock_preview:
+        extra["gui"].update(shock_preview_enabled=True, display_tau_ms=fast_viewer.damping_ms,
+                            preview_frames_rendered=fast_viewer.preview_rendered)
     if a.mode == "demo":
         extra["cue_profile"] = "rigid" if getattr(a, "rigid_cues", False) else "flexible"
     if a.cs_map!=CS:

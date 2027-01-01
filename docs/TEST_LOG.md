@@ -1,5 +1,13 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 01/01/2027 · Giảm rung khi xem demo (PC)
+
+Trên nền main `8e6d28f` thêm cờ `--shock-preview` cho live demo Fast GUI có căn thời gian. Không sửa thông số, thuật toán MEKF/CF, firmware hoặc ngưỡng QC.
+
+- `python -m unittest discover -s tests -p test_spi8_shock_preview.py -v` đạt 6/6. Kiểm cờ, chế độ mặc định, bão hòa trước chuyển động, nhiều xung, gap, tách bộ lọc, dữ liệu đo, GUI giả lập, xóa hình cũ và làm mượt.
+- `python -m unittest discover -s tests -v` đạt 267 PASS, 0 FAIL, 0 ERROR, 0 SKIP. Sáu bài trên đã tính trong 267.
+- [Bằng chứng và SHA-256](evidence/SPI8_CS3_SHOCK_20270101.md). Kiểm riêng đầu vào thật qua capture/RecordedPort và Analyzer trên PC, không qua đường replay chuẩn vốn chặn nguồn FAIL. Khớp 93.941 dòng định hướng và 1.997 khung trước lỗi về số lượng, nhãn và thứ tự. Giá trị số chênh tuyệt đối lớn nhất 1,45e−8 trong CSV và 1,22e−12 trong JSONL (làm tròn lên), không đồng nhất từng byte. Sau lỗi chỉ tạo khung xem trước. Chưa đo live hoặc độ trễ thực của tùy chọn mới.
+
 ## 01/01/2027 · INIT chi tiết 8 node (CODE/HOST)
 
 Nền main `f3f0da254d5c484605f7a8fc958c5aae3e2f16bc`. Bổ sung DIAG8/INIT_DIAG/DIAG_END cho session, không thay trình tự và cấu hình sensor; ghi nhận CHIP_ID thật của lần đọc thứ hai trong Bosch driver, trạng thái và mã API từng bước. Host kiểm CRC/nonce/sequence/map và chỉ báo hoàn tất khi nhận đủ 8 gói node + DIAG_END. Không dùng kết quả mô phỏng làm số đo thật.

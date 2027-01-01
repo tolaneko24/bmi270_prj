@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**01/01/2027** Dùng [biên bản CS3](evidence/SPI8_CS3_SHOCK_20270101.md) cho chương thực nghiệm. Hai phiên truyền PASS. Demo FAIL do gyro bão hòa khi đến pha hồi vị dù tốc độ vẽ Tk đạt ngưỡng trung bình. Phân biệt 1.804 khung vẽ thật, 1.997 khung đường cong hợp lệ trước lỗi và 269 khung xem trước thử ngoại tuyến. Không dùng đoạn xem trước để chấm góc, hồi vị, so MEKF/CF hay tuyên bố hiệu quả trên người.
+
 **01/01/2027 — Chẩn đoán INIT chi tiết (CODE/HOST):** Tùng báo lỗi đi theo cụm dây N0 khi đổi chéo với N1, chưa nhận raw. DIAG8 mới đọc log API Bosch và readback của từng node mà không dừng vì lỗi INIT của một node. Dùng chung trình tự khởi tạo hiện tại; thêm hai loại gói chỉ cho chế độ chẩn đoán, không đổi lệnh thu/log cũ và không thay GPIO, cấu hình IMU, MEKF/CF. CHIP_ID hợp lệ là 0x24. Chưa thử thiết bị thật; không kết luận vị trí dây hỏng hoặc nghiệm thu độ tin cậy. Gửi raw/JSON mới trước khi bổ sung kết quả chương thực nghiệm.
 
 
