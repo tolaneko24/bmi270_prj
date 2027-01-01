@@ -22,7 +22,7 @@ constexpr uint64_t FLUSH_US=10000, NO_DATA_US=500000;
 constexpr uint8_t ALL_NODES=255;
 constexpr size_t UART_TX_BUFFER=2048;
 bool tx_buffer_ready=false;
-enum Msg : uint8_t { START=1, BATCH=2, END=3, PROFILE=4 };
+enum Msg : uint8_t { START=1, BATCH=2, END=3, PROFILE=4, INIT_DIAG=5, DIAG_END=6 };
 enum Reason : uint8_t { DURATION=0, INIT=1, STATUS=2, DATA=3, NO_DATA=4, TX_ERROR=5, STOP=6, READBACK=7, COUNT_LIMIT=8 };
 
 SPIClass bus(FSPI);
@@ -69,7 +69,26 @@ bool checkConfig(Node& n) {
     return tung_bmi270::readback(n.dev,chip,status,err);
 }
 bool active(unsigned i) { return (active_mask & (1u<<i))!=0; }
-bool initialize(unsigned i) {
+struct InitTrace {
+    uint8_t chip_reads=0, first_chip=0, second_chip=0;
+    int8_t init_rc=tung_bmi270::NOT_RUN;
+    uint8_t load_status=0, chip=0, status=0, err=0;
+    tung_bmi270::ConfigTrace config;
+    tung_bmi270::ReadbackTrace readback;
+};
+InitTrace* current_trace=nullptr;
+// Observe the existing transfers only. Byte zero is Bosch's SPI dummy byte.
+// The second CHIP_ID read is the one bmi2_sec_init actually validates.
+int8_t diagnosticRead(uint8_t reg,uint8_t* data,uint32_t len,void* ptr) {
+    const int8_t rc=tungSpiRead(reg,data,len,ptr);
+    if (current_trace && rc==0 && (reg&0x7f)==BMI2_CHIP_ID_ADDR && len==2) {
+        auto& t=*current_trace;
+        if (t.chip_reads==0) { t.first_chip=data[1]; ++t.chip_reads; }
+        else if (t.chip_reads==1) { t.second_chip=data[1]; ++t.chip_reads; }
+    }
+    return rc;
+}
+bool initialize(unsigned i, InitTrace* trace=nullptr) {
     auto& n=nodes[i];
     n=Node{};
     n.port={&bus,tung_pins::CS[i],SPI_HZ};
@@ -80,7 +99,15 @@ bool initialize(unsigned i) {
     d.write=tungSpiWrite;
     d.delay_us=tungSpiDelay;
     d.read_write_len=16;
-    return bmi270_init(&d)==BMI2_OK && tung_bmi270::configure(d) && checkConfig(n);
+    if (!trace) return bmi270_init(&d)==BMI2_OK && tung_bmi270::configure(d) && checkConfig(n);
+    current_trace=trace;
+    d.read=diagnosticRead;
+    trace->init_rc=bmi270_init(&d);
+    d.read=tungSpiRead;
+    current_trace=nullptr;
+    trace->load_status=d.load_status;
+    return trace->init_rc==BMI2_OK && tung_bmi270::configure(d,&trace->config) &&
+        tung_bmi270::readback(d,trace->chip,trace->status,trace->err,&trace->readback);
 }
 
 bool send(Msg type,const uint8_t* payload,size_t len) {
@@ -113,6 +140,34 @@ bool send(Msg type,const uint8_t* payload,size_t len) {
     if (collecting) uart_time.add(now()-tx_start);
     return ok;
 }
+
+#if defined(TUNG_SPI8_EXTENDED)
+// Separate idle-only transaction, not a sampling run. Always attempt all eight
+// nodes after a sensor initialization failure; stop only if UART writing fails.
+void runInitDiagnostics(uint32_t nonce) {
+    if (!tx_buffer_ready) return;
+    collecting=false; profiling=false;
+    session=nonce; packet_seq=0;
+    const uint8_t zero=0;
+    if (Serial.write(&zero,1)!=1) return;
+    for (uint8_t i=0;i<N;++i) {
+        InitTrace t;
+        const bool passed=initialize(i,&t);
+        const uint8_t payload[]={
+            i,tung_pins::CS[i],uint8_t(passed),t.chip_reads,t.first_chip,t.second_chip,
+            uint8_t(t.init_rc),t.load_status,
+            uint8_t(t.config.rc[0]),uint8_t(t.config.rc[1]),uint8_t(t.config.rc[2]),uint8_t(t.config.rc[3]),
+            uint8_t(t.readback.rc[0]),uint8_t(t.readback.rc[1]),uint8_t(t.readback.rc[2]),
+            uint8_t(t.readback.rc[3]),uint8_t(t.readback.rc[4]),
+            t.chip,t.status,t.err,t.readback.power,t.readback.checks
+        };
+        static_assert(sizeof(payload)==22,"INIT_DIAG wire layout");
+        if (!send(INIT_DIAG,payload,sizeof(payload))) return;
+    }
+    const uint8_t count=N;
+    send(DIAG_END,&count,1);
+}
+#endif
 
 bool flushBatch() {
     if (!used) return true;
@@ -226,6 +281,11 @@ void commands() {
             continue;
         }
 #if defined(TUNG_SPI8_EXTENDED)
+        if (len==14 && memcmp(chars,"DIAG8,",6)==0) {
+            uint32_t nonce=0;
+            if (parseNonce(chars,6,14,nonce)) runInitDiagnostics(nonce);
+            continue;
+        }
         // Single selected logical node using its final CS. Other CS pins stay HIGH.
         // The raw wire format is unchanged; only N<id> records may appear.
         if (len==17 && memcmp(chars,"MOUNT8,",7)==0 &&

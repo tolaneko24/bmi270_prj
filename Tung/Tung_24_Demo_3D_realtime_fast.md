@@ -1,5 +1,22 @@
 # Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
 
+## 01/01/2027 · Chẩn đoán chi tiết tất cả node
+
+Khi harness báo `init_failed`, dùng công cụ mới để xem byte CHIP_ID thực tế và API bị lỗi. Cần nạp lại firmware **đúng env CS3**, nếu đang nối N0 GPIO3; không thay dây hoặc GPIO để chạy công cụ.
+
+Đóng Serial Monitor và chương trình đang giữ COM5. Trong PowerShell ở gốc repo:
+
+```powershell
+git pull --ff-only origin main
+pio run -e esp32s3_spi_eight_session_cs3 -t upload --upload-port COM5
+py check_spi8_init_detail.py --port COM5 --n0-cs3 --out "data/init_diag_$(Get-Date -Format yyyyMMdd_HHmmss)"
+```
+
+Nếu pio chưa có trong PATH, dùng Terminal PlatformIO hoặc tác vụ Upload của đúng env trên. Không đổi sang env GPIO4/9 khi dây đang ở GPIO3. Công cụ chỉ khởi tạo, không chạy 5 s lấy mẫu; vẫn giữ `check_spi8_init.py` ở mục sau cho bước kiểm đọc ngắn.
+
+Mỗi dòng N0..N7 có CS GPIO, CHIP_ID lần đọc thứ hai (0x24 mới đúng), init_rc của Bosch, load status, CHIP_ID/INTERNAL_STATUS/ERR/PWR_CTRL đọc lại và PASS/FAIL; khi lỗi báo cụ thể API hoặc các điều kiện readback không khớp. `--` = chưa đọc hoặc không có giá trị xác nhận. Ví dụ **minh họa, không phải số đo**: 0xFF và -3 là CHIP_ID không đúng; 0x24 và -9 nghĩa là ID đúng nhưng driver báo lỗi nạp cấu hình. Thiếu gói/CRC/nonce/CS map hoặc END không đủ 8 node là FAIL giao tiếp, không suy diễn kết quả cho node chưa có. Gửi `report.json` và `serial.bin` trong thư mục mới. Không xem INIT PASS là chứng cứ lấy mẫu ổn định; khi đủ 8 PASS, kiểm đọc 5 s và harness30.
+
+
 ## 01/01/2027 · Kiểm nhanh khi harness lỗi khởi tạo
 
 Giữ nguyên firmware đang nạp, với CS3 dùng cờ `--n0-cs3`. Đóng Serial Monitor. Chạy từ gốc repo sau khi pull.

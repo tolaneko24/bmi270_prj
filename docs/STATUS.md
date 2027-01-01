@@ -1,5 +1,16 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+## 01/01/2027 · Chẩn đoán chi tiết INIT cả 8 node (CODE/HOST)
+
+Tùng báo đổi chéo cụm dây N0/N1 thì lỗi đi theo cụm N0, cụm N1 khởi tạo được ở N0 (USER-REPORTED, chưa audit raw). Bổ sung lệnh idle `DIAG8` cho firmware session, gọi cùng API Bosch theo thứ tự cũ nhưng không bỏ qua các node sau khi một node INIT lỗi. Ghi hai lần đọc CHIP_ID trong driver (lần đầu không dùng xác thực, lần hai phải 0x24), mã trả về từng API configure/readback, giá trị load_status và thanh ghi đọc lại khi có. Không thêm giao dịch SPI, không đổi GPIO, tốc độ, ODR, dải đo, MEKF/CF hoặc các gate. RUN8/PROF8/MOUNT8/STOP giữ nguyên giao thức. Chỉ kết luận ở mức khởi tạo; SPI không ACK nên không xác định chính xác dây lỗi từ byte nhận được.
+
+- [x] Chuẩn bị mã và kiểm trên mô phỏng host: node lỗi vẫn trả kết quả, kiểm tiếp đủ N0..N7. 261/261 test PASS, 0 FAIL/SKIP; chưa build/nạp ESP32.
+- [ ] Tùng pull, nạp lại đúng env `esp32s3_spi_eight_session_cs3`, chạy `check_spi8_init_detail.py` và gửi report.json + serial.bin.
+- [ ] Sau khi đủ tám node INIT, chạy bài 5 s và harness30; chưa có bằng chứng phần cứng mới.
+
+[Hướng dẫn](../Tung/Tung_24_Demo_3D_realtime_fast.md#01012027--chẩn-đoán-chi-tiết-tất-cả-node).
+
+
 ## 01/01/2027 · Kiểm nhanh khởi tạo CS3 (CODE/HOST)
 
 Tùng báo `harness_cs3_02` FAIL ngay lúc khởi tạo N0, END `init_failed`, 0 mẫu (terminal do Tùng cung cấp, chưa audit raw). Tùng xác nhận đang dùng CS3. Không suy ra GPIO hỏng. Bổ sung `check_spi8_init.py` gọi MOUNT8 từng node và STOP sau khoảng 5 s kể từ START đã kiểm mapping. Báo INIT riêng với READ 5s, tiếp tục nếu node trả END init_failed hợp lệ. Không nạp lại hay đổi chân. Chờ kết quả `summary.json` và log từng node trước khi quay lại harness30.

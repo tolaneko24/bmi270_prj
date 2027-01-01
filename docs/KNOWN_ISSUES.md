@@ -1,5 +1,10 @@
 # Lỗi và giới hạn hiện tại
 
+## 01/01/2027 · INIT N0, CS3
+
+Tùng báo lỗi đi theo cụm dây N0 khi đổi chéo sang N1; cụm dây N1 cắm N0 khởi tạo được. Đây là quan sát người dùng, chưa có raw, chưa xác định dây nào. `init_failed` của RUN8/MOUNT8 gộp driver, configure và readback. Chế độ DIAG8 mới tách mã trả về và các byte nhận thực tế cho đủ 8 node, không sửa hành vi dừng sớm của các phiên thu. CHIP_ID 0x00/0xFF/khác 0x24 không tự chứng minh đứt/lỏng dây MISO, MOSI, CS, SCK hoặc mất nguồn; 0x24 cũng chưa bảo đảm nạp cấu hình thành công. Nạp lại env CS3 để sử dụng DIAG8; chưa đo thật, không đổi chân hoặc tháo dây khi cấp nguồn.
+
+
 ## 31/12/2026 · Giới hạn sau cập nhật
 
 - **N0** — Tùng báo đã sửa dây và cải thiện gá. Chưa có log sau sửa. Không xác định GPIO4 hỏng, không chuyển CS theo hướng dẫn cũ. Giữ chân và firmware đang chạy.

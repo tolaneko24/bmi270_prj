@@ -18,7 +18,8 @@ Cập nhật 31/12/2026. Mốc đối chiếu [eff5d62](https://github.com/tolan
 - [x] **AI · P0** Đã chạy toàn bộ kiểm thử, rà diff và tệp mới. Hai replay cùng nguồn giữ nguyên 27 cột cũ trên 100.156 hàng và 2.296 khung. Xem lệnh trong [TEST_LOG](../docs/TEST_LOG.md).
 - [x] **AI · P0** Đã kiểm phần mềm phân tích, 17/17 ca trong `test_kiem_tra_demo_bmi270.py`. Đã tách trùng raw, tĩnh, hồi vị, độ lặp lại, N0 giả định, thống kê hai bộ lọc và chuẩn có khai báo.
 - [x] **AI · PC** Chuẩn bị kiểm nhanh 5 s riêng từng node bằng check_spi8_init.py, giữ firmware và CS3.
-- [ ] **Tùng · P0** Sau harness_cs3_02 báo init_failed N0, dùng [kiểm nhanh](Tung_24_Demo_3D_realtime_fast.md) và gửi summary.json kèm raw từng node.
+- [x] **AI · PC** Bổ sung chẩn đoán INIT chi tiết mọi node, giữ CS3 và cấu hình IMU; host test, chưa thử bo thật.
+- [ ] **Tùng · P0** Nạp firmware CS3 mới, chạy [DIAG8](Tung_24_Demo_3D_realtime_fast.md) đủ 8 node, gửi report.json + serial.bin. Sau khi INIT đạt, dùng kiểm nhanh 5 s và gửi summary.json kèm raw từng node.
 - [ ] **Tùng · P0** Chạy harness 30 s trên dây đã sửa. Ghi END, đủ tám node, lỗi truyền và điện áp ở node xa nếu có.
 - [ ] **Tùng · P0** Xác nhận thứ tự N0–N7, CS thực tế, hướng trục, điểm neo dây và bảy khoảng tâm sau sửa. Đo dọc dải, ghi độ chia thước và bất định. Chụp tổng thể, chi tiết N0 và đường dây.
 - [ ] **Tùng · P0** Chạy ba lần khởi động độc lập, mỗi lần FIT/VERIFY và demo đủ 190 s với cùng bộ module, phần mềm, cách gá và cấu hình. Giữ thư mục riêng và cả lượt lỗi. Một thay đổi dây hoặc code giữa chừng bắt đầu nhóm thử mới.

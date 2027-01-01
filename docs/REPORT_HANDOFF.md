@@ -1,5 +1,8 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**01/01/2027 — Chẩn đoán INIT chi tiết (CODE/HOST):** Tùng báo lỗi đi theo cụm dây N0 khi đổi chéo với N1, chưa nhận raw. DIAG8 mới đọc log API Bosch và readback của từng node mà không dừng vì lỗi INIT của một node. Dùng chung trình tự khởi tạo hiện tại; thêm hai loại gói chỉ cho chế độ chẩn đoán, không đổi lệnh thu/log cũ và không thay GPIO, cấu hình IMU, MEKF/CF. CHIP_ID hợp lệ là 0x24. Chưa thử thiết bị thật; không kết luận vị trí dây hỏng hoặc nghiệm thu độ tin cậy. Gửi raw/JSON mới trước khi bổ sung kết quả chương thực nghiệm.
+
+
 **01/01/2027** — Tùng báo harness_cs3_02 init_failed N0 (terminal, chưa audit raw). Thêm kiểm nhanh từng node 5 s trên PC bằng MOUNT8 và STOP sẵn có. Chỉ dùng kết quả INIT/READ trong summary.json để chẩn đoán ngắn, không coi là nghiệm thu harness 30 s, không kết luận dây hoặc GPIO hỏng. Chưa có log thật của công cụ mới.
 
 ## 31/12/2026 · Bàn giao cho người viết báo cáo

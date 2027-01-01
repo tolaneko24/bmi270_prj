@@ -318,6 +318,87 @@ class SPIEightTests(unittest.TestCase):
         self.assertEqual(report["status"],"complete",report)
         self.assertTrue(all(n>0 for n in report["run_end"]["counts"]))
 
+    def run_detail(self, wire, cs_map=CS_N0_GPIO3, nonce=0x1234abcd):
+        from check_spi8_init_detail import diagnose
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = Path(tmp.name)/"diag"
+        port = ByteSerial(wire)
+        messages = []
+        report = diagnose(port, out, nonce, cs_map, clock=port.clock, notify=messages.append)
+        self.assertEqual(port.command, f"\nDIAG8,{nonce:08x}\n".encode())
+        self.assertEqual((out/"serial.bin").read_bytes(), wire[:port.position])
+        self.assertTrue((out/"report.json").is_file())
+        return report, messages
+
+    def test_diag_mixed_chip_config_load_readback_and_all_nodes(self):
+        wire = subprocess.run([self.alt3,"diag_mixed"], check=True, capture_output=True).stdout
+        report, messages = self.run_detail(wire)
+        self.assertTrue(report["transport_complete"], report)
+        self.assertEqual(report["status"], "FAIL")
+        n = report["nodes"]
+        self.assertEqual(list(n), [f"N{i}" for i in range(8)])
+        self.assertEqual([n[f"N{i}"]["chip_id"] for i in range(4)], [255, 0, 36, 36])
+        self.assertEqual([n[f"N{i}"]["failure_rc"] for i in range(4)], [-3, -3, -9, None])
+        self.assertEqual(n["N0"]["first_chip_id_unvalidated"], 255)
+        self.assertIsNone(n["N0"]["configure_rc"]["get_sensor_config"])
+        self.assertIsNone(n["N0"]["readback"]["chip_id"])
+        self.assertEqual(n["N2"]["driver_load_status"], 0)
+        self.assertEqual(n["N3"]["readback"]["chip_id"], 255)
+        self.assertEqual(n["N3"]["failure_stage"], "readback_mismatch")
+        self.assertFalse(n["N3"]["readback_checks"]["chip_id"])
+        self.assertEqual([n[f"N{i}"]["status"] for i in range(4, 8)], ["PASS"]*4)
+        self.assertEqual(report["unchecked_nodes"], [])
+        self.assertIn("N7 GPIO18", "\n".join(messages))
+
+    def test_diag_all_pass_and_correct_map(self):
+        wire = subprocess.run([self.alt3,"diag_good"], check=True, capture_output=True).stdout
+        report, _ = self.run_detail(wire)
+        self.assertEqual(report["status"], "PASS", report)
+        for i, row in enumerate(report["nodes"].values()):
+            self.assertEqual(row["cs_gpio"], CS_N0_GPIO3[i])
+            self.assertEqual(row["chip_id"], 0x24)
+            self.assertEqual(row["driver_load_status"], 1)
+            self.assertTrue(all(row["readback_checks"].values()))
+        self.assertFalse(self.run_detail(wire, cs_map=CS)[0]["transport_complete"])
+        self.assertFalse(self.run_detail(wire, nonce=1)[0]["transport_complete"])
+
+    def test_diag_incomplete_duplicate_corrupt_and_legacy_fail_closed(self):
+        wire = subprocess.run([self.alt3,"diag_good"], check=True, capture_output=True).stdout
+        packets = wire.split(b"\x00")[1:-1]
+        self.assertEqual(len(packets), 9)
+        def encode(parts):
+            return b"\x00" + b"\x00".join(parts) + b"\x00"
+        incomplete = self.run_detail(encode(packets[:3]))[0]
+        self.assertFalse(incomplete["transport_complete"])
+        self.assertEqual(incomplete["unchecked_nodes"], [3,4,5,6,7])
+        for bad in (encode([packets[0], packets[0]]),
+                    encode([packets[-1]]),
+                    encode([bytes([packets[0][0]^1])+packets[0][1:]]),
+                    encode(packets[:-1]), b""):
+            report, _ = self.run_detail(bad)
+            self.assertFalse(report["transport_complete"], report)
+            self.assertEqual(report["status"], "FAIL")
+
+    def test_diag_followed_by_unchanged_full_acquisition(self):
+        wire = subprocess.run([self.alt3,"diag_then_all"], check=True, capture_output=True).stdout
+        report, _, _ = self.run_capture(wire, cs_map=CS_N0_GPIO3)
+        self.assertEqual(report["status"], "complete", report)
+
+    def test_diag_stage_decode_and_skipped_values(self):
+        from check_spi8_init_detail import DETAIL, decode_node
+        payload = DETAIL.pack(0,3,0,2,36,36,0,1,0,-5,127,127,
+                              *([127]*5),0,0,0,0,0)
+        row = decode_node(payload, 0, CS_N0_GPIO3)
+        self.assertEqual(row["failure_stage"], "configure.set_sensor_config")
+        self.assertEqual(row["failure_rc"], -5)
+        self.assertIsNone(row["configure_rc"]["enable_accel_gyro"])
+        self.assertIsNone(row["readback"]["error_register"])
+        values = list(DETAIL.unpack(payload))
+        values[2] = 1
+        with self.assertRaises(ValueError):
+            decode_node(DETAIL.pack(*values), 0, CS_N0_GPIO3)
+
     def test_existing_output_is_kept(self):
         _, path, _ = self.run_capture()
         original = (path/"report.json").read_bytes()

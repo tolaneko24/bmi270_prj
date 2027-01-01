@@ -65,6 +65,7 @@ uint8_t chipRead(uint8_t addr) {
     assert(selected>=0);
     clock_us+=8; // 1 MHz simulated byte clock; no emulated UART contention.
     auto& chip=chips[selected];
+    if (mode=="diag_mixed" && selected==3 && addr==0x00 && (chip.regs[0x7d]&6)==6) return 0xff;
     if (addr==0x03) {
         if (mode=="disconnect" && selected==7 && nodes[7].seq>30) return 255;
         if (mode=="stall" && selected==4 && nodes[4].seq>30) return 0;
@@ -92,12 +93,13 @@ void chipWrite(uint8_t addr,uint8_t value) {
         chip.regs[0x11]=0x20;
         chip.regs[0x12]=8;
     }
-    if (addr==0x59 && value==1) chip.regs[0x21]=1;
+    if (addr==0x59 && value==1) chip.regs[0x21]=(mode=="diag_mixed" && selected==2)?0:1;
 }
 int main(int argc,char** argv) {
     mode=argc>1?argv[1]:"normal";
     for (auto& chip:chips) chip.regs[0]=0x24;
     if (mode=="bad_chip") chips[6].regs[0]=0x42;
+    if (mode=="diag_mixed") { chips[0].regs[0]=0xff; chips[1].regs[0]=0; }
     if (mode=="mount_n0") {
         for (int i=1;i<8;++i) chips[i].regs[0]=0x42;
     }
@@ -116,6 +118,7 @@ int main(int argc,char** argv) {
     if (mode=="mount" || mode=="mount_bad_chip" || mode=="mount_then_all") command="MOUNT8,3,1234abcd";
     if (mode=="mount_n0" || mode=="mount_quick_n0") command="MOUNT8,0,1234abcd";
     if (mode=="mount_bad_id") command="MOUNT8,8,1234abcd";
+    if (mode=="diag_mixed" || mode=="diag_good" || mode=="diag_then_all") command="DIAG8,1234abcd";
     command+="\n";
     for (char c:command) Serial.input.push_back(uint8_t(c));
     loop();
@@ -135,9 +138,13 @@ int main(int argc,char** argv) {
     assert(!running && selected==-1);
     assertAllDeselected();
 #if defined(TUNG_SPI8_EXTENDED)
-    if (mode=="mount_then_all") {
-        assert(nodes[3].seq>0);
-        for (unsigned i=0;i<N;++i) if (i!=3) assert(nodes[i].seq==0);
+    if (mode=="mount_then_all" || mode=="diag_then_all") {
+        if (mode=="mount_then_all") {
+            assert(nodes[3].seq>0);
+            for (unsigned i=0;i<N;++i) if (i!=3) assert(nodes[i].seq==0);
+        } else {
+            for (unsigned i=0;i<N;++i) assert(nodes[i].seq==0);
+        }
         // Run normal acquisition after mount in same boot. Discard first output
         // only in the host fixture, not in the real firmware.
         Serial.output.clear();

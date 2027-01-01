@@ -1,5 +1,14 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 01/01/2027 · INIT chi tiết 8 node (CODE/HOST)
+
+Nền main `f3f0da254d5c484605f7a8fc958c5aae3e2f16bc`. Bổ sung DIAG8/INIT_DIAG/DIAG_END cho session, không thay trình tự và cấu hình sensor; ghi nhận CHIP_ID thật của lần đọc thứ hai trong Bosch driver, trạng thái và mã API từng bước. Host kiểm CRC/nonce/sequence/map và chỉ báo hoàn tất khi nhận đủ 8 gói node + DIAG_END. Không dùng kết quả mô phỏng làm số đo thật.
+
+- `python -m unittest discover -s tests -p test_spi_eight.py -k diag -v` — 5 PASS, 0 FAIL, 0 SKIP. Sketch thật + Bosch API với SPI/UART emulated: N0 ID 0xFF, N1 ID 0x00 cùng -3, N2 driver config load -9, N3 readback ID không khớp, N4..N7 PASS; tất cả 8 node PASS; sai map/nonce, thiếu/CRC/gói lặp không PASS; chạy RUN8 tiếp sau DIAG8; giải mã lỗi configure và giá trị chưa đọc.
+- `python -m unittest discover -s tests -v` — **261 PASS, 0 FAIL, 0 ERROR, 0 SKIP** (5 ca mới đã nằm trong tổng, 48,545 s). Biên dịch sketch C++ host với Bosch C thật cho bốn biến thể SPI8; không phải build PlatformIO dành cho ESP32.
+
+Chưa có PlatformIO/ESP32 build, upload hoặc COM thật trong phiên này. Chờ `report.json` + `serial.bin` sau nạp env CS3; giữ kết quả thực nghiệm trước nguyên vẹn.
+
 ## 01/01/2027 · Kiểm nhanh từng node 5 s (CODE/HOST)
 
 Tùng báo harness_cs3_02 trả END init_failed N0, không có mẫu, chưa audit raw. Giữ firmware CS3 hiện tại. Công cụ `check_spi8_init.py` gửi MOUNT8 cho node được chọn và STOP tại bản ghi đầu từ mốc 5 s MCU. Tách kết quả INIT và READ 5s, giữ report.json của lệnh 30 s. Không có thay đổi firmware hoặc GPIO. Không dùng STOP làm điều kiện PASS của harness đầy đủ.
