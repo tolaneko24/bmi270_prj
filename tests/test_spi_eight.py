@@ -289,6 +289,19 @@ class SPIEightTests(unittest.TestCase):
         score=evaluate(rows,report,3,True,True,True)
         self.assertEqual(score["status"],"PASS",score)
 
+    def test_quick_mount_stop_on_existing_cs3_firmware(self):
+        from check_spi8_init import check_node
+        wire = subprocess.run([self.alt3, "mount_quick_n0"], check=True, capture_output=True).stdout
+        port = ByteSerial(wire)
+        with tempfile.TemporaryDirectory() as tmp:
+            result = check_node(port, Path(tmp)/"N0", 0, CS_N0_GPIO3, nonce=0x1234abcd,
+                                clock=port.clock, notify=lambda _: None)
+            self.assertEqual(result["init_status"], "PASS", result)
+            self.assertEqual(result["read_5s_status"], "PASS", result)
+            self.assertGreaterEqual(result["actual_seconds"], 5)
+            self.assertLess(result["actual_seconds"], 5.1)
+            self.assertEqual(port.command, b"\nMOUNT8,0,1234abcd\n\nSTOP\n")
+
     def test_mount_rejects_wrong_node_bad_chip_and_old_firmware(self):
         wire=self.run_firmware("mount",extended=True)
         report,_,_=self.run_capture(wire,mount_node=2)

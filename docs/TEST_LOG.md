@@ -1,5 +1,15 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 01/01/2027 · Kiểm nhanh từng node 5 s (CODE/HOST)
+
+Tùng báo harness_cs3_02 trả END init_failed N0, không có mẫu, chưa audit raw. Giữ firmware CS3 hiện tại. Công cụ `check_spi8_init.py` gửi MOUNT8 cho node được chọn và STOP tại bản ghi đầu từ mốc 5 s MCU. Tách kết quả INIT và READ 5s, giữ report.json của lệnh 30 s. Không có thay đổi firmware hoặc GPIO. Không dùng STOP làm điều kiện PASS của harness đầy đủ.
+
+- `python -m unittest discover -s tests -p "test_check_spi8_init.py" -v` — 6 PASS, 0 FAIL, 0 SKIP.
+- `python -m unittest discover -s tests -p "test_spi_eight.py" -k quick_mount -v` — 1 PASS, 0 FAIL, 0 SKIP. Sketch CS3 với SPI/UART emulated, sử dụng STOP đã có.
+- `python -m unittest discover -s tests -v` — 256 PASS, 0 FAIL, 0 SKIP (7 ca mới đã nằm trong 256).
+
+Chưa thử trên COM thật. Nhận `summary.json`, `init_check.json` và raw từng node để khoanh vùng N0 trước khi chạy harness 30 s.
+
 ## 31/12/2026 · Kiểm bản vá host trên nền eff5d62
 
 Thư mục làm việc cục bộ trên main, HEAD `eff5d62b6bce90302f60c3df5f266131b32c0d8f`. Đã đọc và kiểm `git apply --check` trước khi ghép bản vá, giữ nguyên firmware, cấu hình và thuật toán. Python 3.12.16, NumPy 2.3.5, Linux. Không có pyserial trên host này. Không có ca offline nào phải bỏ qua. Đã kiểm cách phân tích tham số lệnh bằng mock `run_live`, chưa chạy PowerShell, COM hay GUI thật.

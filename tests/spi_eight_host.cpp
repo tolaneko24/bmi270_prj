@@ -114,7 +114,7 @@ int main(int argc,char** argv) {
     if (mode=="long600") command+=",600";
     if (mode=="invalid_duration") command+=",601";
     if (mode=="mount" || mode=="mount_bad_chip" || mode=="mount_then_all") command="MOUNT8,3,1234abcd";
-    if (mode=="mount_n0") command="MOUNT8,0,1234abcd";
+    if (mode=="mount_n0" || mode=="mount_quick_n0") command="MOUNT8,0,1234abcd";
     if (mode=="mount_bad_id") command="MOUNT8,8,1234abcd";
     command+="\n";
     for (char c:command) Serial.input.push_back(uint8_t(c));
@@ -125,7 +125,13 @@ int main(int argc,char** argv) {
 #else
     const uint64_t limit=clock_us+32000000;
 #endif
-    while (running && clock_us<limit) loop();
+    // The short diagnostic uses the existing STOP command in the real sketch.
+    while (running && clock_us<limit) {
+        if (mode=="mount_quick_n0" && clock_us-start>=5030000) {
+            for (char c:std::string("STOP\n")) Serial.input.push_back(uint8_t(c));
+        }
+        loop();
+    }
     assert(!running && selected==-1);
     assertAllDeselected();
 #if defined(TUNG_SPI8_EXTENDED)

@@ -1,5 +1,9 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+## 01/01/2027 · Kiểm nhanh khởi tạo CS3 (CODE/HOST)
+
+Tùng báo `harness_cs3_02` FAIL ngay lúc khởi tạo N0, END `init_failed`, 0 mẫu (terminal do Tùng cung cấp, chưa audit raw). Tùng xác nhận đang dùng CS3. Không suy ra GPIO hỏng. Bổ sung `check_spi8_init.py` gọi MOUNT8 từng node và STOP sau khoảng 5 s kể từ START đã kiểm mapping. Báo INIT riêng với READ 5s, tiếp tục nếu node trả END init_failed hợp lệ. Không nạp lại hay đổi chân. Chờ kết quả `summary.json` và log từng node trước khi quay lại harness30.
+
 ## 31/12/2026 · Tiến độ hai ngày
 
 **Ưu tiên hiện tại** — Tùng xác nhận đã sửa dây N0 và cải thiện cơ khí. Giữ firmware và CS thực tế. Các phương án đổi chân ngày 30/12 trở về trước là lịch sử. Chưa có log mới. Chạy harness 30 s, đo lại layout và khởi động độc lập ba lượt demo 190 s.

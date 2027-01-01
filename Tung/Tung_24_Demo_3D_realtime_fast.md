@@ -1,5 +1,18 @@
 # Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
 
+## 01/01/2027 · Kiểm nhanh khi harness lỗi khởi tạo
+
+Giữ nguyên firmware đang nạp, với CS3 dùng cờ `--n0-cs3`. Đóng Serial Monitor. Chạy từ gốc repo sau khi pull.
+
+```powershell
+py check_spi8_init.py --port COM5 --n0-cs3 --node 0 --out "data/init_N0_$(Get-Date -Format yyyyMMdd_HHmmss)"
+py check_spi8_init.py --port COM5 --n0-cs3 --out "data/init_all_$(Get-Date -Format yyyyMMdd_HHmmss)"
+```
+
+Bỏ `--node` để quét riêng lần lượt N0 đến N7. Công cụ dùng MOUNT8 (30 s) sẵn có và gửi STOP khi đã đọc đến mốc 5 s MCU. Thời gian khởi tạo và chờ UART được tính thêm. INIT PASS nghĩa là đã nhận START khớp nonce, thời lượng lệnh và mapping; READ 5s PASS cần END stopped, đủ khoảng thời gian, mẫu, rate và các kiểm tra truyền của bài ngắn. INIT FAIL ghi khi END init_failed hợp lệ trước START. INIT UNKNOWN khi thiếu phản hồi/không xác thực được START. Chương trình tiếp tục nếu node báo init_failed hợp lệ, dừng quét khi phiên UART không kết thúc tin cậy.
+
+Đọc `summary.json` và `N*/init_check.json`. Mỗi thư mục node giữ cả serial.bin, samples.csv, report.json. Report 30 s vẫn có status failed với END stopped vì chủ động dừng sớm. Kết luận riêng của bài 5 s nằm ở init_check.json. Không dùng bài ngắn thay harness30 hoặc mount30; chưa kiểm phần cứng với công cụ mới.
+
 **Việc đầu tiên ngày 31/12/2026** — Giữ nguyên dây N0, CS và firmware đang làm việc. Xác nhận cổng, CS, thứ tự N0→N7 rồi chạy harness 30 s. Tùng đã sửa dây và cải thiện gá. Các bước thử đổi GPIO ngày 30/12 là lịch sử. Chưa có log nghiệm thu cấu hình sau sửa.
 
 ## 1. Chuẩn bị một lần trong PowerShell ở gốc repo

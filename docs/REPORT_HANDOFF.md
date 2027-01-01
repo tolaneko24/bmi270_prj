@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+**01/01/2027** — Tùng báo harness_cs3_02 init_failed N0 (terminal, chưa audit raw). Thêm kiểm nhanh từng node 5 s trên PC bằng MOUNT8 và STOP sẵn có. Chỉ dùng kết quả INIT/READ trong summary.json để chẩn đoán ngắn, không coi là nghiệm thu harness 30 s, không kết luận dây hoặc GPIO hỏng. Chưa có log thật của công cụ mới.
+
 ## 31/12/2026 · Bàn giao cho người viết báo cáo
 
 1. Chương phần cứng ghi Tùng báo đã sửa dây N0, cải thiện gá. Tên môi trường thử GPIO3 trong lịch sử không chứng minh CS hiện tại. Chỉ chốt chân và bảy khoảng tâm sau khi có layout và START mới.
