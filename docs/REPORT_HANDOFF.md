@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+[02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) **PASS chức năng demo**. Nêu riêng 38,25 khung đường cong/s và 32,42 khung vẽ/s. Khoảng vẽ lớn nhất 328 ms. Chưa chấm hồi vị do N0, N2 và N7 chưa đủ tĩnh cuối. Giữ nguyên các lượt FAIL trước. Không suy ra độ chính xác hay hiệu quả chống rung từ một lần PASS.
+
 [Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) **FAIL** dù GUI xem trước vận hành trên bàn. Giữ riêng lỗi hình học, bão hòa và tính liên tục. Không coi 855 khung xem trước là số đo hoặc bằng chứng khôi phục góc, giảm rung định lượng hay kết quả trên người.
 
 **01/01/2027** Dùng [biên bản CS3](evidence/SPI8_CS3_SHOCK_20270101.md) cho chương thực nghiệm. Hai phiên truyền PASS. Demo FAIL do gyro bão hòa khi đến pha hồi vị dù tốc độ vẽ Tk đạt ngưỡng trung bình. Phân biệt 1.804 khung vẽ thật, 1.997 khung đường cong hợp lệ trước lỗi và 269 khung xem trước thử ngoại tuyến. Không dùng đoạn xem trước để chấm góc, hồi vị, so MEKF/CF hay tuyên bố hiệu quả trên người.

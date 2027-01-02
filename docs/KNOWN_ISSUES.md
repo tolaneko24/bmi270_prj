@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) đạt tốc độ vẽ trung bình nhưng có khoảng 328 ms giữa hai lần vẽ. Khoảng lớn nhất giữa các khung 3D là 30,230 ms. Cần phân biệt hai đại lượng. Chờ kiểm cửa sổ cuối sau khi hạ dải sớm hơn.
+
 [Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) có khoảng trống 595,046 ms do ngưỡng hình học ở N4–N5, kèm N6–N7 ở một phần khung. Sau đó gyro Y N7 và N3 bão hòa. Chưa thể quy toàn bộ lỗi cho một lần xê dịch gần cuối.
 
 ## 01/01/2027 · Gyro chạm biên khi hồi vị

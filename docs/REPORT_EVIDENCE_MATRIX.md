@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+[02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) · 14/14 tiêu chí đạt. Không bão hòa, 2.295 khung 3D và 1.945 khung GUI đo, 0 khung xem trước. Hồi vị, lặp lại và chuẩn độc lập còn mở.
+
 [Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) · Live đã vẽ 855 khung xem trước sau bão hòa, tách khỏi 1.204 khung đo. FAIL vì gián đoạn hình học và bão hòa. Không có chuẩn hình dạng hoặc hồi vị.
 
 ## 01/01/2027 · [CS3 và bão hòa](evidence/SPI8_CS3_SHOCK_20270101.md)

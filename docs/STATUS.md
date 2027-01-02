@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) **PASS 14/14**. Đã đối chiếu 6 tệp, không bão hòa, 2.295/2.295 khung hợp lệ. GUI 1.945 khung đo/60 s, không dùng khung xem trước. Còn khoảng vẽ 328 ms. Chưa đủ tĩnh cuối để chấm hồi vị.
+
 [Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) **FAIL**. Đã kiểm 6 tệp. Có 22 khung hình học bị loại trước 9 lượt bão hòa gyro ở N7/N3. Xem trước hoạt động trên GUI thật, 855 khung vẽ riêng. Chưa đạt độ liên tục hoặc hồi vị.
 
 ## 01/01/2027 · CS3, rung lúc hồi vị

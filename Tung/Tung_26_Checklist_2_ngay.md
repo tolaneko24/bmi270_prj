@@ -5,7 +5,8 @@
 - [x] DIAG8 đủ 8 node theo terminal, [đã kiểm chứng Harness 30 s và Endurance 600 s](../docs/evidence/SPI8_CS3_SHOCK_20270101.md).
 - [x] Đã xác định 13 lượt bão hòa gyro làm demo FAIL. Đã kiểm phần mềm làm mượt hình và xem trước trên PC.
 - [x] Đã dùng [chế độ xem trước trên bàn ngày 02/01](../docs/evidence/SPI8_CS3_LIVE_20270102.md). GUI có vẽ lại sau bão hòa. Phiên đo FAIL.
-- [ ] Lặp demo với cung uốn rộng, đỡ đầu N7 và hạ dải từ từ. Chờ đủ ba lượt khởi động độc lập, độ lặp lại, hồi vị và chuẩn ngoài.
+- [x] [Lượt demo tiếp theo ngày 02/01](../docs/evidence/SPI8_CS3_PASS_20270102.md) đạt 14/14, không bão hòa và không có khung hình học bị loại.
+- [ ] Kiểm hồi vị và độ lặp lại với ba lượt khởi động độc lập. Về đúng gá trước giây 180, giữ yên tới SAVED. Chờ chuẩn ngoài.
 
 Cập nhật 31/12/2026. Mốc đối chiếu [eff5d62](https://github.com/tolaneko24/bmi270_prj/tree/eff5d62b6bce90302f60c3df5f266131b32c0d8f). Ưu tiên demo ổn định, chuyển được từ gá ngang sang tư thế đo, có số liệu về độ lặp lại và hình học. Dành khoảng 12–16 giờ cho một người. Không cần chờ đủ mọi tiêu chí để viết phần giới hạn.
 
