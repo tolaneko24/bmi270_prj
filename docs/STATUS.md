@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · **PASS 14/14**. FIT và VERIFY 8/8, tín hiệu cho thấy đã dựng lên rồi về ngang. Ba khoảng quy định đều chưa đủ tĩnh để kiểm gá cứng.
+
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · **FAIL khi ước lượng bias**. Thu đủ 190 s, chỉ N1 đủ tĩnh. Cần bắt đầu nằm ngang +Z lên và để yên tới lệnh dựng.
 
 [02/01/2027 · Demo CS3 PASS lần hai](evidence/SPI8_CS3_PASS_02_20270102.md) **14/14**. Hai bản raw khác nhau đạt demo. Lượt mới đủ 2.295 khung, GUI 32,28 khung/s, max khoảng vẽ 406 ms. Đủ tĩnh đầu 8/8 và cuối 0/8, chưa chấm hồi vị.

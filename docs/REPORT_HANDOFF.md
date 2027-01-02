@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Mô tả chuyển tư thế theo dữ liệu hệ chung, góc ước lượng cực đại 89,33°. Không dùng làm chuẩn góc hoặc chấm hồi vị. Giao diện gắn hệ N0 có thể ít thay đổi khi quay cả dải.
+
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Ghi nhận một lượt không đạt độ tĩnh khi khởi tạo. Không tính lượt này vào kiểm chứng ngang sang đứng, hồi vị hoặc tốc độ GUI. Giữ nguyên hai lượt PASS trước.
 
 [02/01/2027 · Demo CS3 PASS lần hai](evidence/SPI8_CS3_PASS_02_20270102.md) · Hai lượt riêng đạt chức năng. Chưa xác nhận đủ ba lượt cùng cách gá và thao tác. Không ghi thành đạt độ lặp lại, sai số hồi vị hay đo chính xác độ cong. Khoảng vẽ tối đa 406 ms cần nêu riêng với khoảng dựng hình tối đa 31 ms.

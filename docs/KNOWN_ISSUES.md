@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · N5 trôi hướng 2,554° trong VERIFY, vẫn dưới 3°. Khoảng vẽ GUI tối đa 437 ms. Chưa đủ tĩnh ở cả ba khoảng kiểm gá cứng.
+
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Dải gần đứng ngay khi bắt đầu. Dao động gyro làm dừng phân tích ở giây 65. Xem trước chống rung chưa thể hoạt động trước khi khởi tạo.
 
 [02/01/2027 · Demo CS3 PASS lần hai](evidence/SPI8_CS3_PASS_02_20270102.md) · Lần vẽ cách nhau tối đa 406 ms dù đầu ra 3D liên tục. N7 Y đạt 54,32°/s ở giây 184,42 khi cần giữ yên. Chưa có điều kiện chấm hồi vị.
