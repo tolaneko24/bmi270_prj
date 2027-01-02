@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Gá cứng 240 s](evidence/SPI8_RIGID_LONG_20270102.md) · Tùng xác nhận vẫn căn tấm khi vào khoảng chấm cuối ở 203047. Đã thêm thời gian chuyển. Chưa kiểm lại trên bo.
+
 [02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Không tái hiện mẫu N0 toàn 0. Quanh giây 183,32 còn xoay quanh Z, chưa đủ 6 giây tĩnh cuối.
 
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Một hàng có bộ đếm và sáu trục bằng 0 vẫn qua kiểm tra truyền. N0 đọc lại bình thường sau 2 ms. Chưa xác định nguyên nhân vật lý.

@@ -1,4 +1,4 @@
-"""Đối chiếu offline các thư mục demo SPI8 190 s. Không mở COM, không sửa log.
+"""Đối chiếu offline các thư mục demo SPI8 190 hoặc 240 s. Không mở COM, không sửa log.
 
 py kiem_tra_demo_bmi270.py data/demo_01 --out data/qc_01.json
 py kiem_tra_demo_bmi270.py data/replay_01 --raw data/demo_01
@@ -41,12 +41,14 @@ def quality(times, start, end):
                 coverage_20hz_gap_150ms=len(times) >= 2 and rate >= 20 and worst <= .15)
 
 
-def phases(confirm=False, rigid=None, holds=(), motion=()):
+def phases(confirm=False, rigid=None, holds=(), motion=(), *, end=END):
     # No inferred movement or hold from a planned cue, pose estimate or GUI.
-    windows = dict(VERIFY=w.VERIFY, demo_all=(START, END))
+    windows = dict(VERIFY=w.VERIFY, demo_all=(START, end))
     static = {}
     if confirm:
         static.update(RETURN)
+        if end == w.LONG_SECONDS:
+            static["flat_end"] = w.LONG_HOLDS[-2:]
     if rigid:
         if len(rigid) != 6:
             raise ValueError("Cần ba cặp thời gian giữ gá cứng")
@@ -61,8 +63,8 @@ def phases(confirm=False, rigid=None, holds=(), motion=()):
         static[name] = (float(a), float(b))
     movements = {f"move_{i}": tuple(t) for i, t in enumerate(motion, 1)}
     for name, (a, b) in {**static, **movements}.items():
-        if not START <= a < b <= END:
-            raise ValueError(f"{name}: thời gian phải thuộc 130–190 s")
+        if not START <= a < b <= end:
+            raise ValueError(f"{name}: thời gian phải thuộc 130–{end} s")
     for i, (a, b) in enumerate(motion):
         if any(a < hi and lo < b for lo, hi in [*static.values(), *motion[:i]]):
             raise ValueError("Pha di chuyển trùng pha khác")
@@ -78,7 +80,7 @@ def distribution(values):
     return dict(count=len(values), median=float(median), p95=float(p95))
 
 
-def orientation_stats(path, windows, expected=None):
+def orientation_stats(path, windows, expected=None, *, end=END):
     """Count all gravity decisions including pre-NIS rejections, separately per phase."""
     buckets = {k: [(Counter(), {m: [] for m in METRICS}) for _ in range(8)] for k in windows}
     counts, last = [0]*8, [-1.]*8
@@ -91,7 +93,7 @@ def orientation_stats(path, windows, expected=None):
         absent = [m for m in METRICS if m not in header]
         for row in reader:
             n, t = int(row["node"]), float(row["t_s"])
-            if n not in range(8) or not w.VERIFY[0] <= t < END or t <= last[n]:
+            if n not in range(8) or not w.VERIFY[0] <= t < end or t <= last[n]:
                 raise ValueError("Node/thời gian orientation không hợp lệ")
             if None in row or None in row.values():
                 raise ValueError("Sai số cột orientation")
@@ -154,13 +156,13 @@ def check_points(value, shape):
     return a.astype(float)
 
 
-def read_curves(path, analysis, start_us=None):
+def read_curves(path, analysis, start_us=None, *, end=END):
     times, rows, count, previous, rejected = [], [], 0, None, Counter()
     with path.open(encoding="utf-8-sig") as stream:
         for line in stream:
             f = json.loads(line)
             t = f["t_s"]
-            if (type(t) not in (int, float) or not START <= t < END or
+            if (type(t) not in (int, float) or not START <= t < end or
                     type(f["frame_seq"]) is not int or f["frame_seq"] != count or
                     (previous is not None and round(t*1e6) <= previous)):
                 raise ValueError(f"Timestamp hoặc frame_seq lỗi ở dòng {count+1}")
@@ -176,11 +178,11 @@ def read_curves(path, analysis, start_us=None):
             # A single mask for both filters and both coordinate systems.
             rows.append([check_points(f[key], (8, 3)) for key in FIELDS.values()])
             times.append(t)
-    q = quality(times, START, END)
+    q = quality(times, START, end)
     bins = Counter(int(t) for t in times)
     q.update(rows_read=count, rejected=dict(rejected),
              counts_match_workflow=analysis.get("frames") == count and analysis.get("valid_frames") == len(times),
-             min_valid_frames_per_1s=min(bins[s] for s in range(START, END)))
+             min_valid_frames_per_1s=min(bins[s] for s in range(START, end)))
     return np.asarray(times), np.asarray(rows).reshape((-1, 4, 8, 3))*1000., q
 
 
@@ -318,7 +320,7 @@ def audit_raw(folder, meta, raw_folder):
     if meta.get("applied_accel_calibration") and w.report_cs_map(raw) != w.CS:
         if meta.get("same_physical_nodes_confirmed") is not True or original.get("same_physical_nodes_confirmed") is not True:
             raise ValueError("Chưa xác nhận cùng module khi chuyển CS và dùng offset")
-    if original.get("requested_seconds", END) != END or any(
+    if w.demo_seconds(original) != w.demo_seconds(meta) or any(
             k in original and original[k] != val for k, val in (
                 ("raw_status", raw["status"]), ("run_end", raw["run_end"]),
                 ("expected_rows", sum(raw["run_end"]["counts"])))):
@@ -382,6 +384,7 @@ def raw_checks(src, raw, meta, static):
 
 
 def workflow_ok(meta):
+    duration = w.demo_seconds(meta) - START
     gates = meta.get("gates", {})
     required = {"raw_transport", "filter_completed", "bias_fit_8", "bias_verify_8",
                 "heading_drift_60s", "output_20hz", "all_rows_processed"}
@@ -403,8 +406,8 @@ def workflow_ok(meta):
     if meta["live"]:
         gui = meta.get("gui") or {}
         count = gui.get("distinct_rendered_frames")
-        if (type(count) is not int or count < 20*(END-START) or count > analysis["valid_frames"] or
-                gui.get("rendered_per_demo_second") != count/(END-START)):
+        if (type(count) is not int or count < 20*duration or count > analysis["valid_frames"] or
+                gui.get("rendered_per_demo_second") != count/duration):
             return False
         required.update(("processing_complete", "gui_distinct_rendered_20hz"))
     return (meta.get("status") == "PASS" and required.issubset(gates) and
@@ -418,10 +421,15 @@ def audit(folder, confirm=False, *, raw_folder=None, rigid=None, holds=(), motio
           reference=None, n0_deg=None):
     folder = Path(folder)
     meta = read_json(folder/"workflow.json")
-    if meta.get("mode") != "demo" or meta.get("requested_seconds") != END:
-        raise ValueError("Cần workflow demo 190 s với curve.jsonl")
+    end = w.demo_seconds(meta)
+    if meta.get("mode") != "demo" or meta.get("requested_seconds") != end:
+        raise ValueError("Cần workflow demo đúng lịch với curve.jsonl")
+    if end == w.LONG_SECONDS:
+        if rigid is not None and tuple(rigid) != w.LONG_HOLDS:
+            raise ValueError("Lịch 240 s dùng cố định 132–138, 178–187, 232–238 s")
+        rigid = w.LONG_HOLDS
     analysis = meta["analysis"]
-    windows, static = phases(confirm, rigid, holds, motion)
+    windows, static = phases(confirm, rigid, holds, motion, end=end)
     hashes = meta.get("raw_sha256") or meta.get("source_sha256") or {}
     digest = hashes.get("serial.bin")
     replay = "source_sha256" in meta
@@ -454,10 +462,10 @@ def audit(folder, confirm=False, *, raw_folder=None, rigid=None, holds=(), motio
         expected, checks, residuals = raw_checks(src, raw, meta, static)
         info["verify_residuals_dps"] = residuals
     if "orientation.csv" in actual:
-        info["gravity"] = orientation_stats(folder/"orientation.csv", windows, expected)
+        info["gravity"] = orientation_stats(folder/"orientation.csv", windows, expected, end=end)
     else:
         info["gravity"] = None
-    t, data, cover = read_curves(folder/"curve.jsonl", analysis, raw["start_mcu_us"] if raw else None)
+    t, data, cover = read_curves(folder/"curve.jsonl", analysis, raw["start_mcu_us"] if raw else None, end=end)
     info["curve_coverage"] = cover
     info["shape_all"] = paired_shape(data)
     info["MEKF_CF_difference"] = paired_difference(data)
@@ -574,7 +582,7 @@ def main(argv=None):
     p.add_argument("folders", type=Path, nargs="+")
     p.add_argument("--out", type=Path, help="Ghi JSON mới, mặc định in ra terminal")
     p.add_argument("--raw", type=Path, help="Thư mục gốc khi di chuyển replay")
-    p.add_argument("--return-flat", action="store_true", help="Xác nhận cùng tư thế và gá 132–138, 183–189 s")
+    p.add_argument("--return-flat", action="store_true", help="Xác nhận cùng gá, mốc và hướng tại hai khoảng ngang theo lịch đã lưu")
     p.add_argument("--same-setup", action="store_true", help="Xác nhận cùng cấu hình, gá và thao tác ở các lượt")
     p.add_argument("--motion", nargs=2, type=float, action="append", default=[], metavar=("START", "END"))
     p.add_argument("--hold", nargs=3, action="append", default=[], metavar=("NAME", "START", "END"))
@@ -625,6 +633,13 @@ def main(argv=None):
                     print(r["folder"], r["status"], "bias_policy=", r["bias_policy"], "raw_audit=", r["raw_audit"]["checked"],
                           "live_gui=", r["live"], "curve_Hz=", round(r["curve_coverage"]["rate_hz"], 3),
                           "return=", bool(r["return_by_frame"]), "origin=", r["sample_origin"])
+                    if "rigid" in r:
+                        for label in r["rigid"]["ordered_holds"]:
+                            hold = r["static_holds"][label]
+                            nodes = (hold["stillness"] or {}).get("nodes", {})
+                            passed = sum(v["pass_gate"] and v["covers_hold"] for v in nodes.values())
+                            print(" ", label, r["windows_s"][label], f"{passed}/8" if nodes else "N/A",
+                                  "eligible=", hold["eligible"])
             print("Raw distinct:", result["distinct_audited_raw"])
         else:
             print(body)

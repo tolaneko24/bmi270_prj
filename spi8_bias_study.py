@@ -1,4 +1,4 @@
-"""Offline-only sensitivity study for complete, aligned 190 s SPI8 demos.
+"""Offline-only sensitivity study for complete, aligned 190 or 240 s SPI8 demos.
 
 Preserve production MEKF, CF, Q/R, initialization, gates and original files.
 No orientation reset or end-pose feedback. Never imported by the live workflow.
@@ -17,7 +17,7 @@ from spi8_bias import HeldBias, HOLD, CONTINUOUS
 from spi8_time_align import ReadTimeAligner, DELAY_US
 
 METHODS = ("MEKF", "CF", "hold_after_verify", "fit_only")
-HOLDS = (132, 138, 153, 162, 183, 189)
+HOLDS = w.RIGID_HOLDS
 
 
 def replay_node(args):
@@ -123,9 +123,9 @@ def slopes(t, values):
     return np.polyfit(t - t[0], values, 1)[0]
 
 
-def describe(times, data, eligible):
+def describe(times, data, eligible, holds=HOLDS):
     # data: frame, world/N0, node, xyz. Compare means, never align to the end.
-    t0, t1 = qc.RETURN.values()
+    t0, t1 = holds[:2], holds[-2:]
     first = (times >= t0[0]) & (times < t0[1])
     last = (times >= t1[0]) & (times < t1[1])
     result = {}
@@ -137,18 +137,18 @@ def describe(times, data, eligible):
             diagnostic_delta_y_mm=(b.mean(0) - a.mean(0))[:, 1].tolist(),
             diagnostic_end_y_rate_mm_s=slopes(times[last], b[:, :, 1]).tolist())
     result["world"]["shape"] = qc.shape_metrics(data[:, 0])
-    for key, (a, b) in zip(("start", "middle", "end"), zip(HOLDS[::2], HOLDS[1::2])):
+    for key, (a, b) in zip(("start", "middle", "end"), zip(holds[::2], holds[1::2])):
         result["world"][key] = qc.shape_metrics(data[(times >= a) & (times < b), 0])
     return result
 
 
-def diagnostics(tasks, results):
+def diagnostics(tasks, results, holds=HOLDS, seconds=qc.END):
     info = {name: dict(nodes=[], accepted=0, attempted=0) for name in METHODS}
     for (rows, start, _, _), (q, z, accepted) in zip(tasks, results):
         t = (rows[:, 3] - start) / 1e6
         verify = (t >= w.VERIFY[0]) & (t < w.VERIFY[1])
-        demo = (t >= w.MOTION) & (t < qc.END)
-        end = (t >= qc.RETURN["flat_end"][0]) & (t < qc.RETURN["flat_end"][1])
+        demo = (t >= w.MOTION) & (t < seconds)
+        end = (t >= holds[-2]) & (t < holds[-1])
         for i, name in enumerate(METHODS):
             yaw = w.to_euler(q[:, i])[:, 2]
             # Avoid Euler yaw at upright. Use only the two flat intervals.
@@ -173,7 +173,9 @@ def analyze(folder, audit, rows, tasks, results):
     distances = [mm / 1000 for mm in audit["layout"]["distances_mm"]]
     policy = audit.get("bias_policy", CONTINUOUS)
     times, data, error = aligned_curves(folder, rows, results, distances, policy)
-    stats = diagnostics(tasks, results)
+    extended = audit.get("cue_profile") == w.LONG_PROFILE
+    holds = w.LONG_HOLDS if extended else HOLDS
+    stats = diagnostics(tasks, results, holds, w.LONG_SECONDS if extended else qc.END)
     if len(times) != audit["curve_coverage"]["frames"]:
         raise ValueError("Frame count mismatch")
     baseline = audit["gravity"]["phase_totals"]["demo_all"]
@@ -182,8 +184,8 @@ def analyze(folder, audit, rows, tasks, results):
         raise ValueError("Original gravity decisions not reproduced")
     for i, name in enumerate(METHODS):
         eligible = bool(audit["return_by_frame"]) and stats[name]["verify_heading_ok"]
-        stats[name].update(describe(times, data[:, i], eligible))
-    return dict(folder=folder.name, recorded_bias_policy=policy, serial_sha256=audit["serial_sha256"],
+        stats[name].update(describe(times, data[:, i], eligible, holds))
+    return dict(folder=folder.name, holds_s=holds, recorded_bias_policy=policy, serial_sha256=audit["serial_sha256"],
                 sample_origin=audit["sample_origin"], source_status=audit["status"],
                 source_return_eligible=bool(audit["return_by_frame"]), raw_sha256=audit["raw_audit"]["raw_sha256"],
                 source_derived_sha256=audit["derived_sha256"], workflow_sha256=audit["workflow_sha256"],
@@ -200,6 +202,8 @@ def paired_summary(studies):
         raise ValueError("Trùng dữ liệu serial")
     if any(s["sample_origin"] != studies[0]["sample_origin"] for s in studies):
         raise ValueError("Không gộp dữ liệu có nguồn khác nhau")
+    if len({tuple(s.get("holds_s", HOLDS)) for s in studies}) > 1:
+        raise ValueError("Không gộp các lịch đo khác nhau")
     paired = [s for s in studies if all(
         s["methods"][m]["N0"]["return_metrics"] is not None for m in METHODS)]
     out = {"paired_folders": [s["folder"] for s in paired]}
@@ -216,7 +220,11 @@ def run(folders, confirm, same_setup, workers):
     setup = None
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for folder in folders:
-            audit = qc.audit(folder, confirm=confirm, rigid=HOLDS)
+            meta = qc.read_json(folder / "workflow.json")
+            holds = w.LONG_HOLDS if w.demo_seconds(meta) == w.LONG_SECONDS else HOLDS
+            if studies and studies[0]["holds_s"] != holds:
+                raise ValueError("Tách phiên 190 và 240 s thành hai đợt phân tích")
+            audit = qc.audit(folder, confirm=confirm, rigid=holds)
             require_source(audit)
             if audit["serial_sha256"] in seen:
                 raise ValueError("Trùng dữ liệu serial")
@@ -237,7 +245,7 @@ def run(folders, confirm, same_setup, workers):
     return dict(schema="spi8.bias_study.v1", offline_only=True,
                 note="Hồi vị tương đối trên cùng dữ liệu. Chưa có chuẩn ngoài, không chấm GUI.",
                 confirmed_flat_return=confirm, confirmed_same_setup=same_setup,
-                holds_s=HOLDS, sessions=studies,
+                holds_s=studies[0]["holds_s"], sessions=studies,
                 paired=paired_summary(studies) if same_setup and confirm else None)
 
 

@@ -18,9 +18,9 @@
 - [x] [203047 trên bo thật](../docs/evidence/SPI8_LIVE_HOLD_02_20270102.md) đạt 15/15 tiêu chí demo với giữ bias dư. Đã kiểm độ tĩnh 8/8, 0/8, 0/8.
 - [x] Đã đối chiếu độ thẳng, dịch ngang và tốc độ trôi trên 2.294 khung của phiên mới. Chỉ dùng chẩn đoán.
 - [ ] Chấm hồi vị riêng cho chế độ giữ bias khi có lượt đủ tĩnh, không gộp hai chế độ.
-- [ ] Bổ sung một lượt cùng gá để đạt mục tiêu ba lượt hồi vị hợp lệ. Giữ nguyên ngưỡng.
-- [ ] Kiểm riêng trên gá cứng, giữ tĩnh trọn 132–138, 153–162 và 183–189 s với `--rigid-cues`. Đặt ngang +Z lên, đợi tới lệnh dựng tại giây 140.
-- [ ] Kiểm hồi vị và độ lặp lại với ba lượt khởi động độc lập. Về đúng gá trước giây 180, giữ yên tới SAVED. Chờ chuẩn ngoài.
+- [x] [Lịch gá cứng 240 s đã kiểm trên PC](../docs/evidence/SPI8_RIGID_LONG_20270102.md). Tùng xác nhận còn chỉnh tấm trong khoảng chấm cuối ở 203047.
+- [ ] [Đo một phiên 240 s trên bo thật](Tung_24_Demo_3D_realtime_fast.md) với `--rigid-long --hold-bias-after-verify`. Cần đủ tĩnh 8/8 tại 132–138, 178–187 và 232–238 s.
+- [ ] Kiểm hồi vị và độ lặp lại trên ba lần khởi động độc lập cùng lịch, cùng gá và cùng chế độ bias. Tách nhóm 190 s và 240 s. Chờ chuẩn ngoài.
 
 Cập nhật 31/12/2026. Mốc đối chiếu [eff5d62](https://github.com/tolaneko24/bmi270_prj/tree/eff5d62b6bce90302f60c3df5f266131b32c0d8f). Ưu tiên demo ổn định, chuyển được từ gá ngang sang tư thế đo, có số liệu về độ lặp lại và hình học. Dành khoảng 12–16 giờ cho một người. Không cần chờ đủ mọi tiêu chí để viết phần giới hạn.
 
@@ -81,7 +81,7 @@ Dùng [mục 1–3 của hướng dẫn PowerShell](Tung_24_Demo_3D_realtime_fas
 
 - [x] **AI · PC** Đã chạy hai mô phỏng gá thẳng 0° → 85° → 0°, có và không SLERP, và kiểm chuẩn XZ giải tích. Xem [chứng cứ](../docs/evidence/B5_4_DEMO_QC_20261231.md). Chưa xác nhận trên thiết bị.
 
-- [ ] **Tùng · P0** Chạy phiên riêng với gá cứng thẳng. Sau khởi tạo, 130–140 s giữ ngang, 140–150 s dựng chậm cả gá, 150–165 s giữ gần đứng, 165–180 s hạ chậm, 180–190 s giữ ngang. Dùng `--rigid-cues` theo mục 4 của hướng dẫn và ghi thời gian giữ thật. Không uốn tấm cứng. Không khởi tạo lại quaternion khi chuyển tư thế.
+- [ ] **Tùng · P0** Đo trên gá cứng theo [lịch 240 s](Tung_24_Demo_3D_realtime_fast.md). Không uốn tấm cứng. Giữ nguyên khởi tạo ngang và tư thế trong các khoảng chấm.
 - [ ] **AI · P0** Khi nhận phiên cứng sau sửa, so sánh ba đoạn giữ yên thực tế, báo chiều dài dây cung N0–N7 và khoảng cách vuông góc lớn nhất của N1–N6 đến đường thẳng N0–N7. Bỏ khung suy biến có N0 trùng N7 và báo số lượng. Hệ chung phản ánh đổi hướng, hệ N0 cho thấy biến dạng tương đối. Hai chỉ số hình dạng bất biến khi cả dải chỉ quay cứng.
 - [ ] **Tùng · P0** Đo đường thẳng và khuôn C phẳng. Chụp vuông góc, đặt thước cùng mặt phẳng, đánh dấu tâm tám node, xác định N0 và trục trước khi đo. Dùng tọa độ độc lập. Nếu đủ thời gian, thêm S và tháo lắp ít nhất ba lần mỗi hình.
 - [ ] **AI · P0** Sau khi có chuẩn và log thật, báo RMSE theo node, sai lệch cực đại và sai lệch N7 trên đúng các trục quan sát được. Chỉ so CF/MEKF trên cùng frame và cùng chuẩn. Độ lệch sau hồi vị là độ lặp lại. Khi thiếu chuẩn, không gán độ chính xác.

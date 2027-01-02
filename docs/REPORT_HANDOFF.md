@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+[02/01/2027 · Gá cứng 240 s](evidence/SPI8_RIGID_LONG_20270102.md) · Chỉ có kết quả PC cho lịch mới. Giữ riêng các lượt 190 s và 240 s.
+
 [02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Báo riêng demo PASS và kiểm tra tĩnh chưa đạt. Không dùng chênh lệch Y chẩn đoán làm sai số hoặc điểm hồi vị.
 
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Đã thử giữ bias dư trên bo, phiên FAIL do mẫu N0 bất thường. Loại khỏi thống kê hồi vị và so sánh bộ lọc.

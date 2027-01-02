@@ -47,6 +47,23 @@ DURATIONS = {"harness": 30, "static": 60, "endurance": 600,
              "angle-x": MOTION + len(ANGLES)*POSE_SLOT + 5,
              "angle-y": MOTION + len(ANGLES)*POSE_SLOT + 5,
              "shape": MOTION + len(SHAPES)*POSE_SLOT + 5}
+LONG_PROFILE = "rigid_long"
+LONG_SECONDS = 240
+LONG_HOLDS = (132, 138, 178, 187, 232, 238)
+RIGID_HOLDS = (132, 138, 153, 162, 183, 189)
+
+
+def demo_seconds(meta):
+    """Only the named long profile may extend demo. Legacy raw may lack a duration."""
+    profile = meta.get("cue_profile")
+    if profile not in (None, "flexible", "rigid", LONG_PROFILE):
+        raise ValueError("Unknown demo cue profile")
+    seconds = LONG_SECONDS if profile == LONG_PROFILE else DURATIONS["demo"]
+    if meta.get("requested_seconds", seconds if profile != LONG_PROFILE else None) != seconds:
+        raise ValueError("Demo duration differs from cue profile")
+    return seconds
+
+
 COUNTS_PER_G = 8192.
 COUNTS_PER_DPS = 65.536
 
@@ -98,7 +115,7 @@ def transport_gates(report):
         no_zero_sensor_counter_delta=all(n["zero_sensor_counter_deltas"] == 0 for n in nodes.values()))
 
 
-def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS, *, rigid=False):
+def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS, *, rigid=False, rigid_long=False):
     if mode == "accel-cal":
         return accel_cue(t)
     if mode == "identity":
@@ -123,6 +140,17 @@ def cues(mode, t, transition_seconds=DEFAULT_TRANSITION_SECONDS, *, rigid=False)
         return "BIAS VERIFY 60 s — tiếp tục giữ yên."
     if t < MOTION:
         return "ĐANG KIỂM BIAS — giữ yên thêm 5 s."
+    if mode == "demo" and rigid_long:
+        for until, instruction in (
+            (140, "Nằm ngang, giữ yên"),
+            (170, "DỰNG và tựa chắc tấm"),
+            (190, "GIỮ ĐỨNG, không chạm"),
+            (220, "HẠ và căn đúng mốc, đúng hướng"),
+            (LONG_SECONDS, "GIỮ NGANG, không chỉnh đến SAVED"),
+        ):
+            if t < until:
+                return f"{instruction} · còn {math.ceil(until-t)} s"
+        return "Giữ yên đến SAVED."
     if mode == "demo" and rigid:
         if t < 140:
             return "GÁ CỨNG: giữ ngang và yên."
@@ -326,7 +354,7 @@ class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
     def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False,
                  transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_windows=None, duration_override=None, shock_preview=False,
-                 hold_bias=False):
+                 hold_bias=False, rigid_long=False):
         if hold_bias and (mode != "demo" or layout is None):
             raise ValueError("--hold-bias-after-verify requires a demo layout")
         self.hold_bias = hold_bias
@@ -338,6 +366,10 @@ class Analyzer:
         self.mode, self.layout, self.out = mode, layout, Path(out)
         self.transition_seconds = transition_seconds
         self.duration = run_seconds(mode, transition_seconds)
+        if rigid_long:
+            if mode != "demo":
+                raise ValueError("--rigid-long requires --mode demo")
+            self.duration = LONG_SECONDS
         self.manual_windows = manual_windows
         if manual_windows is not None:
             if mode not in ("angle-x", "angle-y") or type(duration_override) is not int or not 180 <= duration_override <= 600:
@@ -715,6 +747,8 @@ def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECON
     report=json.loads((path/"report.json").read_text(encoding="utf-8"))
     meta=json.loads((path/"workflow.json").read_text(encoding="utf-8"))
     seconds=run_seconds(mode,transition_seconds)
+    if mode == "demo":
+        seconds = demo_seconds(meta)
     manual=meta.get("manual_angle_schema")=="tung.spi8.manual-angle.v1"
     if manual != (manual_seconds is not None):
         raise ValueError("Use the matching fixed/manual pose replay")
@@ -760,6 +794,8 @@ def audit_source(path, mode, layout, transition_seconds=DEFAULT_TRANSITION_SECON
 def replay_rows(path, analyzer):
     report=audit_source(path,analyzer.mode,analyzer.layout,analyzer.transition_seconds,
                         manual_seconds=analyzer.duration if analyzer.manual_windows is not None else None)
+    if report["requested_seconds"] != analyzer.duration:
+        raise ValueError("Replay timeline differs from source")
     cs_map=report_cs_map(report)
     analyzer.begin(report["start_mcu_us"])
     counts=[0]*8
@@ -941,6 +977,7 @@ def main():
             p.add_argument("--port",default="COM5")
             p.add_argument("--record-only",action="store_true",help="Record raw now; analyze later by replay")
             p.add_argument("--no-gui",action="store_true")
+            p.add_argument("--rigid-long", action="store_true", help="240 s rigid demo with two 30 s moves and two 20 s holds")
             p.add_argument("--rigid-cues", action="store_true", help="Demo only: show rigid-fixture cues on the same 190 s timeline")
             p.add_argument("--shock-preview", action="store_true",
                            help="Aligned fast demo: damp live view and resume preview only after clipping; QC still fails")
@@ -977,6 +1014,10 @@ def main():
             raise ValueError("--accel-cal applies to orientation modes only")
         if a.hold_bias_after_verify and (a.mode != "demo" or getattr(a, "record_only", False)):
             raise ValueError("--hold-bias-after-verify requires processed --mode demo")
+        if a.cmd == "run" and a.rigid_long:
+            if a.mode != "demo":
+                raise ValueError("--rigid-long requires --mode demo")
+            a.rigid_cues = True
         if a.cmd=="run" and a.rigid_cues and a.mode!="demo":
             raise ValueError("--rigid-cues requires --mode demo")
         if a.cmd=="run" and a.shock_preview and (a.mode!="demo" or not a.fast_gui or not a.align_time):
@@ -1024,7 +1065,8 @@ def main():
                 raise ValueError("--neutral-return only for yaw-demo replay")
             a.out.mkdir(parents=True,exist_ok=False)
             analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal,align_time=a.align_time,
-                              transition_seconds=a.transition_seconds,hold_bias=a.hold_bias_after_verify)
+                              transition_seconds=a.transition_seconds,hold_bias=a.hold_bias_after_verify,
+                              rigid_long=a.mode=="demo" and demo_seconds(meta)==LONG_SECONDS)
             analyzer.open()
             try:raw=replay_rows(a.source,analyzer)
             finally:analyzer.close()
@@ -1048,6 +1090,8 @@ def run_live(a, layout, skew):
     fast_gui = use_gui and getattr(a,"fast_gui",False)
     shock_preview = getattr(a,"shock_preview",False)
     hold_bias = getattr(a, "hold_bias_after_verify", False)
+    rigid_long = getattr(a, "rigid_long", False)
+    rigid = rigid_long or getattr(a, "rigid_cues", False)
     if hold_bias:
         print("MEKF thử nghiệm · Giữ bias dư sau VERIFY · CF giữ nguyên", flush=True)
     fast_viewer = None
@@ -1079,7 +1123,7 @@ def run_live(a, layout, skew):
             mailbox["arrival"]=time.monotonic()
 
     analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration,align_time=a.align_time,
-                      transition_seconds=a.transition_seconds,shock_preview=shock_preview,hold_bias=hold_bias)
+                      transition_seconds=a.transition_seconds,shock_preview=shock_preview,hold_bias=hold_bias,rigid_long=rigid_long)
     def processor():
         nonlocal processor_error
         try:
@@ -1104,12 +1148,12 @@ def run_live(a, layout, skew):
     def batch(rows):
         nonlocal last_cue,last_progress,processor_error
         t=(rows[-1][3]-receiver_start)/1e6
-        cue=cues(a.mode,t,a.transition_seconds,rigid=getattr(a,"rigid_cues",False))
+        cue=cues(a.mode,t,a.transition_seconds,rigid=rigid,rigid_long=rigid_long)
         if a.record_only and layout is not None and VERIFY[1]<=t<MOTION:
             cue="Đã ghi FIT + VERIFY; sẽ chấm bias khi REPLAY. Tiếp tục giữ yên."
         if processing and layout is not None and t>=MOTION and analyzer.verify_report is None:
             cue="CHỜ kết quả VERIFY — giữ yên; nếu xử lý chậm, dùng record-only/replay."
-        if shock_preview and not getattr(a,"rigid_cues",False) and 170 <= t < 183:
+        if shock_preview and not rigid and 170 <= t < 183:
             cue="Đỡ dải trước khi rút kê, hạ từ từ về gá trước giây 183. Tránh thả rơi."
         if hold_bias and analyzer.held_bias_dps is not None:
             cue = "Đã giữ bias dư · " + cue
@@ -1243,7 +1287,9 @@ def run_live(a, layout, skew):
         extra["gui"].update(shock_preview_enabled=True, display_tau_ms=fast_viewer.damping_ms,
                             preview_frames_rendered=fast_viewer.preview_rendered)
     if a.mode == "demo":
-        extra["cue_profile"] = "rigid" if getattr(a, "rigid_cues", False) else "flexible"
+        extra["cue_profile"] = LONG_PROFILE if rigid_long else "rigid" if rigid else "flexible"
+        if a.record_only:
+            extra["requested_seconds"] = analyzer.duration
     if a.cs_map!=CS:
         extra.update(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes)
     if a.record_only:

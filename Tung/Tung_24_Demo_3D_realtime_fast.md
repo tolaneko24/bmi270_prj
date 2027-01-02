@@ -1,6 +1,34 @@
 # Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
 
-## 02/01/2027 · Thử giữ bias dư trên GUI realtime
+## Gá cứng 240 giây · Lịch mới từ 02/01/2027
+
+Tùng xác nhận còn căn tấm khi [phiên 203047](../docs/evidence/SPI8_LIVE_HOLD_02_20270102.md) đã vào khoảng chấm cuối. Lịch mới có đếm ngược trên GUI và terminal. Không cần nạp lại firmware SPI8 session CS3. Chuẩn bị chỗ tựa gần đứng, đánh dấu hai cạnh khi đặt ngang và chừa độ chùng cho dây. Đóng Serial Monitor, mở PowerShell ở gốc repo trên main.
+
+```powershell
+git pull --ff-only origin main
+$run = "data/rigid_long_$(Get-Date -Format yyyyMMdd_HHmmss)"
+py spi8_workflow.py run --mode demo --port COM5 --n0-cs3 --layout data/layout_01.json --align-time --fast-gui --rigid-long --shock-preview --hold-bias-after-verify --out $run
+```
+
+| Giây từ START | Thao tác | Khoảng chấm tĩnh |
+|---|---|---|
+| 0–140 | Ngang, +Z lên, giữ nguyên qua FIT và VERIFY đến khi báo DỰNG | 132–138 |
+| 140–170 | Dựng từ từ, N0 dưới N7 trên, tựa chắc trước khi hết đếm ngược | |
+| 170–190 | Giữ gần đứng, tránh chạm vào tấm và dây | 178–187 |
+| 190–220 | Hạ, căn đúng hai vạch, buông tay trước giây 220 | |
+| 220–240 | Giữ nguyên đến SAVED, không căn lại | 232–238 |
+
+Sau SAVED, nếu đúng cùng gá, mốc và hướng, chạy hai lệnh dưới đây. Nếu chưa đúng mốc thì bỏ `--return-flat` và ghi chú khi gửi. Nếu demo lỗi vẫn giữ ZIP gốc.
+
+```powershell
+py kiem_tra_demo_bmi270.py $run --return-flat --out "${run}_qc.json"
+Compress-Archive -Path $run -DestinationPath "$run.zip"
+```
+
+Gửi ZIP thư mục đo. Công cụ tự đọc lịch từ workflow.json, in số node đủ tĩnh từng khoảng và có chấm được hồi vị hay không. Xem cả `eligible=True` ở ba khoảng và `return=True`. PASS demo riêng vẫn chưa chứng minh độ tĩnh. Chỉ so độ lặp lại giữa các bản ghi độc lập cùng lịch, cùng gá và cùng chế độ bias. Lịch 190 s bên dưới vẫn dùng được. [Phạm vi kiểm thử trên PC](../docs/evidence/SPI8_RIGID_LONG_20270102.md).
+
+
+## Lịch 190 giây · Thử giữ bias dư trên GUI realtime
 
 Đây là chế độ tùy chọn của demo 190 giây. Cờ `--hold-bias-after-verify` dùng cùng công thức với [thử nghiệm ngoại tuyến](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Bỏ cờ khi chạy `run` để dùng MEKF liên tục như cũ. Không cần nạp lại firmware CS3. [Tiến độ kiểm tra và giới hạn](../docs/evidence/SPI8_LIVE_BIAS_20270102.md).
 

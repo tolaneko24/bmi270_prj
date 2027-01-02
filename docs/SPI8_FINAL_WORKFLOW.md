@@ -1,5 +1,7 @@
 # B5.3–B5.6 prepared workflow — code/host only (20/12)
 
+**02/01/2027** · [Lịch gá cứng 240 s có đếm ngược](../Tung/Tung_24_Demo_3D_realtime_fast.md). Dùng `--rigid-long` để có 30 s mỗi lần chuyển và 20 s mỗi lần giữ. Đã kiểm trên PC, chờ đo thật.
+
 ## 31/12/2026 · Demo sau sửa dây
 
 Giữ nguyên CS hiện dùng và firmware. Các lệnh thay chân cũ thuộc giai đoạn khoanh vùng lỗi. Dùng harness 30 s rồi layout đã đo, demo 190 s, replay riêng và `kiem_tra_demo_bmi270.py`. Mặc định vẫn phẳng +Z, FIT/VERIFY tới hết 125 s, chờ 130 s, kết thúc 190 s. Tùy chọn `--rigid-cues` chỉ đổi lời nhắc. Dùng `--motion`, `--hold` và `--rigid` theo thao tác thực. Chỉ bật `--return-flat` khi xác nhận hai cửa sổ cùng gá, `--same-setup` cho nhóm thực sự tương đồng. Có thể tạo mẫu tọa độ ngoài bằng `--make-reference`. Không nạp offset tự động.

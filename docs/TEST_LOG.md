@@ -1,5 +1,7 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+[02/01/2027 · Gá cứng 240 s](evidence/SPI8_RIGID_LONG_20270102.md) · 294 PASS, 0 FAIL, 0 SKIP. Mô phỏng 240 s đạt, kiểm lại 203047 giữ nguyên kết quả.
+
 [02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Dữ liệu nhị phân khớp, 2.294 khung hợp lệ. Phát lại khớp MEKF giữ bias và CF. Hai khoảng còn chuyển động.
 
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Giải mã lại khớp CSV và báo cáo. FIT/VERIFY 8/8, truyền đạt, xử lý dừng do Zero acceleration vector. Độ tĩnh ngang–đứng–ngang đạt 8/8, 0/8, 7/8.
