@@ -6,69 +6,18 @@ No orientation reset or end-pose feedback. Never imported by the live workflow.
 import argparse
 import copy
 import json
-import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import spi8_workflow as w
 import numpy as np
 import kiem_tra_demo_bmi270 as qc
-from attitude_ekf import AttitudeEKF, advance, gravity_jacobian, right_jacobian
+from attitude_ekf import AttitudeEKF
+from spi8_bias import HeldBias, HOLD, CONTINUOUS
 from spi8_time_align import ReadTimeAligner, DELAY_US
 
 METHODS = ("MEKF", "CF", "hold_after_verify", "fit_only")
 HOLDS = (132, 138, 153, 162, 183, 189)
-
-
-class HeldBias(AttitudeEKF):
-    """Experimental Schmidt-style update. Only the nuisance bias gain is zero.
-
-    Prediction and initialization are inherited. Keep the six-state covariance,
-    including bias uncertainty. Joseph update must use the *actual* gain.
-    """
-
-    def __init__(self, method):
-        if method not in METHODS[2:]:
-            raise ValueError("Unknown offline experiment")
-        super().__init__()
-        self.method = method
-        self.held = method == "fit_only"
-
-    def update(self, time_s, acc_g, gyro_session_corrected_dps):
-        if time_s >= w.VERIFY[1]:
-            self.held = True
-        return super().update(time_s, acc_g, gyro_session_corrected_dps)
-
-    def _correct_gravity(self, acc, norm):
-        if not self.held:
-            return super()._correct_gravity(acc, norm)
-        # Same pre-update tests as AttitudeEKF. Do not restore b after using
-        # an unconstrained gain: that would leave an inconsistent covariance.
-        cfg = self.config
-        h, E, H = gravity_jacobian(self.q)
-        z = acc / norm
-        angle = math.degrees(math.acos(float(np.clip(h @ z, -1., 1.))))
-        if abs(norm - 1) > cfg.accel_norm_tolerance_g:
-            return False, 'ACCEL_NORM_REJECTED', None, angle
-        if angle > cfg.max_innovation_deg:
-            return False, 'ACCEL_DIRECTION_REJECTED', None, angle
-        residual = E.T @ (z - h)
-        R = np.eye(2) * cfg.accel_direction_sigma**2
-        S = H @ self.P @ H.T + R
-        nis = float(residual @ np.linalg.solve(S, residual))
-        if nis > cfg.nis_limit:
-            return False, 'ACCEL_NIS_REJECTED', nis, angle
-        K = np.linalg.solve(S, H @ self.P).T
-        K[:3] = (np.eye(3) - np.outer(h, h)) @ K[:3]
-        K[3:] = 0.
-        delta = K[:3] @ residual
-        self.q = advance(self.q, delta, 1.)
-        A = np.eye(6) - K @ H
-        posterior = A @ self.P @ A.T + K @ R @ K.T
-        reset = np.eye(6)
-        reset[:3, :3] = right_jacobian(delta)
-        self.P = reset @ posterior @ reset.T
-        return True, 'GRAVITY_UPDATED', nis, angle
 
 
 def replay_node(args):
@@ -106,7 +55,7 @@ def inputs(folder):
     meta = qc.read_json(folder / "workflow.json")
     report = qc.read_json(folder / "report.json")
     if (meta.get("applied_accel_calibration") or "source_sha256" in meta or
-            meta["analysis"]["time_alignment"].get("method") != "read_time_slerp"):
+            (meta["analysis"].get("time_alignment") or {}).get("method") != "read_time_slerp"):
         raise ValueError("Require original aligned SPI8 demo without optional accel calibration")
     start = report["start_mcu_us"]
     raw = np.loadtxt(folder / "samples.csv", delimiter=",", skiprows=1, dtype=np.int64)
@@ -130,7 +79,7 @@ def geometry(qs, distances):
     return np.asarray([world, w.pelvic_points(qs, distances)]) * 1000.
 
 
-def aligned_curves(folder, rows, results, distances):
+def aligned_curves(folder, rows, results, distances, policy=CONTINUOUS):
     """Use exactly the live evaluation instants and causal brackets for all arms."""
     aligners = [ReadTimeAligner(), ReadTimeAligner()]
     counts = [0]*8
@@ -158,8 +107,9 @@ def aligned_curves(folder, rows, results, distances):
                     raise ValueError("Missing or mismatched SLERP bracket")
                 for key in ("qs", "baselines"):
                     frame.append(geometry(aligned[key], distances))
-            for i, keys in enumerate((("points_m", "pelvis_points_m"),
-                                      ("baseline_points_m", "pelvis_baseline_points_m"))):
+            recorded = METHODS.index(HOLD) if policy == HOLD else 0
+            for i, keys in ((recorded, ("points_m", "pelvis_points_m")),
+                            (1, ("baseline_points_m", "pelvis_baseline_points_m"))):
                 expected = np.array([record[key] for key in keys]) * 1000.
                 if not np.allclose(frame[i], expected, rtol=0, atol=1e-5):
                     raise ValueError("Original MEKF/CF curve not reproduced")
@@ -221,17 +171,19 @@ def diagnostics(tasks, results):
 def analyze(folder, audit, rows, tasks, results):
     require_source(audit)
     distances = [mm / 1000 for mm in audit["layout"]["distances_mm"]]
-    times, data, error = aligned_curves(folder, rows, results, distances)
+    policy = audit.get("bias_policy", CONTINUOUS)
+    times, data, error = aligned_curves(folder, rows, results, distances, policy)
     stats = diagnostics(tasks, results)
     if len(times) != audit["curve_coverage"]["frames"]:
         raise ValueError("Frame count mismatch")
     baseline = audit["gravity"]["phase_totals"]["demo_all"]
-    if (stats["MEKF"]["accepted"], stats["MEKF"]["attempted"]) != (baseline["accepted"], baseline["eligible"]):
+    recorded = stats[HOLD if policy == HOLD else "MEKF"]
+    if (recorded["accepted"], recorded["attempted"]) != (baseline["accepted"], baseline["eligible"]):
         raise ValueError("Original gravity decisions not reproduced")
     for i, name in enumerate(METHODS):
         eligible = bool(audit["return_by_frame"]) and stats[name]["verify_heading_ok"]
         stats[name].update(describe(times, data[:, i], eligible))
-    return dict(folder=folder.name, serial_sha256=audit["serial_sha256"],
+    return dict(folder=folder.name, recorded_bias_policy=policy, serial_sha256=audit["serial_sha256"],
                 sample_origin=audit["sample_origin"], source_status=audit["status"],
                 source_return_eligible=bool(audit["return_by_frame"]), raw_sha256=audit["raw_audit"]["raw_sha256"],
                 source_derived_sha256=audit["derived_sha256"], workflow_sha256=audit["workflow_sha256"],

@@ -1,5 +1,7 @@
 # Thử giữ bias dư sau VERIFY trên ba bản ghi gá cứng
 
+**Cập nhật sau nghiên cứu** · Đây là biên bản ngoại tuyến ở thời điểm thử. Đã có [tùy chọn mới cho GUI](../../Tung/Tung_24_Demo_3D_realtime_fast.md). Các kết quả bên dưới thuộc các bản ghi trước khi tích hợp.
+
 Ngày 02/01/2027 · Phân tích ngoại tuyến trên nền `0881e5e`. [Nguồn, xác nhận của Tùng và SHA-256](SPI8_CS3_RIGID_TRIPLET_20270102.md) · [Công cụ](../../spi8_bias_study.py) · [Kết quả chi tiết](SPI8_BIAS_STUDY_20270102.json).
 
 ## Kết luận dùng cho báo cáo

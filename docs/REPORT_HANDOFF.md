@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+[02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Tách các kết quả phát lại và đo trực tiếp bằng live, source_sha256 và bias_policy. Chưa có số liệu GUI thực dùng giữ bias. Không chuyển mức giảm trên hai bản ghi cũ thành độ chính xác của hệ.
+
 [02/01/2027 · Thử bias dư trên PC](evidence/SPI8_BIAS_STUDY_20270102.md) · Tách riêng phân tích thăm dò và kết quả hệ thống trực tiếp. Với hai lượt đủ tĩnh, N7 trong hệ N0 dịch trung bình 13,115 mm trên MEKF gốc, 1,206 mm trên CF, 0,715 mm khi giữ bias dư sau VERIFY và 1,223 mm khi chỉ trừ FIT. 94,55% là mức giảm dịch chuyển hồi vị trung bình của N7 so với MEKF gốc trong hệ N0 trên chính dữ liệu phát triển. Không diễn giải thành độ chính xác hay kết quả trên người.
 
 [02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Hồi vị N7 trong hệ N0 của hai lượt đủ điều kiện lần lượt là 15,33 và 10,90 mm với MEKF, 2,02 và 0,39 mm với CF. Ghi rõ n = 2, chưa có chuẩn ngoài. Lượt 155252 chỉ dùng chẩn đoán.

@@ -1,6 +1,6 @@
 # Tung — checklist và lịch bảy ngày cuối
 
-**02/01/2027** · [So sánh bias dư trên ba phiên gá cứng và lệnh kiểm tra](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Giữ nguyên firmware CS3 và bộ lọc khi đo. Phương án giữ bias dư sau VERIFY chỉ chạy ngoại tuyến. [Checklist hiện tại](Tung_26_Checklist_2_ngay.md).
+**02/01/2027** · [Đo realtime với tùy chọn giữ bias dư sau VERIFY](Tung_24_Demo_3D_realtime_fast.md) · [Kết quả kiểm trên PC](../docs/evidence/SPI8_LIVE_BIAS_20270102.md) · [Checklist](Tung_26_Checklist_2_ngay.md). Chờ bản ghi mới trên bo thật.
 
 **31/12/2026** — Xem [checklist hai ngày và trạng thái S01–S14](Tung_26_Checklist_2_ngay.md). Tùng xác nhận đã sửa dây N0. Giữ chân CS đang hoạt động, ghi mã cấu hình thực tế và kiểm lại cả tám node. Những hướng dẫn thử GPIO cũ bên dưới chỉ áp dụng cho sự cố trước đó. [Lệnh đo, replay và QC](Tung_24_Demo_3D_realtime_fast.md) · [Kết quả PC](../docs/evidence/B5_4_DEMO_QC_20261231.md).
 

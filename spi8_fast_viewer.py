@@ -115,6 +115,12 @@ class FastViewer:
         self.damping_ms = 80
         self.root.title("BMI270 — Live 3D · Làm mượt hiển thị 80 ms")
 
+    def show_bias_policy(self):
+        title = "BMI270 — Live 3D · MEKF thử nghiệm · Giữ bias dư sau VERIFY"
+        if self.damping_ms:
+            title += f" · Làm mượt {self.damping_ms} ms"
+        self.root.title(title)
+
     def invalidate(self):
         self.dirty = True
 

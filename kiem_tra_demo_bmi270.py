@@ -305,6 +305,7 @@ def audit_raw(folder, meta, raw_folder):
         return None, None, {"checked": False, "note": "Thiếu raw hoặc workflow gốc. Với replay dùng --raw."}
     original = read_json(src/"workflow.json")
     if replay and ("raw_sha256" in meta or meta.get("source_sha256") != original.get("raw_sha256") or
+                   meta.get("source_bias_policy", w.CONTINUOUS) != w.recorded_policy(original) or
                    meta.get("cue_profile") != original.get("cue_profile") or
                    meta.get("applied_accel_calibration") != original.get("applied_accel_calibration") or
                    meta.get("live") is not False):
@@ -385,6 +386,14 @@ def workflow_ok(meta):
     required = {"raw_transport", "filter_completed", "bias_fit_8", "bias_verify_8",
                 "heading_drift_60s", "output_20hz", "all_rows_processed"}
     analysis = meta["analysis"]
+    if w.recorded_policy(meta) == w.HOLD:
+        required.add("residual_bias_held")
+        saved = np.asarray(analysis.get("held_residual_bias_dps"))
+        if (analysis.get("hold_from_s") != w.VERIFY[1] or saved.shape != (8, 3) or
+                saved.dtype.kind not in "iuf" or not np.isfinite(saved).all()):
+            return False
+    elif "residual_bias_held" in gates or "held_residual_bias_dps" in analysis:
+        return False
     if analysis.get("time_alignment"):
         required.add("aligned_brackets_valid")
     else:
@@ -425,7 +434,7 @@ def audit(folder, confirm=False, *, raw_folder=None, rigid=None, holds=(), motio
                 errors=[e for e in (meta.get("processing_error"), meta.get("raw_error"), analysis.get("error")) if e],
                 layout=meta.get("layout"), cs_gpio=meta.get("cs_gpio", list(w.CS)),
                 calibration_workflow_sha256=cal.get("workflow_sha256") if cal else None,
-                cue_profile=meta.get("cue_profile"), windows_s=windows,
+                bias_policy=w.recorded_policy(meta), cue_profile=meta.get("cue_profile"), windows_s=windows,
                 time_alignment=analysis.get("time_alignment"), static_holds={},
                 return_by_frame=None, reference_comparison=None)
     src, raw, info["raw_audit"] = audit_raw(folder, meta, raw_folder)
@@ -526,7 +535,7 @@ def summarize(sessions, same_setup=False):
         out["repeatability_note"] = "Chưa đủ hai raw riêng có hồi vị hợp lệ."
         return out
     def setup(r):
-        return (r["layout"], r["cs_gpio"], r["calibration_workflow_sha256"],
+        return (r["layout"], r["cs_gpio"], r["calibration_workflow_sha256"], r.get("bias_policy", w.CONTINUOUS),
                 r["sample_origin"], r["cue_profile"], (r["time_alignment"] or {}).get("method"))
     if any(setup(r) != setup(trials[0]) for r in trials[1:]):
         out["repeatability_note"] = "Cấu hình không đồng nhất. Tách nhóm trước khi so sánh."
@@ -613,7 +622,7 @@ def main(argv=None):
             print("SAVED", a.out)
             for r in sessions:
                 if "error" not in r:
-                    print(r["folder"], r["status"], "raw_audit=", r["raw_audit"]["checked"],
+                    print(r["folder"], r["status"], "bias_policy=", r["bias_policy"], "raw_audit=", r["raw_audit"]["checked"],
                           "live_gui=", r["live"], "curve_Hz=", round(r["curve_coverage"]["rate_hz"], 3),
                           "return=", bool(r["return_by_frame"]), "origin=", r["sample_origin"])
             print("Raw distinct:", result["distinct_audited_raw"])

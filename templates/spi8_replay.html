@@ -19,6 +19,7 @@ const c=document.getElementById("c"),g=c.getContext("2d"),pos=document.getElemen
 az=document.getElementById("az"),el=document.getElementById("el"),state=document.getElementById("state");
 document.getElementById("summary").textContent="Kết quả workflow: "+data.status+"; "+data.frames.length+" nhóm. Xem kết quả kiểm chi tiết trong workflow.json.";
 if(data.pelvis)document.getElementById("frame-info").textContent="Hệ tọa độ gắn với khung chậu N0; các trục đi theo tư thế N0, không phải hướng tuyệt đối. Không có tham chiếu ngoài trong viewer.";
+if(data.held)document.getElementById("main-label").textContent="● MEKF · Giữ bias dư sau VERIFY";
 if(data.corrected){
  document.getElementById("main-label").textContent="● MEKF + cập nhật yaw theo mốc đã xác nhận";
  document.getElementById("base-label").textContent="● MEKF chưa cập nhật yaw";

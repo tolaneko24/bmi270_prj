@@ -1,6 +1,63 @@
 # Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
 
-**02/01/2027** · [So sánh bias dư trên ba phiên gá cứng và lệnh kiểm tra](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Giữ nguyên firmware CS3 và bộ lọc khi đo. Phương án giữ bias dư sau VERIFY chỉ chạy ngoại tuyến. [Checklist hiện tại](Tung_26_Checklist_2_ngay.md).
+## 02/01/2027 · Thử giữ bias dư trên GUI realtime
+
+Đây là chế độ tùy chọn của demo 190 giây. Cờ `--hold-bias-after-verify` dùng cùng công thức với [thử nghiệm ngoại tuyến](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Bỏ cờ khi chạy `run` để dùng MEKF liên tục như cũ. Không cần nạp lại firmware CS3. [Tiến độ kiểm tra và giới hạn](../docs/evidence/SPI8_LIVE_BIAS_20270102.md).
+
+### 1. Đo một phiên độc lập
+
+Đóng Serial Monitor, giữ nguyên tám node trên tấm cứng và mốc đặt ngang. Đỡ dây ở hai đầu, kê sẵn điểm tựa đứng. Mở PowerShell tại gốc repo. Dùng COM5 và layout đã đo nếu đúng bộ hiện tại.
+
+```powershell
+git pull --ff-only origin main
+$run = "data/rigid_hold_$(Get-Date -Format yyyyMMdd_HHmmss)"
+py spi8_workflow.py run --mode demo --port COM5 --n0-cs3 --layout data/layout_01.json --align-time --fast-gui --rigid-cues --shock-preview --hold-bias-after-verify --out $run
+```
+
+Nếu thiếu thư viện trên máy mới, dùng `py -m pip install -r requirements.txt numpy`. Kiểm tra cổng bằng `py -m serial.tools.list_ports`. Nếu lệnh pull báo lỗi, kiểm tra nhánh hiện tại và thay đổi cục bộ, không xóa công việc đang làm.
+
+| Giây từ lúc bắt đầu thu | Thao tác |
+|---|---|
+| 0–140 | Nằm ngang, +Z lên, giữ đúng mốc, không chạm vào tấm. Chờ báo VERIFY đạt 8/8 và tới lệnh dựng. |
+| 140–150 | Dựng cả tấm chậm, N0 dưới, N7 trên. Hoàn tất trước khi kết thúc khoảng này. |
+| 150–165 | Tựa tấm gần đứng, cố định chắc, tránh chỉnh tay hoặc dây trong 153–162 s. |
+| 165–180 | Hạ về ngang đúng dấu và hướng ban đầu. |
+| 180–190 | Buông tay và giữ tĩnh đến SAVED. |
+
+Thanh tiêu đề hiển thị “Giữ bias dư sau VERIFY”. Sau khi đủ tám node, terminal báo “Đã giữ bias dư MEKF”. Đường xanh lục dùng MEKF thử nghiệm và nét đứt dùng CF. Tọa độ gắn N0 nên khi quay cả tấm, đường có thể trông gần như đứng yên. Nếu có bão hòa, xem trước chỉ phục vụ quan sát, QC vẫn FAIL.
+
+### 2. Kiểm tra và gửi dữ liệu
+
+```powershell
+$wf = Get-Content "$run/workflow.json" -Raw | ConvertFrom-Json
+$wf.status
+$wf.bias_policy
+$wf.gates.residual_bias_held
+Compress-Archive -Path $run -DestinationPath "$run.zip"
+```
+
+Gửi ZIP gồm workflow.json, report.json, serial.bin, samples.csv, orientation.csv và curve.jsonl, kể cả lượt lỗi. Báo rõ có về đúng gá, mốc và hướng hay không. `hold_after_verify` cho biết chế độ đã chọn. Chỉ khi `residual_bias_held` là true mới xác nhận đủ tám bias đã được giữ. Vẫn phải xem các tiêu chí còn lại.
+
+### 3. Đối chiếu trên PC nếu cần
+
+Không cần đo lần thứ hai để có đường MEKF gốc. Hai lệnh sau chỉ dùng khi đã về cùng mốc và hướng. Bỏ `--return-flat` nếu chưa chắc. Tệp kết quả cần tên mới.
+
+```powershell
+py kiem_tra_demo_bmi270.py $run --rigid 132 138 153 162 183 189 --return-flat --out "${run}_qc.json"
+py spi8_bias_study.py $run --return-flat --workers 4 --out "${run}_study.json"
+```
+
+Trong tệp QC, `MEKF_N0` là bộ lọc đã dùng trong phiên, kiểm trường `bias_policy`. Trong tệp nghiên cứu, `methods.MEKF` luôn là MEKF liên tục, `methods.hold_after_verify` là biến thể mới. Công cụ đối chiếu đúng nhánh đã ghi và CF tại cùng mốc. Chỉ nghiên cứu các demo gốc đủ dữ liệu, đủ khung, có căn thời gian và không dùng offset gia tốc tùy chọn. Phiên mới phải được báo riêng trước khi gộp. Không gộp các chế độ khác nhau trong thống kê QC thông thường.
+
+### 4. Phát lại
+
+Replay demo kế thừa cách xử lý bias của nguồn. Với nguồn cũ chưa có trường này, mặc định là liên tục. Có thể thêm `--hold-bias-after-verify` vào lệnh replay nguồn cũ để thử và lưu vào thư mục mới. Giữ cờ căn thời gian như khi thu.
+
+```powershell
+py spi8_workflow.py replay --mode demo --source $run --layout data/layout_01.json --align-time --out "${run}_replay"
+```
+
+Chế độ giữ bias chỉ hỗ trợ `demo` có xử lý. Không kết hợp với `--record-only`. Các thử nghiệm góc, yaw-demo, harness và hiệu chuẩn giữ nguyên.
 
 ## 01/01/2027 · Làm mượt hình và tiếp tục xem khi gyro bão hòa
 

@@ -1,5 +1,13 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 02/01/2027 · MEKF giữ bias dư sau VERIFY trên luồng demo
+
+[Nội dung thay đổi và kết quả](evidence/SPI8_LIVE_BIAS_20270102.md) · [Chạy trên máy đo](../Tung/Tung_24_Demo_3D_realtime_fast.md). Nền ec7446c.
+
+- `python -m unittest discover -s tests -v` đạt 286 PASS, 0 FAIL, 0 ERROR, 0 SKIP. Đã gồm 11 bài mới trong test_spi8_live_bias.py. Luồng thu và giao diện dùng đối tượng mô phỏng, không đo hiệu năng GUI thật.
+- Tích hợp mô phỏng 7 PASS, 0 FAIL, 0 SKIP. Chạy tools/check_spi8_workflow.py cho demo, yaw-demo và demo --rigid, mỗi kịch bản có và không --align-time. Chạy thêm tools/check_spi8_accel_cal.py.
+- Phát lại 4 PASS, 0 FAIL, 0 SKIP. Dùng spi8_workflow.py replay --mode demo --align-time cùng layout nguồn. Bật --hold-bias-after-verify cho 155252, 155616 và 155941. Giữ mặc định cho 155941 để kiểm hồi quy. QC tách chế độ, không chấm hồi vị 155252. Đã kiểm định hướng, độ dịch chuyển và nhãn HTML. Chưa đo lượt độc lập với chế độ mới.
+
 ## 02/01/2027 · Thử giữ bias dư ngoại tuyến
 
 [Đánh giá và lệnh chạy](evidence/SPI8_BIAS_STUDY_20270102.md) · [JSON chi tiết](evidence/SPI8_BIAS_STUDY_20270102.json). Nền 0881e5e. Chạy trên PC, không dùng COM. Chưa thử nghiệm trực tiếp phương án mới.

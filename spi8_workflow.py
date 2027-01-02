@@ -23,6 +23,7 @@ import numpy as np
 
 from capture_spi_eight import BAUD, CS, SUPPORTED_CS_MAPS, CSV_FIELDS, Decoder, capture, report_cs_map, add_cs_option, selected_cs_map
 from attitude_ekf import AttitudeEKF
+from spi8_bias import CONTINUOUS, HOLD, VERIFY, HeldBias, recorded_policy
 from attitude_core import advance, up_in_body, to_euler
 from curve_geometry import qaxis, qmul, rotate, error_metrics, reconstruct
 from pelvis_yaw import NeutralYaw, pelvic_points, relative_heading
@@ -32,7 +33,6 @@ from spi8_shock_preview import ShockPreview
 from spi8_time_align import ReadTimeAligner, DELAY_US, MAX_BRACKET_US, MAX_AGE_US
 
 FIT = (5, 65)
-VERIFY = (65, 125)
 MOTION = 130
 IDENTITY_SLOT = 12
 IDENTITY_START = 5
@@ -234,10 +234,10 @@ def static_stats(rows, bias=None, accel_offset=None):
 
 
 class LiveNode:
-    def __init__(self, bias, direction, accel_offset=None):
+    def __init__(self, bias, direction, accel_offset=None, *, hold_bias=False):
         self.bias = np.asarray(bias)
         self.accel_offset = np.zeros(3) if accel_offset is None else np.asarray(accel_offset)
-        self.ekf = AttitudeEKF()
+        self.ekf = HeldBias(HOLD) if hold_bias else AttitudeEKF()
         self.q_sc = qaxis((0, 0, 1), math.radians({"+X":0, "-X":180, "+Y":90, "-Y":-90}[direction]))
         self.q_wb = None
         self.base = None
@@ -325,7 +325,12 @@ def render_intervals(rendered):
 class Analyzer:
     """One epoch. No automatic yaw reset or cross-run bias reuse."""
     def __init__(self, mode, layout, out, snapshot=lambda x: None, skew_us=5000, neutral_returns=(), accel_cal=None, align_time=False,
-                 transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_windows=None, duration_override=None, shock_preview=False):
+                 transition_seconds=DEFAULT_TRANSITION_SECONDS, manual_windows=None, duration_override=None, shock_preview=False,
+                 hold_bias=False):
+        if hold_bias and (mode != "demo" or layout is None):
+            raise ValueError("--hold-bias-after-verify requires a demo layout")
+        self.hold_bias = hold_bias
+        self.held_bias_dps = None
         if shock_preview and (mode != "demo" or not align_time or layout is None):
             raise ValueError("Shock preview requires aligned demo")
         self.shock_preview = shock_preview
@@ -433,7 +438,8 @@ class Analyzer:
                                for i,r in enumerate(self.fit)]
             if not all(r["stillness_gate"] for r in self.fit_report):
                 raise ValueError("BIAS FIT stillness failed")
-            self.filters = [LiveNode(r["gyro_mean_dps"], axis, None if self.accel_offsets is None else self.accel_offsets[i])
+            self.filters = [LiveNode(r["gyro_mean_dps"], axis, None if self.accel_offsets is None else self.accel_offsets[i],
+                                     hold_bias=self.hold_bias)
                             for i,(r, axis) in enumerate(zip(self.fit_report, self.layout["tangent_sensor_axes"]))]
         if t < VERIFY[1]:
             self.verify[node].append([t,*axes])
@@ -441,7 +447,12 @@ class Analyzer:
             self.verify_report = [static_stats(r, np.asarray(f.bias), f.accel_offset) for r,f in zip(self.verify,self.filters)]
             if not all(r["stillness_gate"] and r["residual_gate"] for r in self.verify_report):
                 raise ValueError("BIAS VERIFY failed: inspect per-node residual/stillness")
-            print("BIAS VERIFY: PASS 8/8. Giữ yên đến khi báo chuyển thế.", flush=True)
+            if self.hold_bias:
+                # No post-VERIFY sample reaches any filter until all 8 pass.
+                self.held_bias_dps = [np.degrees(f.ekf.bias_rad_s).tolist() for f in self.filters]
+                print("BIAS VERIFY: PASS 8/8. Đã giữ bias dư MEKF. Tiếp tục giữ yên.", flush=True)
+            else:
+                print("BIAS VERIFY: PASS 8/8. Giữ yên đến khi báo chuyển thế.", flush=True)
         ekf, baseline, gyro, state = self.filters[node].update(t, axes)
         ea, ba, ga = map(angle_deg,(ekf,baseline,gyro))
         self.writer.writerow([node,seq,us,t,*ekf,*ea,*baseline,*ba,*gyro,*ga,
@@ -572,6 +583,11 @@ class Analyzer:
                 all(v<=MAX_BRACKET_US for v in self.frame_brackets) and all(v<=MAX_AGE_US for v in self.frame_ages))
         else:
             gates.update(valid_group_limits=raw_group_gate,strict_skew=self.skew_us==5000)
+        if self.hold_bias:
+            gates["residual_bias_held"] = bool(self.held_bias_dps is not None and
+                len(self.held_bias_dps) == len(self.filters) == 8 and
+                all(f.ekf.held and np.array_equal(saved, np.degrees(f.ekf.bias_rad_s))
+                    for f, saved in zip(self.filters, self.held_bias_dps)))
         poses={}
         for i, values in self.pose_values.items():
             # Preserve average static poses for independent reference scoring.
@@ -587,6 +603,8 @@ class Analyzer:
         return dict(gates=gates,error=self.error or ("raw saturation" if self.preview else None),
                     **({"shock_preview": self.preview.report()} if self.preview else {}),
                     fit=self.fit_report,verify=self.verify_report,
+                    **(dict(held_residual_bias_dps=self.held_bias_dps,
+                            hold_from_s=VERIFY[1]) if self.hold_bias else {}),
                     **({"yaw": dict(self.yaw.report(), corrected_geometry_rejections=self.yaw_geometry_rejections)}
                        if self.mode == "yaw-demo" else {}),
                     heading_endpoint_drift_deg=drift,valid_frames=self.valid,frames=self.frames,
@@ -784,6 +802,7 @@ def finalize(mode,out,raw,analyzer,extra):
         note="Local gates only; no independent angle/shape truth or completed system acceptance.",
         requested_seconds=analyzer.duration)
     if mode == "demo":
+        result["bias_policy"] = HOLD if analyzer.hold_bias else CONTINUOUS
         # Files are closed before finalize. Hash them outside the acquisition loop.
         result["derived_sha256"] = {name: sha(Path(out)/name)
                                     for name in ("orientation.csv", "curve.jsonl")
@@ -898,7 +917,7 @@ def view_html(source,out):
             f["baseline_points_m"] = f.get("pelvis_points_m" if corrected else "pelvis_baseline_points_m", [])
             f["points_m"] = f.get("yaw_corrected_points_m" if corrected else "pelvis_points_m", [])
     payload=json.dumps(dict(frames=frames,length=length,status=summary["status"],
-        pelvis=pelvis, corrected=corrected),ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
+        pelvis=pelvis, corrected=corrected, held=recorded_policy(summary)==HOLD),ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(template.replace("/*__DATA__*/",payload),encoding="utf-8")
     print("SAVED:",out)
@@ -915,6 +934,8 @@ def main():
         p.add_argument("--accel-cal",type=Path,help="Passed accel-cal workflow.json from the same physical nodes")
         p.add_argument("--diagnostic-skew",action="store_true",help="10 ms diagnostic only; strict gate fails")
         p.add_argument("--align-time",action="store_true",help="Causal SLERP to common delayed read time, separate from raw 5 ms gate")
+        p.add_argument("--hold-bias-after-verify", action="store_true",
+                       help="Experimental demo: hold MEKF residual bias once all 8 VERIFY gates pass. Replay inherits the source policy.")
         p.add_argument("--transition-seconds", type=int, help="Angle/shape transition time 5..50 s (default 5; replay inherits source)")
         if cmd=="run":
             p.add_argument("--port",default="COM5")
@@ -954,6 +975,8 @@ def main():
             raise ValueError("--align-time requires orientation mode and excludes --diagnostic-skew")
         if a.accel_cal and not needs_layout:
             raise ValueError("--accel-cal applies to orientation modes only")
+        if a.hold_bias_after_verify and (a.mode != "demo" or getattr(a, "record_only", False)):
+            raise ValueError("--hold-bias-after-verify requires processed --mode demo")
         if a.cmd=="run" and a.rigid_cues and a.mode!="demo":
             raise ValueError("--rigid-cues requires --mode demo")
         if a.cmd=="run" and a.shock_preview and (a.mode!="demo" or not a.fast_gui or not a.align_time):
@@ -974,6 +997,8 @@ def main():
                 raise ValueError("Alternate CS calibration acquisition is not supported; use saved calibration only for the same physical nodes")
         if a.cmd=="replay":
             meta=json.loads((a.source/"workflow.json").read_text(encoding="utf-8"))
+            if a.mode == "demo":
+                a.hold_bias_after_verify = recorded_policy(meta) == HOLD or a.hold_bias_after_verify
             a.cs_map=tuple(meta.get("cs_gpio",CS))
             if a.cs_map not in SUPPORTED_CS_MAPS:
                 raise ValueError("Unsupported source CS map")
@@ -999,13 +1024,14 @@ def main():
                 raise ValueError("--neutral-return only for yaw-demo replay")
             a.out.mkdir(parents=True,exist_ok=False)
             analyzer=Analyzer(a.mode,layout,a.out,skew_us=skew,neutral_returns=a.neutral_return,accel_cal=cal,align_time=a.align_time,
-                              transition_seconds=a.transition_seconds)
+                              transition_seconds=a.transition_seconds,hold_bias=a.hold_bias_after_verify)
             analyzer.open()
             try:raw=replay_rows(a.source,analyzer)
             finally:analyzer.close()
             result=finalize(a.mode,a.out,raw,analyzer,dict(source=str(a.source),
                 expected_rows=sum(raw["run_end"]["counts"]),source_sha256={f:sha(a.source/f) for f in ("serial.bin","samples.csv","report.json")},
                 layout=layout, live=False, applied_accel_calibration=cal,
+                **(dict(source_bias_policy=recorded_policy(meta)) if a.mode=="demo" else {}),
                 **{k: meta[k] for k in ("sample_origin", "cue_profile") if k in meta},
                 **(dict(cs_gpio=list(a.cs_map),same_physical_nodes_confirmed=a.same_physical_nodes) if a.cs_map!=CS else {})))
             return int(result["status"]!="PASS")
@@ -1021,12 +1047,17 @@ def run_live(a, layout, skew):
     use_gui = layout is not None and not a.record_only and not a.no_gui
     fast_gui = use_gui and getattr(a,"fast_gui",False)
     shock_preview = getattr(a,"shock_preview",False)
+    hold_bias = getattr(a, "hold_bias_after_verify", False)
+    if hold_bias:
+        print("MEKF thử nghiệm · Giữ bias dư sau VERIFY · CF giữ nguyên", flush=True)
     fast_viewer = None
     if fast_gui:
         from spi8_fast_viewer import FastViewer
         fast_viewer=FastViewer(sum(layout["distances_mm"])/1000, a.mode in ("demo","yaw-demo"))
         if shock_preview:
             fast_viewer.enable_damping()
+        if hold_bias:
+            fast_viewer.show_bias_policy()
     elif use_gui:
         import matplotlib.pyplot as plt
     stop=threading.Event()
@@ -1048,7 +1079,7 @@ def run_live(a, layout, skew):
             mailbox["arrival"]=time.monotonic()
 
     analyzer=Analyzer(a.mode,layout,a.out,snapshot,skew,accel_cal=a.accel_calibration,align_time=a.align_time,
-                      transition_seconds=a.transition_seconds,shock_preview=shock_preview)
+                      transition_seconds=a.transition_seconds,shock_preview=shock_preview,hold_bias=hold_bias)
     def processor():
         nonlocal processor_error
         try:
@@ -1080,6 +1111,8 @@ def run_live(a, layout, skew):
             cue="CHỜ kết quả VERIFY — giữ yên; nếu xử lý chậm, dùng record-only/replay."
         if shock_preview and not getattr(a,"rigid_cues",False) and 170 <= t < 183:
             cue="Đỡ dải trước khi rút kê, hạ từ từ về gá trước giây 183. Tránh thả rơi."
+        if hold_bias and analyzer.held_bias_dps is not None:
+            cue = "Đã giữ bias dư · " + cue
         if analyzer.preview is not None:
             cue="QC FAIL do bão hòa. Chỉ xem trước, hướng có thể sai. " + cue
         if processor_error or analyzer.error:
@@ -1133,7 +1166,7 @@ def run_live(a, layout, skew):
         ax.set(xlim=(-length,length),ylim=(-length,length),zlim=(-length,length),
                xlabel=f"X {frame_label} (m)",ylabel=f"Y {frame_label} (m)",zlabel=f"Z {frame_label} (m)")
         ax.set_box_aspect((1,1,1))
-        line,=ax.plot([],[],[],"o-",label="EKF")
+        line,=ax.plot([],[],[],"o-",label="MEKF · Giữ bias dư sau VERIFY" if hold_bias else "EKF")
         baseline,=ax.plot([],[],[],".--",alpha=.55,label="Complementary")
         ax.legend()
         plt.show(block=False)
@@ -1191,7 +1224,8 @@ def run_live(a, layout, skew):
         elif use_gui:plt.close(fig)
     if "raw" not in shared:
         if a.out.exists():
-            write_json(a.out/"workflow.json",dict(status="FAIL",mode=a.mode,error=shared.get("error"),gates={"capture_started":False}))
+            write_json(a.out/"workflow.json",dict(status="FAIL",mode=a.mode,error=shared.get("error"),
+                **(dict(bias_policy=HOLD) if hold_bias else {}), gates={"capture_started":False}))
         raise ValueError(shared.get("error","Raw acquisition missing"))
     raw=shared["raw"]
     extra=dict(layout=layout,live=use_gui,processing_error=processor_error,
