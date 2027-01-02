@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · FAIL do một hàng N0 toàn 0 ở giây 186,091. Cần lượt hợp lệ mới.
+
 [02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Có thể chạy demo với --hold-bias-after-verify. Mặc định vẫn cập nhật liên tục. Chờ lượt đo độc lập trên bo và GUI thật.
 
 [02/01/2027 · Thử bias dư trên PC](evidence/SPI8_BIAS_STUDY_20270102.md) · Thử ngoại tuyến, 2/3 lượt đủ điều kiện. Dịch chuyển trung bình N7 khi hồi vị trong hệ N0 giảm từ 13,115 xuống 0,715 mm với phương án giữ bias dư sau VERIFY. Chưa thay bộ lọc khi đo. Cần thử trên dữ liệu mới.

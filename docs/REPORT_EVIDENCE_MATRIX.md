@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+[02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Đã kiểm dữ liệu thật. Chỉ báo sự cố N0 và chất lượng thu, chưa đủ bằng chứng hồi vị.
+
 [02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Tùy chọn giữ bias dư đã tích hợp trên PC. Bản đo mới cần residual_bias_held, trạng thái GUI và kiểm các khoảng tĩnh. Không tính phát lại từ cùng serial thành lượt độc lập.
 
 [02/01/2027 · Thử bias dư trên PC](evidence/SPI8_BIAS_STUDY_20270102.md) · Ba lượt trên cùng gá, 6.884 khung có đối chiếu với đầu ra gốc. Chấm hồi vị 155616 và 155941. Loại 155252 vì N7 không đủ tĩnh cuối. Chưa có lượt độc lập để kiểm tra khả năng áp dụng phương án mới.

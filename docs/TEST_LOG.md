@@ -1,5 +1,7 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+[02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Giải mã lại khớp CSV và báo cáo. FIT/VERIFY 8/8, truyền đạt, xử lý dừng do Zero acceleration vector. Độ tĩnh ngang–đứng–ngang đạt 8/8, 0/8, 7/8.
+
 ## 02/01/2027 · MEKF giữ bias dư sau VERIFY trên luồng demo
 
 [Nội dung thay đổi và kết quả](evidence/SPI8_LIVE_BIAS_20270102.md) · [Chạy trên máy đo](../Tung/Tung_24_Demo_3D_realtime_fast.md). Nền ec7446c.
