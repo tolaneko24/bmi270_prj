@@ -1,6 +1,6 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
-[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Kiểm offline 6 tệp bằng kiem_tra_demo_bmi270.py và raw_checks. Đạt truyền, 2.295/2.295 khung hợp lệ. GUI trực tiếp theo log trung bình 32,83 khung/s. Chỉ cập nhật tài liệu, không chạy lại unit test.
+[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Kiểm offline 6 tệp bằng kiem_tra_demo_bmi270.py và raw_checks. Đạt truyền, 2.295/2.295 khung hợp lệ. GUI trực tiếp theo log trung bình 32,83 khung/s. Chỉ cập nhật tài liệu, không chạy lại unit test. Đã kiểm lại SHA-256 tệp đường cong và tính khoảng cách từng node. N3 hoặc N4 lệch lớn nhất trong 841/842 khung từ 154 đến trước 176 s.
 
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Giải mã lại serial, đối chiếu report và 152.233 mẫu. Tính lại FIT khớp 8/8, 7 node vượt ngưỡng gyro. Kiểm riêng tư thế đầu cho thấy 8/8 không đạt. Chỉ kiểm bản ghi, không chạy lại bộ unit test.
 

@@ -1,6 +1,6 @@
 # Bàn giao cho agent báo cáo LaTeX
 
-[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Mô tả chuyển tư thế theo dữ liệu hệ chung, góc ước lượng cực đại 89,33°. Không dùng làm chuẩn góc hoặc chấm hồi vị. Giao diện gắn hệ N0 có thể ít thay đổi khi quay cả dải.
+[02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Mô tả chuyển tư thế theo dữ liệu hệ chung, góc ước lượng cực đại 89,33°. Không dùng làm chuẩn góc hoặc chấm hồi vị. Giao diện gắn hệ N0 có thể ít thay đổi khi quay cả dải. Ghi rõ cố định hai đầu, Tùng quan sát phần giữa bị kéo về sau. 9,75 mm là khoảng cách ước lượng tới đường N0–N7. Chưa có chuẩn để chấm sai số.
 
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Ghi nhận một lượt không đạt độ tĩnh khi khởi tạo. Không tính lượt này vào kiểm chứng ngang sang đứng, hồi vị hoặc tốc độ GUI. Giữ nguyên hai lượt PASS trước.
 

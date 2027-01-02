@@ -1,6 +1,6 @@
 # Demo CS3 ngày 02/01/2027 · Ngang, gần đứng và về ngang
 
-Phiên workflow(20270102-052653).json, report(20270102-052652).json, serial(20270102-052701).bin, samples(20270102-052701).csv, orientation(6).csv và curve(5).jsonl. Tệp gốc trong lượt gửi của Tùng. Kiểm trên mã da4295d. Workflow ghi live, cue_profile flexible, +Y dọc dải, bảy khoảng 64 mm, không dùng offset gia tốc. Chưa có xác nhận gá cứng, chuẩn ngoài hoặc mã commit lúc đo.
+Phiên workflow(20270102-052653).json, report(20270102-052652).json, serial(20270102-052701).bin, samples(20270102-052701).csv, orientation(6).csv và curve(5).jsonl. Tệp gốc trong lượt gửi của Tùng. Kiểm trên mã da4295d. Workflow ghi live, cue_profile flexible, +Y dọc dải, bảy khoảng 64 mm, không dùng offset gia tốc. Tùng xác nhận chỉ cố định hai đầu N0 và N7. Chưa có chuẩn ngoài hoặc mã commit lúc đo.
 
 ## Kết quả demo
 
@@ -20,6 +20,19 @@ Góc nâng tính từ vectơ N0 tới N7 trong points_m bằng atan2(Δz, hypot(
 | 188–190 | −0,22° | Gần ngang |
 
 Cả phiên có khoảng cách N0–N7 ước lượng 446,95–447,91 mm. Khoảng cách vuông góc lớn nhất tới đường thẳng N0–N7 là 9,75 mm tại N3 ở 175,296 s. GUI Tk dùng hệ gắn với N0 nên khi quay cả dải, đường hiển thị có thể ít đổi. Hai bộ lọc chênh RMS tại N7 trong hệ chung 4,89 mm. Chưa có chuẩn độc lập để chấm độ chính xác hay xếp hạng bộ lọc.
+
+## Cách gá và độ lệch giữa dải
+
+Sau phiên đo, Tùng cho biết vật nặng ở các node giữa kéo dải hơi về phía sau. N1–N6 có thể dịch chuyển so với đường nối hai đầu. Đây là quan sát của người đo. Khoảng cách vuông góc trong không gian không cho biết chiều trước hoặc sau.
+
+Kiểm lại SHA-256 của curve(5).jsonl và tính khoảng cách từ từng điểm MEKF tới đường thẳng qua N0 và N7 trong từng khung. Khoảng gần đứng 154–176 s có 842 khung, gồm cả chuyển động. N3 xa đường thẳng nhất trong 629 khung, N4 trong 212 khung và N2 trong 1 khung.
+
+| Khoảng cách ước lượng (mm) | N1 | N2 | N3 | N4 | N5 | N6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Trung vị từng node, 154–176 s | 1,96 | 5,33 | 6,99 | 6,54 | 5,08 | 2,99 |
+| Tại 175,296 s | 2,98 | 7,71 | 9,75 | 9,15 | 7,07 | 3,94 |
+
+Độ lệch tập trung ở giữa dải, phù hợp với quan sát khi gá hai đầu. Chưa thể tách biến dạng thực khỏi sai số ước lượng. Muốn kiểm tra, có thể chụp ngang cạnh dải cùng thước và các mốc tâm trong cùng mặt phẳng, đồng thời ghi mốc thời gian giữ. Ảnh một hướng chỉ đối chiếu được hình chiếu tương ứng.
 
 ## Kiểm tĩnh bổ sung
 
