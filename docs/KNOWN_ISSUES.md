@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Dùng lời nhắc flexible, hạ muộn. Khi gần đứng ở 166–181 s, gyro N0 và N7 còn vượt ngưỡng tĩnh. Lần sau dùng --rigid-cues và tựa tấm chắc chắn.
+
 [02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · N5 trôi hướng 2,554° trong VERIFY, vẫn dưới 3°. Khoảng vẽ GUI tối đa 437 ms. Chưa đủ tĩnh ở cả ba khoảng kiểm gá cứng.
 
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Dải gần đứng ngay khi bắt đầu. Dao động gyro làm dừng phân tích ở giây 65. Xem trước chống rung chưa thể hoạt động trước khi khởi tạo.

@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+[02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Gá cứng, demo 2.293/2.293 khung. Trong 166–181 s quan sát bổ sung, góc nâng trung vị 88,70°, độ lệch lớn nhất mỗi khung có trung vị 1,68 mm. Chỉ 6/8 node đủ tĩnh trong đoạn này.
+
 [02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Demo 14/14, khung 3D 38,25 Hz. Nâng gần đứng rồi về ngang theo đường nối N0–N7. Chưa xác nhận gá cứng, cả ba cửa sổ kiểm tĩnh đạt 0/8. N3 có trung vị 6,99 mm và cực đại 9,75 mm khi gần đứng. Gá hai đầu cho phép biến dạng thật. Chưa xác định độ đúng hình học.
 
 [02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Đạt truyền dữ liệu, 0 mẫu bão hòa, FIT 1/8 đạt. Không có đầu ra tư thế. Không suy ra lỗi phần cứng hoặc sai số hình học.
