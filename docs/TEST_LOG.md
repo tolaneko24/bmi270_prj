@@ -1,5 +1,7 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+[Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) **Đã đối chiếu bằng chứng**. Kiểm hash, giải mã binary, kiểm CSV/report, tái tính điều kiện góc của 1.379 khung. Khớp 22 khung bị loại. Tách 1.204 khung GUI đo và 855 khung GUI xem trước. Chỉ cập nhật tài liệu, không chạy lại unit test hay thay code.
+
 ## 01/01/2027 · Giảm rung khi xem demo (PC)
 
 Trên nền main `8e6d28f` thêm cờ `--shock-preview` cho live demo Fast GUI có căn thời gian. Không sửa thông số, thuật toán MEKF/CF, firmware hoặc ngưỡng QC.

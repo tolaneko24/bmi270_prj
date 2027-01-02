@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) **FAIL**. Đã kiểm 6 tệp. Có 22 khung hình học bị loại trước 9 lượt bão hòa gyro ở N7/N3. Xem trước hoạt động trên GUI thật, 855 khung vẽ riêng. Chưa đạt độ liên tục hoặc hồi vị.
+
 ## 01/01/2027 · CS3, rung lúc hồi vị
 
 Đã đối chiếu [Harness 30 s và Endurance 600 s](evidence/SPI8_CS3_SHOCK_20270101.md) PASS sau khi Tùng báo nối MISO N0 trực tiếp. Demo 190 s FAIL do gyro chạm biên ở N3–N7. Tk đạt 1.804 khung/60 s nhưng thiếu 7,773 s cuối. Giữ nguyên các ngưỡng. Đã có [chế độ PC --shock-preview](../Tung/Tung_24_Demo_3D_realtime_fast.md) và kiểm trên dữ liệu cũ. Chờ thử live trên bàn, 3 lượt độc lập, hồi vị và chuẩn ngoài. Chưa kiểm trên người.

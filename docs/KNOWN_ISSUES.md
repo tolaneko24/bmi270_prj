@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) có khoảng trống 595,046 ms do ngưỡng hình học ở N4–N5, kèm N6–N7 ở một phần khung. Sau đó gyro Y N7 và N3 bão hòa. Chưa thể quy toàn bộ lỗi cho một lần xê dịch gần cuối.
+
 ## 01/01/2027 · Gyro chạm biên khi hồi vị
 
 [Demo CS3](evidence/SPI8_CS3_SHOCK_20270101.md) có 13 hàng bão hòa tại giây 182 và 186. Dữ liệu truyền đủ. Chưa xác định chính xác tác động cơ học. Bắt đầu hạ dải sớm, đỡ trọng lượng trước khi rút hộp kê. `--shock-preview` chỉ hỗ trợ quan sát, có trễ do làm mượt và có thể tích lũy sai số hướng sau khi bão hòa. Đánh giá định lượng vẫn cần lượt không bão hòa.
