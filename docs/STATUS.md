@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Thử bias dư trên PC](evidence/SPI8_BIAS_STUDY_20270102.md) · Thử ngoại tuyến, 2/3 lượt đủ điều kiện. Dịch chuyển trung bình N7 khi hồi vị trong hệ N0 giảm từ 13,115 xuống 0,715 mm với phương án giữ bias dư sau VERIFY. Chưa thay bộ lọc khi đo. Cần thử trên dữ liệu mới.
+
 [02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Ba demo PASS 14/14. Hai lượt đủ tĩnh để chấm hồi vị. Cả ba có lệch ngang ở cuối dải trong hệ N0. Chưa đủ tĩnh khi dựng.
 
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · **Demo PASS 14/14**. Cả tám node trên một tấm cứng. Đạt tĩnh đầu, còn 11,23° ở khung cuối. Chưa tính hồi vị.

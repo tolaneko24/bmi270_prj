@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Thử bias dư trên PC](evidence/SPI8_BIAS_STUDY_20270102.md) · Giữ bias dư sau VERIFY giảm trôi Y ở cuối hai lượt đủ tĩnh. Độ lệch lớn nhất khi chuyển động chưa giảm nhất quán. Còn rủi ro khi bias thực thay đổi theo thời gian. Chưa xử lý yaw tuyệt đối.
+
 [02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Sau hạ, yaw các node trôi khác nhau khi MEKF trừ bias dư Z dù gyro sau FIT gần 0. N7 dịch về Y âm ngay trong curve.jsonl. Chưa xác định hết nguyên nhân trong pha chuyển động.
 
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Dùng lời nhắc flexible, hạ muộn. Khi gần đứng ở 166–181 s, gyro N0 và N7 còn vượt ngưỡng tĩnh. Lần sau dùng --rigid-cues và tựa tấm chắc chắn.

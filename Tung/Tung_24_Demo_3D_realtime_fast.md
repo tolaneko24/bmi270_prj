@@ -1,5 +1,7 @@
 # Demo 8 BMI270 trên bàn thử và kiểm tra sau thu
 
+**02/01/2027** · [So sánh bias dư trên ba phiên gá cứng và lệnh kiểm tra](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Giữ nguyên firmware CS3 và bộ lọc khi đo. Phương án giữ bias dư sau VERIFY chỉ chạy ngoại tuyến. [Checklist hiện tại](Tung_26_Checklist_2_ngay.md).
+
 ## 01/01/2027 · Làm mượt hình và tiếp tục xem khi gyro bão hòa
 
 Dùng PowerShell ở gốc repo với CS3, COM5 và layout đã xác nhận. Thay đúng đường dẫn nếu đã lưu layout tên khác. Chỉ đổi phần mềm PC. Đóng ứng dụng đang giữ COM. Giữ nguyên firmware, dây và layout nếu gá không thay đổi.

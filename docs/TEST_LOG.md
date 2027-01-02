@@ -1,5 +1,15 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+## 02/01/2027 · Thử giữ bias dư ngoại tuyến
+
+[Đánh giá và lệnh chạy](evidence/SPI8_BIAS_STUDY_20270102.md) · [JSON chi tiết](evidence/SPI8_BIAS_STUDY_20270102.json). Nền 0881e5e. Chạy trên PC, không dùng COM. Chưa thử nghiệm trực tiếp phương án mới.
+
+- `python -m unittest discover -s tests -v` trên Python 3.12.16 đạt 275 PASS, 0 FAIL, 0 ERROR, 0 SKIP. Đã gồm 8 test mới trong test_spi8_bias_study.py.
+- 7 bài tích hợp mô phỏng đạt 7 PASS, 0 FAIL, 0 SKIP. Chạy tools/check_spi8_workflow.py cho demo, yaw-demo và demo --rigid, mỗi bài với và không có --align-time, sau đó kiểm cả tools/check_spi8_accel_cal.py. Đây là kiểm luồng gốc trên máy tính.
+- Chạy spi8_bias_study.py trên ba thư mục rigid_20270102_155252, 155616 và 155941 với --workers 8 --return-flat --same-setup. Cả ba phát lại thành công. Đối chiếu lại hash của 18 tệp. Khớp hình gốc tại 6.884 mốc, chấm hồi vị hai lượt. Không coi replay là đo GUI.
+- Đã sửa lỗi tổng hợp khác tên trường sample_origin và thêm ca hồi quy. Từ chối chuỗi thiếu lịch sử trước giây 125, không ghi đè đầu ra hoặc ghi vào thư mục nguồn. Không thay đổi bộ lọc trực tiếp, Q/R hoặc cổng kiểm tra.
+
+
 [02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Đối chiếu 18 tệp, 3 raw riêng. Chạy lại MEKF 24 chuỗi, đối chiếu 300.457 quaternion và kiểm bias dư. Chỉ cập nhật chứng cứ, không thay mã hoặc chạy lại unit test.
 
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Đã kiểm 6 tệp bằng kiem_tra_demo_bmi270.py và raw_checks. Ba khoảng quy định đủ tĩnh lần lượt 8/8, 0/8 và 0/8. Chỉ cập nhật tài liệu, không chạy lại unit test.

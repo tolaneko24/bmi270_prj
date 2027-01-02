@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+[02/01/2027 · Thử bias dư trên PC](evidence/SPI8_BIAS_STUDY_20270102.md) · Ba lượt trên cùng gá, 6.884 khung có đối chiếu với đầu ra gốc. Chấm hồi vị 155616 và 155941. Loại 155252 vì N7 không đủ tĩnh cuối. Chưa có lượt độc lập để kiểm tra khả năng áp dụng phương án mới.
+
 [02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Đủ tĩnh ngang đầu 3/3, ngang cuối 2/3, khi dựng theo lịch 0/3. Còn thiếu một lượt đủ tĩnh đầu cuối để có ba kết quả hồi vị.
 
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Gá cứng, demo 2.293/2.293 khung. Trong 166–181 s quan sát bổ sung, góc nâng trung vị 88,70°, độ lệch lớn nhất mỗi khung có trung vị 1,68 mm. Chỉ 6/8 node đủ tĩnh trong đoạn này.

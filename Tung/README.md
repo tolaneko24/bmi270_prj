@@ -1,5 +1,7 @@
 # Tung — đọc từ đây
 
+**02/01/2027** · [So sánh bias dư trên ba phiên gá cứng và lệnh kiểm tra](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Giữ nguyên firmware CS3 và bộ lọc khi đo. Phương án giữ bias dư sau VERIFY chỉ chạy ngoại tuyến. [Checklist hiện tại](Tung_26_Checklist_2_ngay.md).
+
 **31/12/2026** — Xem [checklist hai ngày và trạng thái S01–S14](Tung_26_Checklist_2_ngay.md). Tùng xác nhận đã sửa dây N0. Giữ chân CS đang hoạt động, ghi mã cấu hình thực tế và kiểm lại cả tám node. Những hướng dẫn thử GPIO cũ bên dưới chỉ áp dụng cho sự cố trước đó. [Lệnh đo, replay và QC](Tung_24_Demo_3D_realtime_fast.md) · [Kết quả PC](../docs/evidence/B5_4_DEMO_QC_20261231.md).
 
 **30/12 — trước khi demo: [Thử riêng CS N0 GPIO3](Tung_25_Thu_CS_N0_GPIO3.md).** N0 đang FAIL tại CS4; lần này dùng env `esp32s3_spi_eight_session_cs3` và cờ `--n0-cs3`. Chưa có dữ liệu thật, giữ CS4 làm dự phòng. Nếu kiểm 3 lần khởi động và đủ tám node ổn, chạy demo theo lệnh CS3 trong hướng dẫn.
