@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Sau hạ, yaw các node trôi khác nhau khi MEKF trừ bias dư Z dù gyro sau FIT gần 0. N7 dịch về Y âm ngay trong curve.jsonl. Chưa xác định hết nguyên nhân trong pha chuyển động.
+
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Dùng lời nhắc flexible, hạ muộn. Khi gần đứng ở 166–181 s, gyro N0 và N7 còn vượt ngưỡng tĩnh. Lần sau dùng --rigid-cues và tựa tấm chắc chắn.
 
 [02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · N5 trôi hướng 2,554° trong VERIFY, vẫn dưới 3°. Khoảng vẽ GUI tối đa 437 ms. Chưa đủ tĩnh ở cả ba khoảng kiểm gá cứng.

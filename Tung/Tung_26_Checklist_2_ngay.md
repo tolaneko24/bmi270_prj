@@ -11,6 +11,8 @@
 - [x] [Quan sát ngang → gần đứng → ngang trong hệ chung](../docs/evidence/SPI8_CS3_UPRIGHT_20270102.md). Demo 14/14, FIT và VERIFY 8/8.
 - [x] Xác nhận cách gá hai đầu N0 và N7. Độ lệch ước lượng tập trung tại N3–N4, chưa có chuẩn ngoài.
 - [x] [Đã đo thử trên tấm cứng](../docs/evidence/SPI8_CS3_RIGID_01_20270102.md). Đạt demo, chưa đủ khoảng tĩnh khi đứng và về ngang.
+- [x] [Đã kiểm ba phiên gá cứng và truy vết độ lệch ngang](../docs/evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md). Đủ tĩnh đầu và cuối ở 155616, 155941. Loại 155252 khỏi thống kê hồi vị do N7.
+- [ ] Bổ sung một lượt cùng gá để đạt mục tiêu ba lượt hồi vị hợp lệ. Giữ nguyên ngưỡng.
 - [ ] Kiểm riêng trên gá cứng, giữ tĩnh trọn 132–138, 153–162 và 183–189 s với `--rigid-cues`. Đặt ngang +Z lên, đợi tới lệnh dựng tại giây 140.
 - [ ] Kiểm hồi vị và độ lặp lại với ba lượt khởi động độc lập. Về đúng gá trước giây 180, giữ yên tới SAVED. Chờ chuẩn ngoài.
 

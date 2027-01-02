@@ -1,5 +1,7 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+[02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Đối chiếu 18 tệp, 3 raw riêng. Chạy lại MEKF 24 chuỗi, đối chiếu 300.457 quaternion và kiểm bias dư. Chỉ cập nhật chứng cứ, không thay mã hoặc chạy lại unit test.
+
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · Đã kiểm 6 tệp bằng kiem_tra_demo_bmi270.py và raw_checks. Ba khoảng quy định đủ tĩnh lần lượt 8/8, 0/8 và 0/8. Chỉ cập nhật tài liệu, không chạy lại unit test.
 
 [02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · Kiểm offline 6 tệp bằng kiem_tra_demo_bmi270.py và raw_checks. Đạt truyền, 2.295/2.295 khung hợp lệ. GUI trực tiếp theo log trung bình 32,83 khung/s. Chỉ cập nhật tài liệu, không chạy lại unit test. Đã kiểm lại SHA-256 tệp đường cong và tính khoảng cách từng node. N3 hoặc N4 lệch lớn nhất trong 841/842 khung từ 154 đến trước 176 s.

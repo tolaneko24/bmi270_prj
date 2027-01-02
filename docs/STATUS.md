@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Ba phiên gá cứng](evidence/SPI8_CS3_RIGID_TRIPLET_20270102.md) · Ba demo PASS 14/14. Hai lượt đủ tĩnh để chấm hồi vị. Cả ba có lệch ngang ở cuối dải trong hệ N0. Chưa đủ tĩnh khi dựng.
+
 [02/01/2027 · Gá cứng CS3 lượt 1](evidence/SPI8_CS3_RIGID_01_20270102.md) · **Demo PASS 14/14**. Cả tám node trên một tấm cứng. Đạt tĩnh đầu, còn 11,23° ở khung cuối. Chưa tính hồi vị.
 
 [02/01/2027 · Demo CS3 ngang → gần đứng → ngang](evidence/SPI8_CS3_UPRIGHT_20270102.md) · **PASS 14/14**. FIT và VERIFY 8/8, tín hiệu cho thấy đã dựng lên rồi về ngang. Ba khoảng quy định đều chưa đủ tĩnh để kiểm gá cứng. Tùng xác nhận gá hai đầu N0, N7, để N1–N6 tự do. Giữ PASS demo và chờ bài gá cứng riêng.
