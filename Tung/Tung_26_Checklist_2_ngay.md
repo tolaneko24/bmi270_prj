@@ -6,6 +6,7 @@
 - [x] Đã xác định 13 lượt bão hòa gyro làm demo FAIL. Đã kiểm phần mềm làm mượt hình và xem trước trên PC.
 - [x] Đã dùng [chế độ xem trước trên bàn ngày 02/01](../docs/evidence/SPI8_CS3_LIVE_20270102.md). GUI có vẽ lại sau bão hòa. Phiên đo FAIL.
 - [x] [Lượt demo tiếp theo ngày 02/01](../docs/evidence/SPI8_CS3_PASS_20270102.md) đạt 14/14, không bão hòa và không có khung hình học bị loại.
+- [x] [Lượt demo PASS thứ hai](../docs/evidence/SPI8_CS3_PASS_02_20270102.md) có dữ liệu riêng, 14/14 tiêu chí đạt. Cuối phiên vẫn chuyển động, chưa chấm hồi vị.
 - [ ] Kiểm hồi vị và độ lặp lại với ba lượt khởi động độc lập. Về đúng gá trước giây 180, giữ yên tới SAVED. Chờ chuẩn ngoài.
 
 Cập nhật 31/12/2026. Mốc đối chiếu [eff5d62](https://github.com/tolaneko24/bmi270_prj/tree/eff5d62b6bce90302f60c3df5f266131b32c0d8f). Ưu tiên demo ổn định, chuyển được từ gá ngang sang tư thế đo, có số liệu về độ lặp lại và hình học. Dành khoảng 12–16 giờ cho một người. Không cần chờ đủ mọi tiêu chí để viết phần giới hạn.

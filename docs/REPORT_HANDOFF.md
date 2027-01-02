@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+[02/01/2027 · Demo CS3 PASS lần hai](evidence/SPI8_CS3_PASS_02_20270102.md) · Hai lượt riêng đạt chức năng. Chưa xác nhận đủ ba lượt cùng cách gá và thao tác. Không ghi thành đạt độ lặp lại, sai số hồi vị hay đo chính xác độ cong. Khoảng vẽ tối đa 406 ms cần nêu riêng với khoảng dựng hình tối đa 31 ms.
+
 [02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) **PASS chức năng demo**. Nêu riêng 38,25 khung đường cong/s và 32,42 khung vẽ/s. Khoảng vẽ lớn nhất 328 ms. Chưa chấm hồi vị do N0, N2 và N7 chưa đủ tĩnh cuối. Giữ nguyên các lượt FAIL trước. Không suy ra độ chính xác hay hiệu quả chống rung từ một lần PASS.
 
 [Demo CS3 ngày 02/01/2027](evidence/SPI8_CS3_LIVE_20270102.md) **FAIL** dù GUI xem trước vận hành trên bàn. Giữ riêng lỗi hình học, bão hòa và tính liên tục. Không coi 855 khung xem trước là số đo hoặc bằng chứng khôi phục góc, giảm rung định lượng hay kết quả trên người.
