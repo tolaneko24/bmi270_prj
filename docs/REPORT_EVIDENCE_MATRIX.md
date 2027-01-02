@@ -1,5 +1,7 @@
 # Ma trận bằng chứng để viết báo cáo
 
+[02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Đo trực tiếp 33,6 khung/s, 15/15. Đã so sánh ngoại tuyến trên cùng dữ liệu, không gộp thống kê hồi vị.
+
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Đã kiểm dữ liệu thật. Chỉ báo sự cố N0 và chất lượng thu, chưa đủ bằng chứng hồi vị.
 
 [02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Tùy chọn giữ bias dư đã tích hợp trên PC. Bản đo mới cần residual_bias_held, trạng thái GUI và kiểm các khoảng tĩnh. Không tính phát lại từ cùng serial thành lượt độc lập.

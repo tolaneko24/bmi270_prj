@@ -1,5 +1,7 @@
 # Bàn giao cho agent báo cáo LaTeX
 
+[02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Báo riêng demo PASS và kiểm tra tĩnh chưa đạt. Không dùng chênh lệch Y chẩn đoán làm sai số hoặc điểm hồi vị.
+
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Đã thử giữ bias dư trên bo, phiên FAIL do mẫu N0 bất thường. Loại khỏi thống kê hồi vị và so sánh bộ lọc.
 
 [02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Tách các kết quả phát lại và đo trực tiếp bằng live, source_sha256 và bias_policy. Chưa có số liệu GUI thực dùng giữ bias. Không chuyển mức giảm trên hai bản ghi cũ thành độ chính xác của hệ.

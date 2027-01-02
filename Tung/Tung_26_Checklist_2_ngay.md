@@ -15,8 +15,9 @@
 - [x] [So sánh hai cách giữ bias dư với MEKF gốc và CF trên PC](../docs/evidence/SPI8_BIAS_STUDY_20270102.md). Tái hiện đường gốc. Đã chấm hai lượt hợp lệ, giữ nguyên hệ thống trực tiếp.
 - [x] **Code/host** · Đã tích hợp [cờ realtime và phát lại](Tung_24_Demo_3D_realtime_fast.md), lưu bias từng node và tách hai chế độ khi chấm. [Bằng chứng PC](../docs/evidence/SPI8_LIVE_BIAS_20270102.md).
 - [x] [Đã kiểm lượt 200314](../docs/evidence/SPI8_LIVE_HOLD_01_20270102.md). FAIL do N0 có một hàng toàn 0. Khoảng đứng chưa đủ tĩnh.
-- [ ] **Bo thật** · Đo lại với `--hold-bias-after-verify` và `--rigid-cues`. Kiểm GUI, 8 bias và ba khoảng tĩnh.
-- [ ] Kiểm tra phương án giữ bias dư sau VERIFY trên bản ghi mới, báo riêng trước khi gộp. So cả hồi vị, độ thẳng trong chuyển động và độ trôi cuối phiên.
+- [x] [203047 trên bo thật](../docs/evidence/SPI8_LIVE_HOLD_02_20270102.md) đạt 15/15 tiêu chí demo với giữ bias dư. Đã kiểm độ tĩnh 8/8, 0/8, 0/8.
+- [x] Đã đối chiếu độ thẳng, dịch ngang và tốc độ trôi trên 2.294 khung của phiên mới. Chỉ dùng chẩn đoán.
+- [ ] Chấm hồi vị riêng cho chế độ giữ bias khi có lượt đủ tĩnh, không gộp hai chế độ.
 - [ ] Bổ sung một lượt cùng gá để đạt mục tiêu ba lượt hồi vị hợp lệ. Giữ nguyên ngưỡng.
 - [ ] Kiểm riêng trên gá cứng, giữ tĩnh trọn 132–138, 153–162 và 183–189 s với `--rigid-cues`. Đặt ngang +Z lên, đợi tới lệnh dựng tại giây 140.
 - [ ] Kiểm hồi vị và độ lặp lại với ba lượt khởi động độc lập. Về đúng gá trước giây 180, giữ yên tới SAVED. Chờ chuẩn ngoài.

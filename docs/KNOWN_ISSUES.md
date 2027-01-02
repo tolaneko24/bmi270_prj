@@ -1,5 +1,7 @@
 # Lỗi và giới hạn hiện tại
 
+[02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Không tái hiện mẫu N0 toàn 0. Quanh giây 183,32 còn xoay quanh Z, chưa đủ 6 giây tĩnh cuối.
+
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · Một hàng có bộ đếm và sáu trục bằng 0 vẫn qua kiểm tra truyền. N0 đọc lại bình thường sau 2 ms. Chưa xác định nguyên nhân vật lý.
 
 [02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Chưa đánh giá giữ bias khi nhiệt độ hoặc bias thật thay đổi. Chưa có dữ liệu GUI mới. Không gộp hai chính sách bias vào cùng nhóm QC và không suy ra yaw tuyệt đối.

@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Phiên giữ bias dư 203047](evidence/SPI8_LIVE_HOLD_02_20270102.md) · Demo PASS 15/15. Độ tĩnh 8/8, 0/8, 0/8. Chưa chấm hồi vị.
+
 [02/01/2027 · Phiên giữ bias dư 200314](evidence/SPI8_LIVE_HOLD_01_20270102.md) · FAIL do một hàng N0 toàn 0 ở giây 186,091. Cần lượt hợp lệ mới.
 
 [02/01/2027 · Chế độ MEKF tùy chọn](evidence/SPI8_LIVE_BIAS_20270102.md) · Có thể chạy demo với --hold-bias-after-verify. Mặc định vẫn cập nhật liên tục. Chờ lượt đo độc lập trên bo và GUI thật.
