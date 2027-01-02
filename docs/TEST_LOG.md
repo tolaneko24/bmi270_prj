@@ -1,5 +1,7 @@
 # Nhật ký kiểm — đọc trước khi yêu cầu đo lại
 
+[02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · Giải mã lại serial, đối chiếu report và 152.233 mẫu. Tính lại FIT khớp 8/8, 7 node vượt ngưỡng gyro. Kiểm riêng tư thế đầu cho thấy 8/8 không đạt. Chỉ kiểm bản ghi, không chạy lại bộ unit test.
+
 [02/01/2027 · Demo CS3 PASS lần hai](evidence/SPI8_CS3_PASS_02_20270102.md) **Đã kiểm 6 tệp**. Chạy công cụ kiểm offline và raw_checks cho hai cửa sổ riêng. Raw audit đạt, không có mẫu bão hòa. Lượt mới chưa đủ tĩnh cuối. Chỉ cập nhật tài liệu, không chạy lại unit test.
 
 [02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) **Đã kiểm bằng chứng**. Chạy `py kiem_tra_demo_bmi270.py <thu_muc> --out <qc.json> --n0-deg 1` và kiểm riêng cửa sổ tĩnh trên raw. Demo đạt, hồi vị chưa đủ điều kiện. Không dùng --return-flat. Chỉ cập nhật tài liệu, không chạy lại unit test.

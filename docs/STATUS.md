@@ -1,5 +1,7 @@
 # Trạng thái — lịch sử từ 19/12/2026
 
+[02/01/2027 · Demo CS3 dừng ở FIT](evidence/SPI8_CS3_FIT_FAIL_20270102.md) · **FAIL khi ước lượng bias**. Thu đủ 190 s, chỉ N1 đủ tĩnh. Cần bắt đầu nằm ngang +Z lên và để yên tới lệnh dựng.
+
 [02/01/2027 · Demo CS3 PASS lần hai](evidence/SPI8_CS3_PASS_02_20270102.md) **14/14**. Hai bản raw khác nhau đạt demo. Lượt mới đủ 2.295 khung, GUI 32,28 khung/s, max khoảng vẽ 406 ms. Đủ tĩnh đầu 8/8 và cuối 0/8, chưa chấm hồi vị.
 
 [02/01/2027 · Demo CS3 tiếp theo](evidence/SPI8_CS3_PASS_20270102.md) **PASS 14/14**. Đã đối chiếu 6 tệp, không bão hòa, 2.295/2.295 khung hợp lệ. GUI 1.945 khung đo/60 s, không dùng khung xem trước. Còn khoảng vẽ 328 ms. Chưa đủ tĩnh cuối để chấm hồi vị.
